@@ -69,6 +69,21 @@ Do not state or implement any of the following:
 - every Environment requires a service, a Lane, or a Workspace;
 - every source operation or Executor invocation requires an Environment.
 
+A Node's enrollment and its eligible hosted Environments are separate facts. Until a
+dedicated Staging node exists, Cloud may explicitly place Staging beside Development
+on `dev-storage`. This permission applies only to Development-hosted Staging.
+Production placement continues to require the authorized Production node and traffic
+policy. Do not relabel the Development node or reuse its Environment identity.
+
+Use distinct NLEW Environment and runtime identities, environment-scoped Workspace
+and storage roots where applicable, and a separate Staging network zone enforced by
+Tavall Networking. Use a private route, distinct listener, service identity,
+credentials and resource limits. Isolate writable data, caches, mounts and jobs.
+Production ingress and Development fallback must never select the Staging replica.
+Deny direct access to Production networks and live external integrations. Verify the
+boundary from the actual host and runtime. Placement permission by itself supplies
+no proof of isolation.
+
 ### Workspace
 
 A Workspace is a bounded work/materialization scope used for source materialization, edits, builds, tests, generated files, and other bounded work when an operation requires one. Workspace sharing (`SHARED` / `DEDICATED`) is its own typed classification, independent of resource modes such as `SYSTEM`. Workspaces must not silently become durable service owners because deployment was initiated from them.
