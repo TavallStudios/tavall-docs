@@ -66,6 +66,28 @@
 
 ---
 
+### Staging on the Development node
+
+Use the current `dev-storage` node for Staging while there is no dedicated Staging node.
+The node retains its Development enrollment. Cloud must declare it eligible to host the
+distinct Staging Environment. A Staging release must use the same immutable artifact
+and service shape intended for Production, with Staging configuration, data, and
+network identity. Keep it off public and Production traffic, even when it is healthy
+or Development is unavailable.
+
+Before promotion, record the Staging source and artifact identity, runtime generation,
+database provenance, health and service checks, and isolation checks. Verify that
+Staging cannot connect to live Production data or send live side effects, and that
+public and Development clients cannot route to Staging without its explicit access
+policy. See [NLEW ownership](NLEW_AND_SERVICE_OWNERSHIP.md#environment) and
+[Staging database replicas](DATABASE_AND_PERSISTENCE_SEPARATION_DESIGN.md#33-staging-database-replicas).
+
+Agents with standing release authorization own plan, apply, diagnosis, safe retries,
+verification, promotion and rollback. Keep actor, evidence and rollback identity in
+the existing release and work records. Human steering sets goals, approvals and risk
+boundaries. Routine release steps that already meet those boundaries require no
+additional confirmation. A failed gate requires repair or rollback before promotion.
+
 ## 3. Step-by-Step Command Execution
 
 ### Step 1: Resolve Artifact and Delivery Bundle

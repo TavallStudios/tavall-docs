@@ -80,6 +80,30 @@ Per Tavall NLEW doctrine, services exist in three canonical classifications:
 
 ---
 
+### 3.3 Staging database replicas
+
+Use an approved restore of a Production backup when representative data is needed
+and an eligible backup exists. Restore into an independent Staging database using
+Tavall Cloud backup/restore, with separate database name, roles, credentials,
+storage, and backups. Never point Staging at a live Production database or read
+replica. If there is no eligible backup, use seeded or synthetic data and record
+the resulting coverage limitation.
+
+Mark the runtime, database and restore record as `STAGING` and
+`PRODUCTION_BACKUP_DERIVED` where applicable. Record source service and backup
+identity, snapshot time, restore time, target database identity and sanitization
+status. Apply the owning data policy before exposing the restored data, including
+minimizing or masking sensitive values and invalidating copied sessions, tokens
+and credentials. Do not copy live integration credentials. Use test sinks or
+disable outbound payments, mail, webhooks and background jobs that could affect
+live systems. Restrict access and apply a retention policy to the replica.
+
+Before the replica can qualify a release, check the environment marker and identity
+at startup, exercise migrations against the restored data, verify that Staging
+credentials cannot reach Production, and prove that outbound test activity stays
+inside Staging. Promotion moves the immutable application artifact. Staging data,
+secrets and credentials never become Production data.
+
 ## 4. Database & Role Naming Conventions
 
 ### 4.1 Relational Database Naming
