@@ -28,6 +28,8 @@ Docs = authority
 Tools/MCPs/scripts/etc. = implementation mechanisms
 ```
 
+**Accepted 2026-11-28 (owner upgrade, [TavallStudios/tavall-ai#238](https://github.com/TavallStudios/tavall-ai/issues/238)):** For reusable capability packages, **Skills are the primary provider-neutral discoverable capability**. A Skill can route to Markdown instructions, MCPs, CLIs, APIs, code, other Skills or explicit Agent delegation, and activating a Skill does not have to launch a new Agent. **Agent** is reserved for an executing entity: an agent instance, a delegated worker, or `NODE_AGENT`. Skills reach an Account as private, account-gated Workflows added from the site (owner, 2026-12-04). Until the #238 migration lands, the existing Agent routing above stays in force; the migration moves reusable role packages to Skills without changing executing agents, runtime lifecycle, Function Catalog or permissions.
+
 ## 2. Mandatory Work Entry Sequence
 
 All Tavall work enters through this exact sequence:
@@ -284,3 +286,7 @@ Before Tavall handoff, the execution evidence gate rejects an absent/unreasoned 
 **Accepted 2026-11-27:** Owner directive on approved design AI models and provisional A/B/C deployability.
 
 12. **Approved Design AI Models & Provisional A/B/C Deployability**: For the QA A/B/C design-review board and all UI/product designs, **only approved design AI models** — currently **Claude Opus** (e.g. `claude-opus-5-5` via `claudeAgent_2`) and **Gemini 4 Neon** (e.g. `gemini-4-neon-high` / `gemini-4-neon-medium` via Antigravity) — may author designs and select a provisional candidate to ship and deploy first even before a human owner chooses a winner. Mark the QA board task/design review explicitly as **AI reviewed (`<candidate>`, `<approved-design-model>`) · Pending human · Deployable** while keeping the human decision open (`decided=false`), so delivery remains deployable and the human owner can still confirm or override the design at any time.
+
+**Accepted 2026-11-29:** Owner upgrade to the approved design AI models.
+
+13. **Claude Sonnet Joins the Approved UI/UX Models**: Claude Opus, Claude Sonnet (e.g. `claude-sonnet-5-5`) and Gemini 4 Neon may author UI/UX and product designs and select the provisional A/B/C candidate under item 12. Every other part of item 12 is unchanged.
