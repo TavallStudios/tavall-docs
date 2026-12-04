@@ -428,6 +428,13 @@ Every Tavall Git/PR operation evaluates review-evidence applicability through th
 
 For changed UI, browser journeys, video/media behavior or other visually observable functions, the PR must carry relevant recordings and screenshots when the authorized execution can produce them. Prefer a recording showing the real interaction/lifecycle; a static screenshot or a test count alone does not establish the behavior. Backend, tooling and documentation work use appropriate logs, reports, structured receipts or other artifacts; do not manufacture irrelevant videos just to check a box.
 
+Live mode is the default evidence path for deployed, visually observable surfaces. The review-evidence tool's `live_capture` runs a committed flow spec as a scripted user journey against a deployed URL, recording one video plus desktop and mobile screenshots of every step, then publishes through the same manifest flow. Two triggers:
+
+- **PR readiness for UI changes:** run the affected product journey against the preview/staging URL before claiming readiness; record the preview URL, tested head and artifact commit.
+- **Post-deploy:** after CI/CD propagation completes and health passes, run the affected journey against production and publish on the owning issue or PR; a failed or partial deploy is a blocker, not evidence.
+
+Each product journey has one committed flow spec; add one spec per journey rather than parallel capture systems. Live capture covers public, login-free pages only unless the owner supplies a test-account session by reference, and never records secrets, sessions, CSRF state or private traces.
+
 Review evidence must:
 
 - appear in a clearly labeled PR body section or maintained PR comment, linked to durable artifacts;
@@ -441,7 +448,7 @@ Review evidence must:
 
 Use supported native GitHub media attachments when the available authenticated tool can create them. Otherwise commit appropriate sanitized media to the owning evidence directory or publish it through an approved durable artifact store, then link the exact version from the PR. Clearly record LINKED versus NATIVE_ATTACHMENT; a repository link must not be described as a native upload. Local-only paths are not sufficient PR evidence. Verify each remote artifact/link and re-fetch the posted PR section/comment before claiming publication.
 
-The Agent-owned review-evidence tool validates manifests, prepares the review section and publishes/updates a bounded PR comment through existing GitHub tools/CLI. Retries update the same evidence block instead of adding duplicate comments. Cross-repository PRs may refer to shared evidence in its owning repository, naming the consumer scope and tested source graph. Captured media does not replace required architecture, persistence, regression, CI, product authorization or promotion checks.
+The Agent-owned review-evidence tool validates manifests, prepares the review section and publishes/updates a bounded PR or issue comment through existing GitHub tools/CLI. Retries update the same evidence block instead of adding duplicate comments. Cross-repository PRs may refer to shared evidence in its owning repository, naming the consumer scope and tested source graph. Captured media does not replace required architecture, persistence, regression, CI, product authorization or promotion checks.
 
 ### 4.4 Pull requests are working branches
 
