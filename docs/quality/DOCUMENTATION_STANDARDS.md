@@ -164,6 +164,13 @@ GENERAL remains the human-readable rendezvous point in Notion. It may link to sh
 
 Other document types are shared only by request. A document-specific rule may opt a quality or operational document into 1:1 synchronization without changing the default for its whole type.
 
+### Sync enabled by default (2026-12-04 owner upgrade)
+
+- Tavall documents sync Notion ↔ GitHub by default.
+- Personal pages never sync.
+- A document opts out only by an explicit per-document setting; record the reason in its Update History.
+- This adds to the placement rules above; it does not replace them.
+
 ### Progression Documentation Consolidation Loop
 
 The recurring documentation automation is a **documentation reconciliation worker**, not a coding worker.
@@ -402,5 +409,6 @@ For historical repositories, the consolidation loop should backfill these rows i
 | 2026-09-27 11:45 AM PDT | GitHub | `UPDATED` | `TavallStudios/tavall-docs/docs/quality/DOCUMENTATION_STANDARDS.md` | Same path | Direct docs-only update to `main`. | Added README routing authority and required 1:1 Deployment placement. |
 | 2026-09-26 9:22 AM PDT | Notion | `CREATED` | `Tavall / Tavall Documentation Standards` | — | Notion page creation | Created as the requested 1:1 shared counterpart to the GitHub documentation standards. |
 | 2026-09-26 9:22 AM PDT | GitHub | `UPDATED` | `TavallStudios/tavall-docs/docs/quality/DOCUMENTATION_STANDARDS.md` | Same path | Docs-only PR | Added 1:1 surface placement, progression consolidation automation, and documentation update-state rules. |
+| 2026-12-04 4:10 AM PST | GitHub | `UPDATED` | `TavallStudios/tavall-docs/docs/quality/DOCUMENTATION_STANDARDS.md` | Same path | Docs-only PR | Added "Sync enabled by default" to §3.1 (owner upgrade). |
 
 </details>
