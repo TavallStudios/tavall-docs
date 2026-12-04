@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="886" viewBox="0 0 1600 886" role="img" aria-labelledby="title desc">
+<title id="title">Auto Post Feature Composition</title>
+<desc id="desc">Each feature checks independent availability.; Publishing delegates to the existing Content queue.. Sources: tavall-content/docs/technical/AUTO_POST_SYSTEM.md#Tested feature flow (deterministic E2E)</desc>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#090B0F"/><stop offset="1" stop-color="#10151D"/></linearGradient>
+<style>
+.t{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;fill:#F8FAFC}
+.m{fill:#A8B3C4}.title{font-size:54px;font-weight:760;letter-spacing:-1px}.sub{font-size:25px}
+.head{font-weight:700}.small{font-size:21px}
+.card{fill:#111823;stroke:#2B3646;stroke-width:2}.soft{fill:#0D141E;stroke:#263243;stroke-width:2}
+.emph{fill:#0D1A25;stroke:#5FD6F3;stroke-width:2.5}.ext{fill:#0D141E;stroke:#2B3646;stroke-width:2;stroke-dasharray:6 6}
+.excl{fill:#291318;stroke:#FB7185;stroke-width:2}.frame{fill:none;stroke:#263243;stroke-width:2}
+.frameok{fill:#0D211D;stroke:#34D399;stroke-width:2}.framebad{fill:#1E1014;stroke:#FB7185;stroke-width:2}
+.line{stroke:#7DD3FC;stroke-width:4;fill:none}.dash{stroke:#A78BFA;stroke-width:4;stroke-dasharray:12 10;fill:none}
+</style>
+<marker id="a" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" refX="15" refY="9" orient="auto"><path d="M0 0L18 9L0 18Z" fill="#7DD3FC"/></marker>
+<marker id="p" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" refX="15" refY="9" orient="auto"><path d="M0 0L18 9L0 18Z" fill="#A78BFA"/></marker></defs>
+<rect width="1600" height="886" rx="34" fill="url(#bg)"/>
+<text x="82" y="92" class="t title">Auto Post Feature Composition</text>
+<text x="82" y="138" class="t sub m">• Each feature checks independent availability.</text>
+<text x="82" y="172" class="t sub m">• Publishing delegates to the existing Content queue.</text>
+<path d="M800 340 C800 392 244 392 244 440" class="line" marker-end="url(#a)"/>
+<path d="M800 340 C800 392 615 392 615 440" class="line" marker-end="url(#a)"/>
+<path d="M800 340 C800 392 985 392 985 440" class="line" marker-end="url(#a)"/>
+<path d="M800 340 C800 392 1356 392 1356 440" class="line" marker-end="url(#a)"/>
+<path d="M1020 278 C1100 278 1100 734 578 734" class="line" marker-end="url(#a)"/>
+<path d="M800 340 C800 506 800 506 800 668" class="line" marker-end="url(#a)"/>
+<path d="M1020 278 C1466 278 1466 734 1390 734" class="line" marker-end="url(#a)"/>
+<rect x="580" y="216" width="440" height="124" rx="26" class="emph"/>
+<text x="800" y="288" text-anchor="middle" class="t head" font-size="30">Auto Post SYSTEM</text>
+<rect x="82" y="444" width="324" height="124" rx="26" class="card"/>
+<text x="244" y="516" text-anchor="middle" class="t head" font-size="30">Discovery</text>
+<rect x="452" y="444" width="324" height="124" rx="26" class="card"/>
+<text x="615" y="516" text-anchor="middle" class="t head" font-size="30">Video Watch</text>
+<rect x="823" y="444" width="324" height="124" rx="26" class="card"/>
+<text x="985" y="516" text-anchor="middle" class="t head" font-size="30">Creative</text>
+<rect x="1194" y="444" width="324" height="124" rx="26" class="card"/>
+<text x="1356" y="498" text-anchor="middle" class="t head" font-size="30">Comment</text>
+<text x="1356" y="533" text-anchor="middle" class="t head" font-size="30">Engagement</text>
+<rect x="214" y="672" width="360" height="124" rx="26" class="card"/>
+<text x="394" y="744" text-anchor="middle" class="t head" font-size="30">Inbound Reply</text>
+<rect x="620" y="672" width="360" height="124" rx="26" class="card"/>
+<text x="800" y="744" text-anchor="middle" class="t head" font-size="30">Publishing</text>
+<rect x="1026" y="672" width="360" height="124" rx="26" class="card"/>
+<text x="1206" y="744" text-anchor="middle" class="t head" font-size="30">Reporting</text>
+</svg>

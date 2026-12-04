@@ -1,0 +1,5901 @@
+[
+  {
+    "id": "workflow-composition",
+    "group": "Workflows",
+    "title": "Workflow, Skill, Tool",
+    "topology": "nested",
+    "sources": [
+      "notion:42638458ddfd818c9a71e185ba0edcde#November 30 — dynamic hooks replace static routing coverage",
+      "notion:40438458ddfd816baf92d750a265fc99#November 29, 2026 — founder-approved operational and commercial direction"
+    ],
+    "bullets": [
+      "Workflows can stack other Workflows.",
+      "Skills support on-demand discovery."
+    ],
+    "rows": [
+      [
+        "w"
+      ],
+      [
+        "s"
+      ],
+      [
+        "t"
+      ],
+      [
+        "md",
+        "f"
+      ]
+    ],
+    "nodes": {
+      "w": {
+        "label": "Workflow",
+        "kind": "emphasis"
+      },
+      "s": {
+        "label": "Skill",
+        "kind": "default"
+      },
+      "t": {
+        "label": "Tool",
+        "kind": "default"
+      },
+      "md": {
+        "label": "Markdown file",
+        "kind": "default"
+      },
+      "f": {
+        "label": "Factory flow",
+        "kind": "default"
+      }
+    },
+    "edges": [
+      {
+        "to": "s",
+        "style": "flow",
+        "from": "w",
+        "label": "packs"
+      },
+      {
+        "to": "t",
+        "style": "flow",
+        "from": "s",
+        "label": "packages"
+      },
+      {
+        "to": "md",
+        "style": "flow",
+        "from": "t"
+      },
+      {
+        "to": "f",
+        "style": "flow",
+        "from": "t"
+      }
+    ]
+  },
+  {
+    "id": "dynamic-hook-resolution",
+    "group": "Workflows",
+    "title": "Dynamic Hook Resolution",
+    "topology": "flow",
+    "sources": [
+      "notion:42638458ddfd818c9a71e185ba0edcde#November 30 — dynamic hooks replace static routing coverage"
+    ],
+    "bullets": [
+      "Resolve dynamically per Account and prompt.",
+      "Owner direction dated November 30."
+    ],
+    "rows": [
+      [
+        "s"
+      ],
+      [
+        "h"
+      ],
+      [
+        "m"
+      ],
+      [
+        "r"
+      ],
+      [
+        "e",
+        "i",
+        "v"
+      ]
+    ],
+    "nodes": {
+      "s": {
+        "label": "CLI, IDE, web, Tavall",
+        "kind": "external"
+      },
+      "h": {
+        "label": "Provider-native hook",
+        "kind": "default"
+      },
+      "m": {
+        "label": "Tavall MCP resolve call",
+        "kind": "default"
+      },
+      "r": {
+        "label": "Dynamic Hook Resolver",
+        "kind": "emphasis",
+        "sub": "Account, permissions, intent, enabled releases"
+      },
+      "e": {
+        "label": "Every chat",
+        "kind": "default"
+      },
+      "i": {
+        "label": "Intent hook",
+        "kind": "default"
+      },
+      "v": {
+        "label": "Event or manual",
+        "kind": "default"
+      }
+    },
+    "edges": [
+      {
+        "to": "h",
+        "style": "flow",
+        "from": "s"
+      },
+      {
+        "to": "m",
+        "style": "flow",
+        "from": "h"
+      },
+      {
+        "to": "r",
+        "style": "flow",
+        "from": "m"
+      },
+      {
+        "to": "e",
+        "style": "flow",
+        "from": "r"
+      },
+      {
+        "to": "i",
+        "style": "flow",
+        "from": "r"
+      },
+      {
+        "to": "v",
+        "style": "flow",
+        "from": "r"
+      }
+    ]
+  },
+  {
+    "id": "dynamic-hook-dispatch",
+    "group": "Workflows",
+    "title": "Dynamic Hook Dispatch",
+    "topology": "converge",
+    "sources": [
+      "notion:42638458ddfd818c9a71e185ba0edcde#November 30 — dynamic hooks replace static routing coverage",
+      "notion:40438458ddfd816baf92d750a265fc99#November 29, 2026 — founder-approved operational and commercial direction"
+    ],
+    "bullets": [
+      "Return only relevant hooks, Skills and Tools.",
+      "Apply deduplication and fail-closed permissions."
+    ],
+    "rows": [
+      [
+        "e",
+        "i",
+        "v"
+      ],
+      [
+        "w"
+      ],
+      [
+        "s"
+      ],
+      [
+        "t"
+      ]
+    ],
+    "nodes": {
+      "e": {
+        "label": "Every chat",
+        "kind": "default"
+      },
+      "i": {
+        "label": "Intent hook",
+        "kind": "default"
+      },
+      "v": {
+        "label": "Event or manual",
+        "kind": "default"
+      },
+      "w": {
+        "label": "Enabled Workflows",
+        "kind": "emphasis"
+      },
+      "s": {
+        "label": "Skills",
+        "kind": "default"
+      },
+      "t": {
+        "label": "Tools",
+        "kind": "default"
+      }
+    },
+    "edges": [
+      {
+        "to": "w",
+        "style": "flow",
+        "from": "e"
+      },
+      {
+        "to": "w",
+        "style": "flow",
+        "from": "i"
+      },
+      {
+        "to": "w",
+        "style": "flow",
+        "from": "v"
+      },
+      {
+        "to": "s",
+        "style": "flow",
+        "from": "w"
+      },
+      {
+        "to": "t",
+        "style": "flow",
+        "from": "s"
+      }
+    ]
+  },
+  {
+    "id": "agent-work-entry",
+    "group": "AI & Agents",
+    "title": "Agent Work Entry",
+    "topology": "flow",
+    "sources": [
+      "tavall-docs/docs/quality/AGENT_ARCHITECTURE.md#2. Mandatory Work Entry Sequence"
+    ],
+    "bullets": [
+      "Memory supplies contextual evidence.",
+      "Docs route to exact governing sections."
+    ],
+    "rows": [
+      [
+        "m"
+      ],
+      [
+        "l"
+      ],
+      [
+        "p"
+      ],
+      [
+        "d"
+      ],
+      [
+        "o"
+      ]
+    ],
+    "nodes": {
+      "m": {
+        "label": "Memory",
+        "kind": "default"
+      },
+      "l": {
+        "label": "Ledger",
+        "kind": "default"
+      },
+      "p": {
+        "label": "Provenance START",
+        "kind": "default"
+      },
+      "d": {
+        "label": "Docs",
+        "kind": "default"
+      },
+      "o": {
+        "label": "Orchestrator",
+        "kind": "emphasis"
+      }
+    },
+    "edges": [
+      {
+        "to": "l",
+        "style": "flow",
+        "from": "m"
+      },
+      {
+        "to": "p",
+        "style": "flow",
+        "from": "l"
+      },
+      {
+        "to": "d",
+        "style": "flow",
+        "from": "p"
+      },
+      {
+        "to": "o",
+        "style": "flow",
+        "from": "d"
+      }
+    ]
+  },
+  {
+    "id": "agent-work-evidence",
+    "group": "AI & Agents",
+    "title": "Agent Execution Evidence",
+    "topology": "flow",
+    "sources": [
+      "tavall-docs/docs/quality/AGENT_ARCHITECTURE.md#2. Mandatory Work Entry Sequence",
+      "tavall-docs/docs/quality/AGENT_ARCHITECTURE.md#9. Orchestration Model, Concurrency, Escalation, and Review Authority"
+    ],
+    "bullets": [
+      "Orchestrator retains acceptance authority."
+    ],
+    "rows": [
+      [
+        "o"
+      ],
+      [
+        "a"
+      ],
+      [
+        "u"
+      ],
+      [
+        "f"
+      ],
+      [
+        "e"
+      ]
+    ],
+    "nodes": {
+      "o": {
+        "label": "Orchestrator",
+        "kind": "default"
+      },
+      "a": {
+        "label": "Selected Agents",
+        "kind": "default"
+      },
+      "u": {
+        "label": "Provenance UPDATE",
+        "kind": "default"
+      },
+      "f": {
+        "label": "Provenance FINALIZE",
+        "kind": "default"
+      },
+      "e": {
+        "label": "Evidence and handoff",
+        "kind": "emphasis"
+      }
+    },
+    "edges": [
+      {
+        "to": "a",
+        "style": "flow",
+        "from": "o"
+      },
+      {
+        "to": "u",
+        "style": "flow",
+        "from": "a"
+      },
+      {
+        "to": "f",
+        "style": "flow",
+        "from": "u"
+      },
+      {
+        "to": "e",
+        "style": "flow",
+        "from": "f"
+      }
+    ]
+  },
+  {
+    "id": "memory-plane-providers",
+    "group": "AI & Agents",
+    "title": "Memory Plane Retrieval",
+    "topology": "converge",
+    "sources": [
+      "tavall-docs/docs/architecture/TAVALL_AI_MEMORY_PLANE.md#Provider responsibilities",
+      "tavall-docs/docs/architecture/TAVALL_AI_MEMORY_PLANE.md#Authority and temporal precedence",
+      "tavall-docs/docs/architecture/TAVALL_AI_MEMORY_PLANE.md#Retrieval contract"
+    ],
+    "bullets": [
+      "Confirm against current authority."
+    ],
+    "rows": [
+      [
+        "x",
+        "s",
+        "t",
+        "c"
+      ],
+      [
+        "r"
+      ]
+    ],
+    "nodes": {
+      "x": {
+        "label": "Exact lookup",
+        "kind": "default"
+      },
+      "s": {
+        "label": "Graphify structure",
+        "kind": "default"
+      },
+      "t": {
+        "label": "Graphiti history",
+        "kind": "default"
+      },
+      "c": {
+        "label": "Semantic candidates",
+        "kind": "default"
+      },
+      "r": {
+        "label": "Contextual evidence",
+        "kind": "emphasis"
+      }
+    },
+    "edges": [
+      {
+        "to": "r",
+        "style": "flow",
+        "from": "x"
+      },
+      {
+        "to": "r",
+        "style": "flow",
+        "from": "s"
+      },
+      {
+        "to": "r",
+        "style": "flow",
+        "from": "t"
+      },
+      {
+        "to": "r",
+        "style": "flow",
+        "from": "c"
+      }
+    ]
+  },
+  {
+    "id": "module-primary-taxonomy",
+    "group": "Code architecture",
+    "title": "Primary Module Types",
+    "topology": "hub",
+    "sources": [
+      "tavall-docs/docs/quality/MODULE_TYPES.md#Canonical Module Types",
+      "tavall-docs/docs/quality/MODULE_TYPES.md#Classification Rules"
+    ],
+    "bullets": [
+      "Each real build module records one primary type."
+    ],
+    "rows": [
+      [
+        "m"
+      ],
+      [
+        "r",
+        "a",
+        "p",
+        "t"
+      ],
+      [
+        "s",
+        "f",
+        "q"
+      ]
+    ],
+    "nodes": {
+      "m": {
+        "label": "Primary module type",
+        "kind": "emphasis"
+      },
+      "r": {
+        "label": "RUNTIME",
+        "kind": "default"
+      },
+      "a": {
+        "label": "APPLICATION",
+        "kind": "default"
+      },
+      "p": {
+        "label": "API",
+        "kind": "default"
+      },
+      "t": {
+        "label": "TOOLING",
+        "kind": "default"
+      },
+      "s": {
+        "label": "SYSTEM",
+        "kind": "default"
+      },
+      "f": {
+        "label": "FEATURE",
+        "kind": "default"
+      },
+      "q": {
+        "label": "TEST_SUITE",
+        "kind": "default"
+      }
+    },
+    "edges": [
+      {
+        "to": "r",
+        "style": "flow",
+        "from": "m"
+      },
+      {
+        "to": "a",
+        "style": "flow",
+        "from": "m"
+      },
+      {
+        "to": "p",
+        "style": "flow",
+        "from": "m"
+      },
+      {
+        "to": "t",
+        "style": "flow",
+        "from": "m"
+      },
+      {
+        "to": "s",
+        "style": "flow",
+        "from": "m"
+      },
+      {
+        "to": "f",
+        "style": "flow",
+        "from": "m"
+      },
+      {
+        "to": "q",
+        "style": "flow",
+        "from": "m"
+      }
+    ]
+  },
+  {
+    "id": "module-secondary-roles",
+    "group": "Code architecture",
+    "title": "Secondary Module Roles",
+    "topology": "hub",
+    "sources": [
+      "tavall-docs/docs/quality/MODULE_TYPES.md#Secondary responsibility roles",
+      "tavall-docs/docs/quality/MODULE_TYPES.md#Classification Rules"
+    ],
+    "bullets": [
+      "Record runtime ownership independently."
+    ],
+    "rows": [
+      [
+        "m"
+      ],
+      [
+        "l",
+        "p",
+        "a",
+        "i"
+      ]
+    ],
+    "nodes": {
+      "m": {
+        "label": "Secondary responsibility",
+        "kind": "emphasis"
+      },
+      "l": {
+        "label": "LIBRARY",
+        "kind": "default"
+      },
+      "p": {
+        "label": "PROVIDER",
+        "kind": "default"
+      },
+      "a": {
+        "label": "ADAPTER",
+        "kind": "default"
+      },
+      "i": {
+        "label": "INTEGRATION",
+        "kind": "default"
+      }
+    },
+    "edges": [
+      {
+        "to": "l",
+        "style": "flow",
+        "from": "m"
+      },
+      {
+        "to": "p",
+        "style": "flow",
+        "from": "m"
+      },
+      {
+        "to": "a",
+        "style": "flow",
+        "from": "m"
+      },
+      {
+        "to": "i",
+        "style": "flow",
+        "from": "m"
+      }
+    ]
+  },
+  {
+    "id": "filesystem-module-composition",
+    "group": "Code architecture",
+    "title": "Filesystem Module Composition",
+    "topology": "nested",
+    "sources": [
+      "tavall-docs/docs/quality/MODULE_TYPES.md#Concrete fan-in example: verified Filesystem modules"
+    ],
+    "bullets": [
+      "NFS and ZFS carry the PROVIDER role."
+    ],
+    "rows": [
+      [
+        "r"
+      ],
+      [
+        "a",
+        "s"
+      ],
+      [
+        "n",
+        "z"
+      ],
+      [
+        "t"
+      ]
+    ],
+    "nodes": {
+      "r": {
+        "label": "Tavall Cloud RUNTIME",
+        "kind": "emphasis"
+      },
+      "a": {
+        "label": "Filesystem API",
+        "kind": "default"
+      },
+      "s": {
+        "label": "Filesystem SYSTEM",
+        "kind": "default"
+      },
+      "n": {
+        "label": "NFS FEATURE",
+        "kind": "default"
+      },
+      "z": {
+        "label": "ZFS FEATURE",
+        "kind": "default"
+      },
+      "t": {
+        "label": "Filesystem TEST_SUITE",
+        "kind": "default"
+      }
+    },
+    "edges": [
+      {
+        "to": "a",
+        "style": "flow",
+        "from": "r"
+      },
+      {
+        "to": "s",
+        "style": "flow",
+        "from": "r"
+      },
+      {
+        "to": "n",
+        "style": "flow",
+        "from": "s"
+      },
+      {
+        "to": "z",
+        "style": "flow",
+        "from": "s"
+      }
+    ],
+    "groups": [
+      {
+        "label": "Runtime composition",
+        "members": [
+          "r",
+          "a",
+          "s",
+          "n",
+          "z"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "typed-dependency-injection",
+    "group": "Code architecture",
+    "title": "Typed Dependency Injection",
+    "topology": "converge",
+    "sources": [
+      "tavall-docs/docs/quality/CODE_ARCHITECTURE.md#Interfaces and Abstractions",
+      "tavall-docs/docs/quality/CODE_ARCHITECTURE.md#DependencyAccess Rule"
+    ],
+    "bullets": [
+      "Use concrete registration when an interface adds no behavior."
+    ],
+    "rows": [
+      [
+        "c"
+      ],
+      [
+        "i",
+        "t"
+      ],
+      [
+        "d"
+      ],
+      [
+        "v"
+      ]
+    ],
+    "nodes": {
+      "c": {
+        "label": "Consumer",
+        "kind": "default"
+      },
+      "i": {
+        "label": "Interface contract",
+        "kind": "default"
+      },
+      "t": {
+        "label": "Concrete token",
+        "kind": "default"
+      },
+      "d": {
+        "label": "Tavall DI",
+        "kind": "emphasis",
+        "sub": "Generated DependencyAccess"
+      },
+      "v": {
+        "label": "Implementation",
+        "kind": "default",
+        "sub": "Registered with @DelegatesTo"
+      }
+    },
+    "edges": [
+      {
+        "to": "i",
+        "style": "flow",
+        "from": "c"
+      },
+      {
+        "to": "t",
+        "style": "alt",
+        "from": "c"
+      },
+      {
+        "to": "d",
+        "style": "flow",
+        "from": "i"
+      },
+      {
+        "to": "d",
+        "style": "flow",
+        "from": "t"
+      },
+      {
+        "to": "v",
+        "style": "flow",
+        "from": "d"
+      }
+    ]
+  },
+  {
+    "id": "java-capability-adapters",
+    "group": "Code architecture",
+    "title": "Direct Java Capability",
+    "topology": "converge",
+    "sources": [
+      "tavall-docs/docs/quality/CODE_ARCHITECTURE.md#Direct Java Capability and Adapter Default"
+    ],
+    "bullets": [
+      "Adapters project the owning capability."
+    ],
+    "rows": [
+      [
+        "j",
+        "r",
+        "u"
+      ],
+      [
+        "d",
+        "a"
+      ],
+      [
+        "k"
+      ]
+    ],
+    "nodes": {
+      "j": {
+        "label": "Same JVM Java",
+        "kind": "default"
+      },
+      "r": {
+        "label": "Separate runtime Java",
+        "kind": "default"
+      },
+      "u": {
+        "label": "External callers",
+        "kind": "default"
+      },
+      "d": {
+        "label": "Typed integration client",
+        "kind": "default"
+      },
+      "a": {
+        "label": "CLI HTTP MCP Web",
+        "kind": "default",
+        "sub": "External adapters"
+      },
+      "k": {
+        "label": "Typed Java capability",
+        "kind": "emphasis"
+      }
+    },
+    "edges": [
+      {
+        "to": "k",
+        "style": "flow",
+        "from": "j"
+      },
+      {
+        "to": "d",
+        "style": "flow",
+        "from": "r"
+      },
+      {
+        "to": "k",
+        "style": "flow",
+        "from": "d"
+      },
+      {
+        "to": "a",
+        "style": "flow",
+        "from": "u"
+      },
+      {
+        "to": "k",
+        "style": "flow",
+        "from": "a"
+      }
+    ]
+  },
+  {
+    "id": "nlew-ownership",
+    "group": "Cloud & NLEW",
+    "title": "NLEW Ownership Boundaries",
+    "topology": "boundary",
+    "sources": [
+      "tavall-docs/docs/quality/NLEW_AND_SERVICE_OWNERSHIP.md#Canonical rule",
+      "tavall-docs/docs/quality/NLEW_AND_SERVICE_OWNERSHIP.md#NLEW responsibilities"
+    ],
+    "bullets": [
+      "NLEW relationships are explicit, typed and individually optional.",
+      "Executor is a separate Cloud capability."
+    ],
+    "rows": [
+      [
+        "n",
+        "l",
+        "e",
+        "w"
+      ],
+      [
+        "x"
+      ],
+      [
+        "h",
+        "i"
+      ]
+    ],
+    "nodes": {
+      "n": {
+        "label": "Node",
+        "kind": "default",
+        "sub": "Infrastructure placement"
+      },
+      "l": {
+        "label": "Lane",
+        "kind": "default",
+        "sub": "Coordination and policy"
+      },
+      "e": {
+        "label": "Environment",
+        "kind": "emphasis",
+        "sub": "General-purpose ownership"
+      },
+      "w": {
+        "label": "Workspace",
+        "kind": "default",
+        "sub": "Bounded materialization"
+      },
+      "x": {
+        "label": "Executor",
+        "kind": "default",
+        "sub": "Authorized execution"
+      },
+      "h": {
+        "label": "Implicit containment ladder",
+        "kind": "excluded"
+      },
+      "i": {
+        "label": "Mandatory CI stages",
+        "kind": "excluded"
+      }
+    },
+    "edges": [],
+    "groups": [
+      {
+        "label": "NLEW",
+        "members": [
+          "n",
+          "l",
+          "e",
+          "w"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "nlew-service-placement",
+    "group": "Cloud & NLEW",
+    "title": "Registered Service Placement",
+    "topology": "nested",
+    "sources": [
+      "tavall-docs/docs/quality/NLEW_AND_SERVICE_OWNERSHIP.md#Service default"
+    ],
+    "bullets": [
+      "Deployment classes preserve the logical service identity."
+    ],
+    "rows": [
+      [
+        "e"
+      ],
+      [
+        "s"
+      ],
+      [
+        "d",
+        "t",
+        "p"
+      ],
+      [
+        "b",
+        "g"
+      ]
+    ],
+    "nodes": {
+      "e": {
+        "label": "Environment ownership",
+        "kind": "emphasis"
+      },
+      "s": {
+        "label": "Registered logical service",
+        "kind": "default"
+      },
+      "d": {
+        "label": "DEVELOPMENT",
+        "kind": "default"
+      },
+      "t": {
+        "label": "STAGING",
+        "kind": "default"
+      },
+      "p": {
+        "label": "PRODUCTION",
+        "kind": "default"
+      },
+      "b": {
+        "label": "BLUE slot",
+        "kind": "default"
+      },
+      "g": {
+        "label": "GREEN slot",
+        "kind": "default"
+      }
+    },
+    "edges": [
+      {
+        "to": "s",
+        "style": "flow",
+        "from": "e"
+      },
+      {
+        "to": "d",
+        "style": "flow",
+        "from": "s"
+      },
+      {
+        "to": "t",
+        "style": "flow",
+        "from": "s"
+      },
+      {
+        "to": "p",
+        "style": "flow",
+        "from": "s"
+      },
+      {
+        "to": "b",
+        "style": "flow",
+        "from": "p"
+      },
+      {
+        "to": "g",
+        "style": "flow",
+        "from": "p"
+      }
+    ]
+  },
+  {
+    "id": "cloud-control-dispatch",
+    "group": "Cloud & NLEW",
+    "title": "Cloud CONTROL Dispatch",
+    "topology": "flow",
+    "sources": [
+      "tavall-cloud/docs/architecture/TAVALL_CLOUD_SYSTEM_FINAL_DRAFT.md#Boundaries"
+    ],
+    "bullets": [
+      "Owner nodes execute their own workloads."
+    ],
+    "rows": [
+      [
+        "c"
+      ],
+      [
+        "a"
+      ],
+      [
+        "k"
+      ],
+      [
+        "n"
+      ],
+      [
+        "r"
+      ]
+    ],
+    "nodes": {
+      "c": {
+        "label": "Typed local caller",
+        "kind": "external"
+      },
+      "a": {
+        "label": "Non-control agent",
+        "kind": "default",
+        "sub": "Persistent framed channel"
+      },
+      "k": {
+        "label": "CONTROL",
+        "kind": "emphasis",
+        "sub": "Authorize and route"
+      },
+      "n": {
+        "label": "Owner node",
+        "kind": "default",
+        "sub": "Typed provider"
+      },
+      "r": {
+        "label": "Correlated result",
+        "kind": "default"
+      }
+    },
+    "edges": [
+      {
+        "to": "a",
+        "style": "flow",
+        "from": "c"
+      },
+      {
+        "to": "k",
+        "style": "flow",
+        "from": "a"
+      },
+      {
+        "to": "n",
+        "style": "flow",
+        "from": "k"
+      },
+      {
+        "to": "r",
+        "style": "flow",
+        "from": "n"
+      }
+    ]
+  },
+  {
+    "id": "cloud-executor-acquisition",
+    "group": "Cloud & NLEW",
+    "title": "Cloud Executor Acquisition",
+    "topology": "flow",
+    "sources": [
+      "tavall-cloud/docs/architecture/TAVALL_CLOUD_SYSTEM_FINAL_DRAFT.md#Shared Executor and Compute Pools (2026-10-30)",
+      "tavall-docs/docs/quality/NLEW_AND_SERVICE_OWNERSHIP.md#Executor lifecycle: durable shared by default"
+    ],
+    "bullets": [
+      "Durable shared Executors are the default.",
+      "Temporary overflow requires explicit selection and exhaustion."
+    ],
+    "rows": [
+      [
+        "j"
+      ],
+      [
+        "e"
+      ],
+      [
+        "c"
+      ],
+      [
+        "n"
+      ]
+    ],
+    "nodes": {
+      "j": {
+        "label": "Shared job",
+        "kind": "default"
+      },
+      "e": {
+        "label": "Executor Pool",
+        "kind": "emphasis"
+      },
+      "c": {
+        "label": "Compute Pool",
+        "kind": "default"
+      },
+      "n": {
+        "label": "Ready compute nodes",
+        "kind": "default"
+      }
+    },
+    "edges": [
+      {
+        "to": "e",
+        "style": "flow",
+        "from": "j"
+      },
+      {
+        "to": "c",
+        "style": "flow",
+        "from": "e"
+      },
+      {
+        "to": "n",
+        "style": "flow",
+        "from": "c"
+      }
+    ]
+  },
+  {
+    "id": "production-traffic-promotion",
+    "group": "Cloud & NLEW",
+    "title": "Blue Green Traffic Promotion",
+    "topology": "flow",
+    "sources": [
+      "tavall-docs/docs/quality/TAVALL_SERVICE_RELEASE_ON_A_DIME_RUNBOOK.md#Step 2: Dry-Run Plan for Target Environment",
+      "tavall-docs/docs/quality/TAVALL_SERVICE_RELEASE_ON_A_DIME_RUNBOOK.md#Step 3: Apply Deployment to Target Environment",
+      "tavall-docs/docs/quality/TAVALL_SERVICE_RELEASE_ON_A_DIME_RUNBOOK.md#Step 4: Verify Runtime Health",
+      "tavall-docs/docs/quality/TAVALL_SERVICE_RELEASE_ON_A_DIME_RUNBOOK.md#Step 5: Production Traffic Promotion (A/B)",
+      "tavall-docs/docs/quality/TAVALL_SERVICE_RELEASE_ON_A_DIME_RUNBOOK.md#Step 6: Rollback Procedure (Emergency or Failed Health)",
+      "tavall-cloud/docs/deployment/SERVICE_DEPLOYMENT_FINAL_DRAFT.md#Shared environment placement — issue #570"
+    ],
+    "bullets": [
+      "Blue and green are slots for one service."
+    ],
+    "rows": [
+      [
+        "p"
+      ],
+      [
+        "a"
+      ],
+      [
+        "v"
+      ],
+      [
+        "x"
+      ],
+      [
+        "r"
+      ]
+    ],
+    "nodes": {
+      "p": {
+        "label": "Plan",
+        "kind": "default",
+        "sub": "Pin exact release and target"
+      },
+      "a": {
+        "label": "Apply to standby",
+        "kind": "default"
+      },
+      "v": {
+        "label": "Verify health",
+        "kind": "default"
+      },
+      "x": {
+        "label": "Promote traffic",
+        "kind": "emphasis"
+      },
+      "r": {
+        "label": "Last known good rollback",
+        "kind": "default"
+      }
+    },
+    "edges": [
+      {
+        "to": "a",
+        "style": "flow",
+        "from": "p"
+      },
+      {
+        "to": "v",
+        "style": "flow",
+        "from": "a"
+      },
+      {
+        "to": "x",
+        "style": "flow",
+        "from": "v"
+      },
+      {
+        "to": "r",
+        "style": "alt",
+        "from": "v",
+        "label": "failed health"
+      },
+      {
+        "to": "r",
+        "style": "alt",
+        "from": "x",
+        "label": "regression"
+      }
+    ]
+  },
+  {
+    "id": "git-integration-branches",
+    "group": "Delivery (Git/CI/CD)",
+    "title": "Git Branch Integration",
+    "topology": "flow",
+    "sources": [
+      "tavall-docs/docs/quality/GIT_WORKFLOW.md#3. Branch and integration model",
+      "tavall-docs/docs/quality/GIT_WORKFLOW.md#3.2 Staging state, staging files, and staging branches"
+    ],
+    "bullets": [
+      "Repositories may omit inapplicable integration tiers.",
+      "Combined Runtime Staging can own top-level promotion."
+    ],
+    "rows": [
+      [
+        "w"
+      ],
+      [
+        "r"
+      ],
+      [
+        "d"
+      ],
+      [
+        "s"
+      ],
+      [
+        "m"
+      ]
+    ],
+    "nodes": {
+      "w": {
+        "label": "Working branch and PR",
+        "kind": "default"
+      },
+      "r": {
+        "label": "Runtime PR",
+        "kind": "default"
+      },
+      "d": {
+        "label": "Development Staging",
+        "kind": "default"
+      },
+      "s": {
+        "label": "Repository Staging",
+        "kind": "default"
+      },
+      "m": {
+        "label": "main",
+        "kind": "emphasis"
+      }
+    },
+    "edges": [
+      {
+        "to": "r",
+        "style": "flow",
+        "from": "w"
+      },
+      {
+        "to": "d",
+        "style": "flow",
+        "from": "r"
+      },
+      {
+        "to": "s",
+        "style": "flow",
+        "from": "d"
+      },
+      {
+        "to": "m",
+        "style": "flow",
+        "from": "s"
+      }
+    ]
+  },
+  {
+    "id": "stacked-git-branches",
+    "group": "Delivery (Git/CI/CD)",
+    "title": "Stacked Pull Requests",
+    "topology": "flow",
+    "sources": [
+      "tavall-docs/docs/quality/GIT_WORKFLOW.md#Operational flows",
+      "tavall-docs/docs/quality/GIT_WORKFLOW.md#4.5 Stacked pull requests"
+    ],
+    "bullets": [
+      "Retarget a child after its parent merges."
+    ],
+    "rows": [
+      [
+        "c"
+      ],
+      [
+        "b"
+      ],
+      [
+        "a"
+      ],
+      [
+        "s"
+      ]
+    ],
+    "nodes": {
+      "c": {
+        "label": "Follow-up PR",
+        "kind": "default"
+      },
+      "b": {
+        "label": "Behavior PR",
+        "kind": "default"
+      },
+      "a": {
+        "label": "Architecture PR",
+        "kind": "default"
+      },
+      "s": {
+        "label": "Active integration target",
+        "kind": "emphasis"
+      }
+    },
+    "edges": [
+      {
+        "to": "b",
+        "style": "flow",
+        "from": "c"
+      },
+      {
+        "to": "a",
+        "style": "flow",
+        "from": "b"
+      },
+      {
+        "to": "s",
+        "style": "flow",
+        "from": "a"
+      }
+    ]
+  },
+  {
+    "id": "ci-verification-ladder",
+    "group": "Delivery (Git/CI/CD)",
+    "title": "CI Verification Ladder",
+    "topology": "flow",
+    "sources": [
+      "tavall-docs/docs/quality/CI_CD.md#Verification ladder: traditional CI is the last resort",
+      "tavall-docs/docs/quality/GIT_WORKFLOW.md#4.12 Staging fast path"
+    ],
+    "bullets": [
+      "Record module tests and real exact-head end-to-end evidence.",
+      "L4 covers promotion, migrations, security, publication and build policy."
+    ],
+    "rows": [
+      [
+        "c"
+      ],
+      [
+        "a"
+      ],
+      [
+        "b"
+      ],
+      [
+        "r"
+      ],
+      [
+        "i"
+      ]
+    ],
+    "nodes": {
+      "c": {
+        "label": "L0 Compile",
+        "kind": "default"
+      },
+      "a": {
+        "label": "L1 Architecture",
+        "kind": "default"
+      },
+      "b": {
+        "label": "L2 Module behavior",
+        "kind": "default"
+      },
+      "r": {
+        "label": "L3 Reload proof",
+        "kind": "default"
+      },
+      "i": {
+        "label": "L4 Traditional CI",
+        "kind": "emphasis"
+      }
+    },
+    "edges": [
+      {
+        "to": "a",
+        "style": "flow",
+        "from": "c"
+      },
+      {
+        "to": "b",
+        "style": "flow",
+        "from": "a"
+      },
+      {
+        "to": "i",
+        "style": "alt",
+        "from": "r",
+        "label": "when required"
+      },
+      {
+        "to": "r",
+        "style": "flow",
+        "from": "b"
+      }
+    ]
+  },
+  {
+    "id": "exact-source-ci",
+    "group": "Delivery (Git/CI/CD)",
+    "title": "Exact Source CI Composition",
+    "topology": "converge",
+    "sources": [
+      "tavall-docs/docs/quality/CI_CD.md#Canonical model",
+      "tavall-docs/docs/quality/CI_CD.md#One Gradle system",
+      "tavall-docs/docs/quality/CI_CD.md#GitHub boundary"
+    ],
+    "bullets": [
+      "GitHub supplies source events and check presentation."
+    ],
+    "rows": [
+      [
+        "a",
+        "b",
+        "c"
+      ],
+      [
+        "g"
+      ],
+      [
+        "v"
+      ],
+      [
+        "e"
+      ]
+    ],
+    "nodes": {
+      "a": {
+        "label": "Repository A",
+        "kind": "default",
+        "sub": "Exact SHA"
+      },
+      "b": {
+        "label": "Repository B",
+        "kind": "default",
+        "sub": "Exact SHA"
+      },
+      "c": {
+        "label": "Repository C",
+        "kind": "default",
+        "sub": "Exact SHA"
+      },
+      "g": {
+        "label": "Tavall CI Gradle",
+        "kind": "emphasis",
+        "sub": "Composite builds and substitution"
+      },
+      "v": {
+        "label": "Build and validation",
+        "kind": "default"
+      },
+      "e": {
+        "label": "Evidence and artifacts",
+        "kind": "default"
+      }
+    },
+    "edges": [
+      {
+        "to": "g",
+        "style": "flow",
+        "from": "a"
+      },
+      {
+        "to": "g",
+        "style": "flow",
+        "from": "b"
+      },
+      {
+        "to": "g",
+        "style": "flow",
+        "from": "c"
+      },
+      {
+        "to": "v",
+        "style": "flow",
+        "from": "g"
+      },
+      {
+        "to": "e",
+        "style": "flow",
+        "from": "v"
+      }
+    ]
+  },
+  {
+    "id": "account-mcp-access",
+    "group": "Web & Account",
+    "title": "Account MCP Access Tiers",
+    "topology": "boundary",
+    "sources": [
+      "tavall-web/docs/architecture/TAVALL_WEB_HOST_AND_MCP_ROUTING.md#Access tiers and routes",
+      "tavall-web/docs/architecture/TAVALL_WEB_HOST_AND_MCP_ROUTING.md#Account caller and permission contract",
+      "notion:40438458ddfd816baf92d750a265fc99#MCP connector projections"
+    ],
+    "bullets": [
+      "Publisher-selectable NoAuth is a documented design.",
+      "Private operations recheck owner permissions."
+    ],
+    "rows": [
+      [
+        "n",
+        "a"
+      ],
+      [
+        "p",
+        "o"
+      ],
+      [
+        "x",
+        "y"
+      ]
+    ],
+    "nodes": {
+      "n": {
+        "label": "NoAuth",
+        "kind": "default",
+        "sub": "Published public free catalog"
+      },
+      "a": {
+        "label": "Auth",
+        "kind": "default",
+        "sub": "Verified Account for private access"
+      },
+      "p": {
+        "label": "Public service",
+        "kind": "default",
+        "sub": "Abuse and fairness controls"
+      },
+      "o": {
+        "label": "Owner-scoped connection",
+        "kind": "default",
+        "sub": "Active grant and ownership"
+      },
+      "x": {
+        "label": "Anonymous private access",
+        "kind": "excluded"
+      },
+      "y": {
+        "label": "Caller-supplied Account ID",
+        "kind": "excluded"
+      }
+    },
+    "edges": [
+      {
+        "to": "p",
+        "style": "flow",
+        "from": "n"
+      },
+      {
+        "to": "o",
+        "style": "flow",
+        "from": "a"
+      }
+    ]
+  },
+  {
+    "id": "tavall-mcp-call-gates",
+    "group": "Web & Account",
+    "title": "Tavall MCP Call Gates",
+    "topology": "flow",
+    "sources": [
+      "tavall-web/docs/architecture/TAVALL_WEB_HOST_AND_MCP_ROUTING.md#Tavall connector product tools and per-account federation (`/mcp/tavall`) — 2026-11-25"
+    ],
+    "bullets": [
+      "Unauthenticated discovery only exposes static first-party metadata."
+    ],
+    "rows": [
+      [
+        "r"
+      ],
+      [
+        "s"
+      ],
+      [
+        "a"
+      ],
+      [
+        "e"
+      ],
+      [
+        "t"
+      ]
+    ],
+    "nodes": {
+      "r": {
+        "label": "Resource binding",
+        "kind": "default"
+      },
+      "s": {
+        "label": "Tool scopes",
+        "kind": "default"
+      },
+      "a": {
+        "label": "Active Account",
+        "kind": "default"
+      },
+      "e": {
+        "label": "Product entitlement",
+        "kind": "default"
+      },
+      "t": {
+        "label": "Authorized tool",
+        "kind": "emphasis"
+      }
+    },
+    "edges": [
+      {
+        "to": "s",
+        "style": "flow",
+        "from": "r"
+      },
+      {
+        "to": "a",
+        "style": "flow",
+        "from": "s"
+      },
+      {
+        "to": "e",
+        "style": "flow",
+        "from": "a"
+      },
+      {
+        "to": "t",
+        "style": "flow",
+        "from": "e"
+      }
+    ]
+  },
+  {
+    "id": "documentation-placement",
+    "group": "Docs & Work tracking",
+    "title": "Documentation Surface Placement",
+    "topology": "boundary",
+    "sources": [
+      "tavall-docs/docs/quality/DOCUMENTATION_STANDARDS.md#Default placement rules",
+      "tavall-docs/docs/quality/DOCUMENT_TYPES.md#Type Map"
+    ],
+    "bullets": [
+      "Shared twins represent one logical document.",
+      "Deployment twins apply to deployable systems."
+    ],
+    "rows": [
+      [
+        "g"
+      ],
+      [
+        "s",
+        "p",
+        "d"
+      ],
+      [
+        "n",
+        "h"
+      ],
+      [
+        "x"
+      ]
+    ],
+    "nodes": {
+      "g": {
+        "label": "GENERAL",
+        "kind": "default"
+      },
+      "s": {
+        "label": "Design and Technical",
+        "kind": "default"
+      },
+      "p": {
+        "label": "Progression and Evidence",
+        "kind": "default"
+      },
+      "d": {
+        "label": "Deployment",
+        "kind": "default"
+      },
+      "n": {
+        "label": "Notion",
+        "kind": "emphasis"
+      },
+      "h": {
+        "label": "GitHub",
+        "kind": "emphasis"
+      },
+      "x": {
+        "label": "GENERAL on GitHub",
+        "kind": "excluded"
+      }
+    },
+    "edges": [
+      {
+        "to": "n",
+        "style": "flow",
+        "from": "g"
+      },
+      {
+        "to": "n",
+        "style": "flow",
+        "from": "s"
+      },
+      {
+        "to": "h",
+        "style": "flow",
+        "from": "s"
+      },
+      {
+        "to": "n",
+        "style": "flow",
+        "from": "p"
+      },
+      {
+        "to": "h",
+        "style": "flow",
+        "from": "p"
+      },
+      {
+        "to": "n",
+        "style": "flow",
+        "from": "d"
+      },
+      {
+        "to": "h",
+        "style": "flow",
+        "from": "d"
+      }
+    ]
+  },
+  {
+    "id": "document-type-map",
+    "group": "Docs & Work tracking",
+    "title": "Documentation Types",
+    "topology": "hub",
+    "sources": [
+      "tavall-docs/docs/quality/DOCUMENT_TYPES.md#Type Map"
+    ],
+    "bullets": [],
+    "rows": [
+      [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      [
+        "o"
+      ],
+      [
+        "e",
+        "f",
+        "g"
+      ],
+      [
+        "h",
+        "i"
+      ]
+    ],
+    "nodes": {
+      "a": {
+        "label": "GENERAL",
+        "kind": "default",
+        "sub": "System overview"
+      },
+      "b": {
+        "label": "ARTICLE",
+        "kind": "default",
+        "sub": "Reasoning"
+      },
+      "c": {
+        "label": "PRODUCT",
+        "kind": "default",
+        "sub": "Commercial model"
+      },
+      "d": {
+        "label": "MARKETING",
+        "kind": "default",
+        "sub": "Discovery and adoption"
+      },
+      "o": {
+        "label": "Document responsibility",
+        "kind": "emphasis"
+      },
+      "e": {
+        "label": "USER EXPERIENCE",
+        "kind": "default",
+        "sub": "User journeys"
+      },
+      "f": {
+        "label": "DESIGN",
+        "kind": "default",
+        "sub": "Behavior and boundaries"
+      },
+      "g": {
+        "label": "Technical",
+        "kind": "default",
+        "sub": "Build and operations"
+      },
+      "h": {
+        "label": "PROGRESSION",
+        "kind": "default",
+        "sub": "Implementation evidence"
+      },
+      "i": {
+        "label": "Deployment",
+        "kind": "default",
+        "sub": "Deployed release evidence"
+      }
+    },
+    "edges": [
+      {
+        "to": "a",
+        "style": "flow",
+        "from": "o"
+      },
+      {
+        "to": "b",
+        "style": "flow",
+        "from": "o"
+      },
+      {
+        "to": "c",
+        "style": "flow",
+        "from": "o"
+      },
+      {
+        "to": "d",
+        "style": "flow",
+        "from": "o"
+      },
+      {
+        "to": "e",
+        "style": "flow",
+        "from": "o"
+      },
+      {
+        "to": "f",
+        "style": "flow",
+        "from": "o"
+      },
+      {
+        "to": "g",
+        "style": "flow",
+        "from": "o"
+      },
+      {
+        "to": "h",
+        "style": "flow",
+        "from": "o"
+      },
+      {
+        "to": "i",
+        "style": "flow",
+        "from": "o"
+      }
+    ]
+  },
+  {
+    "id": "class-role-ownership",
+    "group": "Code architecture",
+    "title": "Class Role Ownership",
+    "topology": "nested",
+    "sources": [
+      "tavall-docs/docs/quality/code-architecture/CLASSES.md#Class Role Ownership Graph (Conceptual)"
+    ],
+    "bullets": [
+      "Handlers own focused operations.",
+      "Services own sustained capabilities."
+    ],
+    "rows": [
+      [
+        "m"
+      ],
+      [
+        "c",
+        "l",
+        "h"
+      ],
+      [
+        "d",
+        "s"
+      ],
+      [
+        "t"
+      ]
+    ],
+    "nodes": {
+      "m": {
+        "label": "Module ownership",
+        "kind": "emphasis",
+        "sub": "SYSTEM, FEATURE, RUNTIME"
+      },
+      "c": {
+        "label": "Command",
+        "kind": "default"
+      },
+      "l": {
+        "label": "Listener",
+        "kind": "default"
+      },
+      "h": {
+        "label": "Controller",
+        "kind": "default"
+      },
+      "d": {
+        "label": "Handler",
+        "kind": "default"
+      },
+      "s": {
+        "label": "Service",
+        "kind": "default"
+      },
+      "t": {
+        "label": "Typed Tavall Java tools",
+        "kind": "default"
+      }
+    },
+    "edges": [
+      {
+        "to": "c",
+        "style": "flow",
+        "from": "m"
+      },
+      {
+        "to": "l",
+        "style": "flow",
+        "from": "m"
+      },
+      {
+        "to": "h",
+        "style": "flow",
+        "from": "m"
+      },
+      {
+        "to": "d",
+        "style": "flow",
+        "from": "m"
+      },
+      {
+        "to": "s",
+        "style": "flow",
+        "from": "m"
+      },
+      {
+        "to": "d",
+        "style": "flow",
+        "from": "c"
+      },
+      {
+        "to": "d",
+        "style": "flow",
+        "from": "l"
+      },
+      {
+        "to": "d",
+        "style": "flow",
+        "from": "h"
+      },
+      {
+        "to": "s",
+        "style": "flow",
+        "from": "c"
+      },
+      {
+        "to": "s",
+        "style": "flow",
+        "from": "l"
+      },
+      {
+        "to": "s",
+        "style": "flow",
+        "from": "h"
+      },
+      {
+        "to": "t",
+        "style": "flow",
+        "from": "d"
+      },
+      {
+        "to": "t",
+        "style": "flow",
+        "from": "s"
+      }
+    ]
+  },
+  {
+    "id": "typed-input-adapter",
+    "group": "Code architecture",
+    "title": "Typed Adapter Delegation",
+    "topology": "flow",
+    "sources": [
+      "tavall-docs/docs/quality/code-architecture/HANDLERS.md#Input Adapter Pattern",
+      "tavall-docs/docs/quality/code-architecture/BUILDERS.md#Request Builder Pattern",
+      "tavall-docs/docs/quality/code-architecture/BUILDERS.md#Result Builder Pattern",
+      "tavall-docs/docs/quality/code-architecture/REQUESTS_RESULTS_RESOLVERS_AND_FORMATTERS.md#Request Pattern",
+      "tavall-docs/docs/quality/code-architecture/REQUESTS_RESULTS_RESOLVERS_AND_FORMATTERS.md#Result Pattern"
+    ],
+    "bullets": [
+      "Use builders for substantial construction choices."
+    ],
+    "rows": [
+      [
+        "a"
+      ],
+      [
+        "q"
+      ],
+      [
+        "b"
+      ],
+      [
+        "r"
+      ],
+      [
+        "p"
+      ]
+    ],
+    "nodes": {
+      "a": {
+        "label": "Input adapter",
+        "kind": "default"
+      },
+      "q": {
+        "label": "Typed request",
+        "kind": "default"
+      },
+      "b": {
+        "label": "Domain handler or service",
+        "kind": "emphasis"
+      },
+      "r": {
+        "label": "Typed result",
+        "kind": "default"
+      },
+      "p": {
+        "label": "Surface response",
+        "kind": "default"
+      }
+    },
+    "edges": [
+      {
+        "to": "q",
+        "style": "flow",
+        "from": "a"
+      },
+      {
+        "to": "b",
+        "style": "flow",
+        "from": "q"
+      },
+      {
+        "to": "r",
+        "style": "flow",
+        "from": "b"
+      },
+      {
+        "to": "p",
+        "style": "flow",
+        "from": "r"
+      }
+    ]
+  },
+  {
+    "id": "typed-validation",
+    "group": "Code architecture",
+    "title": "Validation Before Mutation",
+    "topology": "flow",
+    "sources": [
+      "tavall-docs/docs/quality/code-architecture/VALIDATION_FALLBACKS_AND_ANTI_PATTERNS.md#Validation Pattern"
+    ],
+    "bullets": [],
+    "rows": [
+      [
+        "r"
+      ],
+      [
+        "v"
+      ],
+      [
+        "m",
+        "f"
+      ]
+    ],
+    "nodes": {
+      "r": {
+        "label": "Typed request",
+        "kind": "default"
+      },
+      "v": {
+        "label": "Owning boundary validation",
+        "kind": "emphasis"
+      },
+      "m": {
+        "label": "Mutation",
+        "kind": "default"
+      },
+      "f": {
+        "label": "Typed rejection",
+        "kind": "default"
+      }
+    },
+    "edges": [
+      {
+        "to": "v",
+        "style": "flow",
+        "from": "r"
+      },
+      {
+        "to": "m",
+        "style": "flow",
+        "from": "v",
+        "label": "valid"
+      },
+      {
+        "to": "f",
+        "style": "alt",
+        "from": "v",
+        "label": "invalid"
+      }
+    ]
+  },
+  {
+    "id": "runtime-generation-cleanup",
+    "group": "Code architecture",
+    "title": "Managed Generation Cleanup",
+    "topology": "flow",
+    "sources": [
+      "tavall-docs/docs/quality/code-architecture/DEPENDENCY_INJECTION_AND_ORCHESTRATION.md#Lifecycle and Cleanup",
+      "tavall-docs/docs/quality/code-architecture/DEPENDENCY_INJECTION_AND_ORCHESTRATION.md#Module and Generation Lookup"
+    ],
+    "bullets": [
+      "Where appropriate, clean up in reverse order."
+    ],
+    "rows": [
+      [
+        "a"
+      ],
+      [
+        "b"
+      ],
+      [
+        "c"
+      ],
+      [
+        "d"
+      ],
+      [
+        "e"
+      ]
+    ],
+    "nodes": {
+      "a": {
+        "label": "Register managed generation",
+        "kind": "default"
+      },
+      "b": {
+        "label": "Unload or replace",
+        "kind": "default"
+      },
+      "c": {
+        "label": "Cancel or drain work",
+        "kind": "default"
+      },
+      "d": {
+        "label": "Release owned resources",
+        "kind": "default"
+      },
+      "e": {
+        "label": "Clean dependency map",
+        "kind": "emphasis"
+      }
+    },
+    "edges": [
+      {
+        "to": "b",
+        "style": "flow",
+        "from": "a"
+      },
+      {
+        "to": "c",
+        "style": "flow",
+        "from": "b"
+      },
+      {
+        "to": "d",
+        "style": "flow",
+        "from": "c"
+      },
+      {
+        "to": "e",
+        "style": "flow",
+        "from": "d"
+      }
+    ]
+  },
+  {
+    "id": "orchestration-responsibility",
+    "group": "Code architecture",
+    "title": "Orchestration Responsibility",
+    "topology": "hub",
+    "sources": [
+      "tavall-docs/docs/quality/code-architecture/DEPENDENCY_INJECTION_AND_ORCHESTRATION.md#Orchestration Pattern"
+    ],
+    "bullets": [
+      "Collaborators retain their state ownership."
+    ],
+    "rows": [
+      [
+        "o"
+      ],
+      [
+        "h",
+        "r",
+        "s",
+        "t"
+      ]
+    ],
+    "nodes": {
+      "o": {
+        "label": "Orchestrator",
+        "kind": "emphasis",
+        "sub": "Owns operation sequencing"
+      },
+      "h": {
+        "label": "Handlers",
+        "kind": "default"
+      },
+      "r": {
+        "label": "Routers",
+        "kind": "default"
+      },
+      "s": {
+        "label": "Services",
+        "kind": "default"
+      },
+      "t": {
+        "label": "Schedulers",
+        "kind": "default"
+      }
+    },
+    "edges": [
+      {
+        "to": "h",
+        "style": "flow",
+        "from": "o"
+      },
+      {
+        "to": "r",
+        "style": "flow",
+        "from": "o"
+      },
+      {
+        "to": "s",
+        "style": "flow",
+        "from": "o"
+      },
+      {
+        "to": "t",
+        "style": "flow",
+        "from": "o"
+      }
+    ]
+  },
+  {
+    "id": "typed-state-owners",
+    "group": "Data",
+    "title": "Typed State Ownership",
+    "topology": "hub",
+    "sources": [
+      "tavall-docs/docs/quality/code-architecture/REGISTRIES_CACHES_AND_REPOSITORIES.md#Classify State Before Naming It",
+      "tavall-docs/docs/quality/code-architecture/APPLICATION_OWNED_MUTABLE_MAPS.md#Classification Rule"
+    ],
+    "bullets": [],
+    "rows": [
+      [
+        "c"
+      ],
+      [
+        "r",
+        "a",
+        "d",
+        "f"
+      ],
+      [
+        "s",
+        "o",
+        "i"
+      ]
+    ],
+    "nodes": {
+      "c": {
+        "label": "Classify state",
+        "kind": "emphasis"
+      },
+      "r": {
+        "label": "Tavall Registry",
+        "kind": "default",
+        "sub": "Typed runtime identity"
+      },
+      "a": {
+        "label": "Tavall Cache",
+        "kind": "default",
+        "sub": "Disposable state"
+      },
+      "d": {
+        "label": "Tavall Database",
+        "kind": "default",
+        "sub": "Durable application truth"
+      },
+      "f": {
+        "label": "File-backed state",
+        "kind": "default",
+        "sub": "Single-owner durable state"
+      },
+      "s": {
+        "label": "Redis boundary",
+        "kind": "default",
+        "sub": "Explicit distributed authority"
+      },
+      "o": {
+        "label": "Operation owner",
+        "kind": "default",
+        "sub": "In-flight state"
+      },
+      "i": {
+        "label": "Immutable snapshot",
+        "kind": "default",
+        "sub": "Value ownership"
+      }
+    },
+    "edges": [
+      {
+        "to": "r",
+        "style": "flow",
+        "from": "c"
+      },
+      {
+        "to": "a",
+        "style": "flow",
+        "from": "c"
+      },
+      {
+        "to": "d",
+        "style": "flow",
+        "from": "c"
+      },
+      {
+        "to": "f",
+        "style": "flow",
+        "from": "c"
+      },
+      {
+        "to": "s",
+        "style": "flow",
+        "from": "c"
+      },
+      {
+        "to": "o",
+        "style": "flow",
+        "from": "c"
+      },
+      {
+        "to": "i",
+        "style": "flow",
+        "from": "c"
+      }
+    ]
+  },
+  {
+    "id": "postgres-authoritative-mutation",
+    "group": "Data",
+    "title": "PostgreSQL Authoritative Mutation",
+    "topology": "flow",
+    "sources": [
+      "tavall-docs/docs/quality/code-architecture/REGISTRIES_CACHES_AND_REPOSITORIES.md#Cross-Storage Mutation",
+      "tavall-docs/docs/quality/code-architecture/ENTITY_PERSISTENCE.md#Transaction Rules"
+    ],
+    "bullets": [
+      "Database commit precedes updates to derived read models."
+    ],
+    "rows": [
+      [
+        "v"
+      ],
+      [
+        "d"
+      ],
+      [
+        "p"
+      ],
+      [
+        "o"
+      ]
+    ],
+    "nodes": {
+      "v": {
+        "label": "Validate",
+        "kind": "default"
+      },
+      "d": {
+        "label": "Commit through Tavall Database",
+        "kind": "emphasis"
+      },
+      "p": {
+        "label": "Refresh or invalidate projections",
+        "kind": "default"
+      },
+      "o": {
+        "label": "Publish typed result",
+        "kind": "default"
+      }
+    },
+    "edges": [
+      {
+        "to": "d",
+        "style": "flow",
+        "from": "v"
+      },
+      {
+        "to": "p",
+        "style": "flow",
+        "from": "d"
+      },
+      {
+        "to": "o",
+        "style": "flow",
+        "from": "p"
+      }
+    ]
+  },
+  {
+    "id": "database-rollout-schema",
+    "group": "Data",
+    "title": "Database Schema Rollout",
+    "topology": "flow",
+    "sources": [
+      "tavall-docs/docs/quality/DATABASE_AND_PERSISTENCE_SEPARATION_DESIGN.md#6.2 Backward Compatibility Window (Expand / Contract)"
+    ],
+    "bullets": [
+      "Expansion preserves existing runtime compatibility."
+    ],
+    "rows": [
+      [
+        "e"
+      ],
+      [
+        "p"
+      ],
+      [
+        "d"
+      ],
+      [
+        "c"
+      ]
+    ],
+    "nodes": {
+      "e": {
+        "label": "Expand schema",
+        "kind": "default"
+      },
+      "p": {
+        "label": "Promote new generation",
+        "kind": "default"
+      },
+      "d": {
+        "label": "Drain old generation",
+        "kind": "default"
+      },
+      "c": {
+        "label": "Contract schema",
+        "kind": "emphasis"
+      }
+    },
+    "edges": [
+      {
+        "to": "p",
+        "style": "flow",
+        "from": "e"
+      },
+      {
+        "to": "d",
+        "style": "flow",
+        "from": "p"
+      },
+      {
+        "to": "c",
+        "style": "flow",
+        "from": "d"
+      }
+    ]
+  },
+  {
+    "id": "staging-database-isolation",
+    "group": "Data",
+    "title": "Staging Database Isolation",
+    "topology": "boundary",
+    "sources": [
+      "tavall-docs/docs/quality/DATABASE_AND_PERSISTENCE_SEPARATION_DESIGN.md#3.3 Staging database replicas"
+    ],
+    "bullets": [
+      "Use separate roles, credentials, storage and backups."
+    ],
+    "rows": [
+      [
+        "p",
+        "s"
+      ],
+      [
+        "r"
+      ],
+      [
+        "b",
+        "n"
+      ]
+    ],
+    "nodes": {
+      "p": {
+        "label": "Approved Production backup",
+        "kind": "default"
+      },
+      "s": {
+        "label": "Synthetic or seeded data",
+        "kind": "default"
+      },
+      "r": {
+        "label": "Independent Staging database",
+        "kind": "emphasis"
+      },
+      "b": {
+        "label": "Live Production database",
+        "kind": "excluded"
+      },
+      "n": {
+        "label": "Live Production read replica",
+        "kind": "excluded"
+      }
+    },
+    "edges": [
+      {
+        "to": "r",
+        "style": "flow",
+        "from": "p"
+      },
+      {
+        "to": "r",
+        "style": "alt",
+        "from": "s",
+        "label": "backup unavailable"
+      }
+    ]
+  },
+  {
+    "id": "build-artifact-identity",
+    "group": "Delivery (Git/CI/CD)",
+    "title": "Build and Artifact Identity",
+    "topology": "converge",
+    "sources": [
+      "tavall-docs/docs/quality/VERSIONING.md#Identity Layers"
+    ],
+    "bullets": [
+      "A digest binds the artifact to its bytes."
+    ],
+    "rows": [
+      [
+        "s",
+        "p",
+        "d",
+        "r"
+      ],
+      [
+        "b"
+      ],
+      [
+        "a"
+      ]
+    ],
+    "nodes": {
+      "s": {
+        "label": "Source SHA",
+        "kind": "default"
+      },
+      "p": {
+        "label": "Build policy",
+        "kind": "default"
+      },
+      "d": {
+        "label": "Dependency resolution",
+        "kind": "default"
+      },
+      "r": {
+        "label": "Approved release",
+        "kind": "default"
+      },
+      "b": {
+        "label": "Build identity",
+        "kind": "emphasis"
+      },
+      "a": {
+        "label": "Artifact identity",
+        "kind": "default",
+        "sub": "Exact bytes and immutable storage"
+      }
+    },
+    "edges": [
+      {
+        "to": "b",
+        "style": "flow",
+        "from": "s"
+      },
+      {
+        "to": "b",
+        "style": "flow",
+        "from": "p"
+      },
+      {
+        "to": "b",
+        "style": "flow",
+        "from": "d"
+      },
+      {
+        "to": "b",
+        "style": "alt",
+        "from": "r",
+        "label": "when approved"
+      },
+      {
+        "to": "a",
+        "style": "flow",
+        "from": "b"
+      }
+    ]
+  },
+  {
+    "id": "tavall-cli-composition",
+    "group": "Platform",
+    "title": "Tavall CLI Composition",
+    "topology": "hub",
+    "sources": [
+      "tavall-docs/docs/architecture/CLI_ARCHITECTURE.md#2. Canonical Ownership and Dependency Model"
+    ],
+    "bullets": [
+      "CLI adapters invoke typed domain capabilities."
+    ],
+    "rows": [
+      [
+        "f"
+      ],
+      [
+        "a"
+      ],
+      [
+        "c",
+        "i",
+        "o"
+      ],
+      [
+        "x",
+        "y",
+        "z"
+      ],
+      [
+        "d"
+      ]
+    ],
+    "nodes": {
+      "f": {
+        "label": "Tavall CLI",
+        "kind": "default"
+      },
+      "a": {
+        "label": "Tavall CLI API",
+        "kind": "emphasis"
+      },
+      "c": {
+        "label": "Cloud CLI",
+        "kind": "default"
+      },
+      "i": {
+        "label": "CI CLI",
+        "kind": "default"
+      },
+      "o": {
+        "label": "Other CLI module",
+        "kind": "default"
+      },
+      "x": {
+        "label": "Cloud Java API",
+        "kind": "default"
+      },
+      "y": {
+        "label": "CI Java API",
+        "kind": "default"
+      },
+      "z": {
+        "label": "Owning Java API",
+        "kind": "default"
+      },
+      "d": {
+        "label": "Tavall DI",
+        "kind": "default"
+      }
+    },
+    "edges": [
+      {
+        "to": "a",
+        "style": "flow",
+        "from": "f"
+      },
+      {
+        "to": "c",
+        "style": "flow",
+        "from": "a"
+      },
+      {
+        "to": "i",
+        "style": "flow",
+        "from": "a"
+      },
+      {
+        "to": "o",
+        "style": "flow",
+        "from": "a"
+      },
+      {
+        "to": "x",
+        "style": "flow",
+        "from": "c"
+      },
+      {
+        "to": "y",
+        "style": "flow",
+        "from": "i"
+      },
+      {
+        "to": "z",
+        "style": "flow",
+        "from": "o"
+      },
+      {
+        "to": "d",
+        "style": "flow",
+        "from": "x"
+      },
+      {
+        "to": "d",
+        "style": "flow",
+        "from": "y"
+      },
+      {
+        "to": "d",
+        "style": "flow",
+        "from": "z"
+      }
+    ]
+  },
+  {
+    "id": "typed-third-party-boundary",
+    "group": "Platform",
+    "title": "Third Party Tool Boundary",
+    "topology": "boundary",
+    "sources": [
+      "tavall-docs/docs/quality/code-architecture/THIRD_PARTY_TOOL_BOUNDARIES.md#Canonical Wrapper Rule",
+      "tavall-docs/docs/quality/code-architecture/THIRD_PARTY_TOOL_BOUNDARIES.md#Consumer Rule",
+      "tavall-docs/docs/quality/code-architecture/THIRD_PARTY_TOOL_BOUNDARIES.md#API And Provider Shape"
+    ],
+    "bullets": [],
+    "rows": [
+      [
+        "c"
+      ],
+      [
+        "t"
+      ],
+      [
+        "p"
+      ],
+      [
+        "x"
+      ],
+      [
+        "b"
+      ]
+    ],
+    "nodes": {
+      "c": {
+        "label": "Product consumer",
+        "kind": "default"
+      },
+      "t": {
+        "label": "Tavall wrapper API",
+        "kind": "emphasis"
+      },
+      "p": {
+        "label": "Provider adapter",
+        "kind": "default"
+      },
+      "x": {
+        "label": "External tool",
+        "kind": "external"
+      },
+      "b": {
+        "label": "Product-owned tool integration",
+        "kind": "excluded"
+      }
+    },
+    "edges": [
+      {
+        "to": "t",
+        "style": "flow",
+        "from": "c"
+      },
+      {
+        "to": "p",
+        "style": "flow",
+        "from": "t"
+      },
+      {
+        "to": "x",
+        "style": "flow",
+        "from": "p"
+      }
+    ]
+  },
+  {
+    "id": "work-graph-intake",
+    "group": "Docs & Work tracking",
+    "title": "Work Graph Intake",
+    "topology": "flow",
+    "sources": [
+      "tavall-docs/docs/quality/WORK_TRACKING.md#2. Ownership graph",
+      "tavall-docs/docs/quality/WORK_TRACKING.md#6. Completion and evidence"
+    ],
+    "bullets": [
+      "The issue URL identifies repository engineering work."
+    ],
+    "rows": [
+      [
+        "p"
+      ],
+      [
+        "b"
+      ],
+      [
+        "i"
+      ],
+      [
+        "r",
+        "v",
+        "x"
+      ]
+    ],
+    "nodes": {
+      "p": {
+        "label": "Human or Agent proposal",
+        "kind": "default"
+      },
+      "b": {
+        "label": "Tavall GitHub Bot",
+        "kind": "default"
+      },
+      "i": {
+        "label": "Owning GitHub Issue",
+        "kind": "emphasis"
+      },
+      "r": {
+        "label": "Linked implementation PR",
+        "kind": "default"
+      },
+      "v": {
+        "label": "Exact CI evidence",
+        "kind": "default"
+      },
+      "x": {
+        "label": "Runtime acceptance",
+        "kind": "default"
+      }
+    },
+    "edges": [
+      {
+        "to": "b",
+        "style": "flow",
+        "from": "p"
+      },
+      {
+        "to": "i",
+        "style": "flow",
+        "from": "b"
+      },
+      {
+        "to": "r",
+        "style": "flow",
+        "from": "i"
+      },
+      {
+        "to": "v",
+        "style": "flow",
+        "from": "i"
+      },
+      {
+        "to": "x",
+        "style": "alt",
+        "from": "i",
+        "label": "when applicable"
+      }
+    ]
+  },
+  {
+    "id": "work-graph-owners",
+    "group": "Docs & Work tracking",
+    "title": "Work Graph Authority",
+    "topology": "boundary",
+    "sources": [
+      "tavall-docs/docs/technical/TAVALL_WORK_GRAPH_CROSS_SYSTEM_SYNC_TECHNICAL_DESIGN.md#Authority by field and object (not four task databases)",
+      "tavall-qa/docs/technical/TAVALL_QA_TASK_BOARD_TECHNICAL_DESIGN.md#Ownership map"
+    ],
+    "bullets": [
+      "QA owns task execution and verification.",
+      "GitHub owns repository issue and source closure."
+    ],
+    "rows": [
+      [
+        "g",
+        "q"
+      ],
+      [
+        "n",
+        "l"
+      ],
+      [
+        "t"
+      ],
+      [
+        "z"
+      ]
+    ],
+    "nodes": {
+      "g": {
+        "label": "GitHub engineering issue",
+        "kind": "default"
+      },
+      "q": {
+        "label": "QA execution task",
+        "kind": "emphasis"
+      },
+      "n": {
+        "label": "Notion planning",
+        "kind": "default"
+      },
+      "l": {
+        "label": "Linear planning",
+        "kind": "default"
+      },
+      "t": {
+        "label": "Generated TODO views",
+        "kind": "default"
+      },
+      "z": {
+        "label": "Generated text writes",
+        "kind": "excluded"
+      }
+    },
+    "edges": [
+      {
+        "to": "q",
+        "style": "flow",
+        "from": "g",
+        "label": "stable mapping"
+      }
+    ]
+  },
+  {
+    "id": "documentation-lifecycle",
+    "group": "Docs & Work tracking",
+    "title": "System Document Lifecycle",
+    "topology": "flow",
+    "sources": [
+      "tavall-docs/docs/quality/DOCUMENTATION_STANDARDS.md#3. System Document Lifecycle and Naming",
+      "tavall-docs/docs/quality/DOCUMENTATION_STANDARDS.md#Promotion Rules"
+    ],
+    "bullets": [
+      "Human review is required for promotion to Final."
+    ],
+    "rows": [
+      [
+        "a"
+      ],
+      [
+        "b"
+      ],
+      [
+        "c"
+      ]
+    ],
+    "nodes": {
+      "a": {
+        "label": "Draft",
+        "kind": "default"
+      },
+      "b": {
+        "label": "Final Draft",
+        "kind": "default"
+      },
+      "c": {
+        "label": "Final",
+        "kind": "emphasis"
+      }
+    },
+    "edges": [
+      {
+        "to": "b",
+        "style": "flow",
+        "from": "a"
+      },
+      {
+        "to": "c",
+        "style": "flow",
+        "from": "b"
+      }
+    ]
+  },
+  {
+    "id": "workflow-publication-index",
+    "group": "Workflows",
+    "title": "Workflow Publication Index",
+    "topology": "flow",
+    "sources": [
+      "tavall-docs/docs/quality/WORKFLOW_REPOSITORY_AND_REGISTRY_OWNERSHIP.md#Canonical rule",
+      "tavall-docs/docs/quality/WORKFLOW_REPOSITORY_AND_REGISTRY_OWNERSHIP.md#Registry rule",
+      "tavall-docs/docs/quality/WORKFLOW_REPOSITORY_AND_REGISTRY_OWNERSHIP.md#Web listing rule"
+    ],
+    "bullets": [
+      "The Web listing projects registry entries."
+    ],
+    "rows": [
+      [
+        "w"
+      ],
+      [
+        "r"
+      ],
+      [
+        "s"
+      ],
+      [
+        "l"
+      ]
+    ],
+    "nodes": {
+      "w": {
+        "label": "Workflow name",
+        "kind": "default"
+      },
+      "r": {
+        "label": "Canonical registry entry",
+        "kind": "emphasis"
+      },
+      "s": {
+        "label": "Workflow source repository",
+        "kind": "default"
+      },
+      "l": {
+        "label": "Web listing",
+        "kind": "default"
+      }
+    },
+    "edges": [
+      {
+        "to": "r",
+        "style": "flow",
+        "from": "w"
+      },
+      {
+        "to": "s",
+        "style": "flow",
+        "from": "r"
+      },
+      {
+        "to": "l",
+        "style": "flow",
+        "from": "r"
+      },
+      {
+        "to": "s",
+        "style": "flow",
+        "from": "l"
+      }
+    ]
+  },
+  {
+    "id": "workflow-runner-selection",
+    "group": "Workflows",
+    "title": "Workflow Runner Selection",
+    "topology": "hub",
+    "sources": [
+      "notion:40438458ddfd816baf92d750a265fc99#November 29, 2026 — founder-approved operational and commercial direction",
+      "notion:40438458ddfd816baf92d750a265fc99#Runtime and portability",
+      "notion:40438458ddfd816baf92d750a265fc99#Ownership and source routing"
+    ],
+    "bullets": [
+      "Public local execution can operate without a Tavall Account.",
+      "Protected resources require grants."
+    ],
+    "rows": [
+      [
+        "r"
+      ],
+      [
+        "s"
+      ],
+      [
+        "l",
+        "h",
+        "t",
+        "x"
+      ]
+    ],
+    "nodes": {
+      "r": {
+        "label": "Workflow release",
+        "kind": "default"
+      },
+      "s": {
+        "label": "Approved runner choice",
+        "kind": "emphasis"
+      },
+      "l": {
+        "label": "Local downloaded",
+        "kind": "default"
+      },
+      "h": {
+        "label": "Creator or self-hosted",
+        "kind": "default"
+      },
+      "t": {
+        "label": "Tavall compute",
+        "kind": "default"
+      },
+      "x": {
+        "label": "Approved third party",
+        "kind": "default"
+      }
+    },
+    "edges": [
+      {
+        "to": "s",
+        "style": "flow",
+        "from": "r"
+      },
+      {
+        "to": "l",
+        "style": "flow",
+        "from": "s"
+      },
+      {
+        "to": "h",
+        "style": "flow",
+        "from": "s"
+      },
+      {
+        "to": "t",
+        "style": "flow",
+        "from": "s"
+      },
+      {
+        "to": "x",
+        "style": "flow",
+        "from": "s"
+      }
+    ]
+  },
+  {
+    "id": "workflow-release-installation",
+    "group": "Workflows",
+    "title": "Workflow Release and Installation",
+    "topology": "flow",
+    "sources": [
+      "notion:40438458ddfd816baf92d750a265fc99#Accepted product/marketplace behavior",
+      "notion:40438458ddfd816baf92d750a265fc99#Technical/operational contract"
+    ],
+    "bullets": [
+      "Publisher may provide a compatible free or paid offer.",
+      "Documented design lifecycle."
+    ],
+    "rows": [
+      [
+        "d"
+      ],
+      [
+        "v"
+      ],
+      [
+        "p"
+      ],
+      [
+        "e"
+      ],
+      [
+        "i"
+      ]
+    ],
+    "nodes": {
+      "d": {
+        "label": "Publisher draft",
+        "kind": "default"
+      },
+      "v": {
+        "label": "Validate package and disclosures",
+        "kind": "default"
+      },
+      "p": {
+        "label": "Published immutable release",
+        "kind": "emphasis"
+      },
+      "e": {
+        "label": "Verify entitlement and grants",
+        "kind": "default"
+      },
+      "i": {
+        "label": "Installation pinned to release",
+        "kind": "default"
+      }
+    },
+    "edges": [
+      {
+        "to": "v",
+        "style": "flow",
+        "from": "d"
+      },
+      {
+        "to": "p",
+        "style": "flow",
+        "from": "v"
+      },
+      {
+        "to": "e",
+        "style": "flow",
+        "from": "p"
+      },
+      {
+        "to": "i",
+        "style": "flow",
+        "from": "e"
+      }
+    ]
+  },
+  {
+    "id": "cloud-inference-lease",
+    "group": "Cloud & NLEW",
+    "title": "Cloud Inference Replica Lease",
+    "topology": "flow",
+    "sources": [
+      "tavall-cloud/docs/architecture/CLOUD_INFERENCE_CONTROL.md#Typed API",
+      "tavall-cloud/docs/architecture/CLOUD_INFERENCE_CONTROL.md#Durable state and provider setup"
+    ],
+    "bullets": [
+      "Renew before the lease deadline.",
+      "Provider absence confirms release."
+    ],
+    "rows": [
+      [
+        "r"
+      ],
+      [
+        "p"
+      ],
+      [
+        "a"
+      ],
+      [
+        "y"
+      ],
+      [
+        "d",
+        "z"
+      ]
+    ],
+    "nodes": {
+      "r": {
+        "label": "Typed lease request",
+        "kind": "default"
+      },
+      "p": {
+        "label": "Select eligible provider",
+        "kind": "default"
+      },
+      "a": {
+        "label": "Asynchronous provisioning",
+        "kind": "default"
+      },
+      "y": {
+        "label": "READY endpoint",
+        "kind": "emphasis"
+      },
+      "d": {
+        "label": "Draining",
+        "kind": "default"
+      },
+      "z": {
+        "label": "Released",
+        "kind": "default"
+      }
+    },
+    "edges": [
+      {
+        "to": "p",
+        "style": "flow",
+        "from": "r"
+      },
+      {
+        "to": "a",
+        "style": "flow",
+        "from": "p"
+      },
+      {
+        "to": "y",
+        "style": "flow",
+        "from": "a"
+      },
+      {
+        "to": "d",
+        "style": "flow",
+        "from": "y"
+      },
+      {
+        "to": "z",
+        "style": "flow",
+        "from": "d",
+        "label": "provider readback"
+      }
+    ]
+  },
+  {
+    "id": "cloud-file-distribution",
+    "group": "Cloud & NLEW",
+    "title": "Typed File Distribution",
+    "topology": "flow",
+    "sources": [
+      "tavall-cloud/docs/design/TYPED_FILE_DISTRIBUTION_FINAL_DRAFT.md#Distribution and activation boundary"
+    ],
+    "bullets": [
+      "Local runtime package source implements through verification.",
+      "Activation and remote dispatch remain design work."
+    ],
+    "rows": [
+      [
+        "t"
+      ],
+      [
+        "s"
+      ],
+      [
+        "v"
+      ],
+      [
+        "a"
+      ],
+      [
+        "o"
+      ]
+    ],
+    "nodes": {
+      "t": {
+        "label": "Resolve targets and policy",
+        "kind": "default"
+      },
+      "s": {
+        "label": "Stage immutable material",
+        "kind": "default"
+      },
+      "v": {
+        "label": "Verify digest and generation",
+        "kind": "emphasis"
+      },
+      "a": {
+        "label": "Activate generation",
+        "kind": "default"
+      },
+      "o": {
+        "label": "Reobserve and publish evidence",
+        "kind": "default"
+      }
+    },
+    "edges": [
+      {
+        "to": "s",
+        "style": "flow",
+        "from": "t"
+      },
+      {
+        "to": "v",
+        "style": "flow",
+        "from": "s"
+      },
+      {
+        "to": "a",
+        "style": "flow",
+        "from": "v"
+      },
+      {
+        "to": "o",
+        "style": "flow",
+        "from": "a"
+      }
+    ]
+  },
+  {
+    "id": "cloud-managed-service-view",
+    "group": "Cloud & NLEW",
+    "title": "Managed Service Inventory",
+    "topology": "converge",
+    "sources": [
+      "tavall-cloud/docs/design/UNIFIED_MANAGED_SERVICE_INVENTORY_FINAL_DRAFT.md#Managed-service classification",
+      "tavall-cloud/docs/design/UNIFIED_MANAGED_SERVICE_INVENTORY_FINAL_DRAFT.md#Unified read model"
+    ],
+    "bullets": [
+      "Domain-specific semantics remain with the owning service."
+    ],
+    "rows": [
+      [
+        "i",
+        "p",
+        "s",
+        "h"
+      ],
+      [
+        "r"
+      ]
+    ],
+    "nodes": {
+      "i": {
+        "label": "Stable service identity",
+        "kind": "default"
+      },
+      "p": {
+        "label": "Placement",
+        "kind": "default"
+      },
+      "s": {
+        "label": "Desired and observed state",
+        "kind": "default"
+      },
+      "h": {
+        "label": "Health and readiness",
+        "kind": "default"
+      },
+      "r": {
+        "label": "Unified inventory projection",
+        "kind": "emphasis"
+      }
+    },
+    "edges": [
+      {
+        "to": "r",
+        "style": "flow",
+        "from": "i"
+      },
+      {
+        "to": "r",
+        "style": "flow",
+        "from": "p"
+      },
+      {
+        "to": "r",
+        "style": "flow",
+        "from": "s"
+      },
+      {
+        "to": "r",
+        "style": "flow",
+        "from": "h"
+      }
+    ]
+  },
+  {
+    "id": "portable-agent-skills",
+    "group": "AI & Agents",
+    "title": "Portable Tavall Skills",
+    "topology": "hub",
+    "sources": [
+      "tavall-docs/docs/quality/AGENT_ARCHITECTURE.md#1. Core Architectural Principle",
+      "tavall-ai/docs/technical/TAVALL_AI_PORTABLE_SKILLS_MIGRATION.md#Discovery, consumers and migration map"
+    ],
+    "bullets": [
+      "Migration preserves actual executing Agent identities."
+    ],
+    "rows": [
+      [
+        "s"
+      ],
+      [
+        "a",
+        "m",
+        "c",
+        "d"
+      ]
+    ],
+    "nodes": {
+      "s": {
+        "label": "Discoverable Skill",
+        "kind": "emphasis"
+      },
+      "a": {
+        "label": "Markdown instructions",
+        "kind": "default"
+      },
+      "m": {
+        "label": "MCP, CLI or API",
+        "kind": "default"
+      },
+      "c": {
+        "label": "Code or other Skills",
+        "kind": "default"
+      },
+      "d": {
+        "label": "Explicit agent delegation",
+        "kind": "default"
+      }
+    },
+    "edges": [
+      {
+        "to": "a",
+        "style": "flow",
+        "from": "s"
+      },
+      {
+        "to": "m",
+        "style": "flow",
+        "from": "s"
+      },
+      {
+        "to": "c",
+        "style": "flow",
+        "from": "s"
+      },
+      {
+        "to": "d",
+        "style": "alt",
+        "from": "s",
+        "label": "explicit delegation"
+      }
+    ]
+  },
+  {
+    "id": "provider-continuity",
+    "group": "AI & Agents",
+    "title": "Agent Provider Continuity",
+    "topology": "converge",
+    "sources": [
+      "tavall-ai/docs/design/TAVALL_AGENT_PROVIDER_CONTINUITY_FINAL_DRAFT.md#Provider-agnostic continuity contract and remaining acceptance",
+      "tavall-ai/docs/design/TAVALL_AGENT_PROVIDER_CONTINUITY_FINAL_DRAFT.md#Lifecycle and failure handling"
+    ],
+    "bullets": [
+      "QA retains checkpoint authority.",
+      "Final-draft continuity contract."
+    ],
+    "rows": [
+      [
+        "w",
+        "c",
+        "p"
+      ],
+      [
+        "r"
+      ]
+    ],
+    "nodes": {
+      "w": {
+        "label": "Work context",
+        "kind": "default"
+      },
+      "c": {
+        "label": "Execution checkpoint",
+        "kind": "default"
+      },
+      "p": {
+        "label": "Provider capability",
+        "kind": "default"
+      },
+      "r": {
+        "label": "Resume plan",
+        "kind": "emphasis"
+      }
+    },
+    "edges": [
+      {
+        "to": "r",
+        "style": "flow",
+        "from": "w"
+      },
+      {
+        "to": "r",
+        "style": "flow",
+        "from": "c"
+      },
+      {
+        "to": "r",
+        "style": "flow",
+        "from": "p"
+      }
+    ]
+  },
+  {
+    "id": "java-coding-proof",
+    "group": "AI & Agents",
+    "title": "Java Coding Verification",
+    "topology": "flow",
+    "sources": [
+      "tavall-ai/docs/design/TAVALL_JAVA_CODING_AGENT_FINAL_DRAFT.md#Java coding workflow"
+    ],
+    "bullets": [],
+    "rows": [
+      [
+        "c"
+      ],
+      [
+        "s"
+      ],
+      [
+        "j"
+      ],
+      [
+        "v"
+      ],
+      [
+        "t"
+      ]
+    ],
+    "nodes": {
+      "c": {
+        "label": "Resolve task and source",
+        "kind": "default"
+      },
+      "s": {
+        "label": "Discover relevant symbols",
+        "kind": "default"
+      },
+      "j": {
+        "label": "Implement bounded batch",
+        "kind": "default"
+      },
+      "v": {
+        "label": "Compile exact source",
+        "kind": "emphasis"
+      },
+      "t": {
+        "label": "Behavior tests and receipts",
+        "kind": "default"
+      }
+    },
+    "edges": [
+      {
+        "to": "s",
+        "style": "flow",
+        "from": "c"
+      },
+      {
+        "to": "j",
+        "style": "flow",
+        "from": "s"
+      },
+      {
+        "to": "v",
+        "style": "flow",
+        "from": "j"
+      },
+      {
+        "to": "t",
+        "style": "flow",
+        "from": "v"
+      }
+    ]
+  },
+  {
+    "id": "web-mcp-ingress",
+    "group": "Web & Account",
+    "title": "Web and MCP Ingress",
+    "topology": "flow",
+    "sources": [
+      "tavall-web/docs/architecture/TAVALL_WEB_HOST_AND_MCP_ROUTING.md#Canonical topology",
+      "tavall-web/docs/architecture/TAVALL_WEB_HOST_AND_MCP_ROUTING.md#Apache direct-route / continuity rule"
+    ],
+    "bullets": [
+      "Owner services retain authority behind typed clients."
+    ],
+    "rows": [
+      [
+        "b",
+        "d",
+        "m"
+      ],
+      [
+        "a"
+      ],
+      [
+        "w",
+        "p"
+      ],
+      [
+        "h"
+      ],
+      [
+        "c"
+      ]
+    ],
+    "nodes": {
+      "b": {
+        "label": "Browser",
+        "kind": "external"
+      },
+      "d": {
+        "label": "Discord callback",
+        "kind": "external"
+      },
+      "m": {
+        "label": "MCP client",
+        "kind": "external"
+      },
+      "a": {
+        "label": "Apache ingress",
+        "kind": "default"
+      },
+      "w": {
+        "label": "Tavall Web service",
+        "kind": "emphasis"
+      },
+      "p": {
+        "label": "Approved public backend",
+        "kind": "default"
+      },
+      "h": {
+        "label": "Product web or MCP",
+        "kind": "default"
+      },
+      "c": {
+        "label": "Typed owning service client",
+        "kind": "default"
+      }
+    },
+    "edges": [
+      {
+        "to": "a",
+        "style": "flow",
+        "from": "b"
+      },
+      {
+        "to": "a",
+        "style": "flow",
+        "from": "d"
+      },
+      {
+        "to": "a",
+        "style": "flow",
+        "from": "m"
+      },
+      {
+        "to": "w",
+        "style": "flow",
+        "from": "a"
+      },
+      {
+        "to": "p",
+        "style": "alt",
+        "from": "a",
+        "label": "approved continuity"
+      },
+      {
+        "to": "h",
+        "style": "flow",
+        "from": "w"
+      },
+      {
+        "to": "c",
+        "style": "flow",
+        "from": "h"
+      }
+    ]
+  },
+  {
+    "id": "creator-custom-domain",
+    "group": "Web & Account",
+    "title": "Creator Domain Activation",
+    "topology": "flow",
+    "sources": [
+      "tavall-web/docs/design/CREATOR_DOMAINS_DESIGN.md#Domain lifecycle"
+    ],
+    "bullets": [
+      "The verified creator host stays in the browser."
+    ],
+    "rows": [
+      [
+        "r"
+      ],
+      [
+        "t"
+      ],
+      [
+        "v"
+      ],
+      [
+        "c"
+      ],
+      [
+        "a"
+      ]
+    ],
+    "nodes": {
+      "r": {
+        "label": "Request hostname",
+        "kind": "default"
+      },
+      "t": {
+        "label": "Publish TXT and CNAME",
+        "kind": "default"
+      },
+      "v": {
+        "label": "Verify DNS ownership",
+        "kind": "default"
+      },
+      "c": {
+        "label": "Provision and verify TLS",
+        "kind": "default"
+      },
+      "a": {
+        "label": "Activate branded route",
+        "kind": "emphasis"
+      }
+    },
+    "edges": [
+      {
+        "to": "t",
+        "style": "flow",
+        "from": "r"
+      },
+      {
+        "to": "v",
+        "style": "flow",
+        "from": "t"
+      },
+      {
+        "to": "c",
+        "style": "flow",
+        "from": "v"
+      },
+      {
+        "to": "a",
+        "style": "flow",
+        "from": "c"
+      }
+    ]
+  },
+  {
+    "id": "account-factor-enrollment",
+    "group": "Web & Account",
+    "title": "Passwordless Account Activation",
+    "topology": "flow",
+    "sources": [
+      "tavall-web/docs/design/TAVALL_ACCOUNT_MFA_DESIGN.md#Passwordless email signup and sign-in",
+      "tavall-web/docs/design/TAVALL_ACCOUNT_MFA_DESIGN.md#SSO sign-in"
+    ],
+    "bullets": [
+      "Verified identity-provider MFA can satisfy SSO factor policy."
+    ],
+    "rows": [
+      [
+        "s"
+      ],
+      [
+        "c"
+      ],
+      [
+        "e"
+      ],
+      [
+        "f"
+      ],
+      [
+        "a"
+      ]
+    ],
+    "nodes": {
+      "s": {
+        "label": "Email signup",
+        "kind": "default"
+      },
+      "c": {
+        "label": "Short-lived challenge",
+        "kind": "default"
+      },
+      "e": {
+        "label": "Verify email",
+        "kind": "default"
+      },
+      "f": {
+        "label": "Verify enrolled factor",
+        "kind": "default"
+      },
+      "a": {
+        "label": "Activate Account",
+        "kind": "emphasis"
+      }
+    },
+    "edges": [
+      {
+        "to": "c",
+        "style": "flow",
+        "from": "s"
+      },
+      {
+        "to": "e",
+        "style": "flow",
+        "from": "c"
+      },
+      {
+        "to": "f",
+        "style": "flow",
+        "from": "e"
+      },
+      {
+        "to": "a",
+        "style": "flow",
+        "from": "f"
+      }
+    ]
+  },
+  {
+    "id": "organization-dashboard",
+    "group": "Web & Account",
+    "title": "Organization Dashboard Authority",
+    "topology": "flow",
+    "sources": [
+      "tavall-web/docs/design/ORGANIZATION_UNIFIED_DASHBOARD.md#Resolution flow"
+    ],
+    "bullets": [
+      "Membership context or global authority controls access."
+    ],
+    "rows": [
+      [
+        "p"
+      ],
+      [
+        "g"
+      ],
+      [
+        "o"
+      ],
+      [
+        "b"
+      ],
+      [
+        "d"
+      ]
+    ],
+    "nodes": {
+      "p": {
+        "label": "Resolve Account principal",
+        "kind": "default"
+      },
+      "g": {
+        "label": "Resolve fresh Account authority",
+        "kind": "default"
+      },
+      "o": {
+        "label": "Revalidate organization selection",
+        "kind": "default"
+      },
+      "b": {
+        "label": "Resolve enabled service bindings",
+        "kind": "default"
+      },
+      "d": {
+        "label": "Authorized dashboard projection",
+        "kind": "emphasis"
+      }
+    },
+    "edges": [
+      {
+        "to": "g",
+        "style": "flow",
+        "from": "p"
+      },
+      {
+        "to": "o",
+        "style": "flow",
+        "from": "g"
+      },
+      {
+        "to": "b",
+        "style": "flow",
+        "from": "o"
+      },
+      {
+        "to": "d",
+        "style": "flow",
+        "from": "b"
+      }
+    ]
+  },
+  {
+    "id": "web-frontend-rendering",
+    "group": "Web & Account",
+    "title": "Web Frontend Rendering",
+    "topology": "flow",
+    "sources": [
+      "tavall-web/docs/design/TAVALL_WEB_FRONTEND_FRAMEWORK_DESIGN.md#Composition",
+      "tavall-web/docs/design/modules/TAVALL_WEB_FRONTEND_SPRING_DESIGN.md#Runtime / Interaction Flows"
+    ],
+    "bullets": [
+      "Backend data handlers stay outside page builders."
+    ],
+    "rows": [
+      [
+        "c"
+      ],
+      [
+        "p"
+      ],
+      [
+        "r"
+      ],
+      [
+        "a"
+      ]
+    ],
+    "nodes": {
+      "c": {
+        "label": "Consumer page",
+        "kind": "default"
+      },
+      "p": {
+        "label": "Page or AbstractPage",
+        "kind": "default"
+      },
+      "r": {
+        "label": "HTMLRenderer",
+        "kind": "emphasis"
+      },
+      "a": {
+        "label": "Host response adapter",
+        "kind": "default"
+      }
+    },
+    "edges": [
+      {
+        "to": "p",
+        "style": "flow",
+        "from": "c"
+      },
+      {
+        "to": "r",
+        "style": "flow",
+        "from": "p"
+      },
+      {
+        "to": "a",
+        "style": "flow",
+        "from": "r"
+      }
+    ]
+  },
+  {
+    "id": "commerce-fulfillment",
+    "group": "Product",
+    "title": "Commerce Purchase and Fulfillment",
+    "topology": "flow",
+    "sources": [
+      "tavall-commerce/docs/design/TAVALL_COMMERCE_DESIGN.md#Purchase and fulfillment"
+    ],
+    "bullets": [
+      "Commerce persists orders before requesting provider sessions."
+    ],
+    "rows": [
+      [
+        "o"
+      ],
+      [
+        "c"
+      ],
+      [
+        "p"
+      ],
+      [
+        "r"
+      ],
+      [
+        "w"
+      ]
+    ],
+    "nodes": {
+      "o": {
+        "label": "Versioned offer",
+        "kind": "default"
+      },
+      "c": {
+        "label": "Account checkout and order",
+        "kind": "default"
+      },
+      "p": {
+        "label": "Verified provider settlement",
+        "kind": "default"
+      },
+      "r": {
+        "label": "Receipt and signed entitlement",
+        "kind": "emphasis"
+      },
+      "w": {
+        "label": "Workflows release permissions",
+        "kind": "default"
+      }
+    },
+    "edges": [
+      {
+        "to": "c",
+        "style": "flow",
+        "from": "o"
+      },
+      {
+        "to": "p",
+        "style": "flow",
+        "from": "c"
+      },
+      {
+        "to": "r",
+        "style": "flow",
+        "from": "p"
+      },
+      {
+        "to": "w",
+        "style": "flow",
+        "from": "r"
+      }
+    ]
+  },
+  {
+    "id": "content-editorial-publishing",
+    "group": "Product",
+    "title": "Editorial Publication Handoff",
+    "topology": "flow",
+    "sources": [
+      "tavall-content/docs/design/EDITORIAL_CHANNEL_REGISTRY_FINAL_DRAFT_NHV.md#Flow 2: Content -> Account -> Auto Post -> Analytics Handoff"
+    ],
+    "bullets": [
+      "Final-draft handoff binds rights and Account permissions."
+    ],
+    "rows": [
+      [
+        "s"
+      ],
+      [
+        "e"
+      ],
+      [
+        "a"
+      ],
+      [
+        "q"
+      ],
+      [
+        "m"
+      ]
+    ],
+    "nodes": {
+      "s": {
+        "label": "Plan and channel",
+        "kind": "default"
+      },
+      "e": {
+        "label": "Validate publication eligibility",
+        "kind": "default"
+      },
+      "a": {
+        "label": "Exact artifact approval",
+        "kind": "emphasis"
+      },
+      "q": {
+        "label": "Existing publication queue",
+        "kind": "default"
+      },
+      "m": {
+        "label": "Post receipt and analytics",
+        "kind": "default"
+      }
+    },
+    "edges": [
+      {
+        "to": "e",
+        "style": "flow",
+        "from": "s"
+      },
+      {
+        "to": "a",
+        "style": "flow",
+        "from": "e"
+      },
+      {
+        "to": "q",
+        "style": "flow",
+        "from": "a"
+      },
+      {
+        "to": "m",
+        "style": "flow",
+        "from": "q"
+      }
+    ]
+  },
+  {
+    "id": "content-structured-edit",
+    "group": "Product",
+    "title": "Structured Clip Edit Proof",
+    "topology": "flow",
+    "sources": [
+      "tavall-content/docs/design/STRUCTURED_CLIP_EDITS_FINAL_DRAFT_NHV.md#Flow 1: Deterministic Edit Plan -> Compliance -> Render Preview -> Approval"
+    ],
+    "bullets": [
+      "The design gates progress on measured render evidence."
+    ],
+    "rows": [
+      [
+        "s"
+      ],
+      [
+        "p"
+      ],
+      [
+        "c"
+      ],
+      [
+        "r"
+      ],
+      [
+        "a"
+      ]
+    ],
+    "nodes": {
+      "s": {
+        "label": "Authorized source and brief",
+        "kind": "default"
+      },
+      "p": {
+        "label": "Deterministic edit plan",
+        "kind": "default"
+      },
+      "c": {
+        "label": "Compliance and measured diff",
+        "kind": "default"
+      },
+      "r": {
+        "label": "Native render and receipt",
+        "kind": "default"
+      },
+      "a": {
+        "label": "Exact digest approval",
+        "kind": "emphasis"
+      }
+    },
+    "edges": [
+      {
+        "to": "p",
+        "style": "flow",
+        "from": "s"
+      },
+      {
+        "to": "c",
+        "style": "flow",
+        "from": "p"
+      },
+      {
+        "to": "r",
+        "style": "flow",
+        "from": "c"
+      },
+      {
+        "to": "a",
+        "style": "flow",
+        "from": "r"
+      }
+    ]
+  },
+  {
+    "id": "content-render-runtime",
+    "group": "Product",
+    "title": "Content Render Runtime",
+    "topology": "boundary",
+    "sources": [
+      "tavall-content/docs/technical/CONTENT_RENDER_WORKER_RUNTIME_TECHNICAL_DESIGN.md#24. Render-only execution and shared media configuration"
+    ],
+    "bullets": [
+      "Technical QC and editorial approval are distinct."
+    ],
+    "rows": [
+      [
+        "a",
+        "w"
+      ],
+      [
+        "s"
+      ],
+      [
+        "x",
+        "y"
+      ]
+    ],
+    "nodes": {
+      "a": {
+        "label": "Content API",
+        "kind": "default"
+      },
+      "w": {
+        "label": "Render worker",
+        "kind": "default"
+      },
+      "s": {
+        "label": "Cloud studio-media attachment",
+        "kind": "emphasis"
+      },
+      "x": {
+        "label": "Scheduled publishing",
+        "kind": "excluded"
+      },
+      "y": {
+        "label": "Scheduler analytics",
+        "kind": "excluded"
+      }
+    },
+    "edges": [
+      {
+        "to": "s",
+        "style": "flow",
+        "from": "a"
+      },
+      {
+        "to": "s",
+        "style": "flow",
+        "from": "w"
+      }
+    ]
+  },
+  {
+    "id": "content-editorial-save",
+    "group": "Product",
+    "title": "Public Content Editorial Save",
+    "topology": "flow",
+    "sources": [
+      "tavall-content/docs/design/PUBLIC_SITE_CONTENT_DESIGN.md#Editorial save"
+    ],
+    "bullets": [
+      "Content verifies the acting subject and expected revision."
+    ],
+    "rows": [
+      [
+        "o"
+      ],
+      [
+        "w"
+      ],
+      [
+        "s"
+      ],
+      [
+        "c"
+      ],
+      [
+        "r"
+      ]
+    ],
+    "nodes": {
+      "o": {
+        "label": "Admin request",
+        "kind": "default"
+      },
+      "w": {
+        "label": "Web authenticates editor",
+        "kind": "default"
+      },
+      "s": {
+        "label": "Scoped Content request",
+        "kind": "default"
+      },
+      "c": {
+        "label": "Content validates and commits",
+        "kind": "emphasis"
+      },
+      "r": {
+        "label": "Saved document and revision",
+        "kind": "default"
+      }
+    },
+    "edges": [
+      {
+        "to": "w",
+        "style": "flow",
+        "from": "o"
+      },
+      {
+        "to": "s",
+        "style": "flow",
+        "from": "w"
+      },
+      {
+        "to": "c",
+        "style": "flow",
+        "from": "s"
+      },
+      {
+        "to": "r",
+        "style": "flow",
+        "from": "c"
+      }
+    ]
+  },
+  {
+    "id": "content-public-read",
+    "group": "Product",
+    "title": "Public Content Read",
+    "topology": "flow",
+    "sources": [
+      "tavall-content/docs/design/PUBLIC_SITE_CONTENT_DESIGN.md#Public request"
+    ],
+    "bullets": [
+      "Content filters by tenant, site and publication state."
+    ],
+    "rows": [
+      [
+        "a"
+      ],
+      [
+        "w"
+      ],
+      [
+        "s"
+      ],
+      [
+        "c"
+      ],
+      [
+        "r"
+      ]
+    ],
+    "nodes": {
+      "a": {
+        "label": "Anonymous browser",
+        "kind": "external"
+      },
+      "w": {
+        "label": "Web resolves host scope",
+        "kind": "default"
+      },
+      "s": {
+        "label": "Service-authenticated read",
+        "kind": "default"
+      },
+      "c": {
+        "label": "Published Content records",
+        "kind": "emphasis"
+      },
+      "r": {
+        "label": "Web renders page",
+        "kind": "default"
+      }
+    },
+    "edges": [
+      {
+        "to": "w",
+        "style": "flow",
+        "from": "a"
+      },
+      {
+        "to": "s",
+        "style": "flow",
+        "from": "w"
+      },
+      {
+        "to": "c",
+        "style": "flow",
+        "from": "s"
+      },
+      {
+        "to": "r",
+        "style": "flow",
+        "from": "c"
+      }
+    ]
+  },
+  {
+    "id": "content-auto-post-composition",
+    "group": "Product",
+    "title": "Auto Post Feature Composition",
+    "topology": "hub",
+    "sources": [
+      "tavall-content/docs/technical/AUTO_POST_SYSTEM.md#Tested feature flow (deterministic E2E)"
+    ],
+    "bullets": [
+      "Each feature checks independent availability.",
+      "Publishing delegates to the existing Content queue."
+    ],
+    "rows": [
+      [
+        "s"
+      ],
+      [
+        "d",
+        "w",
+        "c",
+        "e"
+      ],
+      [
+        "r",
+        "p",
+        "a"
+      ]
+    ],
+    "nodes": {
+      "s": {
+        "label": "Auto Post SYSTEM",
+        "kind": "emphasis"
+      },
+      "d": {
+        "label": "Discovery",
+        "kind": "default"
+      },
+      "w": {
+        "label": "Video Watch",
+        "kind": "default"
+      },
+      "c": {
+        "label": "Creative",
+        "kind": "default"
+      },
+      "e": {
+        "label": "Comment Engagement",
+        "kind": "default"
+      },
+      "r": {
+        "label": "Inbound Reply",
+        "kind": "default"
+      },
+      "p": {
+        "label": "Publishing",
+        "kind": "default"
+      },
+      "a": {
+        "label": "Reporting",
+        "kind": "default"
+      }
+    },
+    "edges": [
+      {
+        "to": "d",
+        "style": "flow",
+        "from": "s"
+      },
+      {
+        "to": "w",
+        "style": "flow",
+        "from": "s"
+      },
+      {
+        "to": "c",
+        "style": "flow",
+        "from": "s"
+      },
+      {
+        "to": "e",
+        "style": "flow",
+        "from": "s"
+      },
+      {
+        "to": "r",
+        "style": "flow",
+        "from": "s"
+      },
+      {
+        "to": "p",
+        "style": "flow",
+        "from": "s"
+      },
+      {
+        "to": "a",
+        "style": "flow",
+        "from": "s"
+      }
+    ]
+  },
+  {
+    "id": "youtube-read-authorization",
+    "group": "Product",
+    "title": "YouTube Read Authorization",
+    "topology": "boundary",
+    "sources": [
+      "tavall-content/docs/technical/YOUTUBE_ACCOUNT_AUTHORIZATION.md#Implemented boundary",
+      "tavall-content/docs/technical/CONTENT_AUTO_ACCOUNT_SYSTEM.md#Provider boundary reconciliation (October 13, 2026)"
+    ],
+    "bullets": [
+      "Channel discovery uses the authorized provider identity."
+    ],
+    "rows": [
+      [
+        "r"
+      ],
+      [
+        "a"
+      ],
+      [
+        "y"
+      ],
+      [
+        "p",
+        "s"
+      ]
+    ],
+    "nodes": {
+      "r": {
+        "label": "Platform Connector Registry",
+        "kind": "default"
+      },
+      "a": {
+        "label": "Platform Authorization Port",
+        "kind": "emphasis"
+      },
+      "y": {
+        "label": "YouTube connector",
+        "kind": "external",
+        "sub": "Read Account only"
+      },
+      "p": {
+        "label": "Publishing",
+        "kind": "excluded"
+      },
+      "s": {
+        "label": "Source rights",
+        "kind": "excluded"
+      }
+    },
+    "edges": [
+      {
+        "to": "a",
+        "style": "flow",
+        "from": "r"
+      },
+      {
+        "to": "y",
+        "style": "flow",
+        "from": "a"
+      }
+    ]
+  },
+  {
+    "id": "content-campaign-publication",
+    "group": "Product",
+    "title": "Campaign Publication and Submission",
+    "topology": "flow",
+    "sources": [
+      "tavall-content/docs/design/CONTENT_STUDIO_DESIGN.md#Planned campaign-to-publication workflow"
+    ],
+    "bullets": [
+      "The campaign submission is a separate action.",
+      "Planned Content Studio extension."
+    ],
+    "rows": [
+      [
+        "d"
+      ],
+      [
+        "e"
+      ],
+      [
+        "a"
+      ],
+      [
+        "p"
+      ],
+      [
+        "s",
+        "m"
+      ]
+    ],
+    "nodes": {
+      "d": {
+        "label": "Discover authorized campaign",
+        "kind": "default"
+      },
+      "e": {
+        "label": "Plan, edit and render",
+        "kind": "default"
+      },
+      "a": {
+        "label": "Approve exact snapshot",
+        "kind": "default"
+      },
+      "p": {
+        "label": "Publish through provider queue",
+        "kind": "emphasis"
+      },
+      "s": {
+        "label": "Authorized submission",
+        "kind": "default"
+      },
+      "m": {
+        "label": "Manual handoff",
+        "kind": "default"
+      }
+    },
+    "edges": [
+      {
+        "to": "e",
+        "style": "flow",
+        "from": "d"
+      },
+      {
+        "to": "a",
+        "style": "flow",
+        "from": "e"
+      },
+      {
+        "to": "p",
+        "style": "flow",
+        "from": "a"
+      },
+      {
+        "to": "s",
+        "style": "flow",
+        "from": "p"
+      },
+      {
+        "to": "m",
+        "style": "alt",
+        "from": "p",
+        "label": "no authorized connector"
+      }
+    ]
+  },
+  {
+    "id": "ci-typed-submission",
+    "group": "Delivery (Git/CI/CD)",
+    "title": "Typed CI Submission",
+    "topology": "flow",
+    "sources": [
+      "tavall-ci/docs/design/modules/TAVALL_CI_CLI_DESIGN.md#Design Contract"
+    ],
+    "bullets": [
+      "The CLI calls the typed Java capability directly."
+    ],
+    "rows": [
+      [
+        "r"
+      ],
+      [
+        "s"
+      ],
+      [
+        "c"
+      ],
+      [
+        "e"
+      ],
+      [
+        "o"
+      ]
+    ],
+    "nodes": {
+      "r": {
+        "label": "Exact source and dependencies",
+        "kind": "default"
+      },
+      "s": {
+        "label": "CiRunSubmission",
+        "kind": "default",
+        "sub": "Stable request ID"
+      },
+      "c": {
+        "label": "CiCallerService",
+        "kind": "emphasis"
+      },
+      "e": {
+        "label": "Shared DEVELOPMENT Executor",
+        "kind": "default"
+      },
+      "o": {
+        "label": "Typed result and evidence",
+        "kind": "default"
+      }
+    },
+    "edges": [
+      {
+        "to": "s",
+        "style": "flow",
+        "from": "r"
+      },
+      {
+        "to": "c",
+        "style": "flow",
+        "from": "s"
+      },
+      {
+        "to": "e",
+        "style": "flow",
+        "from": "c"
+      },
+      {
+        "to": "o",
+        "style": "flow",
+        "from": "e"
+      }
+    ]
+  },
+  {
+    "id": "cloud-live-state",
+    "group": "Cloud & NLEW",
+    "title": "Cloud Live State Boundary",
+    "topology": "boundary",
+    "sources": [
+      "tavall-cloud/docs/architecture/CLOUD_RUNTIME_ORCHESTRATION.md#Cloud Job and environment live-state boundary",
+      "tavall-docs/notion/TAVALL_CLOUD_STORAGE_TOPOLOGY_AND_ENVIRONMENT_MATERIALIZATION.md#Authority correction 2026-09-20 — Storage is the durable Cloud materialization boundary"
+    ],
+    "bullets": [
+      "Redis loss requires recovery or fails execution closed."
+    ],
+    "rows": [
+      [
+        "j"
+      ],
+      [
+        "r",
+        "s"
+      ],
+      [
+        "p"
+      ]
+    ],
+    "nodes": {
+      "j": {
+        "label": "Cloud Jobs and Environments",
+        "kind": "default"
+      },
+      "r": {
+        "label": "Redis",
+        "kind": "emphasis",
+        "sub": "Live operational coordination"
+      },
+      "s": {
+        "label": "Tavall Storage and filesystem",
+        "kind": "default",
+        "sub": "Durable materialization and evidence"
+      },
+      "p": {
+        "label": "PostgreSQL runtime fallback",
+        "kind": "excluded"
+      }
+    },
+    "edges": [
+      {
+        "to": "r",
+        "style": "flow",
+        "from": "j"
+      },
+      {
+        "to": "s",
+        "style": "flow",
+        "from": "j"
+      }
+    ]
+  },
+  {
+    "id": "cloud-deployment-provider",
+    "group": "Cloud & NLEW",
+    "title": "Cloud Deployment Provider Boundary",
+    "topology": "flow",
+    "sources": [
+      "tavall-docs/notion/TAVALL_CLOUD_DEPLOYMENT_AND_SCALING_INTEGRATION.md#Decisions Introduced or Corrected"
+    ],
+    "bullets": [
+      "Provider execution follows typed target resolution."
+    ],
+    "rows": [
+      [
+        "c"
+      ],
+      [
+        "t"
+      ],
+      [
+        "p",
+        "n"
+      ],
+      [
+        "s"
+      ]
+    ],
+    "nodes": {
+      "c": {
+        "label": "Typed deploy or scale",
+        "kind": "default"
+      },
+      "t": {
+        "label": "CONTROL resolves placement",
+        "kind": "emphasis"
+      },
+      "p": {
+        "label": "Docker or Kubernetes",
+        "kind": "default"
+      },
+      "n": {
+        "label": "Native process or VM",
+        "kind": "default"
+      },
+      "s": {
+        "label": "Materialized desired state",
+        "kind": "default"
+      }
+    },
+    "edges": [
+      {
+        "to": "t",
+        "style": "flow",
+        "from": "c"
+      },
+      {
+        "to": "p",
+        "style": "flow",
+        "from": "t"
+      },
+      {
+        "to": "n",
+        "style": "flow",
+        "from": "t"
+      },
+      {
+        "to": "s",
+        "style": "flow",
+        "from": "p"
+      },
+      {
+        "to": "s",
+        "style": "flow",
+        "from": "n"
+      }
+    ]
+  },
+  {
+    "id": "qa-worker-continuation",
+    "group": "Docs & Work tracking",
+    "title": "QA Worker Continuation",
+    "topology": "cycle",
+    "sources": [
+      "tavall-qa/docs/technical/TAVALL_QA_TASK_BOARD_TECHNICAL_DESIGN.md#Durable execution leases and provider-neutral checkpoints"
+    ],
+    "bullets": [
+      "One current lease per task.",
+      "Task revision or fingerprint changes reject continuation."
+    ],
+    "rows": [
+      [
+        "t"
+      ],
+      [
+        "l"
+      ],
+      [
+        "c"
+      ],
+      [
+        "r"
+      ]
+    ],
+    "nodes": {
+      "t": {
+        "label": "Authorized QA task",
+        "kind": "default"
+      },
+      "l": {
+        "label": "Bounded execution lease",
+        "kind": "emphasis"
+      },
+      "c": {
+        "label": "Append exact checkpoint",
+        "kind": "default"
+      },
+      "r": {
+        "label": "Resume latest checkpoint",
+        "kind": "default"
+      }
+    },
+    "edges": [
+      {
+        "to": "l",
+        "style": "flow",
+        "from": "t"
+      },
+      {
+        "to": "c",
+        "style": "flow",
+        "from": "l"
+      },
+      {
+        "to": "r",
+        "style": "alt",
+        "from": "c",
+        "label": "new authorized token"
+      },
+      {
+        "to": "l",
+        "style": "flow",
+        "from": "r"
+      }
+    ]
+  },
+  {
+    "id": "account-social-connection",
+    "group": "Web & Account",
+    "title": "Account Social Connection",
+    "topology": "flow",
+    "sources": [
+      "tavall-web/docs/technical/ACCOUNT_SOCIAL_CONNECTIONS.md#Current source boundary",
+      "tavall-content/docs/technical/CONTENT_ACCOUNT_CONNECTIONS_V0.md#4. End-to-end link contract"
+    ],
+    "bullets": [
+      "Account owns shared identity. Content owns provider capability."
+    ],
+    "rows": [
+      [
+        "w"
+      ],
+      [
+        "o"
+      ],
+      [
+        "v"
+      ],
+      [
+        "a",
+        "c"
+      ]
+    ],
+    "nodes": {
+      "w": {
+        "label": "Account Connections session",
+        "kind": "default"
+      },
+      "o": {
+        "label": "Provider consent and callback",
+        "kind": "default"
+      },
+      "v": {
+        "label": "Validate state and exchange",
+        "kind": "default"
+      },
+      "a": {
+        "label": "Account channel identity",
+        "kind": "default"
+      },
+      "c": {
+        "label": "Content scoped connection",
+        "kind": "default"
+      }
+    },
+    "edges": [
+      {
+        "to": "o",
+        "style": "flow",
+        "from": "w"
+      },
+      {
+        "to": "v",
+        "style": "flow",
+        "from": "o"
+      },
+      {
+        "to": "a",
+        "style": "flow",
+        "from": "v"
+      },
+      {
+        "to": "c",
+        "style": "flow",
+        "from": "v"
+      }
+    ]
+  },
+  {
+    "id": "organization-enrollment",
+    "group": "Web & Account",
+    "title": "Organization Content Studio Enrollment",
+    "topology": "flow",
+    "sources": [
+      "tavall-web/docs/technical/ACCOUNT_ORGANIZATION_CREATION.md#Explicit Content enrollment contract"
+    ],
+    "bullets": [
+      "Publishing remains separately authorized."
+    ],
+    "rows": [
+      [
+        "o"
+      ],
+      [
+        "v"
+      ],
+      [
+        "d"
+      ],
+      [
+        "b",
+        "p"
+      ]
+    ],
+    "nodes": {
+      "o": {
+        "label": "Organization owner request",
+        "kind": "default"
+      },
+      "v": {
+        "label": "Revalidate Account and membership",
+        "kind": "default"
+      },
+      "d": {
+        "label": "Atomic enrollment",
+        "kind": "emphasis"
+      },
+      "b": {
+        "label": "Enable Content service binding",
+        "kind": "default"
+      },
+      "p": {
+        "label": "Grant Studio access",
+        "kind": "default"
+      }
+    },
+    "edges": [
+      {
+        "to": "v",
+        "style": "flow",
+        "from": "o"
+      },
+      {
+        "to": "d",
+        "style": "flow",
+        "from": "v"
+      },
+      {
+        "to": "b",
+        "style": "flow",
+        "from": "d"
+      },
+      {
+        "to": "p",
+        "style": "flow",
+        "from": "d"
+      }
+    ]
+  },
+  {
+    "id": "frontend-symbol-build",
+    "group": "Web & Account",
+    "title": "Frontend Build and Bindings",
+    "topology": "flow",
+    "sources": [
+      "tavall-web/docs/design/modules/TAVALL_WEB_FRONTEND_GRADLE_DESIGN.md#Design Contract",
+      "tavall-web/docs/design/modules/TAVALL_WEB_FRONTEND_CODEGEN_DESIGN.md#Design Contract"
+    ],
+    "bullets": [
+      "Codegen validates duplicate names and conflicting ownership."
+    ],
+    "rows": [
+      [
+        "s"
+      ],
+      [
+        "g"
+      ],
+      [
+        "b",
+        "r"
+      ],
+      [
+        "p"
+      ]
+    ],
+    "nodes": {
+      "s": {
+        "label": "Consumer frontend sources",
+        "kind": "default"
+      },
+      "g": {
+        "label": "Frontend Gradle integration",
+        "kind": "default"
+      },
+      "b": {
+        "label": "Generated symbol bindings",
+        "kind": "emphasis"
+      },
+      "r": {
+        "label": "Browser resources",
+        "kind": "default"
+      },
+      "p": {
+        "label": "Compile and package",
+        "kind": "default"
+      }
+    },
+    "edges": [
+      {
+        "to": "g",
+        "style": "flow",
+        "from": "s"
+      },
+      {
+        "to": "b",
+        "style": "flow",
+        "from": "g"
+      },
+      {
+        "to": "r",
+        "style": "flow",
+        "from": "g"
+      },
+      {
+        "to": "p",
+        "style": "flow",
+        "from": "b"
+      },
+      {
+        "to": "p",
+        "style": "flow",
+        "from": "r"
+      }
+    ]
+  },
+  {
+    "id": "content-render-job",
+    "group": "Product",
+    "title": "Content Render Job",
+    "topology": "flow",
+    "sources": [
+      "tavall-content/docs/technical/CLIP_EDITOR.md#Rendering a timeline",
+      "tavall-content/docs/technical/CLIP_EDITOR.md#Quality gate"
+    ],
+    "bullets": [
+      "Quality gate checks every source asset."
+    ],
+    "rows": [
+      [
+        "w"
+      ],
+      [
+        "p"
+      ],
+      [
+        "j"
+      ],
+      [
+        "r"
+      ],
+      [
+        "l"
+      ]
+    ],
+    "nodes": {
+      "w": {
+        "label": "Workspace placements",
+        "kind": "default"
+      },
+      "p": {
+        "label": "Resolve arrangement and plan",
+        "kind": "default"
+      },
+      "j": {
+        "label": "Persist immutable render job",
+        "kind": "default"
+      },
+      "r": {
+        "label": "Worker render and QC",
+        "kind": "emphasis"
+      },
+      "l": {
+        "label": "Record library generation",
+        "kind": "default"
+      }
+    },
+    "edges": [
+      {
+        "to": "p",
+        "style": "flow",
+        "from": "w"
+      },
+      {
+        "to": "j",
+        "style": "flow",
+        "from": "p"
+      },
+      {
+        "to": "r",
+        "style": "flow",
+        "from": "j"
+      },
+      {
+        "to": "l",
+        "style": "flow",
+        "from": "r"
+      }
+    ]
+  },
+  {
+    "id": "source-clip-generation",
+    "group": "Product",
+    "title": "Source Clip Generation",
+    "topology": "flow",
+    "sources": [
+      "tavall-content/docs/technical/CLIP_LIBRARY.md#Generating from a source",
+      "tavall-content/docs/technical/CLIP_LIBRARY.md#Projection"
+    ],
+    "bullets": [
+      "Job identity anchors restart recovery."
+    ],
+    "rows": [
+      [
+        "r"
+      ],
+      [
+        "j"
+      ],
+      [
+        "w"
+      ],
+      [
+        "c"
+      ],
+      [
+        "l"
+      ]
+    ],
+    "nodes": {
+      "r": {
+        "label": "Authorized source request",
+        "kind": "default"
+      },
+      "j": {
+        "label": "Tavall Database job lease",
+        "kind": "default"
+      },
+      "w": {
+        "label": "Worker rechecks authorization",
+        "kind": "default"
+      },
+      "c": {
+        "label": "Discover and store candidates",
+        "kind": "default"
+      },
+      "l": {
+        "label": "Library generation projection",
+        "kind": "emphasis"
+      }
+    },
+    "edges": [
+      {
+        "to": "j",
+        "style": "flow",
+        "from": "r"
+      },
+      {
+        "to": "w",
+        "style": "flow",
+        "from": "j"
+      },
+      {
+        "to": "c",
+        "style": "flow",
+        "from": "w"
+      },
+      {
+        "to": "l",
+        "style": "flow",
+        "from": "c"
+      }
+    ]
+  },
+  {
+    "id": "generation-guidance-precedence",
+    "group": "Product",
+    "title": "Generation Guidance Precedence",
+    "topology": "flow",
+    "sources": [
+      "tavall-content/docs/technical/GENERATION_GUIDANCE.md#Precedence",
+      "tavall-content/docs/technical/GENERATION_GUIDANCE.md#Deterministic enforcement",
+      "tavall-content/docs/technical/CLIP_SEGMENT_ANNOTATIONS.md#Provenance"
+    ],
+    "bullets": [
+      "Read top to bottom in descending precedence.",
+      "Conflicting human directives fail with a typed error."
+    ],
+    "rows": [
+      [
+        "a"
+      ],
+      [
+        "h"
+      ],
+      [
+        "s"
+      ],
+      [
+        "i"
+      ],
+      [
+        "g"
+      ]
+    ],
+    "nodes": {
+      "a": {
+        "label": "Authorization and safety",
+        "kind": "emphasis"
+      },
+      "h": {
+        "label": "Human authored guidance",
+        "kind": "default"
+      },
+      "s": {
+        "label": "Style and reference constraints",
+        "kind": "default"
+      },
+      "i": {
+        "label": "AI inferred annotations",
+        "kind": "default"
+      },
+      "g": {
+        "label": "Generic model preference",
+        "kind": "default"
+      }
+    },
+    "edges": [
+      {
+        "to": "h",
+        "style": "flow",
+        "from": "a"
+      },
+      {
+        "to": "s",
+        "style": "flow",
+        "from": "h"
+      },
+      {
+        "to": "i",
+        "style": "flow",
+        "from": "s"
+      },
+      {
+        "to": "g",
+        "style": "flow",
+        "from": "i"
+      }
+    ]
+  },
+  {
+    "id": "tiktok-native-audio",
+    "group": "Product",
+    "title": "TikTok Native Audio",
+    "topology": "flow",
+    "sources": [
+      "tavall-content/docs/technical/TIKTOK_AUDIO_LOCK.md#Canonical flow"
+    ],
+    "bullets": [
+      "Verify in-platform sound, start offset and sync before publishing."
+    ],
+    "rows": [
+      [
+        "c"
+      ],
+      [
+        "t"
+      ],
+      [
+        "m"
+      ],
+      [
+        "p"
+      ],
+      [
+        "h",
+        "e"
+      ]
+    ],
+    "nodes": {
+      "c": {
+        "label": "Approved campaign brief",
+        "kind": "default"
+      },
+      "t": {
+        "label": "Official sound timing",
+        "kind": "default"
+      },
+      "m": {
+        "label": "Dialogue and SFX export",
+        "kind": "default"
+      },
+      "p": {
+        "label": "Render and approve",
+        "kind": "default"
+      },
+      "h": {
+        "label": "Provider sound selection",
+        "kind": "default"
+      },
+      "e": {
+        "label": "Human editor handoff",
+        "kind": "default"
+      }
+    },
+    "edges": [
+      {
+        "to": "t",
+        "style": "flow",
+        "from": "c"
+      },
+      {
+        "to": "m",
+        "style": "flow",
+        "from": "t"
+      },
+      {
+        "to": "p",
+        "style": "flow",
+        "from": "m"
+      },
+      {
+        "to": "h",
+        "style": "flow",
+        "from": "p"
+      },
+      {
+        "to": "e",
+        "style": "alt",
+        "from": "p",
+        "label": "provider handoff unavailable"
+      }
+    ]
+  },
+  {
+    "id": "tiktok-publishing-boundary",
+    "group": "Product",
+    "title": "TikTok Publishing Boundary",
+    "topology": "flow",
+    "sources": [
+      "tavall-content/docs/technical/TIKTOK_PUBLISHING_INTEGRATION.md#Boundary"
+    ],
+    "bullets": [
+      "Gateway exists. Live publication wiring is pending."
+    ],
+    "rows": [
+      [
+        "q"
+      ],
+      [
+        "p"
+      ],
+      [
+        "c"
+      ],
+      [
+        "g"
+      ],
+      [
+        "a"
+      ]
+    ],
+    "nodes": {
+      "q": {
+        "label": "Approved Content queue item",
+        "kind": "default"
+      },
+      "p": {
+        "label": "Existing publishing port",
+        "kind": "default"
+      },
+      "c": {
+        "label": "Prospective TikTok connector",
+        "kind": "default"
+      },
+      "g": {
+        "label": "TikTok posting gateway",
+        "kind": "emphasis"
+      },
+      "a": {
+        "label": "Official TikTok API",
+        "kind": "external"
+      }
+    },
+    "edges": [
+      {
+        "to": "p",
+        "style": "flow",
+        "from": "q"
+      },
+      {
+        "to": "c",
+        "style": "flow",
+        "from": "p"
+      },
+      {
+        "to": "g",
+        "style": "flow",
+        "from": "c"
+      },
+      {
+        "to": "a",
+        "style": "flow",
+        "from": "g"
+      }
+    ]
+  },
+  {
+    "id": "tavall-method-state",
+    "group": "Code architecture",
+    "title": "Method State Ownership",
+    "topology": "boundary",
+    "sources": [
+      "tavall-docs/docs/quality/code-architecture/METHODS.md#Data State and Method Name Contracts"
+    ],
+    "bullets": [
+      "Choose verbs that expose the operation and its owner."
+    ],
+    "rows": [
+      [
+        "g"
+      ],
+      [
+        "l",
+        "b",
+        "u"
+      ],
+      [
+        "x"
+      ]
+    ],
+    "nodes": {
+      "g": {
+        "label": "Get bound value",
+        "kind": "default"
+      },
+      "l": {
+        "label": "Load stored data",
+        "kind": "default"
+      },
+      "b": {
+        "label": "Build metadata",
+        "kind": "default"
+      },
+      "u": {
+        "label": "Update owned state",
+        "kind": "default"
+      },
+      "x": {
+        "label": "Hidden mutation in getter",
+        "kind": "excluded"
+      }
+    },
+    "edges": []
+  },
+  {
+    "id": "mcp-connector-projections",
+    "group": "Workflows",
+    "title": "Workflow Connector Projections",
+    "topology": "converge",
+    "sources": [
+      "notion:40438458ddfd816baf92d750a265fc99#MCP connector projections",
+      "tavall-web/docs/architecture/TAVALL_WEB_HOST_AND_MCP_ROUTING.md#Tavall connector product tools and per-account federation (`/mcp/tavall`) — 2026-11-25"
+    ],
+    "bullets": [
+      "Connector parity is scoped to the same caller and grants."
+    ],
+    "rows": [
+      [
+        "f",
+        "u"
+      ],
+      [
+        "w"
+      ],
+      [
+        "g"
+      ]
+    ],
+    "nodes": {
+      "f": {
+        "label": "Workflows connector",
+        "kind": "default"
+      },
+      "u": {
+        "label": "Universal Tavall connector",
+        "kind": "default"
+      },
+      "w": {
+        "label": "Owning Workflows implementation",
+        "kind": "emphasis"
+      },
+      "g": {
+        "label": "Shared entitlement and authorization",
+        "kind": "default"
+      }
+    },
+    "edges": [
+      {
+        "to": "w",
+        "style": "flow",
+        "from": "f"
+      },
+      {
+        "to": "w",
+        "style": "flow",
+        "from": "u"
+      },
+      {
+        "to": "g",
+        "style": "flow",
+        "from": "w"
+      }
+    ]
+  },
+  {
+    "id": "optional-document-placement",
+    "group": "Docs & Work tracking",
+    "title": "Optional Documentation Placement",
+    "topology": "boundary",
+    "sources": [
+      "tavall-docs/docs/quality/DOCUMENTATION_STANDARDS.md#Default placement rules",
+      "tavall-docs/docs/quality/DOCUMENT_TYPES.md#Type Map"
+    ],
+    "bullets": [
+      "An owning rule can designate dual-surface placement.",
+      "Dashed: GitHub only by request"
+    ],
+    "rows": [
+      [
+        "a",
+        "p",
+        "m",
+        "u"
+      ],
+      [
+        "n",
+        "g"
+      ]
+    ],
+    "nodes": {
+      "a": {
+        "label": "ARTICLE",
+        "kind": "default"
+      },
+      "p": {
+        "label": "PRODUCT",
+        "kind": "default"
+      },
+      "m": {
+        "label": "MARKETING",
+        "kind": "default"
+      },
+      "u": {
+        "label": "USER EXPERIENCE",
+        "kind": "default"
+      },
+      "n": {
+        "label": "Notion allowed",
+        "kind": "default"
+      },
+      "g": {
+        "label": "GitHub by request",
+        "kind": "default"
+      }
+    },
+    "edges": [
+      {
+        "to": "n",
+        "style": "flow",
+        "from": "a"
+      },
+      {
+        "to": "n",
+        "style": "flow",
+        "from": "p"
+      },
+      {
+        "to": "n",
+        "style": "flow",
+        "from": "m"
+      },
+      {
+        "to": "n",
+        "style": "flow",
+        "from": "u"
+      },
+      {
+        "to": "g",
+        "style": "alt",
+        "from": "a"
+      },
+      {
+        "to": "g",
+        "style": "alt",
+        "from": "p"
+      },
+      {
+        "to": "g",
+        "style": "alt",
+        "from": "m"
+      },
+      {
+        "to": "g",
+        "style": "alt",
+        "from": "u"
+      }
+    ]
+  }
+]
