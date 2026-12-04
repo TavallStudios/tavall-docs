@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="896" viewBox="0 0 1600 896" role="img" aria-labelledby="title desc">
+<title id="title">Typed State Ownership</title>
+<desc id="desc">Typed State Ownership. Sources: tavall-docs/docs/quality/code-architecture/REGISTRIES_CACHES_AND_REPOSITORIES.md#Classify State Before Naming It, tavall-docs/docs/quality/code-architecture/APPLICATION_OWNED_MUTABLE_MAPS.md#Classification Rule</desc>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#090B0F"/><stop offset="1" stop-color="#10151D"/></linearGradient>
+<style>
+.t{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;fill:#F8FAFC}
+.m{fill:#A8B3C4}.title{font-size:54px;font-weight:760;letter-spacing:-1px}.sub{font-size:25px}
+.head{font-weight:700}.small{font-size:21px}
+.card{fill:#111823;stroke:#2B3646;stroke-width:2}.soft{fill:#0D141E;stroke:#263243;stroke-width:2}
+.emph{fill:#0D1A25;stroke:#5FD6F3;stroke-width:2.5}.ext{fill:#0D141E;stroke:#2B3646;stroke-width:2;stroke-dasharray:6 6}
+.excl{fill:#291318;stroke:#FB7185;stroke-width:2}.frame{fill:none;stroke:#263243;stroke-width:2}
+.frameok{fill:#0D211D;stroke:#34D399;stroke-width:2}.framebad{fill:#1E1014;stroke:#FB7185;stroke-width:2}
+.line{stroke:#7DD3FC;stroke-width:4;fill:none}.dash{stroke:#A78BFA;stroke-width:4;stroke-dasharray:12 10;fill:none}
+</style>
+<marker id="a" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" refX="15" refY="9" orient="auto"><path d="M0 0L18 9L0 18Z" fill="#7DD3FC"/></marker>
+<marker id="p" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" refX="15" refY="9" orient="auto"><path d="M0 0L18 9L0 18Z" fill="#A78BFA"/></marker></defs>
+<rect width="1600" height="896" rx="34" fill="url(#bg)"/>
+<text x="82" y="92" class="t title">Typed State Ownership</text>
+<path d="M800 298 C800 350 244 350 244 398" class="line" marker-end="url(#a)"/>
+<path d="M800 298 C800 350 615 350 615 398" class="line" marker-end="url(#a)"/>
+<path d="M800 298 C800 350 985 350 985 398" class="line" marker-end="url(#a)"/>
+<path d="M800 298 C800 350 1356 350 1356 398" class="line" marker-end="url(#a)"/>
+<path d="M1020 223 C1100 223 1100 731 578 731" class="line" marker-end="url(#a)"/>
+<path d="M800 298 C800 477 800 477 800 652" class="line" marker-end="url(#a)"/>
+<path d="M1020 223 C1466 223 1466 731 1390 731" class="line" marker-end="url(#a)"/>
+<rect x="580" y="148" width="440" height="150" rx="26" class="emph"/>
+<text x="800" y="233" text-anchor="middle" class="t head" font-size="30">Classify state</text>
+<rect x="82" y="402" width="324" height="150" rx="26" class="card"/>
+<text x="244" y="470" text-anchor="middle" class="t head" font-size="30">Tavall Registry</text>
+<text x="244" y="512" text-anchor="middle" class="t m" font-size="21">Typed runtime identity</text>
+<rect x="452" y="402" width="324" height="150" rx="26" class="card"/>
+<text x="615" y="470" text-anchor="middle" class="t head" font-size="30">Tavall Cache</text>
+<text x="615" y="512" text-anchor="middle" class="t m" font-size="21">Disposable state</text>
+<rect x="823" y="402" width="324" height="150" rx="26" class="card"/>
+<text x="985" y="456" text-anchor="middle" class="t head" font-size="30">Tavall Database</text>
+<text x="985" y="499" text-anchor="middle" class="t m" font-size="21">Durable application</text>
+<text x="985" y="525" text-anchor="middle" class="t m" font-size="21">truth</text>
+<rect x="1194" y="402" width="324" height="150" rx="26" class="card"/>
+<text x="1356" y="439" text-anchor="middle" class="t head" font-size="30">File-backed</text>
+<text x="1356" y="474" text-anchor="middle" class="t head" font-size="30">state</text>
+<text x="1356" y="516" text-anchor="middle" class="t m" font-size="21">Single-owner durable</text>
+<text x="1356" y="542" text-anchor="middle" class="t m" font-size="21">state</text>
+<rect x="214" y="656" width="360" height="150" rx="26" class="card"/>
+<text x="394" y="710" text-anchor="middle" class="t head" font-size="30">Redis boundary</text>
+<text x="394" y="753" text-anchor="middle" class="t m" font-size="21">Explicit distributed</text>
+<text x="394" y="779" text-anchor="middle" class="t m" font-size="21">authority</text>
+<rect x="620" y="656" width="360" height="150" rx="26" class="card"/>
+<text x="800" y="724" text-anchor="middle" class="t head" font-size="30">Operation owner</text>
+<text x="800" y="766" text-anchor="middle" class="t m" font-size="21">In-flight state</text>
+<rect x="1026" y="656" width="360" height="150" rx="26" class="card"/>
+<text x="1206" y="706" text-anchor="middle" class="t head" font-size="30">Immutable</text>
+<text x="1206" y="741" text-anchor="middle" class="t head" font-size="30">snapshot</text>
+<text x="1206" y="783" text-anchor="middle" class="t m" font-size="21">Value ownership</text>
+</svg>

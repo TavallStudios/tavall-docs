@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1150" viewBox="0 0 1600 1150" role="img" aria-labelledby="title desc">
+<title id="title">Documentation Types</title>
+<desc id="desc">Documentation Types. Sources: tavall-docs/docs/quality/DOCUMENT_TYPES.md#Type Map</desc>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#090B0F"/><stop offset="1" stop-color="#10151D"/></linearGradient>
+<style>
+.t{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;fill:#F8FAFC}
+.m{fill:#A8B3C4}.title{font-size:54px;font-weight:760;letter-spacing:-1px}.sub{font-size:25px}
+.head{font-weight:700}.small{font-size:21px}
+.card{fill:#111823;stroke:#2B3646;stroke-width:2}.soft{fill:#0D141E;stroke:#263243;stroke-width:2}
+.emph{fill:#0D1A25;stroke:#5FD6F3;stroke-width:2.5}.ext{fill:#0D141E;stroke:#2B3646;stroke-width:2;stroke-dasharray:6 6}
+.excl{fill:#291318;stroke:#FB7185;stroke-width:2}.frame{fill:none;stroke:#263243;stroke-width:2}
+.frameok{fill:#0D211D;stroke:#34D399;stroke-width:2}.framebad{fill:#1E1014;stroke:#FB7185;stroke-width:2}
+.line{stroke:#7DD3FC;stroke-width:4;fill:none}.dash{stroke:#A78BFA;stroke-width:4;stroke-dasharray:12 10;fill:none}
+</style>
+<marker id="a" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" refX="15" refY="9" orient="auto"><path d="M0 0L18 9L0 18Z" fill="#7DD3FC"/></marker>
+<marker id="p" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" refX="15" refY="9" orient="auto"><path d="M0 0L18 9L0 18Z" fill="#A78BFA"/></marker></defs>
+<rect width="1600" height="1150" rx="34" fill="url(#bg)"/>
+<text x="82" y="92" class="t title">Documentation Types</text>
+<path d="M800 402 C800 350 244 350 244 302" class="line" marker-end="url(#a)"/>
+<path d="M800 402 C800 350 615 350 615 302" class="line" marker-end="url(#a)"/>
+<path d="M800 402 C800 350 985 350 985 302" class="line" marker-end="url(#a)"/>
+<path d="M800 402 C800 350 1356 350 1356 302" class="line" marker-end="url(#a)"/>
+<path d="M800 552 C800 604 394 604 394 652" class="line" marker-end="url(#a)"/>
+<path d="M800 552 C800 604 800 604 800 652" class="line" marker-end="url(#a)"/>
+<path d="M800 552 C800 604 1206 604 1206 652" class="line" marker-end="url(#a)"/>
+<path d="M1020 477 C1100 477 1100 985 781 985" class="line" marker-end="url(#a)"/>
+<path d="M1020 477 C1263 477 1263 985 1187 985" class="line" marker-end="url(#a)"/>
+<rect x="82" y="148" width="324" height="150" rx="26" class="card"/>
+<text x="244" y="216" text-anchor="middle" class="t head" font-size="30">GENERAL</text>
+<text x="244" y="258" text-anchor="middle" class="t m" font-size="21">System overview</text>
+<rect x="452" y="148" width="324" height="150" rx="26" class="card"/>
+<text x="615" y="216" text-anchor="middle" class="t head" font-size="30">ARTICLE</text>
+<text x="615" y="258" text-anchor="middle" class="t m" font-size="21">Reasoning</text>
+<rect x="823" y="148" width="324" height="150" rx="26" class="card"/>
+<text x="985" y="216" text-anchor="middle" class="t head" font-size="30">PRODUCT</text>
+<text x="985" y="258" text-anchor="middle" class="t m" font-size="21">Commercial model</text>
+<rect x="1194" y="148" width="324" height="150" rx="26" class="card"/>
+<text x="1356" y="216" text-anchor="middle" class="t head" font-size="30">MARKETING</text>
+<text x="1356" y="258" text-anchor="middle" class="t m" font-size="21">Discovery and adoption</text>
+<rect x="580" y="402" width="440" height="150" rx="26" class="emph"/>
+<text x="800" y="470" text-anchor="middle" class="t head" font-size="30">Document</text>
+<text x="800" y="504" text-anchor="middle" class="t head" font-size="30">responsibility</text>
+<rect x="214" y="656" width="360" height="150" rx="26" class="card"/>
+<text x="394" y="724" text-anchor="middle" class="t head" font-size="30">USER EXPERIENCE</text>
+<text x="394" y="766" text-anchor="middle" class="t m" font-size="21">User journeys</text>
+<rect x="620" y="656" width="360" height="150" rx="26" class="card"/>
+<text x="800" y="724" text-anchor="middle" class="t head" font-size="30">DESIGN</text>
+<text x="800" y="766" text-anchor="middle" class="t m" font-size="21">Behavior and boundaries</text>
+<rect x="1026" y="656" width="360" height="150" rx="26" class="card"/>
+<text x="1206" y="724" text-anchor="middle" class="t head" font-size="30">Technical</text>
+<text x="1206" y="766" text-anchor="middle" class="t m" font-size="21">Build and operations</text>
+<rect x="417" y="910" width="360" height="150" rx="26" class="card"/>
+<text x="597" y="978" text-anchor="middle" class="t head" font-size="30">PROGRESSION</text>
+<text x="597" y="1020" text-anchor="middle" class="t m" font-size="21">Implementation evidence</text>
+<rect x="823" y="910" width="360" height="150" rx="26" class="card"/>
+<text x="1003" y="978" text-anchor="middle" class="t head" font-size="30">Deployment</text>
+<text x="1003" y="1020" text-anchor="middle" class="t m" font-size="21">Deployed release evidence</text>
+</svg>

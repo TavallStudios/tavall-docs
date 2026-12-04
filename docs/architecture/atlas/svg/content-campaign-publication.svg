@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1342" viewBox="0 0 1600 1342" role="img" aria-labelledby="title desc">
+<title id="title">Campaign Publication and Submission</title>
+<desc id="desc">The campaign submission is a separate action.; Planned Content Studio extension.. Sources: tavall-content/docs/design/CONTENT_STUDIO_DESIGN.md#Planned campaign-to-publication workflow</desc>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#090B0F"/><stop offset="1" stop-color="#10151D"/></linearGradient>
+<style>
+.t{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;fill:#F8FAFC}
+.m{fill:#A8B3C4}.title{font-size:54px;font-weight:760;letter-spacing:-1px}.sub{font-size:25px}
+.head{font-weight:700}.small{font-size:21px}
+.card{fill:#111823;stroke:#2B3646;stroke-width:2}.soft{fill:#0D141E;stroke:#263243;stroke-width:2}
+.emph{fill:#0D1A25;stroke:#5FD6F3;stroke-width:2.5}.ext{fill:#0D141E;stroke:#2B3646;stroke-width:2;stroke-dasharray:6 6}
+.excl{fill:#291318;stroke:#FB7185;stroke-width:2}.frame{fill:none;stroke:#263243;stroke-width:2}
+.frameok{fill:#0D211D;stroke:#34D399;stroke-width:2}.framebad{fill:#1E1014;stroke:#FB7185;stroke-width:2}
+.line{stroke:#7DD3FC;stroke-width:4;fill:none}.dash{stroke:#A78BFA;stroke-width:4;stroke-dasharray:12 10;fill:none}
+</style>
+<marker id="a" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" refX="15" refY="9" orient="auto"><path d="M0 0L18 9L0 18Z" fill="#7DD3FC"/></marker>
+<marker id="p" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" refX="15" refY="9" orient="auto"><path d="M0 0L18 9L0 18Z" fill="#A78BFA"/></marker></defs>
+<rect width="1600" height="1342" rx="34" fill="url(#bg)"/>
+<text x="82" y="92" class="t title">Campaign Publication and Submission</text>
+<text x="82" y="138" class="t sub m">• The campaign submission is a separate action.</text>
+<text x="82" y="172" class="t sub m">• Planned Content Studio extension.</text>
+<path d="M800 340 C800 392 800 392 800 440" class="line" marker-end="url(#a)"/>
+<path d="M800 568 C800 620 800 620 800 668" class="line" marker-end="url(#a)"/>
+<path d="M800 796 C800 848 800 848 800 896" class="line" marker-end="url(#a)"/>
+<path d="M800 1024 C800 1076 597 1076 597 1124" class="line" marker-end="url(#a)"/>
+<path d="M800 1024 C800 1076 1003 1076 1003 1124" class="dash" marker-end="url(#p)"/>
+<rect x="580" y="216" width="440" height="124" rx="26" class="card"/>
+<text x="800" y="270" text-anchor="middle" class="t head" font-size="30">Discover authorized</text>
+<text x="800" y="305" text-anchor="middle" class="t head" font-size="30">campaign</text>
+<rect x="580" y="444" width="440" height="124" rx="26" class="card"/>
+<text x="800" y="516" text-anchor="middle" class="t head" font-size="30">Plan, edit and render</text>
+<rect x="580" y="672" width="440" height="124" rx="26" class="card"/>
+<text x="800" y="726" text-anchor="middle" class="t head" font-size="30">Approve exact</text>
+<text x="800" y="761" text-anchor="middle" class="t head" font-size="30">snapshot</text>
+<rect x="580" y="900" width="440" height="124" rx="26" class="emph"/>
+<text x="800" y="954" text-anchor="middle" class="t head" font-size="30">Publish through</text>
+<text x="800" y="989" text-anchor="middle" class="t head" font-size="30">provider queue</text>
+<rect x="417" y="1128" width="360" height="124" rx="26" class="card"/>
+<text x="597" y="1182" text-anchor="middle" class="t head" font-size="30">Authorized</text>
+<text x="597" y="1217" text-anchor="middle" class="t head" font-size="30">submission</text>
+<rect x="823" y="1128" width="360" height="124" rx="26" class="card"/>
+<text x="1003" y="1200" text-anchor="middle" class="t head" font-size="30">Manual handoff</text>
+<rect x="762" y="1058" width="279" height="32" rx="12" class="soft"/>
+<text x="902" y="1081" text-anchor="middle" class="t small" fill="#A78BFA" style="fill:#A78BFA">no authorized connector</text>
+</svg>
