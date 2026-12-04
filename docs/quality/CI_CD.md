@@ -110,11 +110,11 @@ Tavall verifies a change with the cheapest rung that gives the required guarante
 | --- | --- | --- | --- |
 | L0 Compile | `tavall ci compile` | Changed module compiles with javac/JDT; public API (ABI) unchanged or the change is explicit | Every change; changed module plus direct dependents only when its ABI changed |
 | L1 Architecture | `tavall ca` | Tavall architecture rules hold for every changed class (boundaries, DI, naming, anti-patterns) | Every change; compiled production classes of the changed module |
-| L2 Module behaviour | `tavall-module-test --worktree <worktree> --module :<gradle-path> [--tests <filter>]` | Edge cases of that SYSTEM/FEATURE (`<Class>SimulationTest`, contract tests) | Requested module only |
+| L2 Module behaviour | `tavall-module-test --worktree <worktree> --module :<gradle-path> [--tests <filter>] [--mode affected\|all]` | Edge cases of that SYSTEM/FEATURE (`<Class>SimulationTest`, contract tests); affected-only by default — changed test classes plus tests of changed main classes | Requested module only |
 | L3 Reload proof | `tavall module reload <id>` on the DEVELOPMENT runtime | Wiring, configuration, lifecycle and live routes of the reloaded generation are ready | Runtime-facing modules |
 | L4 Traditional CI | Tavall CI on the affected-module graph | Composed build, immutable artifact and evidence | Only the cases below |
 
-The canonical `tavall-module-test` executable is `/srv/dev-storage/.ai/plugins/Tavall/agents/tavall-orchestrator/tools/module-test/tavall-module-test`. It composes the exact source pins in the checkout's `.tavallci/ci.yaml`, resolves plugins and dependencies from the pinned local Maven mirror and approved local caches, and runs only the requested module's `test` task (including `compileTestJava`). It emits a typed result with test counts and the report path. Public repositories are removed from resolution; the tool does not run repository-wide `check` or traditional CI.
+The canonical `tavall-module-test` executable is `/srv/dev-storage/.ai/plugins/Tavall/agents/tavall-orchestrator/tools/module-test/tavall-module-test`. It composes the exact source pins in the checkout's `.tavallci/ci.yaml`, resolves plugins and dependencies from the pinned local Maven mirror and approved local caches, and runs only the requested module's `test` task (including `compileTestJava`). It emits a typed result with test counts and the report path. `--mode affected` is the default: it diffs the worktree against `--base` (then `TAVALL_CI_BASE_REVISION`, then the merge-base with `origin/main`) and runs only changed test classes plus test classes that reference changed main classes; build-script, resource, deletion or `.tavallci` changes fall back to the whole module suite with an `affectedFallback` reason, and `--mode all` or an explicit `--tests` filter restores the previous behavior. Public repositories are removed from resolution; the tool does not run repository-wide `check` or traditional CI.
 
 Merging into a staging root or working branch needs, at the exact head SHA:
 
@@ -129,6 +129,14 @@ Traditional CI (L4) is required only for:
 - database migrations, SQL and security/authentication code, on any branch.
 
 When L4 runs it builds only the affected-module graph (changed modules plus modules whose compile classpath includes a changed ABI), never the whole repository by default. Every other change is accepted on L0–L3 evidence recorded against the exact source SHA.
+
+Owner policy (2026-11-28, Notion goal `42638458ddfd8112bec3c943196a9b34`):
+
+- **Compilation + artifact packaging is the ordinary merge gate.** The `merge-gate` CI profile compiles and packages (`assemble`) every affected project and its consumers in one compatible Gradle invocation — no routine `clean`, per-project caches kept — and consumes the same immutable digest downstream.
+- **Targeted tests only for critical behavior**: security/auth, money/state, migrations, contracts and known regressions run as typed checks; changed-file-mapped tests run through affected-only selection. No blanket test-per-class, and no meaningful coverage is removed without equivalent verification.
+- **`--profile` choices stop forcing full suites.** Ordinary merges use `compilation`/`merge-gate`; `all`/`REQUIRED_ALL` stay reserved for staging promotion and the reasoned exceptions above.
+- **Unknown impact escalates**: changes the planner cannot scope run the whole-module or affected-graph suite rather than guessing.
+- **Measure the ladder**: queue wait, materialization, Gradle task times, cache hit rate and critical path are recorded per run so regressions are visible.
 
 ## Workspace model
 
@@ -381,12 +389,13 @@ Service/Environment ownership and deployment topology are governed by Cloud/NLEW
 | Surface | Sync State | Location | Last Updated | Evidence |
 | --- | --- | --- | --- | --- |
 | GitHub | `PRIMARY` | `TavallStudios/tavall-docs/docs/quality/CI_CD.md` | 2026-11-16 11:16 PM PST | [PR #155](https://github.com/TavallStudios/tavall-docs/pull/155), orchestrator lane `orchestrator/20261105/modtest-20261116`; promotion to main pending. |
-| Notion | `TEMPORARY_DRIFT` | [Tavall Studios CI/CD](https://app.notion.com/p/3e838458ddfd81c9aee9f9240c86b231) | 2026-11-16 11:16 PM PST | Synced with the L2 ladder candidate in PR #155; GitHub main promotion pending. |
+| Notion | `TEMPORARY_DRIFT` | [Tavall Studios CI/CD](https://app.notion.com/p/3e838458ddfd81c9aee9f9240c86b231) | 2026-11-16 11:16 PM PST | Synced with the L2 ladder candidate in PR #155; GitHub main promotion pending. The 2026-12-04 merge-gate/affected-only bullets need the same text on the Notion twin (Notion is canon). |
 
 ### Update History
 
 | Timestamp | Surface | Event | Location | Previous Location | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-04 | GitHub | `UPDATED` | `TavallStudios/tavall-docs/docs/quality/CI_CD.md` | Same path | [tavall-ci#154](https://github.com/TavallStudios/tavall-ci/issues/154) | Owner 2026-11-28 policy: merge-gate profile (compile+package) is the ordinary merge gate; targeted tests only for mapped/critical behavior; affected-only module tests; Notion twin needs the same text. |
 | 2026-11-16 11:16 PM PST | Notion | `UPDATED` | Tavall Studios CI/CD | Existing CI/CD Notion twin | [PR #155](https://github.com/TavallStudios/tavall-docs/pull/155) | Added the exact L2 module-test command and staging verification ladder; GitHub main promotion pending. |
 | 2026-11-17 01:09 AM UTC | GitHub | `UPDATED` | `TavallStudios/tavall-docs/docs/quality/CI_CD.md` | Same path | [PR #155](https://github.com/TavallStudios/tavall-docs/pull/155) | L2 now names the exact `tavall-module-test` command and its module-only guarantee. |
 | 2026-11-16 09:20 AM UTC | GitHub | `UPDATED` | `TavallStudios/tavall-docs/docs/quality/CI_CD.md` | Same path | [Issue #131](https://github.com/TavallStudios/tavall-docs/issues/131) | Owner P0: staging merges use compile + module tests + real e2e (TAVALL-VERIFIED comment); traditional CI only at promotion to main and for migrations/SQL/security. |
