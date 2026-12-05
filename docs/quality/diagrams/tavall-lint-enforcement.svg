@@ -11,12 +11,12 @@ text{font-family:Inter,ui-sans-serif,system-ui,Arial,sans-serif;fill:#F8FAFC}.m{
 <path d="M486 218H594" class="line" marker-end="url(#a)"/><path d="M1006 218H1114" class="line" marker-end="url(#a)"/>
 <path d="M1321 272V306H231 M610 306H1321 M231 306V338 M610 306V338 M989 306V338 M1368 306V338 M1321 306H1368" class="line"/>
 <path d="M231 324V338 M610 324V338 M989 324V338 M1368 324V338" class="line" marker-end="url(#a)"/>
-<rect x="72" y="338" width="318" height="122" rx="22" class="card"/><text x="100" y="379" class="head">Java</text><text x="100" y="414" class="body m">JDT AST + bindings</text><text x="100" y="443" class="small m">TIDI authored-source mapping</text>
+<rect x="72" y="338" width="318" height="122" rx="22" class="card"/><text x="100" y="379" class="head">Java</text><text x="100" y="414" class="body m">JDT AST + bindings</text><text x="100" y="443" class="small m">TIDI source mapping</text>
 <rect x="451" y="338" width="318" height="122" rx="22" class="card"/><text x="479" y="379" class="head">Polyglot</text><text x="479" y="414" class="body m">ast-grep</text><text x="479" y="443" class="small m">Structural patterns</text>
 <rect x="830" y="338" width="318" height="122" rx="22" class="card"/><text x="858" y="379" class="head">Web</text><text x="858" y="414" class="body m">Oxlint</text><text x="858" y="443" class="small m">JavaScript / TypeScript</text>
 <rect x="1209" y="338" width="319" height="122" rx="22" class="card"/><text x="1237" y="379" class="head">Policy validators</text><text x="1237" y="414" class="body m">Native / existing checks</text><text x="1237" y="443" class="small m">Docs · Git · manifests</text>
-<path d="M231 460V492H800 M610 460V492 M989 460V492H800 M1368 460V492H989 M800 492V524" class="line" marker-end="url(#a)"/>
-<rect x="72" y="524" width="318" height="112" rx="22" class="soft"/><text x="100" y="564" class="head">Tavall AI</text><text x="100" y="598" class="body m">Optional semantic review</text><text x="100" y="621" class="small m">Advisory, not a gate override</text>
+<path d="M231 460V492H1368V460 M610 460V492 M989 460V492" class="line"/><path d="M800 492V524" class="line" marker-end="url(#a)"/>
+<rect x="72" y="524" width="318" height="112" rx="22" class="soft"/><text x="100" y="564" class="head">Tavall AI</text><text x="100" y="598" class="body m">Optional semantic review</text><text x="100" y="621" class="small m">Advisory; no gate override</text>
 <rect x="478" y="524" width="644" height="112" rx="22" class="em"/><text x="800" y="568" class="head" text-anchor="middle">Typed findings + remediation</text><text x="800" y="604" class="body m" text-anchor="middle">Source location · rule ID · policy revision · evidence</text>
 <rect x="1210" y="524" width="318" height="112" rx="22" class="soft"/><text x="1238" y="564" class="head">Supplemental</text><text x="1238" y="598" class="body m">Error Prone / Semgrep</text><text x="1238" y="621" class="small m">Only when justified</text>
 <path d="M390 580H478" class="dash" marker-end="url(#p)"/><path d="M1210 580H1122" class="dash" marker-end="url(#p)"/>
