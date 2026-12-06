@@ -65,7 +65,7 @@ Rules cannot self-authorize deployment, spend, secrets or destructive action. Ru
 
 - DESIGN: [TAVALL_LINT_DESIGN.md](https://github.com/TavallStudios/tavall-docs/blob/working/tavall-lint-design-186/docs/quality/TAVALL_LINT_DESIGN.md).
 - Governing: [CI_CD.md](https://github.com/TavallStudios/tavall-docs/blob/main/docs/quality/CI_CD.md), [CODE_ARCHITECTURE.md](https://github.com/TavallStudios/tavall-docs/blob/main/docs/quality/CODE_ARCHITECTURE.md), [VERSIONING.md](https://github.com/TavallStudios/tavall-docs/blob/main/docs/quality/VERSIONING.md).
-- PROGRESSION: pending actual implementation evidence; no deployment record required for proposed local library.
+- PROGRESSION: [TAVALL_LINT_PROGRESSION.md](TAVALL_LINT_PROGRESSION.md) — implementation status, 180-rule coverage, 7 factory linters, 10-repo live benchmark, redundancy removals, and hosted CI blocker.
 
 ## DOC TODO
 
@@ -94,17 +94,21 @@ Rules cannot self-authorize deployment, spend, secrets or destructive action. Ru
 
 ## Shadow and strict enforcement
 
-The [rule pack](tavall-lint-rules.json) projects the ten-pass inventory (216 positions: 129 individual entries, 85 grouped-recovered positions across Passes 1–4, and 2 explicitly unverified gaps at 55–56) plus granular sub-bullet and owner chat/org directives into 129 executable `binding-ready` rules (`129/129` individual categories covered) with pinned source sections, reciprocal inventory validation, and SHA-256 digests. Execution combines 7 real factory linters (`oxlint`, `ast-grep`, `ruff`, `shellcheck`, `yamllint`, JDK `jdeps`, `markdownlint-cli2`), Tree-sitter Java & HTML AST rules, and native Docs/Git/CI validators under `scripts/ci/tavall_lint/`. Suspended ArchUnit/architecture-test tasks remain permanently inactive and prohibited.
+The [rule pack](tavall-lint-rules.json) projects the ten-pass inventory (216 positions: 129 individual entries, 85 grouped-recovered positions across Passes 1–4, and 2 explicitly unverified gaps at 55–56) plus granular sub-bullet rules, the Notion-sole-authority / GitHub-backup rule (`docs.notion-sole-authority-github-backup`), and owner chat/org directives into 180 executable `binding-ready` rules (`129/129` individual categories covered) with pinned source sections, reciprocal inventory validation, and SHA-256 digests. Execution combines 7 real factory linters (`oxlint`, `ast-grep`, `ruff`, `shellcheck`, `yamllint`, JDK `jdeps`, `markdownlint-cli2`), Tree-sitter Java & HTML AST rules, and native Docs/Git/CI validators under `scripts/ci/tavall_lint/`. Suspended ArchUnit/architecture-test tasks remain permanently inactive and prohibited.
 
 From the Docs checkout (or targeting any repository via `--target`), inspect, explain, or evaluate in `--mode shadow` (advisory migration) or `--mode strict` (binding gate):
 
 ```sh
-python3 scripts/ci/lint_shadow.py inventory
-python3 scripts/ci/lint_shadow.py rules
-python3 scripts/ci/lint_shadow.py rules --category 182
-python3 scripts/ci/lint_shadow.py explain git.typed-subject
-python3 scripts/ci/lint_shadow.py check --mode strict --subject "Docs: Record evidence" --git-base origin/main
-python3 scripts/ci/lint_shadow.py check --mode shadow --target /path/to/repo
+tavall-lint inventory
+tavall-lint rules
+tavall-lint rules --category 182
+tavall-lint explain git.typed-subject
+tavall-lint preflight --category 181
+tavall-lint check --mode strict --subject "Docs: Record evidence" --git-base origin/main
+tavall-lint check --mode strict --changed --format text
+tavall-lint check --mode strict --module docs --format sarif
+tavall-lint check --mode strict --fix --target /path/to/repo
+tavall-lint check --mode shadow --target /path/to/repo
 ```
 
 Strict-mode exit contract:

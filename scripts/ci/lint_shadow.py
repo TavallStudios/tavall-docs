@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read the Tavall Lint rule pack and run 85+ deterministic AST/native validators in shadow or strict mode."""
+"""Read the Tavall Lint rule pack and run 180 deterministic AST/factory-tool validators in shadow or strict mode."""
 from __future__ import annotations
 
 import argparse
@@ -10,15 +10,17 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import time
 
 from check_commit_format import validate_subject, validate_typed_block
 from tavall_lint.ast_helpers import RepoSnapshot
-from tavall_lint.rules_docs_git_ci import DOCS_GIT_CI_ENGINES, check_commit_range, git_text
+from tavall_lint.rules_docs_git_ci import CRLF_TEXT_SUFFIXES, DOCS_GIT_CI_ENGINES, check_commit_range, git_text
 from tavall_lint.rules_extended_coverage import EXTENDED_COVERAGE_ENGINES
-from tavall_lint.rules_factory_tools import FACTORY_TOOL_ENGINES
+from tavall_lint.rules_factory_tools import FACTORY_TOOL_ENGINES, resolve_factory_tool
 from tavall_lint.rules_java_ast import JAVA_AST_ENGINES
 from tavall_lint.rules_org_ai_chat import ORG_AI_CHAT_ENGINES
 from tavall_lint.rules_subbullets import SUBBULLET_ENGINES
+from tavall_lint.rules_subbullets_pack2 import SUBBULLET_PACK2_ENGINES
 from tavall_lint.rules_web_db_sec_ops import WEB_DB_SEC_OPS_ENGINES
 from verify_docs import repository_root
 
@@ -32,6 +34,7 @@ SNAPSHOT_ENGINES = {
     **ORG_AI_CHAT_ENGINES,
     **EXTENDED_COVERAGE_ENGINES,
     **SUBBULLET_ENGINES,
+    **SUBBULLET_PACK2_ENGINES,
     **FACTORY_TOOL_ENGINES,
 }
 SUPPORTED = frozenset({"commit-format", "commit-range", *SNAPSHOT_ENGINES.keys()})
@@ -184,6 +187,55 @@ def source_problem(authority_root: Path, rule: dict) -> str | None:
     return None
 
 
+def changed_files(root: Path, git_base: str | None = None) -> list[Path]:
+    """Return tracked files modified in the working tree or since git_base."""
+    paths: set[str] = set()
+    for cmd in (["git", "diff", "--name-only"], ["git", "diff", "--cached", "--name-only"]):
+        out = subprocess.run(cmd, cwd=root, capture_output=True, text=True)
+        if out.returncode == 0:
+            paths.update(ln.strip() for ln in out.stdout.splitlines() if ln.strip())
+    if git_base:
+        out = subprocess.run(["git", "diff", "--name-only", f"{git_base}...HEAD"], cwd=root, capture_output=True, text=True)
+        if out.returncode == 0:
+            paths.update(ln.strip() for ln in out.stdout.splitlines() if ln.strip())
+    return sorted(Path(p) for p in paths)
+
+
+def apply_safe_fixes(root: Path, files: list[Path]) -> list[str]:
+    """Apply strictly safe, deterministic mechanical autofixes (never architecture rewrites)."""
+    applied: list[str] = []
+    for relative in files:
+        path = root / relative
+        if not path.is_file():
+            continue
+        if relative.suffix.casefold() in CRLF_TEXT_SUFFIXES:
+            try:
+                raw = path.read_bytes()
+            except OSError:
+                continue
+            if b"\r\n" in raw:
+                path.write_bytes(raw.replace(b"\r\n", b"\n"))
+                applied.append(f"Normalized CRLF -> LF: {relative.as_posix()}")
+    py_files = [p.as_posix() for p in files if p.suffix == ".py" and (root / p).is_file()]
+    ruff_bin = resolve_factory_tool("ruff")
+    if py_files and ruff_bin:
+        proc = subprocess.run(
+            [ruff_bin, "check", "--no-cache", "--select", "F401", "--fix", *py_files],
+            cwd=root, capture_output=True, text=True,
+        )
+        if "Fixed" in proc.stdout:
+            applied.append("Removed unused Python imports via ruff --fix --select F401")
+    return applied
+
+
+class ScopedSnapshot(RepoSnapshot):
+    """RepoSnapshot restricted to a specific file subset (--changed or --module)."""
+
+    def __init__(self, root: Path, subset: list[Path]) -> None:
+        super().__init__(root)
+        self._files = subset
+
+
 def evaluate(
     root: Path,
     rule: dict,
@@ -275,6 +327,68 @@ def apply_baseline(
     return updated, expired_errors, stale_errors
 
 
+def format_sarif(report: dict, known: dict[str, dict]) -> dict:
+    """Project a Tavall Lint report to SARIF 2.1.0 for IDE/editor/harness consumption."""
+    sarif_rules = []
+    sarif_results = []
+    seen_rules: set[str] = set()
+    for res in report.get("results", []):
+        if res["status"] not in {"FINDINGS", "INCOMPLETE"}:
+            continue
+        rid = res["id"]
+        rule = known.get(rid, {})
+        if rid not in seen_rules:
+            seen_rules.add(rid)
+            sarif_rules.append({
+                "id": rid,
+                "shortDescription": {"text": rule.get("title", rid)},
+                "helpUri": f"file://{rule.get('authority', {}).get('path', '')}",
+            })
+        level = "error" if res.get("severity") in {"CRITICAL", "ERROR"} else "warning"
+        for msg in res.get("findings", []):
+            loc_match = re.match(r"^([^:\s]+):(\d+):\s*(.*)$", msg)
+            loc = {}
+            if loc_match:
+                loc = {
+                    "physicalLocation": {
+                        "artifactLocation": {"uri": loc_match.group(1)},
+                        "region": {"startLine": int(loc_match.group(2))},
+                    }
+                }
+            entry: dict = {"ruleId": rid, "level": level, "message": {"text": msg}}
+            if loc:
+                entry["locations"] = [loc]
+            sarif_results.append(entry)
+    return {
+        "version": "2.1.0",
+        "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+        "runs": [{
+            "tool": {"driver": {"name": "Tavall Lint", "informationUri": "https://github.com/TavallStudios/tavall-docs", "rules": sarif_rules}},
+            "results": sarif_results,
+        }],
+    }
+
+
+def format_text(report: dict) -> str:
+    s = report["summary"]
+    bs = s["byStatus"]
+    lines = [
+        f"Tavall Lint ({report['mode']}): {report['status']} | {s['executableRules']} rules | "
+        f"PASS={bs['PASS']} DEBT={bs['DEBT']} NA={bs['NOT_APPLICABLE']} FINDINGS={bs['FINDINGS']} INCOMPLETE={bs['INCOMPLETE']} "
+        f"({report.get('totalDurationMs', 0)} ms)",
+    ]
+    if report.get("fixesApplied"):
+        lines.append(f"Fixes applied: {len(report['fixesApplied'])}")
+        for fx in report["fixesApplied"]:
+            lines.append(f"  * {fx}")
+    for r in report.get("results", []):
+        if r["status"] in {"FINDINGS", "INCOMPLETE"}:
+            lines.append(f"[{r['status']}] {r['id']} ({len(r['findings'])})")
+            for f in r["findings"][:10]:
+                lines.append(f"  - {f}")
+    return "\n".join(lines)
+
+
 def _category_entry(pack: dict, category: int) -> dict | None:
     for entry in pack.get("inventory", {}).get("categories", []):
         if entry.get("category") == category:
@@ -290,9 +404,17 @@ def run(argv: list[str] | None = None) -> int:
     explain = commands.add_parser("explain")
     explain.add_argument("rule")
     commands.add_parser("inventory")
+    preflight = commands.add_parser("preflight")
+    preflight.add_argument("--target", type=Path)
+    preflight.add_argument("--category", type=int)
     check = commands.add_parser("check")
     check.add_argument("--mode", choices=("shadow", "strict"), default="shadow")
     check.add_argument("--target", type=Path, help="Target repository root (defaults to tavall-docs root)")
+    check.add_argument("--module", help="Restrict file-scoped analysis to a module subdirectory")
+    check.add_argument("--changed", action="store_true", help="Restrict file-scoped analysis to changed files")
+    check.add_argument("--category", type=int, help="Run only rules mapped to one playbook category (1-216)")
+    check.add_argument("--fix", action="store_true", help="Apply safe deterministic autofixes before checking")
+    check.add_argument("--format", choices=("json", "text", "sarif"), default="json")
     check.add_argument("--baseline", type=Path, help="Path to tavall.lint.baseline/1 JSON file")
     check.add_argument("--no-baseline", action="store_true", help="Disable baseline matching")
     check.add_argument("--today", help="Override UTC date (YYYY-MM-DD) for baseline expiry checks")
@@ -336,6 +458,29 @@ def run(argv: list[str] | None = None) -> int:
         print(json.dumps(report, indent=2, ensure_ascii=False))
         return 0
 
+    if args.command == "preflight":
+        target_root = args.target.resolve() if args.target else authority_root
+        sel = list(known)
+        if args.category is not None:
+            if not 1 <= args.category <= pack["inventory"]["categoryCount"]:
+                print("error: category is outside the linked inventory", file=sys.stderr)
+                return 64
+            crec = _category_entry(pack, args.category)
+            sel = list(crec.get("rules", [])) if crec else []
+        docs_needed: dict[str, set[str]] = {}
+        for rid in sel:
+            auth = known[rid]["authority"]
+            docs_needed.setdefault(auth["path"], set()).add(f"{auth['section']} (L{auth['startLine']}-L{auth['endLine']})")
+        print(json.dumps({
+            "schema": "tavall.lint.preflight/1",
+            "targetRoot": str(target_root),
+            "rulePackSha256": digest,
+            "applicableRuleCount": len(sel),
+            "governingDocs": {k: sorted(v) for k, v in sorted(docs_needed.items())},
+            "rules": [{"id": rid, "title": known[rid]["title"], "severity": known[rid].get("severity"), "authority": known[rid]["authority"]} for rid in sel],
+        }, indent=2, ensure_ascii=False))
+        return 0
+
     selected = list(known)
     category_record = None
     if args.command == "explain":
@@ -345,12 +490,16 @@ def run(argv: list[str] | None = None) -> int:
             print("error: category is outside the linked inventory", file=sys.stderr)
             return 64
         category_record = _category_entry(pack, args.category)
-        if category_record is not None:
-            selected = list(category_record.get("rules", []))
-        else:
-            selected = [key for key, rule in known.items() if args.category in rule.get("categories", [])]
-    elif args.command == "check" and args.rule:
-        selected = list(dict.fromkeys(args.rule))
+        selected = list(category_record.get("rules", [])) if category_record is not None else [k for k, r in known.items() if args.category in r.get("categories", [])]
+    elif args.command == "check":
+        if args.category is not None:
+            if not 1 <= args.category <= pack["inventory"]["categoryCount"]:
+                print("error: category is outside the linked inventory", file=sys.stderr)
+                return 64
+            crec = _category_entry(pack, args.category)
+            selected = list(crec.get("rules", [])) if crec else []
+        if args.rule:
+            selected = list(dict.fromkeys(args.rule))
 
     unknown = set(selected) - known.keys()
     if unknown:
@@ -358,6 +507,7 @@ def run(argv: list[str] | None = None) -> int:
         return 64
 
     if args.command == "check":
+        t_start = time.monotonic()
         target_root = args.target.resolve() if args.target else authority_root
         try:
             report["sourceRoot"] = str(target_root)
@@ -369,8 +519,23 @@ def run(argv: list[str] | None = None) -> int:
             print(json.dumps(report, indent=2, ensure_ascii=False))
             return 2
 
+        base_snap = RepoSnapshot(target_root)
+        scoped_files = base_snap.files()
+        if args.module:
+            mod_prefix = Path(args.module).as_posix().rstrip("/") + "/"
+            scoped_files = [p for p in scoped_files if p.as_posix().startswith(mod_prefix)]
+            report["moduleScope"] = args.module
+        if args.changed:
+            ch = set(changed_files(target_root, args.git_base))
+            scoped_files = [p for p in scoped_files if p in ch]
+            report["changedFiles"] = [p.as_posix() for p in scoped_files]
+        if args.fix:
+            report["fixesApplied"] = apply_safe_fixes(target_root, scoped_files)
+            base_snap = RepoSnapshot(target_root)
+        snap: RepoSnapshot = ScopedSnapshot(target_root, scoped_files) if (args.module or args.changed) else base_snap
+
         baseline_entries: list[dict] = []
-        if not args.no_baseline:
+        if not args.no_baseline and not args.changed and not args.module:
             baseline_path = args.baseline
             if baseline_path is None:
                 default_bl = target_root / pack.get("baselinePath", "docs/quality/tavall-lint-baseline.json")
@@ -393,10 +558,10 @@ def run(argv: list[str] | None = None) -> int:
             print("error: --today must be YYYY-MM-DD", file=sys.stderr)
             return 64
 
-        snap = RepoSnapshot(target_root)
         raw_results: list[dict] = []
         for key in selected:
             rule = known[key]
+            r0 = time.monotonic()
             status, findings = evaluate(
                 target_root, rule, args.subject,
                 pr_title=args.pr_title, git_base=args.git_base, git_range=args.git_range,
@@ -405,6 +570,7 @@ def run(argv: list[str] | None = None) -> int:
             raw_results.append({
                 "id": key, "status": status, "lifecycle": rule["lifecycle"],
                 "severity": rule.get("severity", "ERROR"), "engine": rule["engine"],
+                "durationMs": round((time.monotonic() - r0) * 1000, 2),
                 "findings": findings, "authority": rule["authority"],
             })
 
@@ -414,6 +580,7 @@ def run(argv: list[str] | None = None) -> int:
             counts[r["status"]] = counts.get(r["status"], 0) + 1
         report["results"] = results
         report["baselineIssues"] = {"expired": expired_errors, "stale": stale_errors}
+        report["totalDurationMs"] = round((time.monotonic() - t_start) * 1000, 2)
         report["summary"] = {
             "totalEvaluated": len(results),
             "executableRules": sum(1 for r in results if r["lifecycle"] in EXECUTABLE_LIFECYCLES),
@@ -435,7 +602,12 @@ def run(argv: list[str] | None = None) -> int:
             report["status"] = "NO_CHECKS_RUN"
             exit_code = 2 if mode == "strict" else 0
 
-        print(json.dumps(report, indent=2, ensure_ascii=False))
+        if args.format == "sarif":
+            print(json.dumps(format_sarif(report, known), indent=2, ensure_ascii=False))
+        elif args.format == "text":
+            print(format_text(report))
+        else:
+            print(json.dumps(report, indent=2, ensure_ascii=False))
         return exit_code
 
     report["rules"] = [known[key] for key in selected]

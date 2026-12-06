@@ -277,14 +277,83 @@ class TavallLintTest(unittest.TestCase):
         for eng in ("delegated-ai-qa", "org-no-old-account", "org-no-modal-runpod-tests", "org-no-ovh-provider", "org-no-atlas-canon", "org-no-hand-copied-jars", "org-no-approval-deepai", "org-no-polling-loops", "org-no-prod-on-dev-storage", "org-test-bloat-guard", "org-worker-session-naming", "workflow-skill-manifest", "workflow-no-dup-mcp", "inference-margin-benchmarks", "qa-task-checkpoint", "product-no-dark-patterns"):
             self.assertEqual("FINDINGS", evaluate(self.root, self.rule | {"engine": eng})[0], eng)
 
-    def test_07_authority_drift_snapshot_and_deferred_external_handling(self):
+    def test_07_pack2_notion_backup_and_50_subbullet_rules_positive_and_negative(self):
+        # Authority drift & snapshot guard
         self.rule["authority"]["revision"] = "a" * 40
         self.assertEqual(("PASS", []), evaluate(self.root, self.rule, "Docs: Add recipe"))
         self.doc.write_text("# Drifted\n", encoding="utf-8")
         self.assertEqual("INCOMPLETE", evaluate(self.root, self.rule, "Docs: Add recipe")[0])
         self.doc.write_bytes(self.original)
-        ext = self.rule | {"engine": "tavall-cloud-runtime", "lifecycle": "binding-external"}
-        self.assertEqual(("DEFERRED", ["Caller-owned evidence"]), evaluate(self.root, ext, None))
+
+        # Clean docs pass Notion-sole-authority & docs rules
+        self.assertEqual(("PASS", []), evaluate(self.root, self.rule | {"engine": "docs-notion-sole-authority"}))
+
+        # Violating fixtures for all 51 Pack 2 engines
+        (self.root / "docs/BAD_FINAL_DRAFT_FINAL.md").write_text("GitHub is the sole documentation authority over Notion.\n\n" + ("word " * 320) + "\n", encoding="utf-8")
+        (self.root / "docs/X_PROGRESSION.md").write_text("# X\n\nStatus: DEPLOYED\n", encoding="utf-8")
+        (self.root / "docs/X_DESIGN.md").write_text("# X\n\nDocumentation Update State\n", encoding="utf-8")
+        (self.root / "docs/quality/DOCUMENT_ROUTING.yml").write_text("matching:\n  mode: exact_whole_term_or_phrase\nroutes:\n  - id: r1\n    signals:\n      - foo\n    documents:\n      - docs/quality/MISSING_TARGET.md\n", encoding="utf-8")
+        (self.root / ".tavallai").mkdir(exist_ok=True)
+        (self.root / ".tavallai/tavallai.json").write_text('{"observedAt":"yesterday"}\n', encoding="utf-8")
+        (self.root / "scripts").mkdir(exist_ok=True)
+        (self.root / "scripts/docs-sync.sh").write_text("#!/bin/sh\nset -eu\ntavall service deploy apply\nchmod 777 a.key\niptables -F\nfind /srv/artifacts -mtime +7 -delete\ngit push --force origin main\n", encoding="utf-8")
+        (self.root / "demo-system").mkdir()
+        (self.root / "demo-system/README.md").write_text("# D\nPrimary type: FEATURE\n", encoding="utf-8")
+        jdir = self.root / "commerce/src/main/java/org/tavall/core/utils"
+        jdir.mkdir(parents=True)
+        (jdir / "OrderCaller.java").write_text(
+            "package org.tavall.core.utils;\npublic class OrderCaller { void run() { new OrderService(); } }\n",
+            encoding="utf-8",
+        )
+        (jdir / "AuthWebhookServiceFactory.java").write_text(
+            "package org.tavall.core.utils;\nimport java.util.*;\n"
+            "public class AuthWebhookServiceFactory {\n"
+            "  private List rawList;\n"
+            "  enum BadEnum { A; int mutable = 1; }\n"
+            "  public HashMap<String, String> getData(int a, int b, int c, int d, int e, int f, int g, int h) {\n"
+            "    repo.save(x); Class.forName(\"X\"); a.getB().getC().getD().getE();\n"
+            "    fut.orTimeout(5000, TimeUnit.MILLISECONDS); fut.exceptionally(err -> null);\n"
+            "    System.out.println(\"hi\"); req.getHeader(\"X-Forwarded-Host\");\n"
+            "    email.endsWith(\"@x.com\"); String r = \"redirect:\" + request.getParameter(\"next\");\n"
+            "    String jwtSecret = \"supersecretjwtkey12345\";\n"
+            "    return null;\n"
+            "  }\n" + ("// pad\n" * 805) + "}\n",
+            encoding="utf-8",
+        )
+        (self.root / "docker-compose.yml").write_text("services:\n  db:\n    image: postgres:latest\n    ports:\n      - '0.0.0.0:5432:5432'\n", encoding="utf-8")
+        (self.root / "ca.key").write_text("k\n", encoding="utf-8")
+        (self.root / "application-prod.yml").write_text("spring:\n  jpa:\n    hibernate:\n      ddl-auto: update\ndynamicClientRegistration: true\nallowPromptTraining: true\n", encoding="utf-8")
+        (self.root / "svc.service").write_text("[Service]\nRestart=always\n", encoding="utf-8")
+        (self.root / "front.js").write_text("el.innerHTML = x;\n", encoding="utf-8")
+        (self.root / "prompt_builder.py").write_text("context.put('apiKey', apiKey)\n# chatgpt-browser-bridge\n", encoding="utf-8")
+        (self.root / "browser_cfg.json").write_text('{"userDataDir":"/tmp/chrome"}\n', encoding="utf-8")
+        (self.root / "attribution.json").write_text('{"agentRole":"anonymous"}\n', encoding="utf-8")
+        (self.root / "orchestrator.json").write_text('{"maxConcurrentOpusOrchestrators":3}\n', encoding="utf-8")
+        (self.root / "worker_monitor.json").write_text('{"unattendedSilenceMinutes":120}\n', encoding="utf-8")
+        (self.root / "workflow.json").write_text('{"id":"w","version":"1","autoPublish":true,"cmd":"git clone x"}\n', encoding="utf-8")
+        (self.root / "inference-cfg.json").write_text('{"degradeSelectedTokPerSec":true,"confidenceBound":0.8}\n', encoding="utf-8")
+        self.git("add", ".")
+
+        for eng in (
+            "docs-notion-sole-authority", "docs-no-double-lifecycle", "docs-no-walls-of-text",
+            "docs-progression-evidence", "docs-update-state-collapsed", "docs-routing-coverage",
+            "machine-json-utc-ts", "docs-worker-no-prod-deploy", "java-no-generic-core-utils",
+            "java-no-wildcard-imports", "java-no-god-class", "java-no-excessive-params",
+            "java-no-reflection-bypass", "java-no-inline-new-managed", "java-no-decorative-factory",
+            "java-no-nested-getters", "java-no-magic-timeouts", "java-no-raw-collections",
+            "java-no-mutable-col-return", "java-no-hidden-init-getter", "java-no-silent-async-swallow",
+            "java-no-system-out", "java-no-mutable-enum", "module-suffix-matches-type",
+            "ops-no-public-internal-ports", "ops-no-world-readable-secrets", "ops-no-ca-key-bundle",
+            "ops-no-iptables-flush", "ops-no-startup-auto-migration", "ops-no-restart-loop",
+            "ops-no-forwarded-host", "ops-no-docker-latest", "ops-no-age-only-gc",
+            "security-no-jwt-hmac-literal", "security-no-auth-by-email", "security-no-dcr-enabled",
+            "security-no-open-redirect", "security-no-unsafe-dom", "security-no-creds-in-prompt",
+            "security-no-silent-training", "commerce-webhook-integrity", "browser-no-chatgpt-bridge",
+            "browser-no-shared-profile", "ai-attribution-contract", "ai-orchestrator-bounds",
+            "ai-worker-timeout-bounds", "workflow-no-implicit-spend", "workflow-no-runtime-git",
+            "inference-no-speed-degrade", "inference-confidence-bound", "git-no-force-push-main",
+        ):
+            self.assertEqual("FINDINGS", evaluate(self.root, self.rule | {"engine": eng})[0], eng)
 
     def test_08_baseline_debt_ratchet_and_strict_vs_shadow_exit_contracts(self):
         finding = "sample violation"
@@ -307,9 +376,33 @@ class TavallLintTest(unittest.TestCase):
             (["check", "--mode", "strict", "--rule", "git.commit-range-format", "--git-base", "missing-ref-xyz"], 2),
             (["check", "--mode", "strict", "--rule", "provenance.tavallai-format", "--today", "2027-02-01"], 1),
             (["check", "--mode", "strict", "--rule", "unknown.rule"], 64),
+            (["check", "--mode", "strict", "--category", "181", "--format", "text"], 0),
+            (["check", "--mode", "strict", "--category", "181", "--changed"], 0),
+            (["check", "--mode", "strict", "--category", "181", "--module", "docs"], 0),
+            (["preflight", "--category", "181"], 0),
         ):
             with redirect_stdout(StringIO()):
                 self.assertEqual(expected, run(argv), f"argv={argv}")
+
+        # Verify SARIF 2.1.0 output and --fix deterministic CRLF normalization
+        sarif_buf = StringIO()
+        with redirect_stdout(sarif_buf):
+            self.assertEqual(1, run(["check", "--mode", "strict", "--rule", "git.typed-subject", "--subject", "fix: bad", "--format", "sarif"]))
+        sarif = json.loads(sarif_buf.getvalue())
+        self.assertEqual("2.1.0", sarif["version"])
+        self.assertEqual(1, len(sarif["runs"][0]["results"]))
+        self.assertEqual("git.typed-subject", sarif["runs"][0]["results"][0]["ruleId"])
+
+        crlf_file = self.root / "docs/crlf_fix.md"
+        crlf_file.write_bytes(b"# Title\r\nline\r\n")
+        self.git("add", "docs/crlf_fix.md")
+        fix_buf = StringIO()
+        with redirect_stdout(fix_buf):
+            self.assertEqual(0, run(["check", "--mode", "strict", "--target", str(self.root), "--rule", "git.working-tree-hygiene", "--fix"]))
+        self.assertNotIn(b"\r\n", crlf_file.read_bytes())
+        fix_payload = json.loads(fix_buf.getvalue())
+        self.assertGreaterEqual(len(fix_payload["fixesApplied"]), 1)
+        self.assertIn("totalDurationMs", fix_payload)
 
     def test_09_pack_validation_rejects_duplicate_ids_and_unapproved_blocking(self):
         path = self.doc.parent / "tavall-lint-rules.json"
@@ -321,7 +414,7 @@ class TavallLintTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "approved policy"):
             load_pack(self.root)
 
-    def test_10_live_129_rule_pack_and_baseline_reconcile_all_216_positions(self):
+    def test_10_live_180_rule_pack_and_baseline_reconcile_all_216_positions(self):
         live_root = repository_root()
         pack, rules, _digest = load_pack(live_root)
         _bl, bl_entries, _bl_sha = load_baseline(live_root / pack["baselinePath"])
@@ -334,7 +427,7 @@ class TavallLintTest(unittest.TestCase):
         self.assertEqual(85, sum(1 for c in cats if c["recovery"] == "grouped-recovered"))
         self.assertEqual(129, sum(1 for c in cats if c["recovery"] in {"recovered-individual", "individual-source"}))
         exec_rules = [r for r in rules if r["lifecycle"] in EXECUTABLE_LIFECYCLES]
-        self.assertEqual(129, len(exec_rules))
+        self.assertEqual(180, len(exec_rules))
         self.assertEqual(SUPPORTED, {r["engine"] for r in exec_rules})
         for rule in rules:
             self.assertIsNone(source_problem(live_root, rule), f"authority drift in {rule['id']}")

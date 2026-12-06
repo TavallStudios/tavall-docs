@@ -23,7 +23,7 @@
         56
       ]
     },
-    "note": "All 216 positions are classified and reciprocally validated with 129/129 (100%) individual playbook categories binding-ready across 129 executable rules: 7 factory linters (Oxlint, ast-grep, Ruff, ShellCheck, yamllint, JDK jdeps, markdownlint-cli2), Tree-sitter Java & HTML AST rules, granular sub-bullet rules, and owner chat/org directives. ArchUnit stays permanently banned; positions 55-56 remain explicit unverified gaps.",
+    "note": "All 216 positions are classified and reciprocally validated with 129/129 (100%) individual playbook categories binding-ready across 180 executable rules: Notion-sole-authority/GitHub-backup rule, 7 factory linters (Oxlint, ast-grep, Ruff, ShellCheck, yamllint, JDK jdeps, markdownlint-cli2), Tree-sitter Java & HTML AST rules, 73 granular sub-bullet rules, and owner chat/org directives. ArchUnit stays permanently banned; 55-56 remain unverified gaps.",
     "groupedPasses": [
       {
         "pass": 1,
@@ -1935,6 +1935,8 @@
         "policyStatus": "approved",
         "title": "Sensitive data/credentials/tokens/profiles/KV/backups/temp encryption, scope keys/AAD, keys separate, rotation/revoke/delete/retention, no plaintext logs",
         "rules": [
+          "browser.no-shared-profile-directory",
+          "security.no-hardcoded-jwt-or-hmac-secret",
           "security.no-hardcoded-secrets"
         ]
       },
@@ -1995,7 +1997,8 @@
         "policyStatus": "approved",
         "title": "Internal version code0.iteration.sub-SNAPSHOT/code, ALPHA/BETA/RELEASE explicit",
         "rules": [
-          "build.gradle-versioning-and-pins"
+          "build.gradle-versioning-and-pins",
+          "ops.no-docker-latest-tag"
         ]
       },
       {
@@ -2037,7 +2040,9 @@
         "policyStatus": "approved",
         "title": "@ProvidedDependency factory IDependencyFactory\\\\T, typed no maps, aliases same instance/meta, reject invalid/duplicate/null/conflict, no inferred constructor, prereqs/cycles/rollback/cleanup, no pure factory singleton, repair preserves live",
         "rules": [
+          "java.no-inline-new-managed-service",
           "java.no-managed-constructor-injection",
+          "java.no-reflection-bypass",
           "java.no-static-service-locator",
           "java.tidi-provided-dependency-contract"
         ]
@@ -2049,7 +2054,9 @@
         "policyStatus": "approved",
         "title": "Bind generation before init, two-phase, reuse no rebind, fresh replacement retires old, reject same-object before mutation, unbound hook nonblocking no lookup/mutation, teardown before clear, parent borrowed no close/retire/replace, no legacy global, scoped rollback",
         "rules": [
+          "java.no-inline-new-managed-service",
           "java.no-managed-constructor-injection",
+          "java.no-reflection-bypass",
           "java.no-static-service-locator",
           "java.tidi-provided-dependency-contract"
         ]
@@ -2062,12 +2069,15 @@
         "title": "Java Pascal/camel and uppercase acronyms except initial lower camel (httpRequest), constants/private/final, mutable owner/concurrency, no static state/magic, typed time units/keys, no secrets/protected endpoints, migrate API/consumers",
         "rules": [
           "java.constant-upper-snake-casing",
+          "java.no-magic-timeout-numbers",
           "java.no-mutable-static-state",
           "java.no-non-static-inner-classes",
           "java.no-numbered-variable-names",
           "java.no-public-mutable-fields",
+          "java.no-raw-unparameterized-collections",
           "java.no-thread-sleep-in-production",
-          "java.no-var-for-local-variables"
+          "java.no-var-for-local-variables",
+          "java.no-wildcard-star-imports"
         ]
       },
       {
@@ -2077,6 +2087,7 @@
         "policyStatus": "approved",
         "title": "Tunnel explicit pairing/scope/revoke, local-only no cloud compute/storage, no silent hosted fallback, pass-through explicit secure, canonical MCP/OpenAPI",
         "rules": [
+          "browser.no-retired-chatgpt-bridge",
           "security.oauth-and-tls-guards"
         ]
       },
@@ -2088,6 +2099,7 @@
         "title": "Inference Manager offline research/precalc, runtime live admission/margin/cost/workload/cache 0% valid",
         "rules": [
           "inference.margin-and-benchmark-contract",
+          "inference.no-speed-degradation-or-fake-savings",
           "org.no-modal-or-runpod-paid-tests"
         ]
       },
@@ -2120,7 +2132,10 @@
         "rules": [
           "java.boolean-method-prefix",
           "java.no-forwarding-only-public-methods",
+          "java.no-god-class-over-800-lines",
+          "java.no-hidden-init-in-getters",
           "java.no-swallowed-exceptions",
+          "java.no-too-many-method-params",
           "java.no-vague-method-names"
         ]
       },
@@ -2131,6 +2146,7 @@
         "policyStatus": "approved",
         "title": "Java variable outlining",
         "rules": [
+          "java.no-nested-getter-chains",
           "java.no-numbered-variable-names",
           "java.no-redundant-constant-aliases",
           "java.no-var-for-local-variables"
@@ -2143,7 +2159,9 @@
         "policyStatus": "approved",
         "title": "Interface and abstraction creation",
         "rules": [
+          "java.no-decorative-service-factory",
           "java.no-empty-marker-interfaces",
+          "java.no-generic-core-or-utils-package",
           "java.no-localhost-ipc-bypass"
         ]
       },
@@ -2155,6 +2173,7 @@
         "title": "Class-role enforcement",
         "rules": [
           "java.class-role-boundary-purity",
+          "java.no-god-class-over-800-lines",
           "java.no-manager-or-junk-util-class-name",
           "java.no-non-static-inner-classes",
           "java.no-repository-or-store-class-name"
@@ -2168,7 +2187,8 @@
         "title": "Builder and value construction",
         "rules": [
           "java.builder-no-auth-or-io",
-          "java.no-managed-constructor-injection"
+          "java.no-managed-constructor-injection",
+          "java.no-too-many-method-params"
         ]
       },
       {
@@ -2216,7 +2236,10 @@
         "rules": [
           "docs.markdownlint-hygiene",
           "docs.native-validation",
+          "docs.no-doc-worker-prod-mutation",
           "docs.no-hand-maintained-agents-md",
+          "docs.notion-sole-authority-github-backup",
+          "docs.routing-targets-verified",
           "docs.uppercase-filenames"
         ]
       },
@@ -2227,6 +2250,7 @@
         "policyStatus": "approved",
         "title": "Agent provenance format",
         "rules": [
+          "docs.machine-json-utc-timestamps",
           "provenance.tavallai-format"
         ]
       },
@@ -2237,7 +2261,9 @@
         "policyStatus": "approved",
         "title": "Workflow publication and registry ownership",
         "rules": [
-          "workflow.manifest-and-skill-contract"
+          "workflow.manifest-and-skill-contract",
+          "workflow.no-forced-github-runtime-dep",
+          "workflow.no-implicit-paid-spend-or-auto-publish"
         ]
       },
       {
@@ -2292,6 +2318,8 @@
         "title": "Firewall and node security",
         "rules": [
           "ops.firewall-and-loopback-defaults",
+          "ops.no-iptables-flush-all",
+          "ops.no-public-control-or-k8s-ports",
           "ops.no-shell-command-injection-in-scripts",
           "shell.shellcheck-lint"
         ]
@@ -2303,7 +2331,9 @@
         "policyStatus": "approved",
         "title": "Private distribution network",
         "rules": [
-          "ops.firewall-and-loopback-defaults"
+          "ops.firewall-and-loopback-defaults",
+          "ops.no-ca-key-in-node-bundle",
+          "ops.no-private-key-world-readable"
         ]
       },
       {
@@ -2314,6 +2344,7 @@
         "title": "Edge Director dataplane",
         "rules": [
           "ops.firewall-and-loopback-defaults",
+          "ops.no-iptables-flush-all",
           "ops.no-shell-command-injection-in-scripts",
           "security.no-shell-interpolation-or-sql-concat",
           "shell.shellcheck-lint"
@@ -2338,6 +2369,9 @@
         "title": "Deployment health and recovery",
         "rules": [
           "deployment.lineage-and-db-manifests",
+          "docs.no-doc-worker-prod-mutation",
+          "ops.no-docker-latest-tag",
+          "ops.no-restart-loop-without-backoff",
           "org.no-hand-copied-jar-or-direct-deploy-scripts",
           "org.no-prod-deploy-to-dev-storage"
         ]
@@ -2350,7 +2384,10 @@
         "title": "DESIGN structure",
         "rules": [
           "docs.design-structure",
-          "docs.markdownlint-hygiene"
+          "docs.markdownlint-hygiene",
+          "docs.no-double-lifecycle-suffix",
+          "docs.no-walls-of-text",
+          "docs.progression-update-state-collapsed"
         ]
       },
       {
@@ -2360,7 +2397,10 @@
         "policyStatus": "approved",
         "title": "PROGRESSION structure",
         "rules": [
-          "docs.progression-structure"
+          "docs.notion-sole-authority-github-backup",
+          "docs.progression-no-merged-or-prod-conflation",
+          "docs.progression-structure",
+          "docs.progression-update-state-collapsed"
         ]
       },
       {
@@ -2371,7 +2411,8 @@
         "title": "DEPLOYMENT structure",
         "rules": [
           "deployment.lineage-and-db-manifests",
-          "docs.deployment-structure"
+          "docs.deployment-structure",
+          "docs.notion-sole-authority-github-backup"
         ]
       },
       {
@@ -2381,7 +2422,8 @@
         "policyStatus": "approved",
         "title": "GENERAL structure",
         "rules": [
-          "docs.general-article-marketing-structure"
+          "docs.general-article-marketing-structure",
+          "docs.no-walls-of-text"
         ]
       },
       {
@@ -2404,7 +2446,8 @@
           "docs.markdownlint-hygiene",
           "docs.readme-duplicate-index",
           "docs.readme-module-completeness",
-          "docs.readme-routing-links"
+          "docs.readme-routing-links",
+          "module.suffix-matches-primary-type"
         ]
       },
       {
@@ -2414,6 +2457,7 @@
         "policyStatus": "approved",
         "title": "Documentation template synchronization (proposed)",
         "rules": [
+          "docs.no-double-lifecycle-suffix",
           "docs.no-retired-infra-as-active"
         ]
       },
@@ -2509,7 +2553,9 @@
         "policyStatus": "approved",
         "title": "Mutable collection exceptions",
         "rules": [
-          "java.no-app-owned-mutable-maps"
+          "java.no-app-owned-mutable-maps",
+          "java.no-public-mutable-collection-return",
+          "java.no-raw-unparameterized-collections"
         ]
       },
       {
@@ -2551,7 +2597,8 @@
         "title": "Database naming and privilege",
         "rules": [
           "db.environment-naming-and-isolation",
-          "deployment.lineage-and-db-manifests"
+          "deployment.lineage-and-db-manifests",
+          "ops.no-private-key-world-readable"
         ]
       },
       {
@@ -2562,7 +2609,8 @@
         "title": "Schema migrations and recovery",
         "rules": [
           "db.environment-naming-and-isolation",
-          "deployment.lineage-and-db-manifests"
+          "deployment.lineage-and-db-manifests",
+          "ops.no-startup-auto-migration"
         ]
       },
       {
@@ -2606,7 +2654,8 @@
         "title": "Extensible enum implementation",
         "rules": [
           "java.custom-enum-exact-case",
-          "java.extensible-enum-contract"
+          "java.extensible-enum-contract",
+          "java.no-mutable-native-enum"
         ]
       },
       {
@@ -2616,6 +2665,7 @@
         "policyStatus": "approved",
         "title": "Utility interface composition",
         "rules": [
+          "java.no-generic-core-or-utils-package",
           "java.no-manager-or-junk-util-class-name",
           "java.no-static-service-locator",
           "java.platform-neutral-no-bukkit-imports"
@@ -2639,7 +2689,8 @@
         "title": "Architecture terminology",
         "rules": [
           "git.worker-lane-terminology",
-          "java.no-repository-or-store-class-name"
+          "java.no-repository-or-store-class-name",
+          "module.suffix-matches-primary-type"
         ]
       },
       {
@@ -2650,7 +2701,8 @@
         "title": "Canonical capability exposure",
         "rules": [
           "workflow.manifest-and-skill-contract",
-          "workflow.no-duplicate-mcp-endpoints"
+          "workflow.no-duplicate-mcp-endpoints",
+          "workflow.no-forced-github-runtime-dep"
         ]
       },
       {
@@ -2702,6 +2754,7 @@
         "title": "AI subscription budget pacing",
         "rules": [
           "ai.governance-and-qa-validators",
+          "ai.no-unbounded-claude-parallel-orchestrators",
           "org.no-second-heartbeat-or-polling-loop"
         ]
       },
@@ -2713,6 +2766,7 @@
         "title": "Worker context and delegation budgets",
         "rules": [
           "ai.governance-and-qa-validators",
+          "ai.no-unbounded-claude-parallel-orchestrators",
           "org.no-approval-required-background-deepai"
         ]
       },
@@ -2724,6 +2778,7 @@
         "title": "Worker health and completion",
         "rules": [
           "ai.governance-and-qa-validators",
+          "ai.no-silent-unbounded-worker-timeout",
           "git.worker-lane-terminology",
           "org.no-approval-required-background-deepai",
           "org.no-second-heartbeat-or-polling-loop",
@@ -2737,6 +2792,7 @@
         "policyStatus": "approved",
         "title": "Agent identity and attribution",
         "rules": [
+          "ai.attribution-no-anonymous-or-owner-conflation",
           "ai.governance-and-qa-validators",
           "git.worker-lane-terminology",
           "org.worker-session-naming-contract"
@@ -2749,7 +2805,8 @@
         "policyStatus": "approved",
         "title": "Workflow installation and release integrity",
         "rules": [
-          "workflow.manifest-and-skill-contract"
+          "workflow.manifest-and-skill-contract",
+          "workflow.no-implicit-paid-spend-or-auto-publish"
         ]
       },
       {
@@ -2769,7 +2826,8 @@
         "policyStatus": "approved",
         "title": "Workflow runner selection",
         "rules": [
-          "workflow.manifest-and-skill-contract"
+          "workflow.manifest-and-skill-contract",
+          "workflow.no-implicit-paid-spend-or-auto-publish"
         ]
       },
       {
@@ -2821,6 +2879,7 @@
         "rules": [
           "ci.verification-receipt-contract",
           "deployment.lineage-and-db-manifests",
+          "docs.machine-json-utc-timestamps",
           "org.no-hand-copied-jar-or-direct-deploy-scripts"
         ]
       },
@@ -2864,6 +2923,7 @@
         "rules": [
           "java.http-route-contract",
           "java.no-sql-string-concatenation",
+          "ops.no-host-header-trust-without-validation",
           "web.no-private-ip-in-public-urls"
         ]
       },
@@ -2874,6 +2934,7 @@
         "policyStatus": "approved",
         "title": "Controller and frontend ownership",
         "rules": [
+          "commerce.webhook-signature-verification",
           "java.http-route-contract"
         ]
       },
@@ -2884,6 +2945,7 @@
         "policyStatus": "approved",
         "title": "Product pricing and monetization",
         "rules": [
+          "commerce.webhook-signature-verification",
           "product.no-dark-patterns-or-fake-scarcity"
         ]
       },
@@ -2948,6 +3010,7 @@
         "title": "Atomic commits and working tree",
         "rules": [
           "git.commit-range-format",
+          "git.no-force-push-to-main-in-scripts",
           "git.working-tree-hygiene"
         ]
       },
@@ -2968,6 +3031,7 @@
         "policyStatus": "approved",
         "title": "PR integration and cleanup",
         "rules": [
+          "git.no-force-push-to-main-in-scripts",
           "git.pr-metadata-and-branch-contract"
         ]
       },
@@ -2978,6 +3042,7 @@
         "policyStatus": "approved",
         "title": "Forge composition",
         "rules": [
+          "security.no-innerhtml-or-dangerously-set-html",
           "web.forge-composition-boundaries",
           "web.js-ts-oxlint",
           "web.no-external-font-cdn"
@@ -3029,6 +3094,7 @@
         "title": "Registry mutation",
         "rules": [
           "java.no-mutable-static-state",
+          "java.no-public-mutable-collection-return",
           "java.registry-no-null-put",
           "java.registry-no-static-singleton"
         ]
@@ -3043,6 +3109,7 @@
           "java.database-and-logging-boundaries",
           "java.logging-canonical-log-only",
           "java.no-swallowed-exceptions",
+          "java.no-system-out-in-production",
           "security.no-hardcoded-secrets"
         ]
       },
@@ -3065,6 +3132,8 @@
         "rules": [
           "java.concurrency-boundaries",
           "java.concurrency-interrupt-restoration",
+          "java.no-magic-timeout-numbers",
+          "java.no-silent-async-swallow",
           "java.no-thread-sleep-in-production"
         ]
       },
@@ -3087,6 +3156,8 @@
         "title": "Account identity and linking",
         "rules": [
           "org.no-old-seeded-account-id",
+          "security.no-auth-by-email-claim",
+          "security.no-dynamic-client-registration",
           "security.oauth-and-tls-guards"
         ]
       },
@@ -3108,6 +3179,8 @@
         "policyStatus": "approved",
         "title": "Provider credential lifecycle",
         "rules": [
+          "security.no-dynamic-client-registration",
+          "security.no-unvalidated-redirect-url",
           "security.oauth-and-tls-guards"
         ]
       },
@@ -3118,7 +3191,9 @@
         "policyStatus": "approved",
         "title": "HTTP endpoint control",
         "rules": [
-          "java.http-route-contract"
+          "java.http-route-contract",
+          "ops.no-host-header-trust-without-validation",
+          "security.no-hardcoded-jwt-or-hmac-secret"
         ]
       },
       {
@@ -3143,7 +3218,8 @@
           "ci.no-github-actions-compute",
           "ci.no-global-git-config-mutation",
           "ci.tavallci-contract",
-          "config.yamllint-syntax"
+          "config.yamllint-syntax",
+          "ops.no-docker-latest-tag"
         ]
       },
       {
@@ -3217,6 +3293,9 @@
         "policyStatus": "approved",
         "title": "Privacy and tenant isolation (proposed)",
         "rules": [
+          "browser.no-shared-profile-directory",
+          "security.no-silent-training-on-private-prompts",
+          "security.no-untrusted-prompt-in-system-instructions",
           "security.privacy-and-tenant-scoping"
         ]
       },
@@ -3228,6 +3307,7 @@
         "title": "Secrets and credential references (proposed)",
         "rules": [
           "security.no-credentials-in-urls",
+          "security.no-hardcoded-jwt-or-hmac-secret",
           "security.no-hardcoded-secrets"
         ]
       },
@@ -3239,7 +3319,9 @@
         "title": "Untrusted AI input and tools (proposed)",
         "rules": [
           "java.no-sql-string-concatenation",
-          "security.no-shell-interpolation-or-sql-concat"
+          "security.no-innerhtml-or-dangerously-set-html",
+          "security.no-shell-interpolation-or-sql-concat",
+          "security.no-untrusted-prompt-in-system-instructions"
         ]
       },
       {
@@ -3249,7 +3331,8 @@
         "policyStatus": "approved",
         "title": "Inference financial correctness",
         "rules": [
-          "inference.margin-and-benchmark-contract"
+          "inference.margin-and-benchmark-contract",
+          "inference.no-speed-degradation-or-fake-savings"
         ]
       },
       {
@@ -3260,6 +3343,7 @@
         "title": "GPU allocation/funding",
         "rules": [
           "inference.margin-and-benchmark-contract",
+          "inference.no-speed-degradation-or-fake-savings",
           "org.no-modal-or-runpod-paid-tests"
         ]
       },
@@ -3270,7 +3354,8 @@
         "policyStatus": "approved",
         "title": "Model evaluation",
         "rules": [
-          "inference.margin-and-benchmark-contract"
+          "inference.margin-and-benchmark-contract",
+          "inference.no-deploy-below-95-confidence"
         ]
       },
       {
@@ -3290,6 +3375,7 @@
         "policyStatus": "approved",
         "title": "Artifact retention (proposed)",
         "rules": [
+          "ops.no-age-only-artifact-gc",
           "security.release-manifest-signing"
         ]
       },
@@ -6528,6 +6614,1265 @@
         "sectionSha256": "3f795518113920599577df41a387e955d1830c60cba9b7ac2f7f3bbc73c38877"
       },
       "evidence": "Factory/AST Tavall Lint engine 'security-no-creds-in-urls'"
+    },
+    {
+      "id": "docs.notion-sole-authority-github-backup",
+      "title": "Notion is sole authored documentation authority; tavall-docs/GitHub is backup only",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "CRITICAL",
+      "engine": "docs-notion-sole-authority",
+      "scope": "All applicable repositories",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        115,
+        128,
+        129
+      ],
+      "authority": {
+        "path": "docs/quality/DOCUMENTATION_STANDARDS.md",
+        "section": "1. Core Rules",
+        "startLine": 7,
+        "endLine": 99,
+        "revision": "132d9c82da470e4e5328440867678b94eae32ca3",
+        "documentSha256": "510ac02e41bc8b8470a713f53ae2b381638c44458cf8130485738c299b93d11f",
+        "sectionSha256": "4c75c5c78b4d07c9a2d28b5f8bd50d65ec43127fda7c948c860056ee464771e3"
+      },
+      "evidence": "Tavall Lint sub-bullet engine 'docs-notion-sole-authority'"
+    },
+    {
+      "id": "docs.no-double-lifecycle-suffix",
+      "title": "Docs filenames avoid contradictory double lifecycle suffixes or _TYPE proposals",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "docs-no-double-lifecycle",
+      "scope": "All applicable repositories",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        127,
+        133
+      ],
+      "authority": {
+        "path": "docs/quality/DOCUMENTATION_STANDARDS.md",
+        "section": "3. System Document Lifecycle and Naming",
+        "startLine": 119,
+        "endLine": 142,
+        "revision": "132d9c82da470e4e5328440867678b94eae32ca3",
+        "documentSha256": "510ac02e41bc8b8470a713f53ae2b381638c44458cf8130485738c299b93d11f",
+        "sectionSha256": "f089e28af52ddbcf164165df4f9e925e607b00182e5496c04a868c6884e8aefe"
+      },
+      "evidence": "Tavall Lint sub-bullet engine 'docs-no-double-lifecycle'"
+    },
+    {
+      "id": "docs.no-walls-of-text",
+      "title": "Active docs keep concise sections/bullets without walls of text (>1400-char paragraphs)",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "docs-no-walls-of-text",
+      "scope": "All applicable repositories",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        127,
+        130
+      ],
+      "authority": {
+        "path": "docs/quality/DOCUMENTATION_STANDARDS.md",
+        "section": "1. Core Rules",
+        "startLine": 7,
+        "endLine": 99,
+        "revision": "132d9c82da470e4e5328440867678b94eae32ca3",
+        "documentSha256": "510ac02e41bc8b8470a713f53ae2b381638c44458cf8130485738c299b93d11f",
+        "sectionSha256": "4c75c5c78b4d07c9a2d28b5f8bd50d65ec43127fda7c948c860056ee464771e3"
+      },
+      "evidence": "Tavall Lint sub-bullet engine 'docs-no-walls-of-text'"
+    },
+    {
+      "id": "docs.progression-no-merged-or-prod-conflation",
+      "title": "PROGRESSION Status: DEPLOYED claims cite commit SHA, PR, or evidence receipt",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "docs-progression-evidence",
+      "scope": "All applicable repositories",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        128
+      ],
+      "authority": {
+        "path": "docs/quality/DOCUMENT_TYPES.md",
+        "section": "Type Map",
+        "startLine": 9,
+        "endLine": 28,
+        "revision": "764d0ef0df4a96b97c8e5c61822a490ee9e67104",
+        "documentSha256": "156e37297b8d4da7297deab29b06608aa7421479d3ccddf6c26aa55a5e16f86e",
+        "sectionSha256": "ad319b558b9c64e3b2b54ae3c52ee398e8ecfd43d5abb4d3b99f57ed2a9d03d9"
+      },
+      "evidence": "Tavall Lint sub-bullet engine 'docs-progression-evidence'"
+    },
+    {
+      "id": "docs.progression-update-state-collapsed",
+      "title": "DESIGN/TECHNICAL Documentation Update State uses canonical collapsed/footer structure",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "docs-update-state-collapsed",
+      "scope": "All applicable repositories",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        127,
+        128
+      ],
+      "authority": {
+        "path": "docs/quality/DOCUMENT_TYPES.md",
+        "section": "Type Map",
+        "startLine": 9,
+        "endLine": 28,
+        "revision": "764d0ef0df4a96b97c8e5c61822a490ee9e67104",
+        "documentSha256": "156e37297b8d4da7297deab29b06608aa7421479d3ccddf6c26aa55a5e16f86e",
+        "sectionSha256": "ad319b558b9c64e3b2b54ae3c52ee398e8ecfd43d5abb4d3b99f57ed2a9d03d9"
+      },
+      "evidence": "Tavall Lint sub-bullet engine 'docs-update-state-collapsed'"
+    },
+    {
+      "id": "docs.routing-targets-verified",
+      "title": "Every target document listed in DOCUMENT_ROUTING.yml exists in checkout",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "docs-routing-coverage",
+      "scope": "All applicable repositories",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        115
+      ],
+      "authority": {
+        "path": "docs/quality/DOCUMENTATION_STANDARDS.md",
+        "section": "1. Core Rules",
+        "startLine": 7,
+        "endLine": 99,
+        "revision": "132d9c82da470e4e5328440867678b94eae32ca3",
+        "documentSha256": "510ac02e41bc8b8470a713f53ae2b381638c44458cf8130485738c299b93d11f",
+        "sectionSha256": "4c75c5c78b4d07c9a2d28b5f8bd50d65ec43127fda7c948c860056ee464771e3"
+      },
+      "evidence": "Tavall Lint sub-bullet engine 'docs-routing-coverage'"
+    },
+    {
+      "id": "docs.machine-json-utc-timestamps",
+      "title": "Machine provenance/deployment/receipt JSON timestamps use explicit ISO-8601 UTC/offset",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "machine-json-utc-ts",
+      "scope": "All applicable repositories",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        116,
+        171
+      ],
+      "authority": {
+        "path": "docs/quality/DOCUMENTATION_STANDARDS.md",
+        "section": "1. Core Rules",
+        "startLine": 7,
+        "endLine": 99,
+        "revision": "132d9c82da470e4e5328440867678b94eae32ca3",
+        "documentSha256": "510ac02e41bc8b8470a713f53ae2b381638c44458cf8130485738c299b93d11f",
+        "sectionSha256": "4c75c5c78b4d07c9a2d28b5f8bd50d65ec43127fda7c948c860056ee464771e3"
+      },
+      "evidence": "Tavall Lint sub-bullet engine 'machine-json-utc-ts'"
+    },
+    {
+      "id": "docs.no-doc-worker-prod-mutation",
+      "title": "Documentation automation scripts never run production deploy or systemctl mutations",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "CRITICAL",
+      "engine": "docs-worker-no-prod-deploy",
+      "scope": "All applicable repositories",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        115,
+        126
+      ],
+      "authority": {
+        "path": "docs/quality/DOCUMENTATION_STANDARDS.md",
+        "section": "1. Core Rules",
+        "startLine": 7,
+        "endLine": 99,
+        "revision": "132d9c82da470e4e5328440867678b94eae32ca3",
+        "documentSha256": "510ac02e41bc8b8470a713f53ae2b381638c44458cf8130485738c299b93d11f",
+        "sectionSha256": "4c75c5c78b4d07c9a2d28b5f8bd50d65ec43127fda7c948c860056ee464771e3"
+      },
+      "evidence": "Tavall Lint sub-bullet engine 'docs-worker-no-prod-deploy'"
+    },
+    {
+      "id": "java.no-generic-core-or-utils-package",
+      "title": "Java packages avoid generic *.core.utils / *.common.utils / *.misc dumping grounds",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "java-no-generic-core-utils",
+      "scope": "All applicable repositories",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        109,
+        152
+      ],
+      "authority": {
+        "path": "docs/quality/CODE_ARCHITECTURE.md",
+        "section": "Package Ownership and Class Roles",
+        "startLine": 94,
+        "endLine": 113,
+        "revision": "1f617a4df49333033f3e9e4eff9dfe1d4b1b8f2c",
+        "documentSha256": "9f5bc1f8c558ad561c4c8e7b84b67236618b4737deea12cffb51258f3f556759",
+        "sectionSha256": "9bbacab2235822de4a95960c1a826913c9ee90e23d4311faa7c9888b47726c30"
+      },
+      "evidence": "Tavall Lint sub-bullet engine 'java-no-generic-core-utils'"
+    },
+    {
+      "id": "java.no-wildcard-star-imports",
+      "title": "Java production files use explicit imports rather than wildcard .* imports",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "java-no-wildcard-imports",
+      "scope": "All applicable repositories",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        102
+      ],
+      "authority": {
+        "path": "docs/quality/CODE_ARCHITECTURE.md",
+        "section": "Typed Data, Requests, Results, Keys, and Local Types",
+        "startLine": 263,
+        "endLine": 274,
+        "revision": "1f617a4df49333033f3e9e4eff9dfe1d4b1b8f2c",
+        "documentSha256": "9f5bc1f8c558ad561c4c8e7b84b67236618b4737deea12cffb51258f3f556759",
+        "sectionSha256": "42f5fdf5b58b0083b4155e20cdf2e0bf671518aba14e4740234d1e1680888bfc"
+      },
+      "evidence": "Tavall Lint sub-bullet engine 'java-no-wildcard-imports'"
+    },
+    {
+      "id": "java.no-god-class-over-800-lines",
+      "title": "Java production files stay cohesive (<=800 lines; no god classes)",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "java-no-god-class",
+      "scope": "All applicable repositories",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        107,
+        110
+      ],
+      "authority": {
+        "path": "docs/quality/CODE_ARCHITECTURE.md",
+        "section": "Package Ownership and Class Roles",
+        "startLine": 94,
+        "endLine": 113,
+        "revision": "1f617a4df49333033f3e9e4eff9dfe1d4b1b8f2c",
+        "documentSha256": "9f5bc1f8c558ad561c4c8e7b84b67236618b4737deea12cffb51258f3f556759",
+        "sectionSha256": "9bbacab2235822de4a95960c1a826913c9ee90e23d4311faa7c9888b47726c30"
+      },
+      "evidence": "Tavall Lint sub-bullet engine 'java-no-god-class'"
+    },
+    {
+      "id": "java.no-too-many-method-params",
+      "title": "Java methods take <=7 parameters (use typed Request/Config records for larger inputs)",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "java-no-excessive-params",
+      "scope": "All applicable repositories",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        107,
+        111
+      ],
+      "authority": {
+        "path": "docs/quality/CODE_ARCHITECTURE.md",
+        "section": "Typed Data, Requests, Results, Keys, and Local Types",
+        "startLine": 263,
+        "endLine": 274,
+        "revision": "1f617a4df49333033f3e9e4eff9dfe1d4b1b8f2c",
+        "documentSha256": "9f5bc1f8c558ad561c4c8e7b84b67236618b4737deea12cffb51258f3f556759",
+        "sectionSha256": "42f5fdf5b58b0083b4155e20cdf2e0bf671518aba14e4740234d1e1680888bfc"
+      },
+      "evidence": "Tavall Lint sub-bullet engine 'java-no-excessive-params'"
+    },
+    {
+      "id": "java.no-reflection-bypass",
+      "title": "Java production code avoids Class.forName/getDeclaredField/setAccessible outside DI/reflection owners",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "java-no-reflection-bypass",
+      "scope": "All applicable repositories",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        100,
+        101
+      ],
+      "authority": {
+        "path": "docs/quality/CODE_ARCHITECTURE.md",
+        "section": "Dependency Injection",
+        "startLine": 152,
+        "endLine": 251,
+        "revision": "1f617a4df49333033f3e9e4eff9dfe1d4b1b8f2c",
+        "documentSha256": "9f5bc1f8c558ad561c4c8e7b84b67236618b4737deea12cffb51258f3f556759",
+        "sectionSha256": "27dd6f650d3d5945ce131a1c0de47e1dcaa3c45339453462a062638b59c04ff2"
+      },
+      "evidence": "Tavall Lint sub-bullet engine 'java-no-reflection-bypass'"
+    },
+    {
+      "id": "java.no-inline-new-managed-service",
+      "title": "Java production code binds managed Services/Handlers/Orchestrators via TIDI rather than inline new",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "java-no-inline-new-managed",
+      "scope": "All applicable repositories",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        100,
+        101
+      ],
+      "authority": {
+        "path": "docs/quality/CODE_ARCHITECTURE.md",
+        "section": "Dependency Injection",
+        "startLine": 152,
+        "endLine": 251,
+        "revision": "1f617a4df49333033f3e9e4eff9dfe1d4b1b8f2c",
+        "documentSha256": "9f5bc1f8c558ad561c4c8e7b84b67236618b4737deea12cffb51258f3f556759",
+        "sectionSha256": "27dd6f650d3d5945ce131a1c0de47e1dcaa3c45339453462a062638b59c04ff2"
+      },
+      "evidence": "Tavall Lint sub-bullet engine 'java-no-inline-new-managed'"
+    },
+    {
+      "id": "java.no-decorative-service-factory",
+      "title": "Java production code prohibits *ServiceFactory and GenericCrud*/BaseCrud* wrappers",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "java-no-decorative-factory",
+      "scope": "All applicable repositories",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        109
+      ],
+      "authority": {
+        "path": "docs/quality/CODE_ARCHITECTURE.md",
+        "section": "Interfaces and Abstractions",
+        "startLine": 114,
+        "endLine": 141,
+        "revision": "1f617a4df49333033f3e9e4eff9dfe1d4b1b8f2c",
+        "documentSha256": "9f5bc1f8c558ad561c4c8e7b84b67236618b4737deea12cffb51258f3f556759",
+        "sectionSha256": "f8b79632bfa288bb6feab364f24ccde0ba8048de88b1c5d7061731093ff0957c"
+      },
+      "evidence": "Tavall Lint sub-bullet engine 'java-no-decorative-factory'"
+    },
+    {
+      "id": "java.no-nested-getter-chains",
+      "title": "Java business logic avoids 4+ deep chained getter expressions",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "java-no-nested-getters",
+      "scope": "All applicable repositories",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        108
+      ],
+      "authority": {
+        "path": "docs/quality/CODE_ARCHITECTURE.md",
+        "section": "Typed Data, Requests, Results, Keys, and Local Types",
+        "startLine": 263,
+        "endLine": 274,
+        "revision": "1f617a4df49333033f3e9e4eff9dfe1d4b1b8f2c",
+        "documentSha256": "9f5bc1f8c558ad561c4c8e7b84b67236618b4737deea12cffb51258f3f556759",
+        "sectionSha256": "42f5fdf5b58b0083b4155e20cdf2e0bf671518aba14e4740234d1e1680888bfc"
+      },
+      "evidence": "Tavall Lint sub-bullet engine 'java-no-nested-getters'"
+    },
+    {
+      "id": "java.no-magic-timeout-numbers",
+      "title": "Java async timeouts use named constants or Duration instead of raw magic millisecond literals",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "java-no-magic-timeouts",
+      "scope": "All applicable repositories",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        102,
+        193
+      ],
+      "authority": {
+        "path": "docs/quality/CODE_ARCHITECTURE.md",
+        "section": "Concurrency and Operation State",
+        "startLine": 293,
+        "endLine": 308,
+        "revision": "1f617a4df49333033f3e9e4eff9dfe1d4b1b8f2c",
+        "documentSha256": "9f5bc1f8c558ad561c4c8e7b84b67236618b4737deea12cffb51258f3f556759",
+        "sectionSha256": "8204a36d6ece51040336bbd1523ecefb5a18b871c1ee08220c9092f405e6a151"
+      },
+      "evidence": "Tavall Lint sub-bullet engine 'java-no-magic-timeouts'"
+    },
+    {
+      "id": "java.no-raw-unparameterized-collections",
+      "title": "Java collection fields declare explicit generic type arguments (no raw List/Map/Set)",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "java-no-raw-collections",
+      "scope": "All applicable repositories",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        102,
+        142
+      ],
+      "authority": {
+        "path": "docs/quality/CODE_ARCHITECTURE.md",
+        "section": "Typed Data, Requests, Results, Keys, and Local Types",
+        "startLine": 263,
+        "endLine": 274,
+        "revision": "1f617a4df49333033f3e9e4eff9dfe1d4b1b8f2c",
+        "documentSha256": "9f5bc1f8c558ad561c4c8e7b84b67236618b4737deea12cffb51258f3f556759",
+        "sectionSha256": "42f5fdf5b58b0083b4155e20cdf2e0bf671518aba14e4740234d1e1680888bfc"
+      },
+      "evidence": "Tavall Lint sub-bullet engine 'java-no-raw-collections'"
+    },
+    {
+      "id": "java.no-public-mutable-collection-return",
+      "title": "Java public methods return immutable collection interfaces rather than concrete HashMap/ArrayList",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "java-no-mutable-col-return",
+      "scope": "All applicable repositories",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        142,
+        190
+      ],
+      "authority": {
+        "path": "docs/quality/CODE_ARCHITECTURE.md",
+        "section": "Typed Data, Requests, Results, Keys, and Local Types",
+        "startLine": 263,
+        "endLine": 274,
+        "revision": "1f617a4df49333033f3e9e4eff9dfe1d4b1b8f2c",
+        "documentSha256": "9f5bc1f8c558ad561c4c8e7b84b67236618b4737deea12cffb51258f3f556759",
+        "sectionSha256": "42f5fdf5b58b0083b4155e20cdf2e0bf671518aba14e4740234d1e1680888bfc"
+      },
+      "evidence": "Tavall Lint sub-bullet engine 'java-no-mutable-col-return'"
+    },
+    {
+      "id": "java.no-hidden-init-in-getters",
+      "title": "Java get*() methods remain read-only without persistence save/delete mutations",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "java-no-hidden-init-getter",
+      "scope": "All applicable repositories",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        107
+      ],
+      "authority": {
+        "path": "docs/quality/CODE_ARCHITECTURE.md",
+        "section": "Package Ownership and Class Roles",
+        "startLine": 94,
+        "endLine": 113,
+        "revision": "1f617a4df49333033f3e9e4eff9dfe1d4b1b8f2c",
+        "documentSha256": "9f5bc1f8c558ad561c4c8e7b84b67236618b4737deea12cffb51258f3f556759",
+        "sectionSha256": "9bbacab2235822de4a95960c1a826913c9ee90e23d4311faa7c9888b47726c30"
+      },
+      "evidence": "Tavall Lint sub-bullet engine 'java-no-hidden-init-getter'"
+    },
+    {
+      "id": "java.no-silent-async-swallow",
+      "title": "Java async pipelines prohibit .exceptionally(e -> null) silent failure swallowing",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "java-no-silent-async-swallow",
+      "scope": "All applicable repositories",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        193
+      ],
+      "authority": {
+        "path": "docs/quality/CODE_ARCHITECTURE.md",
+        "section": "Concurrency and Operation State",
+        "startLine": 293,
+        "endLine": 308,
+        "revision": "1f617a4df49333033f3e9e4eff9dfe1d4b1b8f2c",
+        "documentSha256": "9f5bc1f8c558ad561c4c8e7b84b67236618b4737deea12cffb51258f3f556759",
+        "sectionSha256": "8204a36d6ece51040336bbd1523ecefb5a18b871c1ee08220c9092f405e6a151"
+      },
+      "evidence": "Tavall Lint sub-bullet engine 'java-no-silent-async-swallow'"
+    },
+    {
+      "id": "java.no-system-out-in-production",
+      "title": "Java production code avoids System.out/err.print outside CLI/bootstrap; use canonical Log",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "java-no-system-out",
+      "scope": "All applicable repositories",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        191
+      ],
+      "authority": {
+        "path": "docs/quality/CODE_ARCHITECTURE.md",
+        "section": "Package Ownership and Class Roles",
+        "startLine": 94,
+        "endLine": 113,
+        "revision": "1f617a4df49333033f3e9e4eff9dfe1d4b1b8f2c",
+        "documentSha256": "9f5bc1f8c558ad561c4c8e7b84b67236618b4737deea12cffb51258f3f556759",
+        "sectionSha256": "9bbacab2235822de4a95960c1a826913c9ee90e23d4311faa7c9888b47726c30"
+      },
+      "evidence": "Tavall Lint sub-bullet engine 'java-no-system-out'"
+    },
+    {
+      "id": "java.no-mutable-native-enum",
+      "title": "Java native enums keep fields final/immutable (use CustomEnum for extensible families)",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "java-no-mutable-enum",
+      "scope": "All applicable repositories",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        151
+      ],
+      "authority": {
+        "path": "docs/quality/CODE_ARCHITECTURE.md",
+        "section": "Typed Data, Requests, Results, Keys, and Local Types",
+        "startLine": 263,
+        "endLine": 274,
+        "revision": "1f617a4df49333033f3e9e4eff9dfe1d4b1b8f2c",
+        "documentSha256": "9f5bc1f8c558ad561c4c8e7b84b67236618b4737deea12cffb51258f3f556759",
+        "sectionSha256": "42f5fdf5b58b0083b4155e20cdf2e0bf671518aba14e4740234d1e1680888bfc"
+      },
+      "evidence": "Tavall Lint sub-bullet engine 'java-no-mutable-enum'"
+    },
+    {
+      "id": "module.suffix-matches-primary-type",
+      "title": "Module -system and -runtime directory suffixes match their declared README primary type",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "module-suffix-matches-type",
+      "scope": "All applicable repositories",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        132,
+        154
+      ],
+      "authority": {
+        "path": "docs/quality/MODULE_TYPES.md",
+        "section": "Module-name suffix contract (2026-10-22)",
+        "startLine": 36,
+        "endLine": 43,
+        "revision": "1f617a4df49333033f3e9e4eff9dfe1d4b1b8f2c",
+        "documentSha256": "6c86b84c561a8601dbae8a165bc9670e039182bb5786ae4381d385253ec86ffe",
+        "sectionSha256": "403c27a56ab8a9236641042fccc37ab2f4b99d25c71d104cde4f0288c1d15a86"
+      },
+      "evidence": "Tavall Lint sub-bullet engine 'module-suffix-matches-type'"
+    },
+    {
+      "id": "ops.no-public-control-or-k8s-ports",
+      "title": "Compose/k8s/Terraform manifests never publish Redis/PG/NFS/K8s/etcd ports on 0.0.0.0",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "CRITICAL",
+      "engine": "ops-no-public-internal-ports",
+      "scope": "All applicable repositories",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        122
+      ],
+      "authority": {
+        "path": "docs/quality/NLEW_AND_SERVICE_OWNERSHIP.md",
+        "section": "Prohibited Anti-Patterns",
+        "startLine": 221,
+        "endLine": 238,
+        "revision": "f50ddf57d2f92e0c1eae6230da2c02b48e7ef546",
+        "documentSha256": "c307950a5801169fe2f7eeca1bdd9099c23df8c626e84fcdfb1def60f77159fd",
+        "sectionSha256": "593dcbadcf1d71ae6f6a345b190b2915863baff757465ca52b7f86b43dcb8791"
+      },
+      "evidence": "Tavall Lint sub-bullet engine 'ops-no-public-internal-ports'"
+    },
+    {
+      "id": "ops.no-private-key-world-readable",
+      "title": "Scripts and Dockerfiles prohibit world/group-readable chmod on secret/key files",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "CRITICAL",
+      "engine": "ops-no-world-readable-secrets",
+      "scope": "All applicable repositories",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        123,
+        146
+      ],
+      "authority": {
+        "path": "docs/quality/DATABASE_AND_PERSISTENCE_SEPARATION_DESIGN.md",
+        "section": "4. Database & Role Naming Conventions",
+        "startLine": 107,
+        "endLine": 145,
+        "revision": "f50ddf57d2f92e0c1eae6230da2c02b48e7ef546",
+        "documentSha256": "5de6909dd5ea30a2675c811ce5791c4b55e0980bb9fd9501a5effb8ffecec58a",
+        "sectionSha256": "441bd0693ed96f83cd22ed37daa6a9ee043d1217269461190586b15cea5f77ca"
+      },
+      "evidence": "Tavall Lint sub-bullet engine 'ops-no-world-readable-secrets'"
+    },
+    {
+      "id": "ops.no-ca-key-in-node-bundle",
+      "title": "Repositories and node bundles never track CA private keys (ca.key/root-ca.key)",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "CRITICAL",
+      "engine": "ops-no-ca-key-bundle",
+      "scope": "All applicable repositories",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        123
+      ],
+      "authority": {
+        "path": "docs/quality/NLEW_AND_SERVICE_OWNERSHIP.md",
+        "section": "Prohibited Anti-Patterns",
+        "startLine": 221,
+        "endLine": 238,
+        "revision": "f50ddf57d2f92e0c1eae6230da2c02b48e7ef546",
+        "documentSha256": "c307950a5801169fe2f7eeca1bdd9099c23df8c626e84fcdfb1def60f77159fd",
+        "sectionSha256": "593dcbadcf1d71ae6f6a345b190b2915863baff757465ca52b7f86b43dcb8791"
+      },
+      "evidence": "Tavall Lint sub-bullet engine 'ops-no-ca-key-bundle'"
+    },
+    {
+      "id": "ops.no-iptables-flush-all",
+      "title": "Host scripts prohibit global iptables -F / nft flush ruleset without chain scoping",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "CRITICAL",
+      "engine": "ops-no-iptables-flush",
+      "scope": "All applicable repositories",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        122,
+        124
+      ],
+      "authority": {
+        "path": "docs/quality/NLEW_AND_SERVICE_OWNERSHIP.md",
+        "section": "Prohibited Anti-Patterns",
+        "startLine": 221,
+        "endLine": 238,
+        "revision": "f50ddf57d2f92e0c1eae6230da2c02b48e7ef546",
+        "documentSha256": "c307950a5801169fe2f7eeca1bdd9099c23df8c626e84fcdfb1def60f77159fd",
+        "sectionSha256": "593dcbadcf1d71ae6f6a345b190b2915863baff757465ca52b7f86b43dcb8791"
+      },
+      "evidence": "Tavall Lint sub-bullet engine 'ops-no-iptables-flush'"
+    },
+    {
+      "id": "ops.no-startup-auto-migration",
+      "title": "Spring application configs prohibit ddl-auto update/create/create-drop on startup",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "CRITICAL",
+      "engine": "ops-no-startup-auto-migration",
+      "scope": "All applicable repositories",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        147
+      ],
+      "authority": {
+        "path": "docs/quality/DATABASE_AND_PERSISTENCE_SEPARATION_DESIGN.md",
+        "section": "4. Database & Role Naming Conventions",
+        "startLine": 107,
+        "endLine": 145,
+        "revision": "f50ddf57d2f92e0c1eae6230da2c02b48e7ef546",
+        "documentSha256": "5de6909dd5ea30a2675c811ce5791c4b55e0980bb9fd9501a5effb8ffecec58a",
+        "sectionSha256": "441bd0693ed96f83cd22ed37daa6a9ee043d1217269461190586b15cea5f77ca"
+      },
+      "evidence": "Tavall Lint sub-bullet engine 'ops-no-startup-auto-migration'"
+    },
+    {
+      "id": "ops.no-restart-loop-without-backoff",
+      "title": "Systemd services with Restart=always declare explicit RestartSec= backoff",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "ops-no-restart-loop",
+      "scope": "All applicable repositories",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        126
+      ],
+      "authority": {
+        "path": "docs/quality/NLEW_AND_SERVICE_OWNERSHIP.md",
+        "section": "Prohibited Anti-Patterns",
+        "startLine": 221,
+        "endLine": 238,
+        "revision": "f50ddf57d2f92e0c1eae6230da2c02b48e7ef546",
+        "documentSha256": "c307950a5801169fe2f7eeca1bdd9099c23df8c626e84fcdfb1def60f77159fd",
+        "sectionSha256": "593dcbadcf1d71ae6f6a345b190b2915863baff757465ca52b7f86b43dcb8791"
+      },
+      "evidence": "Tavall Lint sub-bullet engine 'ops-no-restart-loop'"
+    },
+    {
+      "id": "ops.no-host-header-trust-without-validation",
+      "title": "Java controllers prohibit trusting raw X-Forwarded-Host header for creator/tenant routing",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "CRITICAL",
+      "engine": "ops-no-forwarded-host",
+      "scope": "All applicable repositories",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        175,
+        198
+      ],
+      "authority": {
+        "path": "docs/quality/WEB_ARCHITECTURE.md",
+        "section": "Endpoints & Routing",
+        "startLine": 9,
+        "endLine": 325,
+        "revision": "32d940c6cf3b304ba03fc7c45032d109ecf0444f",
+        "documentSha256": "d228df970941bcb48b233c397523a4f4edfc5868febcbafb84145e8745118ca5",
+        "sectionSha256": "0ef2100916d1a58f642d31fb6dfebb7266b2d9cdadf6308f605a253a2a780222"
+      },
+      "evidence": "Tavall Lint sub-bullet engine 'ops-no-forwarded-host'"
+    },
+    {
+      "id": "ops.no-docker-latest-tag",
+      "title": "Dockerfiles and compose manifests prohibit floating :latest container image tags",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "ops-no-docker-latest",
+      "scope": "All applicable repositories",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        96,
+        126,
+        200
+      ],
+      "authority": {
+        "path": "docs/quality/VERSIONING.md",
+        "section": "Build and Artifact Promotion",
+        "startLine": 149,
+        "endLine": 177,
+        "revision": "0ab625c9acb93c215dcdf6a8f1ad2c10ba6c9626",
+        "documentSha256": "dcbdeb1073947688a18907b97f000b33dc3765a6d232771dc407885ce31505e5",
+        "sectionSha256": "fcab5c85c6c079ab5835f42ec02ffa8f6c5873483e1133e0945a871e220bf3b1"
+      },
+      "evidence": "Tavall Lint sub-bullet engine 'ops-no-docker-latest'"
+    },
+    {
+      "id": "ops.no-age-only-artifact-gc",
+      "title": "Cleanup scripts prohibit age-only find -mtime -delete in artifact/release/backup stores",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "CRITICAL",
+      "engine": "ops-no-age-only-gc",
+      "scope": "All applicable repositories",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        214
+      ],
+      "authority": {
+        "path": "docs/quality/VERSIONING.md",
+        "section": "Build and Artifact Promotion",
+        "startLine": 149,
+        "endLine": 177,
+        "revision": "0ab625c9acb93c215dcdf6a8f1ad2c10ba6c9626",
+        "documentSha256": "dcbdeb1073947688a18907b97f000b33dc3765a6d232771dc407885ce31505e5",
+        "sectionSha256": "fcab5c85c6c079ab5835f42ec02ffa8f6c5873483e1133e0945a871e220bf3b1"
+      },
+      "evidence": "Tavall Lint sub-bullet engine 'ops-no-age-only-gc'"
+    },
+    {
+      "id": "security.no-hardcoded-jwt-or-hmac-secret",
+      "title": "Production code/config prohibits hardcoded JWT/HMAC signing secret literals",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "CRITICAL",
+      "engine": "security-no-jwt-hmac-literal",
+      "scope": "All applicable repositories",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        90,
+        198,
+        208
+      ],
+      "authority": {
+        "path": "docs/quality/GIT_WORKFLOW.md",
+        "section": "5. Git hygiene",
+        "startLine": 731,
+        "endLine": 845,
+        "revision": "f2202c6421bef12c654fd64fa278a463e102ba5f",
+        "documentSha256": "bbfe50d629c65d73623db673f480eee7840c379ae6cafeb3f6832e2bbf742162",
+        "sectionSha256": "3f795518113920599577df41a387e955d1830c60cba9b7ac2f7f3bbc73c38877"
+      },
+      "evidence": "Tavall Lint sub-bullet engine 'security-no-jwt-hmac-literal'"
+    },
+    {
+      "id": "security.no-auth-by-email-claim",
+      "title": "Auth classes prohibit authorizing or granting entitlements by email string matching",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "CRITICAL",
+      "engine": "security-no-auth-by-email",
+      "scope": "All applicable repositories",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        195
+      ],
+      "authority": {
+        "path": "docs/quality/NLEW_AND_SERVICE_OWNERSHIP.md",
+        "section": "Prohibited Anti-Patterns",
+        "startLine": 221,
+        "endLine": 238,
+        "revision": "f50ddf57d2f92e0c1eae6230da2c02b48e7ef546",
+        "documentSha256": "c307950a5801169fe2f7eeca1bdd9099c23df8c626e84fcdfb1def60f77159fd",
+        "sectionSha256": "593dcbadcf1d71ae6f6a345b190b2915863baff757465ca52b7f86b43dcb8791"
+      },
+      "evidence": "Tavall Lint sub-bullet engine 'security-no-auth-by-email'"
+    },
+    {
+      "id": "security.no-dynamic-client-registration",
+      "title": "OAuth server configs keep Dynamic Client Registration (DCR) disabled",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "CRITICAL",
+      "engine": "security-no-dcr-enabled",
+      "scope": "All applicable repositories",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        195,
+        197
+      ],
+      "authority": {
+        "path": "docs/quality/NLEW_AND_SERVICE_OWNERSHIP.md",
+        "section": "Prohibited Anti-Patterns",
+        "startLine": 221,
+        "endLine": 238,
+        "revision": "f50ddf57d2f92e0c1eae6230da2c02b48e7ef546",
+        "documentSha256": "c307950a5801169fe2f7eeca1bdd9099c23df8c626e84fcdfb1def60f77159fd",
+        "sectionSha256": "593dcbadcf1d71ae6f6a345b190b2915863baff757465ca52b7f86b43dcb8791"
+      },
+      "evidence": "Tavall Lint sub-bullet engine 'security-no-dcr-enabled'"
+    },
+    {
+      "id": "security.no-unvalidated-redirect-url",
+      "title": "Java controllers prohibit concatenating untrusted params into redirect: URLs",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "CRITICAL",
+      "engine": "security-no-open-redirect",
+      "scope": "All applicable repositories",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        197
+      ],
+      "authority": {
+        "path": "docs/quality/WEB_ARCHITECTURE.md",
+        "section": "Endpoints & Routing",
+        "startLine": 9,
+        "endLine": 325,
+        "revision": "32d940c6cf3b304ba03fc7c45032d109ecf0444f",
+        "documentSha256": "d228df970941bcb48b233c397523a4f4edfc5868febcbafb84145e8745118ca5",
+        "sectionSha256": "0ef2100916d1a58f642d31fb6dfebb7266b2d9cdadf6308f605a253a2a780222"
+      },
+      "evidence": "Tavall Lint sub-bullet engine 'security-no-open-redirect'"
+    },
+    {
+      "id": "security.no-innerhtml-or-dangerously-set-html",
+      "title": "Frontend JS/TS prohibits unsafe innerHTML/document.write/dangerouslySetInnerHTML sinks",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "CRITICAL",
+      "engine": "security-no-unsafe-dom",
+      "scope": "All applicable repositories",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        186,
+        209
+      ],
+      "authority": {
+        "path": "docs/quality/WEB_ARCHITECTURE.md",
+        "section": "Endpoints & Routing",
+        "startLine": 9,
+        "endLine": 325,
+        "revision": "32d940c6cf3b304ba03fc7c45032d109ecf0444f",
+        "documentSha256": "d228df970941bcb48b233c397523a4f4edfc5868febcbafb84145e8745118ca5",
+        "sectionSha256": "0ef2100916d1a58f642d31fb6dfebb7266b2d9cdadf6308f605a253a2a780222"
+      },
+      "evidence": "Tavall Lint sub-bullet engine 'security-no-unsafe-dom'"
+    },
+    {
+      "id": "security.no-untrusted-prompt-in-system-instructions",
+      "title": "Prompt/context builders never inject credentials/tokens into AI model context",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "CRITICAL",
+      "engine": "security-no-creds-in-prompt",
+      "scope": "All applicable repositories",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        207,
+        209
+      ],
+      "authority": {
+        "path": "docs/quality/NLEW_AND_SERVICE_OWNERSHIP.md",
+        "section": "Prohibited Anti-Patterns",
+        "startLine": 221,
+        "endLine": 238,
+        "revision": "f50ddf57d2f92e0c1eae6230da2c02b48e7ef546",
+        "documentSha256": "c307950a5801169fe2f7eeca1bdd9099c23df8c626e84fcdfb1def60f77159fd",
+        "sectionSha256": "593dcbadcf1d71ae6f6a345b190b2915863baff757465ca52b7f86b43dcb8791"
+      },
+      "evidence": "Tavall Lint sub-bullet engine 'security-no-creds-in-prompt'"
+    },
+    {
+      "id": "security.no-silent-training-on-private-prompts",
+      "title": "AI/analytics configs prohibit silent allowPromptTraining/trainOnUserData defaults",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "CRITICAL",
+      "engine": "security-no-silent-training",
+      "scope": "All applicable repositories",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        207
+      ],
+      "authority": {
+        "path": "docs/quality/NLEW_AND_SERVICE_OWNERSHIP.md",
+        "section": "Prohibited Anti-Patterns",
+        "startLine": 221,
+        "endLine": 238,
+        "revision": "f50ddf57d2f92e0c1eae6230da2c02b48e7ef546",
+        "documentSha256": "c307950a5801169fe2f7eeca1bdd9099c23df8c626e84fcdfb1def60f77159fd",
+        "sectionSha256": "593dcbadcf1d71ae6f6a345b190b2915863baff757465ca52b7f86b43dcb8791"
+      },
+      "evidence": "Tavall Lint sub-bullet engine 'security-no-silent-training'"
+    },
+    {
+      "id": "commerce.webhook-signature-verification",
+      "title": "Commerce Stripe/PayPal webhook handlers enforce signature verification",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "CRITICAL",
+      "engine": "commerce-webhook-integrity",
+      "scope": "All applicable repositories",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        176,
+        177
+      ],
+      "authority": {
+        "path": "docs/quality/PRODUCT_DESIGN_STANDARDS.md",
+        "section": "3. Fairness, Trust, and Revenue Boundaries",
+        "startLine": 69,
+        "endLine": 75,
+        "revision": "ce1f539de463dcc5a9d1d88ee312fa2173130c37",
+        "documentSha256": "a72134ce30408694c1d08a3133f98b09f357a2c16e4fe48bf8bf513333fe979d",
+        "sectionSha256": "b86300a7a3302d310586b061faa6ce7d1875e1fa2a0d85d9b099bc82d34a0a6e"
+      },
+      "evidence": "Tavall Lint sub-bullet engine 'commerce-webhook-integrity'"
+    },
+    {
+      "id": "browser.no-retired-chatgpt-bridge",
+      "title": "Source/config prohibits retired native ChatGPT browser bridge references",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "browser-no-chatgpt-bridge",
+      "scope": "All applicable repositories",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        103
+      ],
+      "authority": {
+        "path": "docs/quality/NLEW_AND_SERVICE_OWNERSHIP.md",
+        "section": "Prohibited Anti-Patterns",
+        "startLine": 221,
+        "endLine": 238,
+        "revision": "f50ddf57d2f92e0c1eae6230da2c02b48e7ef546",
+        "documentSha256": "c307950a5801169fe2f7eeca1bdd9099c23df8c626e84fcdfb1def60f77159fd",
+        "sectionSha256": "593dcbadcf1d71ae6f6a345b190b2915863baff757465ca52b7f86b43dcb8791"
+      },
+      "evidence": "Tavall Lint sub-bullet engine 'browser-no-chatgpt-bridge'"
+    },
+    {
+      "id": "browser.no-shared-profile-directory",
+      "title": "Browser profile configs prohibit shared /tmp/chrome or /shared userDataDir paths",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "CRITICAL",
+      "engine": "browser-no-shared-profile",
+      "scope": "All applicable repositories",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        90,
+        207
+      ],
+      "authority": {
+        "path": "docs/quality/NLEW_AND_SERVICE_OWNERSHIP.md",
+        "section": "Prohibited Anti-Patterns",
+        "startLine": 221,
+        "endLine": 238,
+        "revision": "f50ddf57d2f92e0c1eae6230da2c02b48e7ef546",
+        "documentSha256": "c307950a5801169fe2f7eeca1bdd9099c23df8c626e84fcdfb1def60f77159fd",
+        "sectionSha256": "593dcbadcf1d71ae6f6a345b190b2915863baff757465ca52b7f86b43dcb8791"
+      },
+      "evidence": "Tavall Lint sub-bullet engine 'browser-no-shared-profile'"
+    },
+    {
+      "id": "ai.attribution-no-anonymous-or-owner-conflation",
+      "title": "Attribution records declare non-empty, non-anonymous agentRole/provider/model/actingAccountId",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "ai-attribution-contract",
+      "scope": "All applicable repositories",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        163
+      ],
+      "authority": {
+        "path": "docs/quality/AGENT_ARCHITECTURE.md",
+        "section": "9. Orchestration Model, Concurrency, Escalation, and Review Authority",
+        "startLine": 257,
+        "endLine": 292,
+        "revision": "520caec51b3a079b8e61d25815a277477e749f8a",
+        "documentSha256": "bc0d2cc10b6465f304abaa791e3f83861475404bc410ab633e5d63793320bd25",
+        "sectionSha256": "9e525ff1ad90eb00e58335f68f2b41a3ca7cb4b3dea47ca79418577b8615e8f6"
+      },
+      "evidence": "Tavall Lint sub-bullet engine 'ai-attribution-contract'"
+    },
+    {
+      "id": "ai.no-unbounded-claude-parallel-orchestrators",
+      "title": "Orchestrator configs respect single Opus main session and max 2 Gemini Medium workers",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "ai-orchestrator-bounds",
+      "scope": "All applicable repositories",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        160,
+        161
+      ],
+      "authority": {
+        "path": "docs/quality/AGENT_ARCHITECTURE.md",
+        "section": "9. Orchestration Model, Concurrency, Escalation, and Review Authority",
+        "startLine": 257,
+        "endLine": 292,
+        "revision": "520caec51b3a079b8e61d25815a277477e749f8a",
+        "documentSha256": "bc0d2cc10b6465f304abaa791e3f83861475404bc410ab633e5d63793320bd25",
+        "sectionSha256": "9e525ff1ad90eb00e58335f68f2b41a3ca7cb4b3dea47ca79418577b8615e8f6"
+      },
+      "evidence": "Tavall Lint sub-bullet engine 'ai-orchestrator-bounds'"
+    },
+    {
+      "id": "ai.no-silent-unbounded-worker-timeout",
+      "title": "Worker monitor configs enforce <=60m unattended silence and <=90m stale alert bounds",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "ai-worker-timeout-bounds",
+      "scope": "All applicable repositories",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        162
+      ],
+      "authority": {
+        "path": "docs/quality/AGENT_ARCHITECTURE.md",
+        "section": "9. Orchestration Model, Concurrency, Escalation, and Review Authority",
+        "startLine": 257,
+        "endLine": 292,
+        "revision": "520caec51b3a079b8e61d25815a277477e749f8a",
+        "documentSha256": "bc0d2cc10b6465f304abaa791e3f83861475404bc410ab633e5d63793320bd25",
+        "sectionSha256": "9e525ff1ad90eb00e58335f68f2b41a3ca7cb4b3dea47ca79418577b8615e8f6"
+      },
+      "evidence": "Tavall Lint sub-bullet engine 'ai-worker-timeout-bounds'"
+    },
+    {
+      "id": "workflow.no-implicit-paid-spend-or-auto-publish",
+      "title": "workflow.json prohibits autoPublish, unboundedSpend, and autoUpgradeGrants",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "CRITICAL",
+      "engine": "workflow-no-implicit-spend",
+      "scope": "All applicable repositories",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        117,
+        164,
+        166
+      ],
+      "authority": {
+        "path": "docs/quality/WORKFLOW_REPOSITORY_AND_REGISTRY_OWNERSHIP.md",
+        "section": "Canonical rule",
+        "startLine": 7,
+        "endLine": 18,
+        "revision": "f605a43dc51a3d3fc2bfc03f314ba900f322f377",
+        "documentSha256": "76fa021f178601b2cfda4920c847d2eb3528fdce0bf40122f691f6168fdaf97b",
+        "sectionSha256": "6a23c4e32b0fc2831426931ff70a9e95eca2b722995a01660c29d6436847c6b4"
+      },
+      "evidence": "Tavall Lint sub-bullet engine 'workflow-no-implicit-spend'"
+    },
+    {
+      "id": "workflow.no-forced-github-runtime-dep",
+      "title": "Published workflow.json manifests remain source-control-agnostic (no runtime git clone)",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "workflow-no-runtime-git",
+      "scope": "All applicable repositories",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        117,
+        155
+      ],
+      "authority": {
+        "path": "docs/quality/WORKFLOW_REPOSITORY_AND_REGISTRY_OWNERSHIP.md",
+        "section": "Canonical rule",
+        "startLine": 7,
+        "endLine": 18,
+        "revision": "f605a43dc51a3d3fc2bfc03f314ba900f322f377",
+        "documentSha256": "76fa021f178601b2cfda4920c847d2eb3528fdce0bf40122f691f6168fdaf97b",
+        "sectionSha256": "6a23c4e32b0fc2831426931ff70a9e95eca2b722995a01660c29d6436847c6b4"
+      },
+      "evidence": "Tavall Lint sub-bullet engine 'workflow-no-runtime-git'"
+    },
+    {
+      "id": "inference.no-speed-degradation-or-fake-savings",
+      "title": "Inference configs prohibit degrading selected tok/s or counting credits as cash savings",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "CRITICAL",
+      "engine": "inference-no-speed-degrade",
+      "scope": "All applicable repositories",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        104,
+        210,
+        211
+      ],
+      "authority": {
+        "path": "docs/quality/PRODUCT_DESIGN_STANDARDS.md",
+        "section": "3. Fairness, Trust, and Revenue Boundaries",
+        "startLine": 69,
+        "endLine": 75,
+        "revision": "ce1f539de463dcc5a9d1d88ee312fa2173130c37",
+        "documentSha256": "a72134ce30408694c1d08a3133f98b09f357a2c16e4fe48bf8bf513333fe979d",
+        "sectionSha256": "b86300a7a3302d310586b061faa6ce7d1875e1fa2a0d85d9b099bc82d34a0a6e"
+      },
+      "evidence": "Tavall Lint sub-bullet engine 'inference-no-speed-degrade'"
+    },
+    {
+      "id": "inference.no-deploy-below-95-confidence",
+      "title": "Inference qualification configs enforce >=0.95 confidence bound and simulation gate",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "CRITICAL",
+      "engine": "inference-confidence-bound",
+      "scope": "All applicable repositories",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        212
+      ],
+      "authority": {
+        "path": "docs/quality/PRODUCT_DESIGN_STANDARDS.md",
+        "section": "3. Fairness, Trust, and Revenue Boundaries",
+        "startLine": 69,
+        "endLine": 75,
+        "revision": "ce1f539de463dcc5a9d1d88ee312fa2173130c37",
+        "documentSha256": "a72134ce30408694c1d08a3133f98b09f357a2c16e4fe48bf8bf513333fe979d",
+        "sectionSha256": "b86300a7a3302d310586b061faa6ce7d1875e1fa2a0d85d9b099bc82d34a0a6e"
+      },
+      "evidence": "Tavall Lint sub-bullet engine 'inference-confidence-bound'"
+    },
+    {
+      "id": "git.no-force-push-to-main-in-scripts",
+      "title": "Automation scripts prohibit git push --force/-f to main or master",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "CRITICAL",
+      "engine": "git-no-force-push-main",
+      "scope": "All applicable repositories",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        183,
+        185
+      ],
+      "authority": {
+        "path": "docs/quality/GIT_WORKFLOW.md",
+        "section": "5. Git hygiene",
+        "startLine": 731,
+        "endLine": 845,
+        "revision": "f2202c6421bef12c654fd64fa278a463e102ba5f",
+        "documentSha256": "bbfe50d629c65d73623db673f480eee7840c379ae6cafeb3f6832e2bbf742162",
+        "sectionSha256": "3f795518113920599577df41a387e955d1830c60cba9b7ac2f7f3bbc73c38877"
+      },
+      "evidence": "Tavall Lint sub-bullet engine 'git-no-force-push-main'"
     }
   ]
 }
