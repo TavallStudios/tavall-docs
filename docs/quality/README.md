@@ -1,8 +1,10 @@
 # Tavall Quality Documentation
 
+> **BACKUP / NOT AUTHORITATIVE — founder directive, 2026-12-06.** [Notion documentation standards](https://app.notion.com/p/3e738458ddfd813aa513f13de0975985) are canonical. Read the current governing Notion document and its applicable delegated sections before implementation, review, or enforcement. This repository is a versioned documentation backup and routing surface; GitHub-only reads do not satisfy policy discovery. Source code, Issues/PRs, runtime evidence and artifact release authority remain unchanged. If Notion cannot be read, report the scoped gap; do not silently substitute this backup.
+
 > **Status:** Active index
 
-Use this directory for shared Tavall engineering and documentation policy.
+Use this directory for backup and discovery only; resolve the current [Notion authority](https://app.notion.com/p/3e738458ddfd813aa513f13de0975985) for shared Tavall engineering and documentation policy.
 
 ## Documentation System
 
