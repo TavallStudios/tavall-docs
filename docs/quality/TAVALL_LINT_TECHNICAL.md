@@ -1,6 +1,6 @@
 # Tavall Lint — TECHNICAL
 
-> **Notion Twin:** [Tavall Lint — TECHNICAL](https://app.notion.com/p/42d38458ddfd81b48953eae6516f31a7)
+> **BACKUP / NOT AUTHORITATIVE.** [Tavall Lint — TECHNICAL](https://app.notion.com/p/42d38458ddfd81b48953eae6516f31a7) is canonical.
 
 **Document Type:** TECHNICAL · **Scope:** SYSTEM · **Lifecycle:** FINAL_DRAFT · **Status:** Designing; no implementation or production enforcement claimed  
 **Owner:** Tavall architecture governance / Tavall Docs; implementation placement pending source reconciliation.  
@@ -100,10 +100,11 @@ From the Docs checkout, inspect, explain, or evaluate the projection:
 
 ```sh
 python scripts/ci/lint_shadow.py rules
+python scripts/ci/lint_shadow.py rules --category 182
 python scripts/ci/lint_shadow.py explain git.typed-subject
 python scripts/ci/lint_shadow.py check --subject "Docs: Record evidence"
 ```
 
 A shadow finding is advisory. A stale or unreadable authority yields `INCOMPLETE`. An absent input yields `SKIPPED`; checks that require another capability yield `DEFERRED`. The report includes the rule-pack digest and the checkout revision and dirty state. This pilot invokes no architecture-test task and adds no CI gate.
 
-The ten-pass source inventory has not been recovered. The pilot does not claim inventory completeness or activate a debt baseline. The Notion technical record owns the current rollout decision.
+The [Notion category lookup](https://app.notion.com/p/42e38458ddfd81ed85b9e3ff4d67cb9c) links the ten-pass intake, explains source gaps, and maps overlapping topics. `rules --category` returns the verified mappings for that number or `UNMAPPED` with the lookup link. Hosted Docs quality and local verification share `scripts/ci/verify`. It runs the validator self-tests and writes `lint-shadow.json` beside the existing Docs evidence.

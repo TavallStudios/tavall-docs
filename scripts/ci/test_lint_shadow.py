@@ -52,6 +52,12 @@ class ShadowLintTest(unittest.TestCase):
         self.assertEqual("INCOMPLETE", status)
         self.assertIn("drifted", findings[0])
 
+    def test_snapshot_can_check_pinned_bytes_without_historical_git_objects(self):
+        self.rule["authority"]["revision"] = "a" * 40
+        self.assertEqual(("PASS", []), evaluate(self.root, self.rule, "Docs: Add recipe"))
+        self.doc.write_bytes(self.original + b"Unreviewed addition\n")
+        self.assertEqual("INCOMPLETE", evaluate(self.root, self.rule, "Docs: Add recipe")[0])
+
     def test_missing_evidence_and_suspended_engine_are_distinct(self):
         self.assertEqual("SKIPPED", evaluate(self.root, self.rule, None)[0])
         suspended = self.rule | {"engine": "none", "lifecycle": "binding-analysis-suspended"}

@@ -42,6 +42,12 @@ def load_pack(root: Path) -> tuple[dict, list[dict], str]:
     for rule in rules:
         if rule["lifecycle"] == "shadow" and rule["engine"] not in SUPPORTED:
             raise ValueError(f"{rule['id']}: unsupported shadow adapter")
+        categories = rule.get("categories", [])
+        category_count = pack.get("inventory", {}).get("categoryCount", 0)
+        if any(type(number) is not int or not 1 <= number <= category_count for number in categories):
+            raise ValueError(f"{rule['id']}: category outside the linked inventory")
+        if len(categories) != len(set(categories)):
+            raise ValueError(f"{rule['id']}: duplicate inventory category")
     return pack, rules, sha256(data).hexdigest()
 
 
@@ -55,14 +61,23 @@ def source_problem(root: Path, rule: dict) -> str | None:
         revision = source["revision"]
         if not re.fullmatch(r"[0-9a-f]{40}", revision):
             return "Invalid authority revision"
-        canonical = subprocess.check_output(
-            ["git", "show", f"{revision}:{relative.as_posix()}"],
-            cwd=root, stderr=subprocess.PIPE,
-        )
         current = path.read_bytes()
-        if sha256(canonical).hexdigest() != source["documentSha256"] or current != canonical:
+        if sha256(current).hexdigest() != source["documentSha256"]:
             return "Authority has drifted from the pinned document; refresh the rule pack"
-        lines = canonical.decode("utf-8").splitlines(keepends=True)
+        # Exact-source runner snapshots can omit the policy commit's historical objects.
+        # In that case the committed pack still pins both document and section bytes.
+        historical = subprocess.run(
+            ["git", "cat-file", "-e", f"{revision}^{{commit}}"],
+            cwd=root, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        )
+        if historical.returncode == 0:
+            canonical = subprocess.check_output(
+                ["git", "show", f"{revision}:{relative.as_posix()}"],
+                cwd=root, stderr=subprocess.PIPE,
+            )
+            if current != canonical:
+                return "Pinned document does not match the available policy commit"
+        lines = current.decode("utf-8").splitlines(keepends=True)
         start, end = source["startLine"], source["endLine"]
         if not 1 <= start <= end <= len(lines):
             return "Invalid authority section range"
@@ -105,7 +120,8 @@ def evaluate(root: Path, rule: dict, subject: str | None) -> tuple[str, list[str
 def run() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
-    commands.add_parser("rules")
+    list_rules = commands.add_parser("rules")
+    list_rules.add_argument("--category", type=int)
     explain = commands.add_parser("explain")
     explain.add_argument("rule")
     check = commands.add_parser("check")
@@ -123,6 +139,10 @@ def run() -> int:
     selected = list(known)
     if args.command == "explain":
         selected = [args.rule]
+    elif args.command == "rules" and args.category is not None:
+        if not 1 <= args.category <= pack["inventory"]["categoryCount"]:
+            parser.error("category is outside the linked inventory")
+        selected = [key for key, rule in known.items() if args.category in rule.get("categories", [])]
     elif args.command == "check" and args.rule:
         selected = list(dict.fromkeys(args.rule))
     unknown = set(selected) - known.keys()
@@ -154,6 +174,9 @@ def run() -> int:
     else:
         report["rules"] = [known[key] for key in selected]
         report["inventory"] = pack["inventory"]
+        if args.command == "rules" and args.category is not None:
+            report["category"] = args.category
+            report["status"] = "MAPPED" if selected else "UNMAPPED"
     print(json.dumps(report, indent=2, ensure_ascii=False))
     return 0
 

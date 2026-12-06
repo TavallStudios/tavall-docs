@@ -6,12 +6,14 @@
   "inventory": {
     "status": "partial",
     "referencedPasses": 10,
-    "recoveredOriginalPasses": 0,
-    "note": "Only independently verified canonical rules are projected. The original ten-pass inventory remains unresolved."
+    "lookup": "https://app.notion.com/p/42e38458ddfd81ed85b9e3ff4d67cb9c",
+    "categoryCount": 216,
+    "note": "The Notion lookup records source coverage and overlaps. Only verified rule mappings appear in this pack."
   },
   "rules": [
     {
       "id": "git.typed-subject",
+      "categories": [182],
       "title": "Typed commit and pull-request subjects",
       "owner": "Tavall Docs · Git Workflow",
       "scope": "commit subject or pull-request title",
@@ -33,6 +35,7 @@
     },
     {
       "id": "docs.native-validation",
+      "categories": [115],
       "title": "Tracked documentation and route validation",
       "owner": "Tavall Docs",
       "scope": "tracked Tavall Docs files",
@@ -54,6 +57,7 @@
     },
     {
       "id": "ci.exact-source",
+      "categories": [200],
       "title": "Exact-source verification",
       "owner": "Tavall CI",
       "scope": "merge and release candidates",

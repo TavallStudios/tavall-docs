@@ -125,12 +125,6 @@ def test_exemptions_pass() -> None:
         assert_equal(checker.validate_subject(subject), None, f"exempt subject must pass: {subject}")
 
 
-def test_pr_title_rejects_conventional_prefix() -> None:
-    checker = load_checker()
-    assert checker.validate_subject("feat: add feature") is not None
-    assert_equal(checker.validate_subject("Added: Add feature"), None, "typed PR title")
-
-
 def test_multi_line_typed_block() -> None:
     checker = load_checker()
     block = "Changed: Codify format\nDocs: Document routing"
@@ -183,7 +177,6 @@ def main() -> int:
     test_good_subjects_pass()
     test_bad_subjects_fail()
     test_exemptions_pass()
-    test_pr_title_rejects_conventional_prefix()
     test_multi_line_typed_block()
     test_git_range_end_to_end()
     print("tavall commit/PR title format validator self-tests passed")

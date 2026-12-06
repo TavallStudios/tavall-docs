@@ -1,6 +1,6 @@
 # Tavall Lint — DESIGN
 
-> **Notion Twin:** [Tavall Lint — DESIGN](https://app.notion.com/p/42d38458ddfd8108b5ffe16d94f9ab9b)
+> **BACKUP / NOT AUTHORITATIVE.** [Tavall Lint — DESIGN](https://app.notion.com/p/42d38458ddfd8108b5ffe16d94f9ab9b) is canonical.
 
 **Document Type:** DESIGN · **Scope:** SYSTEM · **Lifecycle:** FINAL_DRAFT · **Status:** Designing (founder-directed intake, implementation not verified)  
 **Owner:** Tavall architecture governance / Tavall Docs; implementation ownership to reconcile against existing architecture-check workflow and test-suite tooling.  
