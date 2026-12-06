@@ -32,17 +32,27 @@ verify_expected_head() {
 
 cd "${repository_root}"
 verify_expected_head
-mkdir -p "${TAVALL_CI_EVIDENCE_DIRECTORY:-${repository_root}/.tavall/local-ci/verify}"
+evidence_directory="${TAVALL_JOB_DIRECTORY:-${TAVALL_CI_EVIDENCE_DIRECTORY:-${repository_root}/.tavall/local-ci/verify}}"
+mkdir -p "${evidence_directory}"
 
 python3 scripts/ci/test_verify_docs.py
+python3 scripts/ci/test_commit_format.py
+python3 scripts/ci/test_lint_shadow.py
 
 case "${profile}" in
     build)
         python3 scripts/ci/verify_docs.py --mode build
         ;;
-    integration|all)
+    integration)
+        python3 scripts/ci/verify_docs.py --mode integration
+        ;;
+    all)
+        python3 scripts/ci/verify_docs.py --mode build
         python3 scripts/ci/verify_docs.py --mode integration
         ;;
 esac
+
+python3 scripts/ci/lint_shadow.py check --subject "$(git log -1 --format=%s)" |
+    tee "${evidence_directory}/lint-shadow.json"
 
 verify_expected_head
