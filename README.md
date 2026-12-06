@@ -1,10 +1,12 @@
 # AGENTS READ HERE - Tavall Architecture & Documentation
 
+> **BACKUP / NOT AUTHORITATIVE — founder directive, 2026-12-06.** [Notion documentation standards](https://app.notion.com/p/3e738458ddfd813aa513f13de0975985) are canonical. Read the current governing Notion document and its applicable delegated sections before implementation, review, or enforcement. This repository is a versioned documentation backup and routing surface; GitHub-only reads do not satisfy policy discovery. Source code, Issues/PRs, runtime evidence and artifact release authority remain unchanged. If Notion cannot be read, report the scoped gap; do not silently substitute this backup.
+
 **Technology stack inventory:** [TECH_STACK.md](TECH_STACK.md) (implementation and deployment evidence remain with their owning documents).
 
 The shared engineering, architecture, workflow, and quality reference for TavallStudios repositories.
 
-Tavall Docs keeps shared engineering policy in one public source and routes system-specific contracts to their owning repositories and Notion twins.
+Tavall Docs preserves versioned backups of shared policy and routes agents to the sole canonical documentation location: [Tavall in Notion](https://app.notion.com/p/3d538458ddfd81b9984cd65f01c92e27).
 
 ## Why Tavall Documentation
 
@@ -23,11 +25,11 @@ Tavall Docs keeps shared engineering policy in one public source and routes syst
 
 ## Quick Start
 
-Start with the applicable documentation owner in the list below. The source lives in this repository's docs/ tree; select the relevant quality rule or system owner before changing a repository.
+Start with the applicable Notion documentation owner. The links below identify backup/routing material; resolve the current Notion page before changing a repository.
 
-Shared policy is selected through DOCUMENT_ROUTING.yml; do not treat a generic documentation index as the policy source.
+DOCUMENT_ROUTING.yml is a legacy routing aid pending Notion-first migration; resolve applicable current Notion pages and relevant delegated sections.
 
-For Cloud topology and service placement, [NLEW and Service Ownership](docs/quality/NLEW_AND_SERVICE_OWNERSHIP.md) is the current Tavall-wide authority. It explicitly supersedes the service-only Environment wording introduced by PR #53 and any synchronized wording derived from it. Environments remain general-purpose; registered services default to Environment ownership.
+For Cloud topology and service placement, [NLEW and Service Ownership](docs/quality/NLEW_AND_SERVICE_OWNERSHIP.md) is the backup routing reference for the Tavall-wide policy. It explicitly supersedes the service-only Environment wording introduced by PR #53 and any synchronized wording derived from it. Environments remain general-purpose; registered services default to Environment ownership.
 
 Repository work tracking is moving to [Work Graph policy](docs/quality/WORK_TRACKING.md): **GitHub Issues own migrated tasks**; [legacy TODO](TODO.md) remains an authoritative transition source only for items not yet mapped. The existing repository-local TODO v1 projections remain in place until a tested issue-backed generator replaces them.
 

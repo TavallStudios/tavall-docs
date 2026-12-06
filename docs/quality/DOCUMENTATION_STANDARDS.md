@@ -1,5 +1,7 @@
 # Tavall Documentation Standards
 
+> **BACKUP / NOT AUTHORITATIVE — founder directive, 2026-12-06.** [Notion documentation standards](https://app.notion.com/p/3e738458ddfd813aa513f13de0975985) are canonical. Read the current governing Notion document and its applicable delegated sections before implementation, review, or enforcement. This repository is a versioned documentation backup and routing surface; GitHub-only reads do not satisfy policy discovery. Source code, Issues/PRs, runtime evidence and artifact release authority remain unchanged. If Notion cannot be read, report the scoped gap; do not silently substitute this backup.
+
 > **Status:** Active  
 > **Applies to:** Tavall system, architecture, command, message, format, progression, deployment, repository README, operational, and quality documentation  
 > **Purpose:** Keep each document's authority clear and prevent planned behavior, implementation status, deployment state, and final contracts from collapsing into one contradictory pile.
@@ -54,7 +56,7 @@ Documentation should reduce ambiguity. Producing three files that disagree with 
 
 A TavallStudios Git repository must not hand-maintain `AGENT.md` or `AGENTS.md` unless explicitly allowlisted because a required external tool mandates that tracked path. Actual Tavall agent definitions under explicit agent-definition directories (e.g., `plugins/tavall-ai/agents/<agent>/agent.md` or `/srv/dev-storage/.ai/plugins/Tavall/agents/`) are exempt.
 
-Authored engineering guidance, architecture rules, workflow instructions, and contribution requirements belong in normal repository documentation (`CONTRIBUTING.md`, `README.md`, `docs/architecture/**`, etc.) and the canonical organization authority in `TavallStudios/tavall-docs`.
+Authored engineering guidance, architecture rules, workflow instructions, and contribution requirements belong in canonical Notion documents; backup and routing may live in normal repository documentation (`CONTRIBUTING.md`, `README.md`, `docs/architecture/**`, etc.) and the canonical organization authority in `TavallStudios/tavall-docs`.
 
 ### Repository and Module README Policy
 
@@ -140,36 +142,27 @@ System documents use uppercase descriptive filenames with the system name first.
 - A progression document never becomes a final document. They answer different questions.
 - Planned behavior in a final contract must still be reported accurately in progression as `Designed`, `Partially Implemented`, or another evidence-backed status.
 
-## 3.1 Notion ↔ GitHub Surface Placement and 1:1 Synchronization
+## 3.1 Notion is the sole documentation authority — December 6, 2026
 
-Tavall uses Notion and GitHub as coordinated documentation surfaces, but not every document type belongs on both.
+**Founder-directed, effective immediately.** Notion is the one canonical location for all Tavall authored documentation and engineering guidance. GitHub documentation is a versioned backup/recovery projection, never a coequal or independent policy authority. This supersedes earlier GitHub-primary, dual-authority and bidirectional documentation-sync language in older documents and templates.
 
-### Default placement rules
+| Document type | Canonical location | GitHub role |
+| --- | --- | --- |
+| GENERAL, DESIGN, TECHNICAL, PROGRESSION, DEPLOYMENT | Notion | Backup where applicable; GENERAL remains Notion-only by default until backup access policy is established |
+| ARTICLE, PRODUCT, MARKETING, USER EXPERIENCE | Notion | Backup subject to access/visibility policy |
+| Quality, standards, templates, operating policies, reference docs | Notion | Versioned backup, never authoring authority |
+| Repository/module README, required machine configuration, code, schemas, tests | Owning repository for actual implementation and machine contracts | Source, evidence, or routing; README links to canonical Notion docs |
 
-| Document type | Notion | GitHub | Default sync behavior |
-| --- | --- | --- | --- |
-| Design Draft / Final | Required | Required | 1:1 shared document. |
-| Technical Draft / Final | Required | Required | 1:1 shared document. |
-| Progression / Evidence | Required | Required | 1:1 shared document. |
-| Deployment | Required for deployable systems | Required for deployable systems | 1:1 shared operational deployment record. |
-| GENERAL | Required | Prohibited by default | Notion-only. Do not create or mirror GENERAL documents in GitHub unless TJ explicitly changes the rule. |
-| ARTICLE / PRODUCT / MARKETING / USER EXPERIENCE | Allowed | By request | Share only when explicitly requested or when a narrower owning rule designates the document as dual-surface. |
-| Quality / standards / operational / reference documents | Allowed | Allowed | Share by request or explicit document-specific policy. This document is explicitly dual-surface. |
+- Agents MUST discover and read the current governing Notion page and relevant delegated sections before design, coding, review or policy enforcement. GitHub Markdown, README, memory, chat summaries and generated instructions are not substitutes.
+- Create and update authored documentation in Notion first. Keep document type tails, ownership, lifecycle, acceptance and evidence explicit. Route from goals and issues directly to Notion. No GitHub-only documentation edits as a way to change policy.
+- Back up eligible Tavall documentation from Notion to GitHub by default, within the approved visibility scope and existing document-placement rules. Personal pages never sync; explicit document opt-outs retain a reason in Update History. Preserve substantive content, canonical Notion page ID/URL, source revision or content hash, timestamp, lifecycle and backup state. Never publish private content merely to satisfy backup symmetry.
+- Backups must clearly say BACKUP / NOT AUTHORITATIVE and link the current Notion owner. Drift resolves from Notion to GitHub; do not overwrite Notion from a conflicting backup. Historical GitHub-only material is migration evidence until reconciled into Notion.
+- If Notion is unavailable, stale, or missing a relevant owner, report the gap, continue unrelated safe work, and do not treat backup content as verified current policy or activate new gates. Explicitly authorized recovery may restore Notion from a verified backup with recorded provenance.
+- Actual implementation evidence remains in owning source repositories, GitHub Issues/PRs, CI/QA/Cloud receipts. This decision does not move source code, GitHub's Work Graph, artifact release authority or execution evidence into Notion.
+- Agents must update applicable discovery/routing hooks, permanent repository instructions, Skills, Factory issue templates, document templates and lint rule provenance to use Notion page identities. A backup commit is evidence of backup, not approval or current documentation.
+- Backup synchronization must be automatically reconciled and verified by the existing documentation reconciliation workflow; do not create another scheduler. Record missing, stale, conflicted or inaccessible backups explicitly. Automated backup implementation and organization-wide migration require verification; this policy does not claim they already work.
 
-A 1:1 shared document is one logical document with two surface representations, not two independent authorities. Surface-native formatting, links, mentions, and tables may differ, but the owned rules, status, lifecycle, and substantive content must remain equivalent.
-
-When a shared document changes, update both surfaces in the same coherent documentation pass whenever practical. Do not intentionally leave one surface as a stale secondary copy. If drift is discovered, reconcile from verifiable current evidence rather than guessing which prose is newer.
-
-GENERAL remains the human-readable rendezvous point in Notion. It may link to shared Design, Technical, Progression, and Deployment documents, but it must not be committed to GitHub merely to make the surfaces symmetrical. Symmetry is useful. Pointless duplication is how humans manufacture chores for future humans.
-
-Other document types are shared only by request. A document-specific rule may opt a quality or operational document into 1:1 synchronization without changing the default for its whole type.
-
-### Sync enabled by default (2026-12-04 owner upgrade)
-
-- Tavall documents sync Notion ↔ GitHub by default.
-- Personal pages never sync.
-- A document opts out only by an explicit per-document setting; record the reason in its Update History.
-- This adds to the placement rules above; it does not replace them.
+GENERAL remains the Notion rendezvous point. Preserve existing access controls, historical content and source/evidence links.
 
 ### Progression Documentation Consolidation Loop
 
@@ -179,7 +172,7 @@ Its responsibilities are to:
 
 - find duplicate, split, stale, or contradictory progression/evidence documents across Tavall repositories;
 - consolidate implementation evidence into the correct progression owner without inventing product behavior;
-- keep required Notion ↔ GitHub shared documents synchronized 1:1;
+- back up eligible canonical Notion documents to GitHub within their approved visibility scope; never treat backup drift as current policy;
 - preserve GENERAL as Notion-only;
 - sync optional document types (including MARKETING) only when explicitly requested or already designated dual-surface;
 - backfill and maintain the Documentation Update State section from verifiable Git/Notion history;
