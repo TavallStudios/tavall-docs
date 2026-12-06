@@ -90,3 +90,20 @@ Rules cannot self-authorize deployment, spend, secrets or destructive action. Ru
 | 2026-12-05 | GitHub + Notion | CREATED | Founder-directed design intake, Docs #186; no implementation or gate activation |
 
 </details>
+
+
+## Shadow verification
+
+The [rule pack](tavall-lint-rules.json) projects a verified subset of current policy into stable IDs with pinned source sections. The pilot uses the existing commit-format and Docs validators. Hosted CI, review evidence, and suspended Java analysis remain with their owning capabilities.
+
+From the Docs checkout, inspect, explain, or evaluate the projection:
+
+```sh
+python scripts/ci/lint_shadow.py rules
+python scripts/ci/lint_shadow.py explain git.typed-subject
+python scripts/ci/lint_shadow.py check --subject "Docs: Record evidence"
+```
+
+A shadow finding is advisory. A stale or unreadable authority yields `INCOMPLETE`. An absent input yields `SKIPPED`; checks that require another capability yield `DEFERRED`. The report includes the rule-pack digest and the checkout revision and dirty state. This pilot invokes no architecture-test task and adds no CI gate.
+
+The ten-pass source inventory has not been recovered. The pilot does not claim inventory completeness or activate a debt baseline. The Notion technical record owns the current rollout decision.

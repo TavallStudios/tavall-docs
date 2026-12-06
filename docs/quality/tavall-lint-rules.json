@@ -1,0 +1,140 @@
+{
+  "schema": "tavall.lint.rule-pack/1",
+  "mode": "shadow",
+  "revision": "f2202c6421bef12c654fd64fa278a463e102ba5f",
+  "canonicalDesign": "https://app.notion.com/p/42d38458ddfd8108b5ffe16d94f9ab9b",
+  "inventory": {
+    "status": "partial",
+    "referencedPasses": 10,
+    "recoveredOriginalPasses": 0,
+    "note": "Only independently verified canonical rules are projected. The original ten-pass inventory remains unresolved."
+  },
+  "rules": [
+    {
+      "id": "git.typed-subject",
+      "title": "Typed commit and pull-request subjects",
+      "owner": "Tavall Docs · Git Workflow",
+      "scope": "commit subject or pull-request title",
+      "severity": "error",
+      "lifecycle": "shadow",
+      "engine": "commit-format",
+      "authority": {
+        "section": "5.2 Commit messages and pull-request titles",
+        "documentSha256": "bbfe50d629c65d73623db673f480eee7840c379ae6cafeb3f6832e2bbf742162",
+        "sectionSha256": "933a8a8630bdd75ed066a14e96e4f765419ebde4b9a72ab42a5061b39ecbd58a",
+        "startLine": 741,
+        "endLine": 819,
+        "path": "docs/quality/GIT_WORKFLOW.md",
+        "revision": "f2202c6421bef12c654fd64fa278a463e102ba5f"
+      },
+      "evidence": "Existing check_commit_format.validate_subject",
+      "remediation": "Use an allowed type and a descriptive, capitalized action.",
+      "exceptions": "Follow the cited authority and record explicit owner approval for any exception."
+    },
+    {
+      "id": "docs.native-validation",
+      "title": "Tracked documentation and route validation",
+      "owner": "Tavall Docs",
+      "scope": "tracked Tavall Docs files",
+      "severity": "error",
+      "lifecycle": "shadow",
+      "engine": "docs-integration",
+      "authority": {
+        "section": "Canonical Implementation and Tool Authority",
+        "documentSha256": "510ac02e41bc8b8470a713f53ae2b381638c44458cf8130485738c299b93d11f",
+        "sectionSha256": "2af552857fb7935b35a99a7fcff612a05895f0c401016aab98992bcfa43a9d78",
+        "startLine": 74,
+        "endLine": 99,
+        "path": "docs/quality/DOCUMENTATION_STANDARDS.md",
+        "revision": "f2202c6421bef12c654fd64fa278a463e102ba5f"
+      },
+      "evidence": "Existing verify_docs text, link and route validators",
+      "remediation": "Fix the reported source document or routing target.",
+      "exceptions": "Follow the cited authority and record explicit owner approval for any exception."
+    },
+    {
+      "id": "ci.exact-source",
+      "title": "Exact-source verification",
+      "owner": "Tavall CI",
+      "scope": "merge and release candidates",
+      "severity": "error",
+      "lifecycle": "binding-external",
+      "engine": "typed-ci",
+      "authority": {
+        "section": "Exact source and cross-repository candidates",
+        "documentSha256": "509f45d08bdda564235d218cf8c82fead7605659636d7cb97eb5f5752383ea5c",
+        "sectionSha256": "3a744351c1cb16172ab1b6f872ef4aced1978c2f254bcd38249036369faa69ef",
+        "startLine": 280,
+        "endLine": 293,
+        "path": "docs/quality/CI_CD.md",
+        "revision": "f2202c6421bef12c654fd64fa278a463e102ba5f"
+      },
+      "evidence": "Match source graph and hosted evidence receipt",
+      "remediation": "Run the owning exact-source CI path and record the resulting receipt.",
+      "exceptions": "Follow the cited authority and record explicit owner approval for any exception."
+    },
+    {
+      "id": "git.review-evidence",
+      "title": "Review evidence for reviewable changes",
+      "owner": "Tavall PR Workflow",
+      "scope": "reviewable Git changes",
+      "severity": "error",
+      "lifecycle": "binding-external",
+      "engine": "review-evidence",
+      "authority": {
+        "section": "4.3.1 Review evidence and media proof",
+        "documentSha256": "bbfe50d629c65d73623db673f480eee7840c379ae6cafeb3f6832e2bbf742162",
+        "sectionSha256": "b60df65e8ffd0b4b385246d26d311923e0dfb16b04b8a87612340bf7ce88bac3",
+        "startLine": 425,
+        "endLine": 452,
+        "path": "docs/quality/GIT_WORKFLOW.md",
+        "revision": "f2202c6421bef12c654fd64fa278a463e102ba5f"
+      },
+      "evidence": "Use the owning review evidence verifier and inspect exact scope",
+      "remediation": "Attach source-bound visual or machine evidence appropriate to the change.",
+      "exceptions": "Follow the cited authority and record explicit owner approval for any exception."
+    },
+    {
+      "id": "java.repository-type-name",
+      "title": "Production type names ending in Repository",
+      "owner": "Tavall Code Architecture",
+      "scope": "production Java declarations",
+      "severity": "error",
+      "lifecycle": "binding-analysis-suspended",
+      "engine": "none",
+      "authority": {
+        "section": "Prohibited `*Repository` Production Type Name",
+        "documentSha256": "9f5bc1f8c558ad561c4c8e7b84b67236618b4737deea12cffb51258f3f556759",
+        "sectionSha256": "490fcd8cbcaa406cb5f5244b65aeed1111d750b60f042290751169d85c451515",
+        "startLine": 102,
+        "endLine": 113,
+        "path": "docs/quality/CODE_ARCHITECTURE.md",
+        "revision": "f2202c6421bef12c654fd64fa278a463e102ba5f"
+      },
+      "evidence": "Written policy review while architecture analyzers are suspended",
+      "remediation": "Use the name of the actual persistence or query role.",
+      "exceptions": "Follow the cited authority and record explicit owner approval for any exception."
+    },
+    {
+      "id": "ci.architecture-test-suspension",
+      "title": "Suspended architecture-test tasks",
+      "owner": "Tavall Docs · Architecture",
+      "scope": "architecture-test gates and task-facing ArchUnit",
+      "severity": "error",
+      "lifecycle": "binding-external",
+      "engine": "none",
+      "authority": {
+        "section": "Testing",
+        "documentSha256": "9f5bc1f8c558ad561c4c8e7b84b67236618b4737deea12cffb51258f3f556759",
+        "sectionSha256": "da6b00fc856e9bcf947bbf7a64d286de0a0a263cde81034d2c6bbc28c32d9906",
+        "startLine": 382,
+        "endLine": 389,
+        "path": "docs/quality/CODE_ARCHITECTURE.md",
+        "revision": "f2202c6421bef12c654fd64fa278a463e102ba5f"
+      },
+      "evidence": "Review the canonical configuration and runner call path",
+      "remediation": "Retain regular verification. Resume the architecture-test suite only through its governing policy.",
+      "exceptions": "Follow the cited authority and record explicit owner approval for any exception."
+    }
+  ]
+}
