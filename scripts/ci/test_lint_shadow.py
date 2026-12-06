@@ -163,60 +163,75 @@ class TavallLintTest(unittest.TestCase):
         for eng in ("github-actions-boundary", "tavallci-contract", "exact-source-entrypoint", "architecture-test-suspension", "tavallai-format", "build-authority", "gradle-versioning", "shell-scripts-safety"):
             self.assertEqual("FINDINGS", evaluate(self.root, self.rule | {"engine": eng})[0], eng)
 
-    def test_04_all_25_tree_sitter_java_ast_rules_positive_and_negative(self):
-        # Clean Java module passes all applicable AST rules
+    def test_04_all_tree_sitter_java_ast_and_subbullet_rules(self):
         clean_dir = self.root / "demo/src/main/java/org/tavall"
         clean_dir.mkdir(parents=True)
         (clean_dir / "OrderService.java").write_text(
             "package org.tavall;\npublic interface IOrderService { String resolveOrder(String id); }\n"
             "public final class OrderService implements IOrderService {\n"
+            "  private static final String DEFAULT_MODE = \"LIVE\";\n"
             "  public String resolveOrder(String orderId) { String normalized = orderId.trim(); return normalized; }\n}\n",
             encoding="utf-8",
         )
         self.git("add", "demo")
-        for eng in ("java-no-repository-store", "java-no-manager-junk-util", "java-no-non-static-inner", "java-no-empty-marker", "java-no-var-locals", "java-no-numbered-vars", "java-no-vague-methods", "java-no-forwarding-methods", "java-no-mutable-static", "java-no-app-mutable-maps", "java-no-static-locator", "java-no-managed-ctor-di", "java-registry-singleton", "java-vendor-boundaries", "java-vendor-imports", "java-db-logging", "java-redis-fs-boundaries", "java-concurrency", "java-native-interop"):
+        for eng in ("java-no-repository-store", "java-no-manager-junk-util", "java-no-non-static-inner", "java-no-empty-marker", "java-no-var-locals", "java-no-numbered-vars", "java-no-vague-methods", "java-no-forwarding-methods", "java-no-mutable-static", "java-no-app-mutable-maps", "java-no-static-locator", "java-no-managed-ctor-di", "java-registry-singleton", "java-vendor-boundaries", "java-vendor-imports", "java-db-logging", "java-redis-fs-boundaries", "java-concurrency", "java-native-interop", "java-cache-boundaries", "java-file-state-atomicity", "java-no-retired-packages", "java-no-swallowed-exceptions", "java-no-thread-sleep", "java-no-localhost-ipc", "java-no-sql-concat", "java-no-second-dispatcher", "java-public-mutable-fields", "java-constant-casing", "java-boolean-prefix", "java-redundant-const-alias", "java-class-role-purity", "java-platform-neutral-no-mc", "java-registry-no-null-put", "java-logging-canonical", "java-interrupt-restoration"):
             self.assertEqual(("PASS", []), evaluate(self.root, self.rule | {"engine": eng}), eng)
 
-        # Violating Java fixtures trigger all 25 Java AST engines
-        jdir = self.root / "tavall-filesystem-cli/src/main/java/org/tavall"
+        jdir = self.root / "tavall-filesystem-cli-cache/src/main/java/org/tavall"
         jdir.mkdir(parents=True)
         (jdir / "Routes.java").write_text('class Routes { public static String A = "/a//b"; public static final String B = "/a//b"; }\n', encoding="utf-8")
         (jdir / "BadRepository.java").write_text(
-            'import org.opencv.core.Mat;\nimport io.lettuce.core.RedisClient;\nimport sun.misc.Unsafe;\nimport org.bukkit.Bukkit;\n'
+            'import org.opencv.core.Mat;\nimport io.lettuce.core.RedisClient;\nimport sun.misc.Unsafe;\nimport org.bukkit.Bukkit;\nimport org.tavall.legacy.Old;\n'
             'interface EmptyMarker {}\n'
             '@Entity @RestController @ProvidedDependency\n'
             'public class BadRepository extends CustomEnum implements DependencyAccess, CLICommand, IDependencyFactory<Map> {\n'
-            '  static int counter = 0;\n  static IMyRegistry REG;\n  private final HashMap<String, String> cache = new HashMap<>();\n'
+            '  static int counter = 0;\n  public String openField;\n  private static final String badConst = "x";\n  static IMyRegistry REG;\n'
+            '  private final HashMap<String, String> cache = new HashMap<>();\n'
             '  class Inner {}\n'
             '  public BadRepository(IOrderService svc) {}\n'
             '  public static BadRepository getInstance() { return null; }\n'
             '  public static BadRepository valueOf(String s) { return null; }\n'
+            '  public boolean getEnabled() { return "a".equalsIgnoreCase("a"); }\n'
             '  public String fetch(String id) { return delegate.fetch(id); }\n'
             '  public native void rawJni();\n'
-            '  @GetMapping("/x") void doThing() {\n'
-            '    var tmp1 = "x"; EntityManager em = null; em.flush();\n'
+            '  @RequestMapping(method="GET") @GetMapping("/x") void doThing() {\n'
+            '    var tmp1 = DEFAULT_MODE; EntityManager em = null; em.flush();\n'
             '    new ProcessBuilder("ffmpeg"); new ProcessBuilder("tavall"); System.exit(1);\n'
             '    DriverManager.getConnection("x"); RedisClient.create("r"); new Thread(() -> {}); e.printStackTrace();\n'
+            '    Caffeine.newBuilder(); new ObjectOutputStream(null); executeAtomic(() -> AsyncTask.runAsync(() -> {}));\n'
+            '    try { Thread.sleep(1); } catch (InterruptedException ie) {} catch (Exception ex) {}\n'
+            '    String u = "http://localhost:8080/x"; createNativeQuery("SELECT " + id);\n'
+            '    new ScheduledThreadPoolExecutor(1); reg.register(null, 1); java.util.logging.Logger.getLogger("x"); e.getStackTrace();\n'
             '  }\n}\n',
             encoding="utf-8",
         )
         (jdir / "BadManager.java").write_text("class BadManager {}\n", encoding="utf-8")
+        (jdir / "BadBuilder.java").write_text("import java.sql.Connection;\nimport java.net.http.HttpClient;\nclass BadBuilder implements Runnable {}\n", encoding="utf-8")
+        (jdir / "BadDataHandler.java").write_text("class BadDataHandler { Object f() { try { return 1; } catch (Exception e) { return List.of(); } } }\n", encoding="utf-8")
+        (jdir / "SecConfig.java").write_text("class SecConfig { void c(HttpSecurity http) { http.csrf().disable(); } }\n", encoding="utf-8")
         ndir = self.root / "tavall-networking/src/main/java/org/tavall"
         ndir.mkdir(parents=True)
+        (clean_dir / "BadDomainService.java").write_text('class BadDomainService { String u = "http://localhost:8080/x"; void f() { java.util.logging.Logger.getLogger("x"); } }\n', encoding="utf-8")
         (ndir / "Net.java").write_text("import org.bukkit.Bukkit;\nclass Net {}\n", encoding="utf-8")
         tdir = self.root / "demo/src/test/java/org/tavall"
         tdir.mkdir(parents=True)
-        (tdir / "BadTest.java").write_text("import com.tngtech.archunit.core.domain.JavaClasses;\nclass BadTest { @Disabled void x() { f.setAccessible(true); } }\n", encoding="utf-8")
-        self.git("add", "tavall-filesystem-cli", "tavall-networking", "demo/src/test")
+        (tdir / "BadSubjectSpec.java").write_text("import com.tngtech.archunit.core.domain.JavaClasses;\nclass BadSubjectSpec { @Test @Disabled void x() { mock(BadSubjectSpec.class); f.setAccessible(true); } }\n", encoding="utf-8")
+        self.git("add", "tavall-filesystem-cli-cache", "tavall-networking", "demo")
 
-        for eng in ("java-no-repository-store", "java-no-manager-junk-util", "java-no-non-static-inner", "java-no-empty-marker", "java-no-var-locals", "java-no-numbered-vars", "java-no-vague-methods", "java-no-forwarding-methods", "java-no-mutable-static", "java-no-app-mutable-maps", "java-no-static-locator", "java-no-managed-ctor-di", "java-tidi-provided-dep", "java-custom-enum", "java-registry-singleton", "java-cli-contract", "java-routes", "java-vendor-boundaries", "java-vendor-imports", "java-db-logging", "java-redis-fs-boundaries", "java-concurrency", "java-networking-boundaries", "java-test-hygiene", "java-native-interop"):
+        for eng in ("java-no-repository-store", "java-no-manager-junk-util", "java-no-non-static-inner", "java-no-empty-marker", "java-no-var-locals", "java-no-numbered-vars", "java-no-vague-methods", "java-no-forwarding-methods", "java-no-mutable-static", "java-no-app-mutable-maps", "java-no-static-locator", "java-no-managed-ctor-di", "java-tidi-provided-dep", "java-custom-enum", "java-registry-singleton", "java-cli-contract", "java-routes", "java-vendor-boundaries", "java-vendor-imports", "java-db-logging", "java-redis-fs-boundaries", "java-concurrency", "java-networking-boundaries", "java-test-hygiene", "java-native-interop", "java-cache-boundaries", "java-file-state-atomicity", "java-db-postcommit", "java-no-retired-packages", "java-no-swallowed-exceptions", "java-no-thread-sleep", "java-no-localhost-ipc", "java-no-sql-concat", "java-no-second-dispatcher", "java-entity-contract", "java-public-mutable-fields", "java-constant-casing", "java-boolean-prefix", "java-redundant-const-alias", "java-class-role-purity", "java-builder-no-auth-io", "java-test-naming-self-mock", "java-custom-enum-exact-case", "java-platform-neutral-no-mc", "java-http-typed-method", "java-db-no-swallow-empty", "java-registry-no-null-put", "java-logging-canonical", "java-interrupt-restoration", "web-no-csrf-disabled", "web-no-stacktrace-response"):
             self.assertEqual("FINDINGS", evaluate(self.root, self.rule | {"engine": eng})[0], eng)
 
-    def test_05_web_db_security_crypto_and_ops_rules(self):
+    def test_05_factory_linters_web_db_security_crypto_and_ops_rules(self):
         (self.root / "web-demo").mkdir()
-        (self.root / "web-demo/page.html").write_text('<!DOCTYPE html><html><body><img src="a.png"><a href="/admin">A</a></body></html>\n', encoding="utf-8")
-        (self.root / "web-demo/app.js").write_text('eval("1+1"); const u = "http://api.tavall.org";\n', encoding="utf-8")
-        (self.root / "web-demo/sec.py").write_text('import hashlib, subprocess\nhashlib.md5(b"x")\nsubprocess.run("ls", shell=True)\nverify=False\nlogger.info(f"Bearer {token}")\n', encoding="utf-8")
+        (self.root / "web-demo/page.html").write_text('<!DOCTYPE html><html><link href="https://fonts.googleapis.com/css?family=X"><body><img src="a.png"><a href="/admin">A</a>10.0.0.5</body></html>\n', encoding="utf-8")
+        (self.root / "web-demo/style.css").write_text("@keyframes a { from {opacity:0} }\n.x { font-size: 8px; }\n", encoding="utf-8")
+        (self.root / "web-demo/app.js").write_text('debugger; try { x(); } catch (e) {} eval("1+1"); const u = "http://api.tavall.org";\n', encoding="utf-8")
+        (self.root / "web-demo/sec.py").write_text('import hashlib, subprocess, os\nhashlib.md5(b"x")\nsubprocess.run("ls", shell=True)\nverify=False\nlogger.info(f"Bearer {token}")\nP="/home/ubuntu/.claude"\nU="https://admin:supersecret@db.internal"\n', encoding="utf-8")
+        (self.root / "docs/BAD_SVG.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1" role="img"><title>T</title><desc>D</desc><linearGradient/></svg>', encoding="utf-8")
+        (self.root / "docs/BAD_MD.md").write_text("# T\n\n[empty]()\n", encoding="utf-8")
+        (self.root / "bad.yaml").write_text("a: 1\na: 2\n", encoding="utf-8")
+        (self.root / "scripts/ci").mkdir(parents=True)
+        (self.root / "scripts/ci/bad_sc.sh").write_text("#!/bin/sh\nset -eu\ngit config --global user.name x\nif [ $x == 1 ]; then\n", encoding="utf-8")
         (self.root / "leak.txt").write_text("-----BEGIN RSA PRIVATE KEY-----\n", encoding="utf-8")  # lint:allow-secret-fixture
         (self.root / ".tavallcd").mkdir()
         (self.root / ".tavallcd/deployment.json").write_text("{}", encoding="utf-8")
@@ -226,11 +241,17 @@ class TavallLintTest(unittest.TestCase):
         (self.root / "release-manifest.json").write_text("{}", encoding="utf-8")
         (self.root / "package.json").write_text('{"dependencies":{"x":"*"}}\n', encoding="utf-8")
         (self.root / "api.schema.json").write_text("{}\n", encoding="utf-8")
-        self.git("add", "web-demo", "leak.txt", ".tavallcd", "init.sql", "app.service", "release-manifest.json", "package.json", "api.schema.json")
+        (self.root / "bad.receipt.json").write_text("{}\n", encoding="utf-8")
+        (self.root / "decision-1.json").write_text("{}\n", encoding="utf-8")
+        (self.root / "pr-metadata.json").write_text("{}\n", encoding="utf-8")
+        (self.root / "support-policy.json").write_text('{"aiAnswerMarksResolved":true}\n', encoding="utf-8")
+        (self.root / "a2a-contract.json").write_text("{}\n", encoding="utf-8")
+        self.git("add", "web-demo", "docs", "bad.yaml", "scripts/ci/bad_sc.sh", "leak.txt", ".tavallcd", "init.sql", "app.service", "release-manifest.json", "package.json", "api.schema.json", "bad.receipt.json", "decision-1.json", "pr-metadata.json", "support-policy.json", "a2a-contract.json")
 
-        for eng in ("web-html-a11y", "web-forge-composition", "web-preview-honesty", "deployment-db-manifests", "db-env-naming", "ops-firewall-loopback", "ops-backup-manifest", "secret-literals", "plaintext-tavall-urls", "weak-crypto", "oauth-tls-guards", "shell-injection-eval", "privacy-no-secret-logs", "release-manifest-signing", "dependency-licensing", "api-schema-contract"):
+        for eng in ("oxlint", "ast-grep-polyglot", "ruff-python", "shellcheck", "yamllint", "markdownlint-docs", "web-html-a11y", "web-forge-composition", "web-preview-honesty", "web-no-private-ips", "web-no-external-font-cdn", "web-css-a11y", "docs-svg-stable-ids", "deployment-db-manifests", "db-env-naming", "ops-firewall-loopback", "ops-backup-manifest", "secret-literals", "plaintext-tavall-urls", "weak-crypto", "oauth-tls-guards", "shell-injection-eval", "privacy-no-secret-logs", "release-manifest-signing", "dependency-licensing", "api-schema-contract", "ci-verification-receipts", "docs-decisions-choices", "ai-provider-account-quota", "git-pr-metadata", "support-policy-contract", "a2a-contract-auth", "ci-no-global-git-config", "security-no-creds-in-urls"):
             self.assertEqual("FINDINGS", evaluate(self.root, self.rule | {"engine": eng})[0], eng)
-        with patch("tavall_lint.rules_web_db_sec_ops.shutil.which", return_value=None):
+        self.assertEqual("NOT_APPLICABLE", evaluate(self.root, self.rule | {"engine": "jdeps-jars"})[0])
+        with patch("tavall_lint.rules_factory_tools.resolve_factory_tool", return_value=None):
             self.assertEqual("INCOMPLETE", evaluate(self.root, self.rule | {"engine": "oxlint"})[0])
 
     def test_06_org_owner_chat_workflow_inference_qa_and_product_rules(self):
@@ -300,7 +321,7 @@ class TavallLintTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "approved policy"):
             load_pack(self.root)
 
-    def test_10_live_85_rule_pack_and_baseline_reconcile_all_216_positions(self):
+    def test_10_live_129_rule_pack_and_baseline_reconcile_all_216_positions(self):
         live_root = repository_root()
         pack, rules, _digest = load_pack(live_root)
         _bl, bl_entries, _bl_sha = load_baseline(live_root / pack["baselinePath"])
@@ -313,7 +334,7 @@ class TavallLintTest(unittest.TestCase):
         self.assertEqual(85, sum(1 for c in cats if c["recovery"] == "grouped-recovered"))
         self.assertEqual(129, sum(1 for c in cats if c["recovery"] in {"recovered-individual", "individual-source"}))
         exec_rules = [r for r in rules if r["lifecycle"] in EXECUTABLE_LIFECYCLES]
-        self.assertEqual(85, len(exec_rules))
+        self.assertEqual(129, len(exec_rules))
         self.assertEqual(SUPPORTED, {r["engine"] for r in exec_rules})
         for rule in rules:
             self.assertIsNone(source_problem(live_root, rule), f"authority drift in {rule['id']}")

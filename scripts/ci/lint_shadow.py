@@ -14,8 +14,11 @@ import sys
 from check_commit_format import validate_subject, validate_typed_block
 from tavall_lint.ast_helpers import RepoSnapshot
 from tavall_lint.rules_docs_git_ci import DOCS_GIT_CI_ENGINES, check_commit_range, git_text
+from tavall_lint.rules_extended_coverage import EXTENDED_COVERAGE_ENGINES
+from tavall_lint.rules_factory_tools import FACTORY_TOOL_ENGINES
 from tavall_lint.rules_java_ast import JAVA_AST_ENGINES
 from tavall_lint.rules_org_ai_chat import ORG_AI_CHAT_ENGINES
+from tavall_lint.rules_subbullets import SUBBULLET_ENGINES
 from tavall_lint.rules_web_db_sec_ops import WEB_DB_SEC_OPS_ENGINES
 from verify_docs import repository_root
 
@@ -27,6 +30,9 @@ SNAPSHOT_ENGINES = {
     **JAVA_AST_ENGINES,
     **WEB_DB_SEC_OPS_ENGINES,
     **ORG_AI_CHAT_ENGINES,
+    **EXTENDED_COVERAGE_ENGINES,
+    **SUBBULLET_ENGINES,
+    **FACTORY_TOOL_ENGINES,
 }
 SUPPORTED = frozenset({"commit-format", "commit-range", *SNAPSHOT_ENGINES.keys()})
 
