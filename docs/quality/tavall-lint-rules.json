@@ -23,7 +23,7 @@
         56
       ]
     },
-    "note": "All 216 positions are classified and reconciled: 129 individual entries (Passes 5-10), 85 grouped-recovered positions (Passes 1-4), and 2 explicitly unverified gaps (55-56). 28 approved rules are executable and binding-ready in both shadow and strict modes; 13 rules remain explicitly external-owner, suspended, conflict-reconciliation, or proposed.",
+    "note": "All 216 positions are classified and reciprocally validated: 129 individual entries (Passes 5-10), 85 grouped-recovered positions (Passes 1-4), and 2 explicitly unverified gaps (55-56). 35 approved rules are executable and binding-ready in both shadow and strict modes; 13 rules remain explicitly external-owner, suspended, conflict-reconciliation, or proposed.",
     "groupedPasses": [
       {
         "pass": 1,
@@ -1531,7 +1531,8 @@
         "policyStatus": "approved",
         "title": "Public/internal TLS verify identity, no plaintext",
         "rules": [
-          "security.crypto-and-secrets-policy"
+          "security.crypto-and-secrets-policy",
+          "security.no-plaintext-tavall-urls"
         ]
       },
       {
@@ -1743,7 +1744,8 @@
         "title": "Third-party integration ownership",
         "rules": [
           "java.third-party-ownership",
-          "module.taxonomy-and-boundaries"
+          "module.taxonomy-and-boundaries",
+          "java.vendor-sdk-imports"
         ]
       },
       {
@@ -1829,7 +1831,8 @@
         "policyStatus": "approved",
         "title": "Networking ownership",
         "rules": [
-          "runtime.cloud-networking-and-storage"
+          "runtime.cloud-networking-and-storage",
+          "java.networking-boundaries"
         ]
       },
       {
@@ -1879,7 +1882,8 @@
         "policyStatus": "approved",
         "title": "Storage topology and capacity",
         "rules": [
-          "runtime.cloud-networking-and-storage"
+          "runtime.cloud-networking-and-storage",
+          "java.redis-and-filesystem-boundaries"
         ]
       },
       {
@@ -2084,7 +2088,8 @@
         "policyStatus": "approved",
         "title": "Redis key-family contracts",
         "rules": [
-          "runtime.cloud-networking-and-storage"
+          "runtime.cloud-networking-and-storage",
+          "java.redis-and-filesystem-boundaries"
         ]
       },
       {
@@ -2144,7 +2149,8 @@
         "policyStatus": "approved",
         "title": "Extensible enum implementation",
         "rules": [
-          "java.class-roles-and-declarations"
+          "java.class-roles-and-declarations",
+          "java.extensible-enum-contract"
         ]
       },
       {
@@ -2541,7 +2547,8 @@
         "policyStatus": "approved",
         "title": "Registry mutation",
         "rules": [
-          "runtime.cloud-networking-and-storage"
+          "runtime.cloud-networking-and-storage",
+          "java.registry-no-static-singleton"
         ]
       },
       {
@@ -2572,7 +2579,8 @@
         "policyStatus": "approved",
         "title": "Concurrency",
         "rules": [
-          "runtime.cloud-networking-and-storage"
+          "runtime.cloud-networking-and-storage",
+          "java.concurrency-boundaries"
         ]
       },
       {
@@ -3318,6 +3326,7 @@
       "exceptions": "Non-Gradle repositories return NOT_APPLICABLE",
       "categories": [
         96,
+        97,
         98,
         201
       ],
@@ -3519,6 +3528,175 @@
         "sectionSha256": "9e525ff1ad90eb00e58335f68f2b41a3ca7cb4b3dea47ca79418577b8615e8f6"
       },
       "evidence": "Delegates to existing canonical Tavall AI Python validators and inspects qa_task_board.py shim"
+    },
+    {
+      "id": "java.vendor-sdk-imports",
+      "title": "Java consumers do not import owned third-party vendor SDKs outside their canonical wrapper module",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "java-vendor-imports",
+      "scope": "Java src/main/java outside canonical wrapper modules (tavall-open-cv, tavall-playwright, tavall-ffmpeg)",
+      "exceptions": "Owning wrapper modules and non-Java repositories (NOT_APPLICABLE)",
+      "categories": [
+        112
+      ],
+      "authority": {
+        "path": "docs/quality/MODULE_TYPES.md",
+        "section": "Third-Party Tool Wrapper Ownership",
+        "startLine": 110,
+        "endLine": 123,
+        "revision": "1f617a4df49333033f3e9e4eff9dfe1d4b1b8f2c",
+        "documentSha256": "6c86b84c561a8601dbae8a165bc9670e039182bb5786ae4381d385253ec86ffe",
+        "sectionSha256": "491c5852dfa834a758b83c5ecfc35143d292c68cf56a3f4fe815eb3ec971162e"
+      },
+      "evidence": "Deterministic Java import check for OpenCV/Playwright/FFmpeg vendor packages"
+    },
+    {
+      "id": "java.redis-and-filesystem-boundaries",
+      "title": "Filesystem modules stay Redis-free and non-database modules avoid raw Redis client instantiation",
+      "owner": "Tavall Database / Filesystem",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "java-redis-fs-boundaries",
+      "scope": "Java src/main/java across tavall-filesystem* and non-tavall-database-redis* modules",
+      "exceptions": "tavall-database-redis* owner modules and non-Java repositories (NOT_APPLICABLE)",
+      "categories": [
+        125,
+        145
+      ],
+      "authority": {
+        "path": "docs/quality/DATABASE_AND_PERSISTENCE_SEPARATION_DESIGN.md",
+        "section": "2. Scope & Ownership",
+        "startLine": 30,
+        "endLine": 50,
+        "revision": "f50ddf57d2f92e0c1eae6230da2c02b48e7ef546",
+        "documentSha256": "5de6909dd5ea30a2675c811ce5791c4b55e0980bb9fd9501a5effb8ffecec58a",
+        "sectionSha256": "72c2a543eb9e339abdc2eaa8b93ed453d36a8ff28bc7f68fce6926d3e4062f56"
+      },
+      "evidence": "Deterministic Java import and raw Lettuce/Jedis client instantiation check"
+    },
+    {
+      "id": "java.concurrency-boundaries",
+      "title": "Java production code uses shared Tavall concurrency rather than raw Thread or Executors pools",
+      "owner": "Tavall Concurrency",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "java-concurrency",
+      "scope": "Java src/main/java outside tavall-concurrency* modules",
+      "exceptions": "tavall-concurrency* owner modules and non-Java repositories (NOT_APPLICABLE)",
+      "categories": [
+        193
+      ],
+      "authority": {
+        "path": "docs/quality/CODE_ARCHITECTURE.md",
+        "section": "Concurrency and Operation State",
+        "startLine": 293,
+        "endLine": 308,
+        "revision": "1f617a4df49333033f3e9e4eff9dfe1d4b1b8f2c",
+        "documentSha256": "9f5bc1f8c558ad561c4c8e7b84b67236618b4737deea12cffb51258f3f556759",
+        "sectionSha256": "8204a36d6ece51040336bbd1523ecefb5a18b871c1ee08220c9092f405e6a151"
+      },
+      "evidence": "Deterministic Java check rejecting raw new Thread(...) and Executors.new*ThreadPool()"
+    },
+    {
+      "id": "java.networking-boundaries",
+      "title": "Generic networking modules do not depend on Cloud Node or Minecraft gameplay APIs",
+      "owner": "Tavall Networking",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "java-networking-boundaries",
+      "scope": "Java src/main/java inside tavall-networking and tavall-networking-api modules",
+      "exceptions": "Cloud/MC adapter modules and non-networking repositories (NOT_APPLICABLE)",
+      "categories": [
+        120
+      ],
+      "authority": {
+        "path": "docs/quality/NLEW_AND_SERVICE_OWNERSHIP.md",
+        "section": "NLEW responsibilities",
+        "startLine": 51,
+        "endLine": 123,
+        "revision": "f50ddf57d2f92e0c1eae6230da2c02b48e7ef546",
+        "documentSha256": "c307950a5801169fe2f7eeca1bdd9099c23df8c626e84fcdfb1def60f77159fd",
+        "sectionSha256": "30de597dff50c52acba3f437dd5ce18de736d4f2966cdbeaa338fc9fb9d2cc7b"
+      },
+      "evidence": "Deterministic Java import check enforcing neutral tavall-networking boundaries"
+    },
+    {
+      "id": "java.extensible-enum-contract",
+      "title": "CustomEnum subclasses avoid public constructors and redundant valueOf/values forwarders",
+      "owner": "Tavall Java Tools",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "java-custom-enum",
+      "scope": "Java src/main/java classes extending CustomEnum",
+      "exceptions": "Non-CustomEnum classes and non-Java repositories (NOT_APPLICABLE)",
+      "categories": [
+        151
+      ],
+      "authority": {
+        "path": "docs/quality/CODE_ARCHITECTURE.md",
+        "section": "Typed Data, Requests, Results, Keys, and Local Types",
+        "startLine": 263,
+        "endLine": 274,
+        "revision": "1f617a4df49333033f3e9e4eff9dfe1d4b1b8f2c",
+        "documentSha256": "9f5bc1f8c558ad561c4c8e7b84b67236618b4737deea12cffb51258f3f556759",
+        "sectionSha256": "42f5fdf5b58b0083b4155e20cdf2e0bf671518aba14e4740234d1e1680888bfc"
+      },
+      "evidence": "Deterministic Java CustomEnum constructor and static forwarder check"
+    },
+    {
+      "id": "java.registry-no-static-singleton",
+      "title": "Java production modules avoid static singleton IRegistry fields outside registry infrastructure",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "java-registry-singleton",
+      "scope": "Java src/main/java outside tavall-registry* modules",
+      "exceptions": "Registry infrastructure modules and non-Java repositories (NOT_APPLICABLE)",
+      "categories": [
+        190
+      ],
+      "authority": {
+        "path": "docs/quality/CODE_ARCHITECTURE.md",
+        "section": "Dependency Injection",
+        "startLine": 152,
+        "endLine": 251,
+        "revision": "1f617a4df49333033f3e9e4eff9dfe1d4b1b8f2c",
+        "documentSha256": "9f5bc1f8c558ad561c4c8e7b84b67236618b4737deea12cffb51258f3f556759",
+        "sectionSha256": "27dd6f650d3d5945ce131a1c0de47e1dcaa3c45339453462a062638b59c04ff2"
+      },
+      "evidence": "Deterministic Java static IRegistry singleton field check"
+    },
+    {
+      "id": "security.no-plaintext-tavall-urls",
+      "title": "Production code and config use HTTPS rather than plaintext http:// for non-loopback Tavall hosts",
+      "owner": "Tavall Security",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "CRITICAL",
+      "engine": "plaintext-tavall-urls",
+      "scope": "Tracked non-test source and config files (excluding docs/examples and loopback localhost/127.0.0.1)",
+      "exceptions": "Documentation/test files and lines tagged lint:allow-http-fixture",
+      "categories": [
+        91
+      ],
+      "authority": {
+        "path": "docs/quality/NLEW_AND_SERVICE_OWNERSHIP.md",
+        "section": "Prohibited Anti-Patterns",
+        "startLine": 221,
+        "endLine": 238,
+        "revision": "f50ddf57d2f92e0c1eae6230da2c02b48e7ef546",
+        "documentSha256": "c307950a5801169fe2f7eeca1bdd9099c23df8c626e84fcdfb1def60f77159fd",
+        "sectionSha256": "593dcbadcf1d71ae6f6a345b190b2915863baff757465ca52b7f86b43dcb8791"
+      },
+      "evidence": "Deterministic plaintext http://*.tavall.(org|com) scanner on source/config files"
     },
     {
       "id": "java.jdt-tidi-lowering",

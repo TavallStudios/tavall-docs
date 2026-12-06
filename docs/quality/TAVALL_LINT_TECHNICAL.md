@@ -94,7 +94,7 @@ Rules cannot self-authorize deployment, spend, secrets or destructive action. Ru
 
 ## Shadow and strict enforcement
 
-The [rule pack](tavall-lint-rules.json) projects the ten-pass inventory (216 positions: 129 individual entries, 85 grouped-recovered positions across Passes 1–4, and 2 explicitly unverified gaps at 55–56) into 41 deduplicated rules with pinned source sections and SHA-256 digests: 28 executable `binding-ready` deterministic and delegated-owner rules, 8 `binding-external` domain/runtime/JDT rules, 1 `binding-analysis-suspended` rule, 1 `conflict-reconciliation-required` rule, and 3 `proposed` rules. Suspended ArchUnit/architecture-test tasks remain inactive, and proposed or unverified entries never block.
+The [rule pack](tavall-lint-rules.json) projects the ten-pass inventory (216 positions: 129 individual entries, 85 grouped-recovered positions across Passes 1–4, and 2 explicitly unverified gaps at 55–56) into 48 deduplicated rules with pinned source sections, reciprocal inventory validation, and SHA-256 digests: 35 executable `binding-ready` deterministic and delegated-owner rules, 8 `binding-external` domain/runtime/JDT rules, 1 `binding-analysis-suspended` rule, 1 `conflict-reconciliation-required` rule, and 3 `proposed` rules. Suspended ArchUnit/architecture-test tasks remain inactive, and proposed or unverified entries never block.
 
 From the Docs checkout (or targeting any repository via `--target`), inspect, explain, or evaluate in `--mode shadow` (advisory migration) or `--mode strict` (binding gate):
 

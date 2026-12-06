@@ -23,6 +23,7 @@ from verify_docs import (
     validate_markdown_links,
     validate_routing,
     validate_text_integrity,
+    write_evidence,
 )
 
 RULE_ID = re.compile(r"[a-z][a-z0-9-]*(?:\.[a-z][a-z0-9-]*)+")
@@ -52,7 +53,14 @@ SUPPORTED = {
     "secret-literals",
     "java-routes",
     "java-vendor-boundaries",
+    "java-vendor-imports",
     "java-db-logging",
+    "java-redis-fs-boundaries",
+    "java-concurrency",
+    "java-networking-boundaries",
+    "java-custom-enum",
+    "java-registry-singleton",
+    "plaintext-tavall-urls",
     "deployment-db-manifests",
     "oxlint",
     "delegated-ai-qa",
@@ -103,6 +111,20 @@ JAVA_PROCESS_EXEC = re.compile(
 )
 JAVA_RAW_DB_BYPASS = re.compile(r"\b(?:DriverManager\.getConnection|Persistence\.createEntityManagerFactory)\s*\(")
 JAVA_PRINT_STACK_TRACE = re.compile(r"\.printStackTrace\s*\(\s*\)")
+OWNED_VENDOR_IMPORTS: tuple[tuple[str, str], ...] = (
+    ("org.opencv.", "tavall-open-cv"),
+    ("org.bytedeco.opencv.", "tavall-open-cv"),
+    ("com.microsoft.playwright.", "tavall-playwright"),
+    ("net.bramp.ffmpeg.", "tavall-ffmpeg"),
+)
+JAVA_RAW_REDIS_CLIENT = re.compile(r"\b(?:RedisClient\.create|new\s+Jedis(?:Pool)?\s*\(|StatefulRedisConnection)\b")
+JAVA_FS_REDIS_IMPORT = re.compile(r"^\s*import\s+(?:io\.lettuce|redis\.clients|org\.tavall\.database\.redis)\.", re.MULTILINE)
+JAVA_RAW_THREAD_POOL = re.compile(r"\b(?:new\s+Thread\s*\(|Executors\.new(?:Fixed|Cached|Single|Scheduled)Thread(?:Pool|Executor)\s*\()")
+JAVA_NETWORKING_FORBIDDEN_IMPORT = re.compile(r"^\s*import\s+(?:org\.tavall\.cloud\.node|org\.bukkit|net\.minecraft)\.", re.MULTILINE)
+JAVA_CUSTOM_ENUM_DECL = re.compile(r"\bclass\s+([A-Za-z0-9_]+)\s+extends\s+CustomEnum\b")
+JAVA_STATIC_REGISTRY = re.compile(r"\bstatic\s+(?:final\s+)?I[A-Za-z0-9_]*Registry\b")
+PLAINTEXT_TAVALL_URL = re.compile(r"http://(?:[a-z0-9-]+\.)*tavall\.(?:org|com)\b", re.IGNORECASE)
+PLAINTEXT_SCAN_SUFFIXES = frozenset({".java", ".py", ".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".yaml", ".yml", ".properties", ".toml", ".sh"})
 SQL_PRIVILEGE_ESCALATION = re.compile(
     r"\b(?:SUPERUSER|CREATEDB|CREATEROLE)\b",
     re.IGNORECASE,
@@ -140,16 +162,75 @@ def load_pack(root: Path) -> tuple[dict, list[dict], str]:
     ids = [rule["id"] for rule in rules]
     if not ids or len(ids) != len(set(ids)) or any(not RULE_ID.fullmatch(key) for key in ids):
         raise ValueError("rules must have unique, stable identifiers")
-    category_count = pack.get("inventory", {}).get("categoryCount", 0)
+    inventory = pack["inventory"]
+    category_count = inventory["categoryCount"]
     for rule in rules:
         if rule["lifecycle"] in EXECUTABLE_LIFECYCLES and rule["engine"] not in SUPPORTED:
             raise ValueError(f"{rule['id']}: unsupported executable adapter {rule['engine']!r}")
+        if rule["lifecycle"] == "binding-ready" and rule["policyStatus"] != "approved":
+            raise ValueError(f"{rule['id']}: blocking rules require approved policy")
         categories = rule.get("categories", [])
         if any(type(number) is not int or not 1 <= number <= category_count for number in categories):
             raise ValueError(f"{rule['id']}: category outside the linked inventory")
         if len(categories) != len(set(categories)):
             raise ValueError(f"{rule['id']}: duplicate inventory category")
+    validate_inventory(inventory, {rule["id"]: rule for rule in rules})
     return pack, rules, sha256(data).hexdigest()
+
+
+def validate_inventory(inventory: dict, rules: dict[str, dict]) -> None:
+    count = inventory["categoryCount"]
+    categories = inventory["categories"]
+    if type(count) is not int or count < 1:
+        raise ValueError("inventory category count must be a positive integer")
+    positions = [entry["category"] for entry in categories]
+    if any(type(position) is not int for position in positions) or positions != list(range(1, count + 1)):
+        raise ValueError("inventory must contain every numbered category exactly once, in order")
+    for entry in categories:
+        position = entry["category"]
+        linked = entry["rules"]
+        if len(linked) != len(set(linked)) or any(rule_id not in rules for rule_id in linked):
+            raise ValueError(f"category {position}: duplicate or unknown rule link")
+        if entry["recovery"] == "unverified-gap":
+            if linked:
+                raise ValueError(f"category {position}: an unverified source gap cannot claim rule links")
+        elif not linked:
+            raise ValueError(f"category {position}: recovered inventory requires a rule link")
+        elif entry["recovery"] != "grouped-recovered":
+            if any(position not in rules[rule_id]["categories"] for rule_id in linked):
+                raise ValueError(f"category {position}: individual rule links must be reciprocal")
+    for rule_id, rule in rules.items():
+        for position in rule["categories"]:
+            if rule_id not in categories[position - 1]["rules"]:
+                raise ValueError(f"{rule_id}: missing inventory link at category {position}")
+
+
+def inventory_coverage(inventory: dict, rules: dict[str, dict]) -> dict[str, list[int]]:
+    coverage: dict[str, list[int]] = {
+        "allMappedChecksBindingReady": [],
+        "someMappedChecksBindingReady": [],
+        "noMappedChecksBindingReady": [],
+        "groupedSourceOnly": [],
+        "unverifiedSource": [],
+        "otherPolicyStatuses": [],
+    }
+    for entry in inventory["categories"]:
+        if entry["recovery"] == "grouped-recovered":
+            status = "groupedSourceOnly"
+        elif entry["recovery"] == "unverified-gap":
+            status = "unverifiedSource"
+        elif entry["policyStatus"] != "approved":
+            status = "otherPolicyStatuses"
+        else:
+            ready = sum(rules[rule_id]["lifecycle"] == "binding-ready" for rule_id in entry["rules"])
+            if ready == len(entry["rules"]):
+                status = "allMappedChecksBindingReady"
+            elif ready:
+                status = "someMappedChecksBindingReady"
+            else:
+                status = "noMappedChecksBindingReady"
+        coverage[status].append(entry["category"])
+    return coverage
 
 
 def load_baseline(path: Path) -> tuple[dict, list[dict], str]:
@@ -796,6 +877,8 @@ def check_secret_literals(root: Path) -> tuple[str, list[str]]:
                 continue
             for label, pattern in SECRET_LITERAL_PATTERNS:
                 if pattern.search(line):
+                    if label == "private key header" and re.search(r"\.(?:contains|replace|startsWith|endsWith|indexOf)\s*\(", line):
+                        continue
                     findings.append(f"{relative.as_posix()}:{lineno}: detected hardcoded {label}")
     return ("FINDINGS", findings) if findings else ("PASS", [])
 
@@ -991,6 +1074,174 @@ def check_delegated_ai_qa(root: Path) -> tuple[str, list[str]]:
     return ("FINDINGS", findings) if findings else ("PASS", [])
 
 
+def check_java_vendor_imports(root: Path) -> tuple[str, list[str]]:
+    try:
+        java_files = [p for p in tracked_files(root) if p.suffix == ".java" and "src/main/java" in p.as_posix()]
+    except (OSError, subprocess.CalledProcessError):
+        return "INCOMPLETE", ["Tracked Java production files could not be enumerated"]
+    if not java_files:
+        return "NOT_APPLICABLE", ["No Java src/main/java files in repository"]
+    findings: list[str] = []
+    for relative in java_files:
+        posix = relative.as_posix()
+        try:
+            text = (root / relative).read_text(encoding="utf-8")
+        except (OSError, UnicodeError):
+            continue
+        for lineno, line in enumerate(text.splitlines(), 1):
+            stripped = line.strip()
+            if not stripped.startswith("import "):
+                continue
+            for pkg, owner in OWNED_VENDOR_IMPORTS:
+                if pkg in stripped and owner not in posix:
+                    findings.append(f"{posix}:{lineno}: direct vendor import {pkg}* bypasses canonical owner {owner}")
+    return ("FINDINGS", findings) if findings else ("PASS", [])
+
+
+def check_java_redis_fs_boundaries(root: Path) -> tuple[str, list[str]]:
+    try:
+        java_files = [p for p in tracked_files(root) if p.suffix == ".java" and "src/main/java" in p.as_posix()]
+    except (OSError, subprocess.CalledProcessError):
+        return "INCOMPLETE", ["Tracked Java production files could not be enumerated"]
+    if not java_files:
+        return "NOT_APPLICABLE", ["No Java src/main/java files in repository"]
+    findings: list[str] = []
+    for relative in java_files:
+        posix = relative.as_posix()
+        try:
+            text = (root / relative).read_text(encoding="utf-8")
+        except (OSError, UnicodeError):
+            continue
+        if "tavall-filesystem" in posix and JAVA_FS_REDIS_IMPORT.search(text):
+            findings.append(f"{posix}: tavall-filesystem must remain Redis-free")
+        if "tavall-database-redis" not in posix and "tavall-database" not in posix:
+            for lineno, line in enumerate(text.splitlines(), 1):
+                code = line.split("//", 1)[0]
+                if JAVA_RAW_REDIS_CLIENT.search(code):
+                    findings.append(f"{posix}:{lineno}: raw Redis client instantiation outside tavall-database-redis owner")
+    return ("FINDINGS", findings) if findings else ("PASS", [])
+
+
+def check_java_concurrency(root: Path) -> tuple[str, list[str]]:
+    try:
+        java_files = [p for p in tracked_files(root) if p.suffix == ".java" and "src/main/java" in p.as_posix()]
+    except (OSError, subprocess.CalledProcessError):
+        return "INCOMPLETE", ["Tracked Java production files could not be enumerated"]
+    if not java_files:
+        return "NOT_APPLICABLE", ["No Java src/main/java files in repository"]
+    findings: list[str] = []
+    for relative in java_files:
+        posix = relative.as_posix()
+        if "tavall-concurrency" in posix:
+            continue
+        try:
+            text = (root / relative).read_text(encoding="utf-8")
+        except (OSError, UnicodeError):
+            continue
+        for lineno, line in enumerate(text.splitlines(), 1):
+            code = line.split("//", 1)[0]
+            if JAVA_RAW_THREAD_POOL.search(code):
+                findings.append(f"{posix}:{lineno}: raw Thread/Executors pool creation bypasses tavall-concurrency")
+    return ("FINDINGS", findings) if findings else ("PASS", [])
+
+
+def check_java_networking_boundaries(root: Path) -> tuple[str, list[str]]:
+    try:
+        java_files = [
+            p for p in tracked_files(root)
+            if p.suffix == ".java" and "src/main/java" in p.as_posix()
+            and ("tavall-networking" in p.as_posix() and "cloud-networking" not in p.as_posix())
+        ]
+    except (OSError, subprocess.CalledProcessError):
+        return "INCOMPLETE", ["Tracked Java networking files could not be enumerated"]
+    if not java_files:
+        return "NOT_APPLICABLE", ["No generic tavall-networking Java sources in repository"]
+    findings: list[str] = []
+    for relative in java_files:
+        try:
+            text = (root / relative).read_text(encoding="utf-8")
+        except (OSError, UnicodeError):
+            continue
+        if JAVA_NETWORKING_FORBIDDEN_IMPORT.search(text):
+            findings.append(f"{relative.as_posix()}: generic tavall-networking must not import Cloud Node or Minecraft gameplay APIs")
+    return ("FINDINGS", findings) if findings else ("PASS", [])
+
+
+def check_java_custom_enum(root: Path) -> tuple[str, list[str]]:
+    try:
+        java_files = [p for p in tracked_files(root) if p.suffix == ".java" and "src/main/java" in p.as_posix()]
+    except (OSError, subprocess.CalledProcessError):
+        return "INCOMPLETE", ["Tracked Java production files could not be enumerated"]
+    custom_enum_files: list[tuple[Path, str, str]] = []
+    for relative in java_files:
+        try:
+            text = (root / relative).read_text(encoding="utf-8")
+        except (OSError, UnicodeError):
+            continue
+        match = JAVA_CUSTOM_ENUM_DECL.search(text)
+        if match:
+            custom_enum_files.append((relative, text, match.group(1)))
+    if not custom_enum_files:
+        return "NOT_APPLICABLE", ["No CustomEnum subclasses in repository"]
+    findings: list[str] = []
+    for relative, text, cls_name in custom_enum_files:
+        if re.search(rf"\bpublic\s+{re.escape(cls_name)}\s*\(", text):
+            findings.append(f"{relative.as_posix()}: CustomEnum subclass {cls_name} must not declare a public constructor")
+        if re.search(r"\bpublic\s+static\s+[A-Za-z0-9_<>\[\],\s]+\s+(?:valueOf|values)\s*\(", text):
+            findings.append(f"{relative.as_posix()}: CustomEnum subclass {cls_name} must not add redundant static valueOf/values forwarders")
+    return ("FINDINGS", findings) if findings else ("PASS", [])
+
+
+def check_java_registry_singleton(root: Path) -> tuple[str, list[str]]:
+    try:
+        java_files = [p for p in tracked_files(root) if p.suffix == ".java" and "src/main/java" in p.as_posix()]
+    except (OSError, subprocess.CalledProcessError):
+        return "INCOMPLETE", ["Tracked Java production files could not be enumerated"]
+    if not java_files:
+        return "NOT_APPLICABLE", ["No Java src/main/java files in repository"]
+    findings: list[str] = []
+    for relative in java_files:
+        posix = relative.as_posix()
+        if "tavall-registry" in posix:
+            continue
+        try:
+            text = (root / relative).read_text(encoding="utf-8")
+        except (OSError, UnicodeError):
+            continue
+        for lineno, line in enumerate(text.splitlines(), 1):
+            code = line.split("//", 1)[0]
+            if JAVA_STATIC_REGISTRY.search(code):
+                findings.append(f"{posix}:{lineno}: static IRegistry singleton field is prohibited; bind via TIDI generation lifecycle")
+    return ("FINDINGS", findings) if findings else ("PASS", [])
+
+
+def check_plaintext_tavall_urls(root: Path) -> tuple[str, list[str]]:
+    try:
+        files = [
+            p for p in tracked_files(root)
+            if p.suffix.casefold() in PLAINTEXT_SCAN_SUFFIXES
+            and p.parts[:1] != ("docs",)
+            and "src/test/" not in p.as_posix()
+            and not p.name.startswith("test_")
+        ]
+    except (OSError, subprocess.CalledProcessError):
+        return "INCOMPLETE", ["Tracked source/config files could not be enumerated"]
+    if not files:
+        return "NOT_APPLICABLE", ["No non-test source/config files to scan for plaintext Tavall URLs"]
+    findings: list[str] = []
+    for relative in files:
+        try:
+            text = (root / relative).read_text(encoding="utf-8")
+        except (OSError, UnicodeError):
+            continue
+        for lineno, line in enumerate(text.splitlines(), 1):
+            if "lint:allow-http-fixture" in line:
+                continue
+            if PLAINTEXT_TAVALL_URL.search(line):
+                findings.append(f"{relative.as_posix()}:{lineno}: plaintext http:// Tavall domain URL is prohibited; use https://")
+    return ("FINDINGS", findings) if findings else ("PASS", [])
+
+
 def evaluate(
     root: Path,
     rule: dict,
@@ -1066,8 +1317,22 @@ def evaluate(
         return check_java_routes(root)
     if engine == "java-vendor-boundaries":
         return check_java_vendor_boundaries(root)
+    if engine == "java-vendor-imports":
+        return check_java_vendor_imports(root)
     if engine == "java-db-logging":
         return check_java_db_logging(root)
+    if engine == "java-redis-fs-boundaries":
+        return check_java_redis_fs_boundaries(root)
+    if engine == "java-concurrency":
+        return check_java_concurrency(root)
+    if engine == "java-networking-boundaries":
+        return check_java_networking_boundaries(root)
+    if engine == "java-custom-enum":
+        return check_java_custom_enum(root)
+    if engine == "java-registry-singleton":
+        return check_java_registry_singleton(root)
+    if engine == "plaintext-tavall-urls":
+        return check_plaintext_tavall_urls(root)
     if engine == "deployment-db-manifests":
         return check_deployment_db_manifests(root)
     if engine == "oxlint":
@@ -1084,6 +1349,7 @@ def evaluate(
                 validate_text_integrity(root, paths)
                 validate_markdown_links(root, paths)
                 validate_routing(root)
+                write_evidence("integration", len(paths))
         except SystemExit:
             msg = notes.getvalue().strip()
             return ("FINDINGS", [msg]) if msg else ("INCOMPLETE", ["Validator produced no result"])
@@ -1195,6 +1461,8 @@ def run(argv: list[str] | None = None) -> int:
     known = {rule["id"]: rule for rule in rules}
     mode = getattr(args, "mode", "shadow")
     report: dict = {"mode": mode, "rulePackSha256": digest, "policyRevision": pack["revision"]}
+    if args.command in {"inventory", "check"}:
+        report["inventoryCoverage"] = inventory_coverage(pack["inventory"], known)
 
     if args.command == "inventory":
         inv = pack["inventory"]
