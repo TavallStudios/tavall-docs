@@ -92,20 +92,27 @@ Rules cannot self-authorize deployment, spend, secrets or destructive action. Ru
 </details>
 
 
-## Shadow verification
+## Shadow and strict enforcement
 
-The [rule pack](tavall-lint-rules.json) projects the ten-pass inventory (216 positions: 129 individual entries, 85 grouped-recovered positions across Passes 1–4, and 2 explicitly unverified gaps at 55–56) into 32 deduplicated rules with pinned source sections and SHA-256 digests: 12 runnable deterministic shadow checks and 20 classified external, suspended, proposed, or conflict rules. Hosted CI, review evidence, Oxlint, JDT/TIDI, runtime admission gates, and suspended Java architecture analysis remain with their owning capabilities and are never activated here.
+The [rule pack](tavall-lint-rules.json) projects the ten-pass inventory (216 positions: 129 individual entries, 85 grouped-recovered positions across Passes 1–4, and 2 explicitly unverified gaps at 55–56) into 41 deduplicated rules with pinned source sections and SHA-256 digests: 28 executable `binding-ready` deterministic and delegated-owner rules, 8 `binding-external` domain/runtime/JDT rules, 1 `binding-analysis-suspended` rule, 1 `conflict-reconciliation-required` rule, and 3 `proposed` rules. Suspended ArchUnit/architecture-test tasks remain inactive, and proposed or unverified entries never block.
 
-From the Docs checkout, inspect, explain, or evaluate the projection:
+From the Docs checkout (or targeting any repository via `--target`), inspect, explain, or evaluate in `--mode shadow` (advisory migration) or `--mode strict` (binding gate):
 
 ```sh
 python3 scripts/ci/lint_shadow.py inventory
 python3 scripts/ci/lint_shadow.py rules
 python3 scripts/ci/lint_shadow.py rules --category 182
 python3 scripts/ci/lint_shadow.py explain git.typed-subject
-python3 scripts/ci/lint_shadow.py check --subject "Docs: Record evidence" --git-base origin/main
+python3 scripts/ci/lint_shadow.py check --mode strict --subject "Docs: Record evidence" --git-base origin/main
+python3 scripts/ci/lint_shadow.py check --mode shadow --target /path/to/repo
 ```
 
-A shadow finding is advisory. A stale authority, missing/shallow Git range base, or unreadable source yields `INCOMPLETE`. An absent optional input yields `SKIPPED`; checks owned by external, suspended, proposed, or conflicting authorities yield `DEFERRED`. The report includes the rule-pack digest, checkout revision, dirty state, and per-status summary counts. This pilot invokes no architecture-test task and adds no blocking CI gate.
+Strict-mode exit contract:
+- `0`: `PASS` or `PASS_WITH_DEBT` (every applicable executable rule passed, or findings are matched by valid unexpired entries in [tavall-lint-baseline.json](tavall-lint-baseline.json) with no stale or expired entries).
+- `1`: `FINDINGS` (unbaselined violation of an accepted applicable rule, `EXPIRED_BASELINE`, or `STALE_BASELINE` after a baselined violation is fixed).
+- `2`: `INCOMPLETE` (authority drift, invalid pack/baseline, unreadable source identity, missing/shallow required Git range, or missing required external binary such as `oxlint` when JS/TS files exist).
+- `64`: invalid CLI arguments or unknown rule ID.
 
-The [Notion category lookup](https://app.notion.com/p/42e38458ddfd81ed85b9e3ff4d67cb9c) links the ten-pass intake, explains source gaps, and maps overlapping topics. `rules --category` returns `MAPPED`, `UNMAPPED`, or `UNVERIFIED_GAP` (for 55–56) with the lookup link. Hosted Docs quality and local verification share `scripts/ci/verify`, which runs the validator self-tests and writes `lint-shadow.json` beside the existing Docs evidence.
+Shadow mode (`--mode shadow`) coexists for migration and exits `0` on findings while still returning `2` when the rule pack, baseline, or source identity cannot be loaded. Existing legacy `.tavallai/tavallai.json` is baselined explicitly as `DEBT` under `AGENT_ARCHITECTURE.md §6` until provenance-owner migration.
+
+The [Notion category lookup](https://app.notion.com/p/42e38458ddfd81ed85b9e3ff4d67cb9c) links the ten-pass intake, explains source gaps, and maps overlapping topics. `rules --category` returns `MAPPED`, `UNMAPPED`, or `UNVERIFIED_GAP` (for 55–56) with the lookup link. Hosted Docs quality and local verification share `scripts/ci/verify`, which runs all validator self-tests, Docs build/integration checks, and the strict gate (`TAVALL_LINT_MODE=strict` default; `shadow` selectable) and writes `lint-<mode>.json` beside the existing Docs evidence.

@@ -1,8 +1,13 @@
 {
   "schema": "tavall.lint.rule-pack/1",
-  "mode": "shadow",
+  "mode": "dual",
+  "supportedModes": [
+    "shadow",
+    "strict"
+  ],
   "revision": "f2202c6421bef12c654fd64fa278a463e102ba5f",
   "canonicalDesign": "https://app.notion.com/p/42d38458ddfd8108b5ffe16d94f9ab9b",
+  "baselinePath": "docs/quality/tavall-lint-baseline.json",
   "inventory": {
     "status": "classified-with-gaps",
     "referencedPasses": 10,
@@ -18,7 +23,7 @@
         56
       ]
     },
-    "note": "All 216 positions are classified: 129 individual entries (Passes 5-10), 85 grouped-recovered positions (Passes 1-4), and 2 explicitly unverified gaps (55-56). No suspended or proposed rules are activated.",
+    "note": "All 216 positions are classified and reconciled: 129 individual entries (Passes 5-10), 85 grouped-recovered positions (Passes 1-4), and 2 explicitly unverified gaps (55-56). 28 approved rules are executable and binding-ready in both shadow and strict modes; 13 rules remain explicitly external-owner, suspended, conflict-reconciliation, or proposed.",
     "groupedPasses": [
       {
         "pass": 1,
@@ -30,15 +35,17 @@
         "recovery": "grouped-recovered",
         "topic": "Java conventions/class roles, DI, concurrency, CLI, behavior tests, docs, provenance, Factory, Git/CI, Web/security",
         "rules": [
-          "java.class-roles-and-declarations",
-          "java.jdt-tidi-lowering",
-          "java.cli-command-contract",
-          "java.behavior-testing-first",
+          "java.third-party-ownership",
+          "java.database-and-logging-boundaries",
           "docs.native-validation",
+          "docs.uppercase-filenames",
           "docs.no-hand-maintained-agents-md",
           "provenance.tavallai-format",
           "git.typed-subject",
-          "ci.exact-source"
+          "ci.exact-source-entrypoint",
+          "build.no-maven-or-github-packages",
+          "java.http-route-contract",
+          "security.no-hardcoded-secrets"
         ]
       },
       {
@@ -51,12 +58,14 @@
         "recovery": "grouped-recovered",
         "topic": "Module taxonomy, README/skills, languages, NLEW, database/DI, runtime/CI, cloud/ops",
         "rules": [
-          "module.taxonomy-and-boundaries",
           "docs.readme-duplicate-index",
           "docs.readme-routing-links",
-          "runtime.cloud-networking-and-storage",
+          "docs.readme-module-completeness",
+          "docs.descriptor-integrity",
           "ci.tavallci-contract",
-          "ci.no-github-actions-compute"
+          "ci.no-github-actions-compute",
+          "deployment.lineage-and-db-manifests",
+          "module.taxonomy-and-boundaries"
         ]
       },
       {
@@ -69,10 +78,10 @@
         "recovery": "grouped-recovered",
         "topic": "Product/UI, web/accessibility, auth/accounts, workflows, observability, operations",
         "rules": [
-          "web.js-ts-oxlint",
-          "java.http-route-contract",
-          "ai.agent-workflow-and-budget-governance",
-          "runtime.cloud-networking-and-storage"
+          "ai.governance-and-qa-validators",
+          "runtime.cloud-networking-and-storage",
+          "inference.economics-and-benchmarks",
+          "security.no-hardcoded-secrets"
         ]
       },
       {
@@ -96,9 +105,11 @@
         "recovery": "grouped-recovered",
         "topic": "Browser/profiles, Minecraft/effect sequences/packets, Function Catalog/MiniAPI, ops recovery, doc title tails",
         "rules": [
+          "docs.lifecycle-and-notion-authority",
+          "web.js-ts-oxlint",
+          "security.no-hardcoded-secrets",
           "runtime.cloud-networking-and-storage",
-          "ai.agent-workflow-and-budget-governance",
-          "docs.lifecycle-and-notion-authority"
+          "ai.platform-and-workflow-runtime-governance"
         ]
       }
     ],
@@ -110,15 +121,17 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 1 grouped recovery (1-21)",
         "rules": [
-          "java.class-roles-and-declarations",
-          "java.jdt-tidi-lowering",
-          "java.cli-command-contract",
-          "java.behavior-testing-first",
+          "java.third-party-ownership",
+          "java.database-and-logging-boundaries",
           "docs.native-validation",
+          "docs.uppercase-filenames",
           "docs.no-hand-maintained-agents-md",
           "provenance.tavallai-format",
           "git.typed-subject",
-          "ci.exact-source"
+          "ci.exact-source-entrypoint",
+          "build.no-maven-or-github-packages",
+          "java.http-route-contract",
+          "security.no-hardcoded-secrets"
         ]
       },
       {
@@ -128,15 +141,17 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 1 grouped recovery (1-21)",
         "rules": [
-          "java.class-roles-and-declarations",
-          "java.jdt-tidi-lowering",
-          "java.cli-command-contract",
-          "java.behavior-testing-first",
+          "java.third-party-ownership",
+          "java.database-and-logging-boundaries",
           "docs.native-validation",
+          "docs.uppercase-filenames",
           "docs.no-hand-maintained-agents-md",
           "provenance.tavallai-format",
           "git.typed-subject",
-          "ci.exact-source"
+          "ci.exact-source-entrypoint",
+          "build.no-maven-or-github-packages",
+          "java.http-route-contract",
+          "security.no-hardcoded-secrets"
         ]
       },
       {
@@ -146,15 +161,17 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 1 grouped recovery (1-21)",
         "rules": [
-          "java.class-roles-and-declarations",
-          "java.jdt-tidi-lowering",
-          "java.cli-command-contract",
-          "java.behavior-testing-first",
+          "java.third-party-ownership",
+          "java.database-and-logging-boundaries",
           "docs.native-validation",
+          "docs.uppercase-filenames",
           "docs.no-hand-maintained-agents-md",
           "provenance.tavallai-format",
           "git.typed-subject",
-          "ci.exact-source"
+          "ci.exact-source-entrypoint",
+          "build.no-maven-or-github-packages",
+          "java.http-route-contract",
+          "security.no-hardcoded-secrets"
         ]
       },
       {
@@ -164,15 +181,17 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 1 grouped recovery (1-21)",
         "rules": [
-          "java.class-roles-and-declarations",
-          "java.jdt-tidi-lowering",
-          "java.cli-command-contract",
-          "java.behavior-testing-first",
+          "java.third-party-ownership",
+          "java.database-and-logging-boundaries",
           "docs.native-validation",
+          "docs.uppercase-filenames",
           "docs.no-hand-maintained-agents-md",
           "provenance.tavallai-format",
           "git.typed-subject",
-          "ci.exact-source"
+          "ci.exact-source-entrypoint",
+          "build.no-maven-or-github-packages",
+          "java.http-route-contract",
+          "security.no-hardcoded-secrets"
         ]
       },
       {
@@ -182,15 +201,17 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 1 grouped recovery (1-21)",
         "rules": [
-          "java.class-roles-and-declarations",
-          "java.jdt-tidi-lowering",
-          "java.cli-command-contract",
-          "java.behavior-testing-first",
+          "java.third-party-ownership",
+          "java.database-and-logging-boundaries",
           "docs.native-validation",
+          "docs.uppercase-filenames",
           "docs.no-hand-maintained-agents-md",
           "provenance.tavallai-format",
           "git.typed-subject",
-          "ci.exact-source"
+          "ci.exact-source-entrypoint",
+          "build.no-maven-or-github-packages",
+          "java.http-route-contract",
+          "security.no-hardcoded-secrets"
         ]
       },
       {
@@ -200,15 +221,17 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 1 grouped recovery (1-21)",
         "rules": [
-          "java.class-roles-and-declarations",
-          "java.jdt-tidi-lowering",
-          "java.cli-command-contract",
-          "java.behavior-testing-first",
+          "java.third-party-ownership",
+          "java.database-and-logging-boundaries",
           "docs.native-validation",
+          "docs.uppercase-filenames",
           "docs.no-hand-maintained-agents-md",
           "provenance.tavallai-format",
           "git.typed-subject",
-          "ci.exact-source"
+          "ci.exact-source-entrypoint",
+          "build.no-maven-or-github-packages",
+          "java.http-route-contract",
+          "security.no-hardcoded-secrets"
         ]
       },
       {
@@ -218,15 +241,17 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 1 grouped recovery (1-21)",
         "rules": [
-          "java.class-roles-and-declarations",
-          "java.jdt-tidi-lowering",
-          "java.cli-command-contract",
-          "java.behavior-testing-first",
+          "java.third-party-ownership",
+          "java.database-and-logging-boundaries",
           "docs.native-validation",
+          "docs.uppercase-filenames",
           "docs.no-hand-maintained-agents-md",
           "provenance.tavallai-format",
           "git.typed-subject",
-          "ci.exact-source"
+          "ci.exact-source-entrypoint",
+          "build.no-maven-or-github-packages",
+          "java.http-route-contract",
+          "security.no-hardcoded-secrets"
         ]
       },
       {
@@ -236,15 +261,17 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 1 grouped recovery (1-21)",
         "rules": [
-          "java.class-roles-and-declarations",
-          "java.jdt-tidi-lowering",
-          "java.cli-command-contract",
-          "java.behavior-testing-first",
+          "java.third-party-ownership",
+          "java.database-and-logging-boundaries",
           "docs.native-validation",
+          "docs.uppercase-filenames",
           "docs.no-hand-maintained-agents-md",
           "provenance.tavallai-format",
           "git.typed-subject",
-          "ci.exact-source"
+          "ci.exact-source-entrypoint",
+          "build.no-maven-or-github-packages",
+          "java.http-route-contract",
+          "security.no-hardcoded-secrets"
         ]
       },
       {
@@ -254,15 +281,17 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 1 grouped recovery (1-21)",
         "rules": [
-          "java.class-roles-and-declarations",
-          "java.jdt-tidi-lowering",
-          "java.cli-command-contract",
-          "java.behavior-testing-first",
+          "java.third-party-ownership",
+          "java.database-and-logging-boundaries",
           "docs.native-validation",
+          "docs.uppercase-filenames",
           "docs.no-hand-maintained-agents-md",
           "provenance.tavallai-format",
           "git.typed-subject",
-          "ci.exact-source"
+          "ci.exact-source-entrypoint",
+          "build.no-maven-or-github-packages",
+          "java.http-route-contract",
+          "security.no-hardcoded-secrets"
         ]
       },
       {
@@ -272,15 +301,17 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 1 grouped recovery (1-21)",
         "rules": [
-          "java.class-roles-and-declarations",
-          "java.jdt-tidi-lowering",
-          "java.cli-command-contract",
-          "java.behavior-testing-first",
+          "java.third-party-ownership",
+          "java.database-and-logging-boundaries",
           "docs.native-validation",
+          "docs.uppercase-filenames",
           "docs.no-hand-maintained-agents-md",
           "provenance.tavallai-format",
           "git.typed-subject",
-          "ci.exact-source"
+          "ci.exact-source-entrypoint",
+          "build.no-maven-or-github-packages",
+          "java.http-route-contract",
+          "security.no-hardcoded-secrets"
         ]
       },
       {
@@ -290,15 +321,17 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 1 grouped recovery (1-21)",
         "rules": [
-          "java.class-roles-and-declarations",
-          "java.jdt-tidi-lowering",
-          "java.cli-command-contract",
-          "java.behavior-testing-first",
+          "java.third-party-ownership",
+          "java.database-and-logging-boundaries",
           "docs.native-validation",
+          "docs.uppercase-filenames",
           "docs.no-hand-maintained-agents-md",
           "provenance.tavallai-format",
           "git.typed-subject",
-          "ci.exact-source"
+          "ci.exact-source-entrypoint",
+          "build.no-maven-or-github-packages",
+          "java.http-route-contract",
+          "security.no-hardcoded-secrets"
         ]
       },
       {
@@ -308,15 +341,17 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 1 grouped recovery (1-21)",
         "rules": [
-          "java.class-roles-and-declarations",
-          "java.jdt-tidi-lowering",
-          "java.cli-command-contract",
-          "java.behavior-testing-first",
+          "java.third-party-ownership",
+          "java.database-and-logging-boundaries",
           "docs.native-validation",
+          "docs.uppercase-filenames",
           "docs.no-hand-maintained-agents-md",
           "provenance.tavallai-format",
           "git.typed-subject",
-          "ci.exact-source"
+          "ci.exact-source-entrypoint",
+          "build.no-maven-or-github-packages",
+          "java.http-route-contract",
+          "security.no-hardcoded-secrets"
         ]
       },
       {
@@ -326,15 +361,17 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 1 grouped recovery (1-21)",
         "rules": [
-          "java.class-roles-and-declarations",
-          "java.jdt-tidi-lowering",
-          "java.cli-command-contract",
-          "java.behavior-testing-first",
+          "java.third-party-ownership",
+          "java.database-and-logging-boundaries",
           "docs.native-validation",
+          "docs.uppercase-filenames",
           "docs.no-hand-maintained-agents-md",
           "provenance.tavallai-format",
           "git.typed-subject",
-          "ci.exact-source"
+          "ci.exact-source-entrypoint",
+          "build.no-maven-or-github-packages",
+          "java.http-route-contract",
+          "security.no-hardcoded-secrets"
         ]
       },
       {
@@ -344,15 +381,17 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 1 grouped recovery (1-21)",
         "rules": [
-          "java.class-roles-and-declarations",
-          "java.jdt-tidi-lowering",
-          "java.cli-command-contract",
-          "java.behavior-testing-first",
+          "java.third-party-ownership",
+          "java.database-and-logging-boundaries",
           "docs.native-validation",
+          "docs.uppercase-filenames",
           "docs.no-hand-maintained-agents-md",
           "provenance.tavallai-format",
           "git.typed-subject",
-          "ci.exact-source"
+          "ci.exact-source-entrypoint",
+          "build.no-maven-or-github-packages",
+          "java.http-route-contract",
+          "security.no-hardcoded-secrets"
         ]
       },
       {
@@ -362,15 +401,17 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 1 grouped recovery (1-21)",
         "rules": [
-          "java.class-roles-and-declarations",
-          "java.jdt-tidi-lowering",
-          "java.cli-command-contract",
-          "java.behavior-testing-first",
+          "java.third-party-ownership",
+          "java.database-and-logging-boundaries",
           "docs.native-validation",
+          "docs.uppercase-filenames",
           "docs.no-hand-maintained-agents-md",
           "provenance.tavallai-format",
           "git.typed-subject",
-          "ci.exact-source"
+          "ci.exact-source-entrypoint",
+          "build.no-maven-or-github-packages",
+          "java.http-route-contract",
+          "security.no-hardcoded-secrets"
         ]
       },
       {
@@ -380,15 +421,17 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 1 grouped recovery (1-21)",
         "rules": [
-          "java.class-roles-and-declarations",
-          "java.jdt-tidi-lowering",
-          "java.cli-command-contract",
-          "java.behavior-testing-first",
+          "java.third-party-ownership",
+          "java.database-and-logging-boundaries",
           "docs.native-validation",
+          "docs.uppercase-filenames",
           "docs.no-hand-maintained-agents-md",
           "provenance.tavallai-format",
           "git.typed-subject",
-          "ci.exact-source"
+          "ci.exact-source-entrypoint",
+          "build.no-maven-or-github-packages",
+          "java.http-route-contract",
+          "security.no-hardcoded-secrets"
         ]
       },
       {
@@ -398,15 +441,17 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 1 grouped recovery (1-21)",
         "rules": [
-          "java.class-roles-and-declarations",
-          "java.jdt-tidi-lowering",
-          "java.cli-command-contract",
-          "java.behavior-testing-first",
+          "java.third-party-ownership",
+          "java.database-and-logging-boundaries",
           "docs.native-validation",
+          "docs.uppercase-filenames",
           "docs.no-hand-maintained-agents-md",
           "provenance.tavallai-format",
           "git.typed-subject",
-          "ci.exact-source"
+          "ci.exact-source-entrypoint",
+          "build.no-maven-or-github-packages",
+          "java.http-route-contract",
+          "security.no-hardcoded-secrets"
         ]
       },
       {
@@ -416,15 +461,17 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 1 grouped recovery (1-21)",
         "rules": [
-          "java.class-roles-and-declarations",
-          "java.jdt-tidi-lowering",
-          "java.cli-command-contract",
-          "java.behavior-testing-first",
+          "java.third-party-ownership",
+          "java.database-and-logging-boundaries",
           "docs.native-validation",
+          "docs.uppercase-filenames",
           "docs.no-hand-maintained-agents-md",
           "provenance.tavallai-format",
           "git.typed-subject",
-          "ci.exact-source"
+          "ci.exact-source-entrypoint",
+          "build.no-maven-or-github-packages",
+          "java.http-route-contract",
+          "security.no-hardcoded-secrets"
         ]
       },
       {
@@ -434,15 +481,17 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 1 grouped recovery (1-21)",
         "rules": [
-          "java.class-roles-and-declarations",
-          "java.jdt-tidi-lowering",
-          "java.cli-command-contract",
-          "java.behavior-testing-first",
+          "java.third-party-ownership",
+          "java.database-and-logging-boundaries",
           "docs.native-validation",
+          "docs.uppercase-filenames",
           "docs.no-hand-maintained-agents-md",
           "provenance.tavallai-format",
           "git.typed-subject",
-          "ci.exact-source"
+          "ci.exact-source-entrypoint",
+          "build.no-maven-or-github-packages",
+          "java.http-route-contract",
+          "security.no-hardcoded-secrets"
         ]
       },
       {
@@ -452,15 +501,17 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 1 grouped recovery (1-21)",
         "rules": [
-          "java.class-roles-and-declarations",
-          "java.jdt-tidi-lowering",
-          "java.cli-command-contract",
-          "java.behavior-testing-first",
+          "java.third-party-ownership",
+          "java.database-and-logging-boundaries",
           "docs.native-validation",
+          "docs.uppercase-filenames",
           "docs.no-hand-maintained-agents-md",
           "provenance.tavallai-format",
           "git.typed-subject",
-          "ci.exact-source"
+          "ci.exact-source-entrypoint",
+          "build.no-maven-or-github-packages",
+          "java.http-route-contract",
+          "security.no-hardcoded-secrets"
         ]
       },
       {
@@ -470,15 +521,17 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 1 grouped recovery (1-21)",
         "rules": [
-          "java.class-roles-and-declarations",
-          "java.jdt-tidi-lowering",
-          "java.cli-command-contract",
-          "java.behavior-testing-first",
+          "java.third-party-ownership",
+          "java.database-and-logging-boundaries",
           "docs.native-validation",
+          "docs.uppercase-filenames",
           "docs.no-hand-maintained-agents-md",
           "provenance.tavallai-format",
           "git.typed-subject",
-          "ci.exact-source"
+          "ci.exact-source-entrypoint",
+          "build.no-maven-or-github-packages",
+          "java.http-route-contract",
+          "security.no-hardcoded-secrets"
         ]
       },
       {
@@ -488,12 +541,14 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 2 grouped recovery (22-41)",
         "rules": [
-          "module.taxonomy-and-boundaries",
           "docs.readme-duplicate-index",
           "docs.readme-routing-links",
-          "runtime.cloud-networking-and-storage",
+          "docs.readme-module-completeness",
+          "docs.descriptor-integrity",
           "ci.tavallci-contract",
-          "ci.no-github-actions-compute"
+          "ci.no-github-actions-compute",
+          "deployment.lineage-and-db-manifests",
+          "module.taxonomy-and-boundaries"
         ]
       },
       {
@@ -503,12 +558,14 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 2 grouped recovery (22-41)",
         "rules": [
-          "module.taxonomy-and-boundaries",
           "docs.readme-duplicate-index",
           "docs.readme-routing-links",
-          "runtime.cloud-networking-and-storage",
+          "docs.readme-module-completeness",
+          "docs.descriptor-integrity",
           "ci.tavallci-contract",
-          "ci.no-github-actions-compute"
+          "ci.no-github-actions-compute",
+          "deployment.lineage-and-db-manifests",
+          "module.taxonomy-and-boundaries"
         ]
       },
       {
@@ -518,12 +575,14 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 2 grouped recovery (22-41)",
         "rules": [
-          "module.taxonomy-and-boundaries",
           "docs.readme-duplicate-index",
           "docs.readme-routing-links",
-          "runtime.cloud-networking-and-storage",
+          "docs.readme-module-completeness",
+          "docs.descriptor-integrity",
           "ci.tavallci-contract",
-          "ci.no-github-actions-compute"
+          "ci.no-github-actions-compute",
+          "deployment.lineage-and-db-manifests",
+          "module.taxonomy-and-boundaries"
         ]
       },
       {
@@ -533,12 +592,14 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 2 grouped recovery (22-41)",
         "rules": [
-          "module.taxonomy-and-boundaries",
           "docs.readme-duplicate-index",
           "docs.readme-routing-links",
-          "runtime.cloud-networking-and-storage",
+          "docs.readme-module-completeness",
+          "docs.descriptor-integrity",
           "ci.tavallci-contract",
-          "ci.no-github-actions-compute"
+          "ci.no-github-actions-compute",
+          "deployment.lineage-and-db-manifests",
+          "module.taxonomy-and-boundaries"
         ]
       },
       {
@@ -548,12 +609,14 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 2 grouped recovery (22-41)",
         "rules": [
-          "module.taxonomy-and-boundaries",
           "docs.readme-duplicate-index",
           "docs.readme-routing-links",
-          "runtime.cloud-networking-and-storage",
+          "docs.readme-module-completeness",
+          "docs.descriptor-integrity",
           "ci.tavallci-contract",
-          "ci.no-github-actions-compute"
+          "ci.no-github-actions-compute",
+          "deployment.lineage-and-db-manifests",
+          "module.taxonomy-and-boundaries"
         ]
       },
       {
@@ -563,12 +626,14 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 2 grouped recovery (22-41)",
         "rules": [
-          "module.taxonomy-and-boundaries",
           "docs.readme-duplicate-index",
           "docs.readme-routing-links",
-          "runtime.cloud-networking-and-storage",
+          "docs.readme-module-completeness",
+          "docs.descriptor-integrity",
           "ci.tavallci-contract",
-          "ci.no-github-actions-compute"
+          "ci.no-github-actions-compute",
+          "deployment.lineage-and-db-manifests",
+          "module.taxonomy-and-boundaries"
         ]
       },
       {
@@ -578,12 +643,14 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 2 grouped recovery (22-41)",
         "rules": [
-          "module.taxonomy-and-boundaries",
           "docs.readme-duplicate-index",
           "docs.readme-routing-links",
-          "runtime.cloud-networking-and-storage",
+          "docs.readme-module-completeness",
+          "docs.descriptor-integrity",
           "ci.tavallci-contract",
-          "ci.no-github-actions-compute"
+          "ci.no-github-actions-compute",
+          "deployment.lineage-and-db-manifests",
+          "module.taxonomy-and-boundaries"
         ]
       },
       {
@@ -593,12 +660,14 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 2 grouped recovery (22-41)",
         "rules": [
-          "module.taxonomy-and-boundaries",
           "docs.readme-duplicate-index",
           "docs.readme-routing-links",
-          "runtime.cloud-networking-and-storage",
+          "docs.readme-module-completeness",
+          "docs.descriptor-integrity",
           "ci.tavallci-contract",
-          "ci.no-github-actions-compute"
+          "ci.no-github-actions-compute",
+          "deployment.lineage-and-db-manifests",
+          "module.taxonomy-and-boundaries"
         ]
       },
       {
@@ -608,12 +677,14 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 2 grouped recovery (22-41)",
         "rules": [
-          "module.taxonomy-and-boundaries",
           "docs.readme-duplicate-index",
           "docs.readme-routing-links",
-          "runtime.cloud-networking-and-storage",
+          "docs.readme-module-completeness",
+          "docs.descriptor-integrity",
           "ci.tavallci-contract",
-          "ci.no-github-actions-compute"
+          "ci.no-github-actions-compute",
+          "deployment.lineage-and-db-manifests",
+          "module.taxonomy-and-boundaries"
         ]
       },
       {
@@ -623,12 +694,14 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 2 grouped recovery (22-41)",
         "rules": [
-          "module.taxonomy-and-boundaries",
           "docs.readme-duplicate-index",
           "docs.readme-routing-links",
-          "runtime.cloud-networking-and-storage",
+          "docs.readme-module-completeness",
+          "docs.descriptor-integrity",
           "ci.tavallci-contract",
-          "ci.no-github-actions-compute"
+          "ci.no-github-actions-compute",
+          "deployment.lineage-and-db-manifests",
+          "module.taxonomy-and-boundaries"
         ]
       },
       {
@@ -638,12 +711,14 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 2 grouped recovery (22-41)",
         "rules": [
-          "module.taxonomy-and-boundaries",
           "docs.readme-duplicate-index",
           "docs.readme-routing-links",
-          "runtime.cloud-networking-and-storage",
+          "docs.readme-module-completeness",
+          "docs.descriptor-integrity",
           "ci.tavallci-contract",
-          "ci.no-github-actions-compute"
+          "ci.no-github-actions-compute",
+          "deployment.lineage-and-db-manifests",
+          "module.taxonomy-and-boundaries"
         ]
       },
       {
@@ -653,12 +728,14 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 2 grouped recovery (22-41)",
         "rules": [
-          "module.taxonomy-and-boundaries",
           "docs.readme-duplicate-index",
           "docs.readme-routing-links",
-          "runtime.cloud-networking-and-storage",
+          "docs.readme-module-completeness",
+          "docs.descriptor-integrity",
           "ci.tavallci-contract",
-          "ci.no-github-actions-compute"
+          "ci.no-github-actions-compute",
+          "deployment.lineage-and-db-manifests",
+          "module.taxonomy-and-boundaries"
         ]
       },
       {
@@ -668,12 +745,14 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 2 grouped recovery (22-41)",
         "rules": [
-          "module.taxonomy-and-boundaries",
           "docs.readme-duplicate-index",
           "docs.readme-routing-links",
-          "runtime.cloud-networking-and-storage",
+          "docs.readme-module-completeness",
+          "docs.descriptor-integrity",
           "ci.tavallci-contract",
-          "ci.no-github-actions-compute"
+          "ci.no-github-actions-compute",
+          "deployment.lineage-and-db-manifests",
+          "module.taxonomy-and-boundaries"
         ]
       },
       {
@@ -683,12 +762,14 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 2 grouped recovery (22-41)",
         "rules": [
-          "module.taxonomy-and-boundaries",
           "docs.readme-duplicate-index",
           "docs.readme-routing-links",
-          "runtime.cloud-networking-and-storage",
+          "docs.readme-module-completeness",
+          "docs.descriptor-integrity",
           "ci.tavallci-contract",
-          "ci.no-github-actions-compute"
+          "ci.no-github-actions-compute",
+          "deployment.lineage-and-db-manifests",
+          "module.taxonomy-and-boundaries"
         ]
       },
       {
@@ -698,12 +779,14 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 2 grouped recovery (22-41)",
         "rules": [
-          "module.taxonomy-and-boundaries",
           "docs.readme-duplicate-index",
           "docs.readme-routing-links",
-          "runtime.cloud-networking-and-storage",
+          "docs.readme-module-completeness",
+          "docs.descriptor-integrity",
           "ci.tavallci-contract",
-          "ci.no-github-actions-compute"
+          "ci.no-github-actions-compute",
+          "deployment.lineage-and-db-manifests",
+          "module.taxonomy-and-boundaries"
         ]
       },
       {
@@ -713,12 +796,14 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 2 grouped recovery (22-41)",
         "rules": [
-          "module.taxonomy-and-boundaries",
           "docs.readme-duplicate-index",
           "docs.readme-routing-links",
-          "runtime.cloud-networking-and-storage",
+          "docs.readme-module-completeness",
+          "docs.descriptor-integrity",
           "ci.tavallci-contract",
-          "ci.no-github-actions-compute"
+          "ci.no-github-actions-compute",
+          "deployment.lineage-and-db-manifests",
+          "module.taxonomy-and-boundaries"
         ]
       },
       {
@@ -728,12 +813,14 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 2 grouped recovery (22-41)",
         "rules": [
-          "module.taxonomy-and-boundaries",
           "docs.readme-duplicate-index",
           "docs.readme-routing-links",
-          "runtime.cloud-networking-and-storage",
+          "docs.readme-module-completeness",
+          "docs.descriptor-integrity",
           "ci.tavallci-contract",
-          "ci.no-github-actions-compute"
+          "ci.no-github-actions-compute",
+          "deployment.lineage-and-db-manifests",
+          "module.taxonomy-and-boundaries"
         ]
       },
       {
@@ -743,12 +830,14 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 2 grouped recovery (22-41)",
         "rules": [
-          "module.taxonomy-and-boundaries",
           "docs.readme-duplicate-index",
           "docs.readme-routing-links",
-          "runtime.cloud-networking-and-storage",
+          "docs.readme-module-completeness",
+          "docs.descriptor-integrity",
           "ci.tavallci-contract",
-          "ci.no-github-actions-compute"
+          "ci.no-github-actions-compute",
+          "deployment.lineage-and-db-manifests",
+          "module.taxonomy-and-boundaries"
         ]
       },
       {
@@ -758,12 +847,14 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 2 grouped recovery (22-41)",
         "rules": [
-          "module.taxonomy-and-boundaries",
           "docs.readme-duplicate-index",
           "docs.readme-routing-links",
-          "runtime.cloud-networking-and-storage",
+          "docs.readme-module-completeness",
+          "docs.descriptor-integrity",
           "ci.tavallci-contract",
-          "ci.no-github-actions-compute"
+          "ci.no-github-actions-compute",
+          "deployment.lineage-and-db-manifests",
+          "module.taxonomy-and-boundaries"
         ]
       },
       {
@@ -773,12 +864,14 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 2 grouped recovery (22-41)",
         "rules": [
-          "module.taxonomy-and-boundaries",
           "docs.readme-duplicate-index",
           "docs.readme-routing-links",
-          "runtime.cloud-networking-and-storage",
+          "docs.readme-module-completeness",
+          "docs.descriptor-integrity",
           "ci.tavallci-contract",
-          "ci.no-github-actions-compute"
+          "ci.no-github-actions-compute",
+          "deployment.lineage-and-db-manifests",
+          "module.taxonomy-and-boundaries"
         ]
       },
       {
@@ -788,10 +881,10 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 3 grouped recovery (42-54)",
         "rules": [
-          "web.js-ts-oxlint",
-          "java.http-route-contract",
-          "ai.agent-workflow-and-budget-governance",
-          "runtime.cloud-networking-and-storage"
+          "ai.governance-and-qa-validators",
+          "runtime.cloud-networking-and-storage",
+          "inference.economics-and-benchmarks",
+          "security.no-hardcoded-secrets"
         ]
       },
       {
@@ -801,10 +894,10 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 3 grouped recovery (42-54)",
         "rules": [
-          "web.js-ts-oxlint",
-          "java.http-route-contract",
-          "ai.agent-workflow-and-budget-governance",
-          "runtime.cloud-networking-and-storage"
+          "ai.governance-and-qa-validators",
+          "runtime.cloud-networking-and-storage",
+          "inference.economics-and-benchmarks",
+          "security.no-hardcoded-secrets"
         ]
       },
       {
@@ -814,10 +907,10 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 3 grouped recovery (42-54)",
         "rules": [
-          "web.js-ts-oxlint",
-          "java.http-route-contract",
-          "ai.agent-workflow-and-budget-governance",
-          "runtime.cloud-networking-and-storage"
+          "ai.governance-and-qa-validators",
+          "runtime.cloud-networking-and-storage",
+          "inference.economics-and-benchmarks",
+          "security.no-hardcoded-secrets"
         ]
       },
       {
@@ -827,10 +920,10 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 3 grouped recovery (42-54)",
         "rules": [
-          "web.js-ts-oxlint",
-          "java.http-route-contract",
-          "ai.agent-workflow-and-budget-governance",
-          "runtime.cloud-networking-and-storage"
+          "ai.governance-and-qa-validators",
+          "runtime.cloud-networking-and-storage",
+          "inference.economics-and-benchmarks",
+          "security.no-hardcoded-secrets"
         ]
       },
       {
@@ -840,10 +933,10 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 3 grouped recovery (42-54)",
         "rules": [
-          "web.js-ts-oxlint",
-          "java.http-route-contract",
-          "ai.agent-workflow-and-budget-governance",
-          "runtime.cloud-networking-and-storage"
+          "ai.governance-and-qa-validators",
+          "runtime.cloud-networking-and-storage",
+          "inference.economics-and-benchmarks",
+          "security.no-hardcoded-secrets"
         ]
       },
       {
@@ -853,10 +946,10 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 3 grouped recovery (42-54)",
         "rules": [
-          "web.js-ts-oxlint",
-          "java.http-route-contract",
-          "ai.agent-workflow-and-budget-governance",
-          "runtime.cloud-networking-and-storage"
+          "ai.governance-and-qa-validators",
+          "runtime.cloud-networking-and-storage",
+          "inference.economics-and-benchmarks",
+          "security.no-hardcoded-secrets"
         ]
       },
       {
@@ -866,10 +959,10 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 3 grouped recovery (42-54)",
         "rules": [
-          "web.js-ts-oxlint",
-          "java.http-route-contract",
-          "ai.agent-workflow-and-budget-governance",
-          "runtime.cloud-networking-and-storage"
+          "ai.governance-and-qa-validators",
+          "runtime.cloud-networking-and-storage",
+          "inference.economics-and-benchmarks",
+          "security.no-hardcoded-secrets"
         ]
       },
       {
@@ -879,10 +972,10 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 3 grouped recovery (42-54)",
         "rules": [
-          "web.js-ts-oxlint",
-          "java.http-route-contract",
-          "ai.agent-workflow-and-budget-governance",
-          "runtime.cloud-networking-and-storage"
+          "ai.governance-and-qa-validators",
+          "runtime.cloud-networking-and-storage",
+          "inference.economics-and-benchmarks",
+          "security.no-hardcoded-secrets"
         ]
       },
       {
@@ -892,10 +985,10 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 3 grouped recovery (42-54)",
         "rules": [
-          "web.js-ts-oxlint",
-          "java.http-route-contract",
-          "ai.agent-workflow-and-budget-governance",
-          "runtime.cloud-networking-and-storage"
+          "ai.governance-and-qa-validators",
+          "runtime.cloud-networking-and-storage",
+          "inference.economics-and-benchmarks",
+          "security.no-hardcoded-secrets"
         ]
       },
       {
@@ -905,10 +998,10 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 3 grouped recovery (42-54)",
         "rules": [
-          "web.js-ts-oxlint",
-          "java.http-route-contract",
-          "ai.agent-workflow-and-budget-governance",
-          "runtime.cloud-networking-and-storage"
+          "ai.governance-and-qa-validators",
+          "runtime.cloud-networking-and-storage",
+          "inference.economics-and-benchmarks",
+          "security.no-hardcoded-secrets"
         ]
       },
       {
@@ -918,10 +1011,10 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 3 grouped recovery (42-54)",
         "rules": [
-          "web.js-ts-oxlint",
-          "java.http-route-contract",
-          "ai.agent-workflow-and-budget-governance",
-          "runtime.cloud-networking-and-storage"
+          "ai.governance-and-qa-validators",
+          "runtime.cloud-networking-and-storage",
+          "inference.economics-and-benchmarks",
+          "security.no-hardcoded-secrets"
         ]
       },
       {
@@ -931,10 +1024,10 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 3 grouped recovery (42-54)",
         "rules": [
-          "web.js-ts-oxlint",
-          "java.http-route-contract",
-          "ai.agent-workflow-and-budget-governance",
-          "runtime.cloud-networking-and-storage"
+          "ai.governance-and-qa-validators",
+          "runtime.cloud-networking-and-storage",
+          "inference.economics-and-benchmarks",
+          "security.no-hardcoded-secrets"
         ]
       },
       {
@@ -944,10 +1037,10 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 3 grouped recovery (42-54)",
         "rules": [
-          "web.js-ts-oxlint",
-          "java.http-route-contract",
-          "ai.agent-workflow-and-budget-governance",
-          "runtime.cloud-networking-and-storage"
+          "ai.governance-and-qa-validators",
+          "runtime.cloud-networking-and-storage",
+          "inference.economics-and-benchmarks",
+          "security.no-hardcoded-secrets"
         ]
       },
       {
@@ -973,9 +1066,11 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 4 grouped recovery (57-87)",
         "rules": [
+          "docs.lifecycle-and-notion-authority",
+          "web.js-ts-oxlint",
+          "security.no-hardcoded-secrets",
           "runtime.cloud-networking-and-storage",
-          "ai.agent-workflow-and-budget-governance",
-          "docs.lifecycle-and-notion-authority"
+          "ai.platform-and-workflow-runtime-governance"
         ]
       },
       {
@@ -985,9 +1080,11 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 4 grouped recovery (57-87)",
         "rules": [
+          "docs.lifecycle-and-notion-authority",
+          "web.js-ts-oxlint",
+          "security.no-hardcoded-secrets",
           "runtime.cloud-networking-and-storage",
-          "ai.agent-workflow-and-budget-governance",
-          "docs.lifecycle-and-notion-authority"
+          "ai.platform-and-workflow-runtime-governance"
         ]
       },
       {
@@ -997,9 +1094,11 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 4 grouped recovery (57-87)",
         "rules": [
+          "docs.lifecycle-and-notion-authority",
+          "web.js-ts-oxlint",
+          "security.no-hardcoded-secrets",
           "runtime.cloud-networking-and-storage",
-          "ai.agent-workflow-and-budget-governance",
-          "docs.lifecycle-and-notion-authority"
+          "ai.platform-and-workflow-runtime-governance"
         ]
       },
       {
@@ -1009,9 +1108,11 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 4 grouped recovery (57-87)",
         "rules": [
+          "docs.lifecycle-and-notion-authority",
+          "web.js-ts-oxlint",
+          "security.no-hardcoded-secrets",
           "runtime.cloud-networking-and-storage",
-          "ai.agent-workflow-and-budget-governance",
-          "docs.lifecycle-and-notion-authority"
+          "ai.platform-and-workflow-runtime-governance"
         ]
       },
       {
@@ -1021,9 +1122,11 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 4 grouped recovery (57-87)",
         "rules": [
+          "docs.lifecycle-and-notion-authority",
+          "web.js-ts-oxlint",
+          "security.no-hardcoded-secrets",
           "runtime.cloud-networking-and-storage",
-          "ai.agent-workflow-and-budget-governance",
-          "docs.lifecycle-and-notion-authority"
+          "ai.platform-and-workflow-runtime-governance"
         ]
       },
       {
@@ -1033,9 +1136,11 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 4 grouped recovery (57-87)",
         "rules": [
+          "docs.lifecycle-and-notion-authority",
+          "web.js-ts-oxlint",
+          "security.no-hardcoded-secrets",
           "runtime.cloud-networking-and-storage",
-          "ai.agent-workflow-and-budget-governance",
-          "docs.lifecycle-and-notion-authority"
+          "ai.platform-and-workflow-runtime-governance"
         ]
       },
       {
@@ -1045,9 +1150,11 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 4 grouped recovery (57-87)",
         "rules": [
+          "docs.lifecycle-and-notion-authority",
+          "web.js-ts-oxlint",
+          "security.no-hardcoded-secrets",
           "runtime.cloud-networking-and-storage",
-          "ai.agent-workflow-and-budget-governance",
-          "docs.lifecycle-and-notion-authority"
+          "ai.platform-and-workflow-runtime-governance"
         ]
       },
       {
@@ -1057,9 +1164,11 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 4 grouped recovery (57-87)",
         "rules": [
+          "docs.lifecycle-and-notion-authority",
+          "web.js-ts-oxlint",
+          "security.no-hardcoded-secrets",
           "runtime.cloud-networking-and-storage",
-          "ai.agent-workflow-and-budget-governance",
-          "docs.lifecycle-and-notion-authority"
+          "ai.platform-and-workflow-runtime-governance"
         ]
       },
       {
@@ -1069,9 +1178,11 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 4 grouped recovery (57-87)",
         "rules": [
+          "docs.lifecycle-and-notion-authority",
+          "web.js-ts-oxlint",
+          "security.no-hardcoded-secrets",
           "runtime.cloud-networking-and-storage",
-          "ai.agent-workflow-and-budget-governance",
-          "docs.lifecycle-and-notion-authority"
+          "ai.platform-and-workflow-runtime-governance"
         ]
       },
       {
@@ -1081,9 +1192,11 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 4 grouped recovery (57-87)",
         "rules": [
+          "docs.lifecycle-and-notion-authority",
+          "web.js-ts-oxlint",
+          "security.no-hardcoded-secrets",
           "runtime.cloud-networking-and-storage",
-          "ai.agent-workflow-and-budget-governance",
-          "docs.lifecycle-and-notion-authority"
+          "ai.platform-and-workflow-runtime-governance"
         ]
       },
       {
@@ -1093,9 +1206,11 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 4 grouped recovery (57-87)",
         "rules": [
+          "docs.lifecycle-and-notion-authority",
+          "web.js-ts-oxlint",
+          "security.no-hardcoded-secrets",
           "runtime.cloud-networking-and-storage",
-          "ai.agent-workflow-and-budget-governance",
-          "docs.lifecycle-and-notion-authority"
+          "ai.platform-and-workflow-runtime-governance"
         ]
       },
       {
@@ -1105,9 +1220,11 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 4 grouped recovery (57-87)",
         "rules": [
+          "docs.lifecycle-and-notion-authority",
+          "web.js-ts-oxlint",
+          "security.no-hardcoded-secrets",
           "runtime.cloud-networking-and-storage",
-          "ai.agent-workflow-and-budget-governance",
-          "docs.lifecycle-and-notion-authority"
+          "ai.platform-and-workflow-runtime-governance"
         ]
       },
       {
@@ -1117,9 +1234,11 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 4 grouped recovery (57-87)",
         "rules": [
+          "docs.lifecycle-and-notion-authority",
+          "web.js-ts-oxlint",
+          "security.no-hardcoded-secrets",
           "runtime.cloud-networking-and-storage",
-          "ai.agent-workflow-and-budget-governance",
-          "docs.lifecycle-and-notion-authority"
+          "ai.platform-and-workflow-runtime-governance"
         ]
       },
       {
@@ -1129,9 +1248,11 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 4 grouped recovery (57-87)",
         "rules": [
+          "docs.lifecycle-and-notion-authority",
+          "web.js-ts-oxlint",
+          "security.no-hardcoded-secrets",
           "runtime.cloud-networking-and-storage",
-          "ai.agent-workflow-and-budget-governance",
-          "docs.lifecycle-and-notion-authority"
+          "ai.platform-and-workflow-runtime-governance"
         ]
       },
       {
@@ -1141,9 +1262,11 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 4 grouped recovery (57-87)",
         "rules": [
+          "docs.lifecycle-and-notion-authority",
+          "web.js-ts-oxlint",
+          "security.no-hardcoded-secrets",
           "runtime.cloud-networking-and-storage",
-          "ai.agent-workflow-and-budget-governance",
-          "docs.lifecycle-and-notion-authority"
+          "ai.platform-and-workflow-runtime-governance"
         ]
       },
       {
@@ -1153,9 +1276,11 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 4 grouped recovery (57-87)",
         "rules": [
+          "docs.lifecycle-and-notion-authority",
+          "web.js-ts-oxlint",
+          "security.no-hardcoded-secrets",
           "runtime.cloud-networking-and-storage",
-          "ai.agent-workflow-and-budget-governance",
-          "docs.lifecycle-and-notion-authority"
+          "ai.platform-and-workflow-runtime-governance"
         ]
       },
       {
@@ -1165,9 +1290,11 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 4 grouped recovery (57-87)",
         "rules": [
+          "docs.lifecycle-and-notion-authority",
+          "web.js-ts-oxlint",
+          "security.no-hardcoded-secrets",
           "runtime.cloud-networking-and-storage",
-          "ai.agent-workflow-and-budget-governance",
-          "docs.lifecycle-and-notion-authority"
+          "ai.platform-and-workflow-runtime-governance"
         ]
       },
       {
@@ -1177,9 +1304,11 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 4 grouped recovery (57-87)",
         "rules": [
+          "docs.lifecycle-and-notion-authority",
+          "web.js-ts-oxlint",
+          "security.no-hardcoded-secrets",
           "runtime.cloud-networking-and-storage",
-          "ai.agent-workflow-and-budget-governance",
-          "docs.lifecycle-and-notion-authority"
+          "ai.platform-and-workflow-runtime-governance"
         ]
       },
       {
@@ -1189,9 +1318,11 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 4 grouped recovery (57-87)",
         "rules": [
+          "docs.lifecycle-and-notion-authority",
+          "web.js-ts-oxlint",
+          "security.no-hardcoded-secrets",
           "runtime.cloud-networking-and-storage",
-          "ai.agent-workflow-and-budget-governance",
-          "docs.lifecycle-and-notion-authority"
+          "ai.platform-and-workflow-runtime-governance"
         ]
       },
       {
@@ -1201,9 +1332,11 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 4 grouped recovery (57-87)",
         "rules": [
+          "docs.lifecycle-and-notion-authority",
+          "web.js-ts-oxlint",
+          "security.no-hardcoded-secrets",
           "runtime.cloud-networking-and-storage",
-          "ai.agent-workflow-and-budget-governance",
-          "docs.lifecycle-and-notion-authority"
+          "ai.platform-and-workflow-runtime-governance"
         ]
       },
       {
@@ -1213,9 +1346,11 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 4 grouped recovery (57-87)",
         "rules": [
+          "docs.lifecycle-and-notion-authority",
+          "web.js-ts-oxlint",
+          "security.no-hardcoded-secrets",
           "runtime.cloud-networking-and-storage",
-          "ai.agent-workflow-and-budget-governance",
-          "docs.lifecycle-and-notion-authority"
+          "ai.platform-and-workflow-runtime-governance"
         ]
       },
       {
@@ -1225,9 +1360,11 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 4 grouped recovery (57-87)",
         "rules": [
+          "docs.lifecycle-and-notion-authority",
+          "web.js-ts-oxlint",
+          "security.no-hardcoded-secrets",
           "runtime.cloud-networking-and-storage",
-          "ai.agent-workflow-and-budget-governance",
-          "docs.lifecycle-and-notion-authority"
+          "ai.platform-and-workflow-runtime-governance"
         ]
       },
       {
@@ -1237,9 +1374,11 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 4 grouped recovery (57-87)",
         "rules": [
+          "docs.lifecycle-and-notion-authority",
+          "web.js-ts-oxlint",
+          "security.no-hardcoded-secrets",
           "runtime.cloud-networking-and-storage",
-          "ai.agent-workflow-and-budget-governance",
-          "docs.lifecycle-and-notion-authority"
+          "ai.platform-and-workflow-runtime-governance"
         ]
       },
       {
@@ -1249,9 +1388,11 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 4 grouped recovery (57-87)",
         "rules": [
+          "docs.lifecycle-and-notion-authority",
+          "web.js-ts-oxlint",
+          "security.no-hardcoded-secrets",
           "runtime.cloud-networking-and-storage",
-          "ai.agent-workflow-and-budget-governance",
-          "docs.lifecycle-and-notion-authority"
+          "ai.platform-and-workflow-runtime-governance"
         ]
       },
       {
@@ -1261,9 +1402,11 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 4 grouped recovery (57-87)",
         "rules": [
+          "docs.lifecycle-and-notion-authority",
+          "web.js-ts-oxlint",
+          "security.no-hardcoded-secrets",
           "runtime.cloud-networking-and-storage",
-          "ai.agent-workflow-and-budget-governance",
-          "docs.lifecycle-and-notion-authority"
+          "ai.platform-and-workflow-runtime-governance"
         ]
       },
       {
@@ -1273,9 +1416,11 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 4 grouped recovery (57-87)",
         "rules": [
+          "docs.lifecycle-and-notion-authority",
+          "web.js-ts-oxlint",
+          "security.no-hardcoded-secrets",
           "runtime.cloud-networking-and-storage",
-          "ai.agent-workflow-and-budget-governance",
-          "docs.lifecycle-and-notion-authority"
+          "ai.platform-and-workflow-runtime-governance"
         ]
       },
       {
@@ -1285,9 +1430,11 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 4 grouped recovery (57-87)",
         "rules": [
+          "docs.lifecycle-and-notion-authority",
+          "web.js-ts-oxlint",
+          "security.no-hardcoded-secrets",
           "runtime.cloud-networking-and-storage",
-          "ai.agent-workflow-and-budget-governance",
-          "docs.lifecycle-and-notion-authority"
+          "ai.platform-and-workflow-runtime-governance"
         ]
       },
       {
@@ -1297,9 +1444,11 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 4 grouped recovery (57-87)",
         "rules": [
+          "docs.lifecycle-and-notion-authority",
+          "web.js-ts-oxlint",
+          "security.no-hardcoded-secrets",
           "runtime.cloud-networking-and-storage",
-          "ai.agent-workflow-and-budget-governance",
-          "docs.lifecycle-and-notion-authority"
+          "ai.platform-and-workflow-runtime-governance"
         ]
       },
       {
@@ -1309,9 +1458,11 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 4 grouped recovery (57-87)",
         "rules": [
+          "docs.lifecycle-and-notion-authority",
+          "web.js-ts-oxlint",
+          "security.no-hardcoded-secrets",
           "runtime.cloud-networking-and-storage",
-          "ai.agent-workflow-and-budget-governance",
-          "docs.lifecycle-and-notion-authority"
+          "ai.platform-and-workflow-runtime-governance"
         ]
       },
       {
@@ -1321,9 +1472,11 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 4 grouped recovery (57-87)",
         "rules": [
+          "docs.lifecycle-and-notion-authority",
+          "web.js-ts-oxlint",
+          "security.no-hardcoded-secrets",
           "runtime.cloud-networking-and-storage",
-          "ai.agent-workflow-and-budget-governance",
-          "docs.lifecycle-and-notion-authority"
+          "ai.platform-and-workflow-runtime-governance"
         ]
       },
       {
@@ -1333,9 +1486,11 @@
         "policyStatus": "grouped-pending-transcript",
         "title": "Pass 4 grouped recovery (57-87)",
         "rules": [
+          "docs.lifecycle-and-notion-authority",
+          "web.js-ts-oxlint",
+          "security.no-hardcoded-secrets",
           "runtime.cloud-networking-and-storage",
-          "ai.agent-workflow-and-budget-governance",
-          "docs.lifecycle-and-notion-authority"
+          "ai.platform-and-workflow-runtime-governance"
         ]
       },
       {
@@ -1365,6 +1520,7 @@
         "policyStatus": "approved",
         "title": "Sensitive data/credentials/tokens/profiles/KV/backups/temp encryption, scope keys/AAD, keys separate, rotation/revoke/delete/retention, no plaintext logs",
         "rules": [
+          "security.no-hardcoded-secrets",
           "security.crypto-and-secrets-policy"
         ]
       },
@@ -1425,7 +1581,7 @@
         "policyStatus": "approved",
         "title": "Internal version code0.iteration.sub-SNAPSHOT/code, ALPHA/BETA/RELEASE explicit",
         "rules": [
-          "artifact.native-distribution-and-versioning"
+          "build.gradle-versioning-and-pins"
         ]
       },
       {
@@ -1435,7 +1591,8 @@
         "policyStatus": "approved",
         "title": "Local first no GitHub Packages, sync exact missing, local newest approved and dev immediate publication, prefetch/reuse/dedup, exact pins no floating, third-party separate, measure lag/hits",
         "rules": [
-          "build.no-maven-or-github-packages"
+          "build.no-maven-or-github-packages",
+          "build.gradle-versioning-and-pins"
         ]
       },
       {
@@ -1445,7 +1602,7 @@
         "policyStatus": "approved",
         "title": "Gradle wrapper/project/modules owned",
         "rules": [
-          "artifact.native-distribution-and-versioning"
+          "build.gradle-versioning-and-pins"
         ]
       },
       {
@@ -1565,7 +1722,6 @@
         "policyStatus": "suspended",
         "title": "Class-role enforcement",
         "rules": [
-          "java.repository-type-name",
           "java.class-roles-and-declarations"
         ]
       },
@@ -1586,6 +1742,7 @@
         "policyStatus": "approved",
         "title": "Third-party integration ownership",
         "rules": [
+          "java.third-party-ownership",
           "module.taxonomy-and-boundaries"
         ]
       },
@@ -1597,8 +1754,8 @@
         "title": "Behavioral testing conventions",
         "rules": [
           "ci.tavallci-contract",
-          "java.behavior-testing-first",
-          "ci.architecture-test-suspension"
+          "ci.architecture-test-suspension",
+          "java.behavior-testing-first"
         ]
       },
       {
@@ -1619,7 +1776,8 @@
         "title": "Deterministic documentation routing",
         "rules": [
           "docs.native-validation",
-          "docs.no-hand-maintained-agents-md"
+          "docs.no-hand-maintained-agents-md",
+          "docs.uppercase-filenames"
         ]
       },
       {
@@ -1639,7 +1797,7 @@
         "policyStatus": "approved",
         "title": "Workflow publication and registry ownership",
         "rules": [
-          "ai.agent-workflow-and-budget-governance"
+          "ai.platform-and-workflow-runtime-governance"
         ]
       },
       {
@@ -1649,7 +1807,8 @@
         "policyStatus": "approved",
         "title": "Work tracking and issue classification",
         "rules": [
-          "work.issue-and-qa-sync"
+          "git.no-local-orchestration-ledgers",
+          "ai.governance-and-qa-validators"
         ]
       },
       {
@@ -1730,6 +1889,7 @@
         "policyStatus": "approved",
         "title": "Deployment health and recovery",
         "rules": [
+          "deployment.lineage-and-db-manifests",
           "runtime.cloud-networking-and-storage"
         ]
       },
@@ -1760,6 +1920,7 @@
         "policyStatus": "conflict",
         "title": "DEPLOYMENT structure",
         "rules": [
+          "deployment.lineage-and-db-manifests",
           "docs.lifecycle-and-notion-authority"
         ]
       },
@@ -1791,7 +1952,8 @@
         "title": "· docs.readme-duplicate-index checks the repository-root README for duplicate Documentation and Documentation Index headings. The clean candidate passed and a duplicate heading fixture produced a finding. Module discovery, README structure and ownership remain separate requirements. Governing authority is the Repository and Module README Policy in Tavall Documentation Standards.",
         "rules": [
           "docs.readme-duplicate-index",
-          "docs.readme-routing-links"
+          "docs.readme-routing-links",
+          "docs.readme-module-completeness"
         ]
       },
       {
@@ -1831,8 +1993,7 @@
         "policyStatus": "approved",
         "title": "Continuous agent verification",
         "rules": [
-          "git.review-evidence",
-          "ai.agent-workflow-and-budget-governance"
+          "git.review-evidence"
         ]
       },
       {
@@ -1842,7 +2003,7 @@
         "policyStatus": "approved",
         "title": "Skills-first",
         "rules": [
-          "ai.agent-workflow-and-budget-governance"
+          "ai.platform-and-workflow-runtime-governance"
         ]
       },
       {
@@ -1862,7 +2023,7 @@
         "policyStatus": "approved",
         "title": "Decisions and asynchronous Choices",
         "rules": [
-          "ai.agent-workflow-and-budget-governance"
+          "ai.platform-and-workflow-runtime-governance"
         ]
       },
       {
@@ -1872,7 +2033,7 @@
         "policyStatus": "approved",
         "title": "Cross-system consistency",
         "rules": [
-          "ai.agent-workflow-and-budget-governance"
+          "ai.platform-and-workflow-runtime-governance"
         ]
       },
       {
@@ -1902,6 +2063,7 @@
         "policyStatus": "approved",
         "title": "Entity mapping and persistence",
         "rules": [
+          "java.database-and-logging-boundaries",
           "runtime.cloud-networking-and-storage"
         ]
       },
@@ -1932,7 +2094,7 @@
         "policyStatus": "approved",
         "title": "Database naming and privilege",
         "rules": [
-          "runtime.cloud-networking-and-storage"
+          "deployment.lineage-and-db-manifests"
         ]
       },
       {
@@ -1942,7 +2104,7 @@
         "policyStatus": "approved",
         "title": "Schema migrations and recovery",
         "rules": [
-          "runtime.cloud-networking-and-storage"
+          "deployment.lineage-and-db-manifests"
         ]
       },
       {
@@ -2002,7 +2164,7 @@
         "policyStatus": "approved",
         "title": "Generated TODO projections",
         "rules": [
-          "docs.lifecycle-and-notion-authority"
+          "docs.todo-projection-metadata"
         ]
       },
       {
@@ -2012,8 +2174,9 @@
         "policyStatus": "approved",
         "title": "Architecture terminology",
         "rules": [
-          "module.taxonomy-and-boundaries",
-          "java.repository-type-name"
+          "git.worker-lane-terminology",
+          "java.class-roles-and-declarations",
+          "module.taxonomy-and-boundaries"
         ]
       },
       {
@@ -2023,7 +2186,7 @@
         "policyStatus": "approved",
         "title": "Canonical capability exposure",
         "rules": [
-          "ai.agent-workflow-and-budget-governance"
+          "ai.platform-and-workflow-runtime-governance"
         ]
       },
       {
@@ -2033,7 +2196,7 @@
         "policyStatus": "approved",
         "title": "JVM verification reuse",
         "rules": [
-          "ci.exact-source"
+          "ci.exact-source-entrypoint"
         ]
       },
       {
@@ -2043,7 +2206,7 @@
         "policyStatus": "approved",
         "title": "Historical implementation extraction",
         "rules": [
-          "ai.agent-workflow-and-budget-governance"
+          "ai.platform-and-workflow-runtime-governance"
         ]
       },
       {
@@ -2053,7 +2216,7 @@
         "policyStatus": "approved",
         "title": "AI provider account identity",
         "rules": [
-          "ai.agent-workflow-and-budget-governance"
+          "ai.platform-and-workflow-runtime-governance"
         ]
       },
       {
@@ -2063,7 +2226,7 @@
         "policyStatus": "approved",
         "title": "Provider usage and quota accounting",
         "rules": [
-          "ai.agent-workflow-and-budget-governance"
+          "ai.platform-and-workflow-runtime-governance"
         ]
       },
       {
@@ -2073,7 +2236,7 @@
         "policyStatus": "approved",
         "title": "AI subscription budget pacing",
         "rules": [
-          "ai.agent-workflow-and-budget-governance"
+          "ai.governance-and-qa-validators"
         ]
       },
       {
@@ -2083,7 +2246,7 @@
         "policyStatus": "approved",
         "title": "Worker context and delegation budgets",
         "rules": [
-          "ai.agent-workflow-and-budget-governance"
+          "ai.governance-and-qa-validators"
         ]
       },
       {
@@ -2093,7 +2256,8 @@
         "policyStatus": "approved",
         "title": "Worker health and completion",
         "rules": [
-          "ai.agent-workflow-and-budget-governance"
+          "git.worker-lane-terminology",
+          "ai.governance-and-qa-validators"
         ]
       },
       {
@@ -2103,7 +2267,8 @@
         "policyStatus": "approved",
         "title": "Agent identity and attribution",
         "rules": [
-          "ai.agent-workflow-and-budget-governance"
+          "git.worker-lane-terminology",
+          "ai.governance-and-qa-validators"
         ]
       },
       {
@@ -2113,7 +2278,7 @@
         "policyStatus": "approved",
         "title": "Workflow installation and release integrity",
         "rules": [
-          "ai.agent-workflow-and-budget-governance"
+          "ai.platform-and-workflow-runtime-governance"
         ]
       },
       {
@@ -2123,7 +2288,7 @@
         "policyStatus": "approved",
         "title": "Stacked Workflows",
         "rules": [
-          "ai.agent-workflow-and-budget-governance"
+          "ai.platform-and-workflow-runtime-governance"
         ]
       },
       {
@@ -2133,7 +2298,7 @@
         "policyStatus": "approved",
         "title": "Workflow runner selection",
         "rules": [
-          "ai.agent-workflow-and-budget-governance"
+          "ai.platform-and-workflow-runtime-governance"
         ]
       },
       {
@@ -2143,7 +2308,7 @@
         "policyStatus": "approved",
         "title": "Workflow compatibility",
         "rules": [
-          "ai.agent-workflow-and-budget-governance"
+          "ai.platform-and-workflow-runtime-governance"
         ]
       },
       {
@@ -2153,7 +2318,7 @@
         "policyStatus": "approved",
         "title": "Workflow Arena and benchmark integrity",
         "rules": [
-          "ai.agent-workflow-and-budget-governance"
+          "ai.platform-and-workflow-runtime-governance"
         ]
       },
       {
@@ -2163,7 +2328,7 @@
         "policyStatus": "approved",
         "title": "Execution instances and limits",
         "rules": [
-          "ai.agent-workflow-and-budget-governance"
+          "ai.platform-and-workflow-runtime-governance"
         ]
       },
       {
@@ -2183,8 +2348,8 @@
         "policyStatus": "approved",
         "title": "Operational evidence authority",
         "rules": [
-          "git.review-evidence",
-          "ai.agent-workflow-and-budget-governance"
+          "deployment.lineage-and-db-manifests",
+          "git.review-evidence"
         ]
       },
       {
@@ -2194,7 +2359,7 @@
         "policyStatus": "proposed",
         "title": "API and schema compatibility (proposed)",
         "rules": [
-          "ai.agent-workflow-and-budget-governance"
+          "ai.platform-and-workflow-runtime-governance"
         ]
       },
       {
@@ -2204,7 +2369,7 @@
         "policyStatus": "proposed",
         "title": "Observability and resource economics (proposed)",
         "rules": [
-          "ai.agent-workflow-and-budget-governance"
+          "ai.platform-and-workflow-runtime-governance"
         ]
       },
       {
@@ -2254,7 +2419,7 @@
         "policyStatus": "approved",
         "title": "Descriptor integrity",
         "rules": [
-          "docs.lifecycle-and-notion-authority"
+          "docs.descriptor-integrity"
         ]
       },
       {
@@ -2306,8 +2471,7 @@
         "title": "Atomic commits and working tree",
         "rules": [
           "git.commit-range-format",
-          "git.working-tree-hygiene",
-          "git.atomic-commits"
+          "git.working-tree-hygiene"
         ]
       },
       {
@@ -2317,7 +2481,7 @@
         "policyStatus": "approved",
         "title": "PR metadata",
         "rules": [
-          "git.atomic-commits"
+          "git.review-evidence"
         ]
       },
       {
@@ -2367,7 +2531,7 @@
         "policyStatus": "approved",
         "title": "Database API",
         "rules": [
-          "runtime.cloud-networking-and-storage"
+          "java.database-and-logging-boundaries"
         ]
       },
       {
@@ -2387,7 +2551,8 @@
         "policyStatus": "approved",
         "title": "Logging",
         "rules": [
-          "runtime.cloud-networking-and-storage"
+          "java.database-and-logging-boundaries",
+          "security.no-hardcoded-secrets"
         ]
       },
       {
@@ -2427,7 +2592,7 @@
         "policyStatus": "approved",
         "title": "Account identity and linking",
         "rules": [
-          "ai.agent-workflow-and-budget-governance"
+          "ai.platform-and-workflow-runtime-governance"
         ]
       },
       {
@@ -2437,7 +2602,7 @@
         "policyStatus": "approved",
         "title": "Organization creation",
         "rules": [
-          "ai.agent-workflow-and-budget-governance"
+          "ai.platform-and-workflow-runtime-governance"
         ]
       },
       {
@@ -2447,7 +2612,7 @@
         "policyStatus": "approved",
         "title": "Provider credential lifecycle",
         "rules": [
-          "ai.agent-workflow-and-budget-governance"
+          "ai.platform-and-workflow-runtime-governance"
         ]
       },
       {
@@ -2479,7 +2644,7 @@
         "rules": [
           "ci.no-github-actions-compute",
           "ci.tavallci-contract",
-          "ci.exact-source"
+          "ci.exact-source-entrypoint"
         ]
       },
       {
@@ -2489,7 +2654,7 @@
         "policyStatus": "approved",
         "title": "Gradle producer-version ownership",
         "rules": [
-          "artifact.native-distribution-and-versioning"
+          "build.gradle-versioning-and-pins"
         ]
       },
       {
@@ -2499,7 +2664,8 @@
         "policyStatus": "approved",
         "title": "QA task sync",
         "rules": [
-          "work.issue-and-qa-sync"
+          "git.no-local-orchestration-ledgers",
+          "ai.governance-and-qa-validators"
         ]
       },
       {
@@ -2509,8 +2675,8 @@
         "policyStatus": "approved",
         "title": "QA acceptance and Human Verify",
         "rules": [
-          "git.review-evidence",
-          "work.issue-and-qa-sync"
+          "ai.governance-and-qa-validators",
+          "git.review-evidence"
         ]
       },
       {
@@ -2520,7 +2686,7 @@
         "policyStatus": "approved",
         "title": "Worker checkpoints",
         "rules": [
-          "work.issue-and-qa-sync"
+          "ai.governance-and-qa-validators"
         ]
       },
       {
@@ -2530,7 +2696,7 @@
         "policyStatus": "approved",
         "title": "Support architecture",
         "rules": [
-          "ai.agent-workflow-and-budget-governance"
+          "ai.platform-and-workflow-runtime-governance"
         ]
       },
       {
@@ -2540,7 +2706,7 @@
         "policyStatus": "approved",
         "title": "Agent-to-agent communication",
         "rules": [
-          "ai.agent-workflow-and-budget-governance"
+          "ai.platform-and-workflow-runtime-governance"
         ]
       },
       {
@@ -2560,6 +2726,7 @@
         "policyStatus": "proposed",
         "title": "Secrets and credential references (proposed)",
         "rules": [
+          "security.no-hardcoded-secrets",
           "security.crypto-and-secrets-policy"
         ]
       },
@@ -2649,492 +2816,558 @@
   "rules": [
     {
       "id": "git.typed-subject",
+      "title": "Commit subjects and PR titles follow canonical typed grammar",
+      "owner": "Tavall Docs / Git Workflow",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "commit-format",
+      "scope": "All maintained repositories (commit subjects and PR titles)",
+      "exceptions": "Git/GitHub-generated Merge and Revert subjects",
       "categories": [
         182
       ],
-      "title": "Typed commit and pull-request subjects",
-      "owner": "Tavall Docs · Git Workflow",
-      "scope": "commit subject or pull-request title",
-      "severity": "error",
-      "policyStatus": "approved",
-      "lifecycle": "shadow",
-      "engine": "commit-format",
-      "entrypoint": "scripts/ci/check_commit_format.py::validate_subject",
       "authority": {
-        "section": "5.2 Commit messages and pull-request titles",
-        "documentSha256": "bbfe50d629c65d73623db673f480eee7840c379ae6cafeb3f6832e2bbf742162",
-        "sectionSha256": "933a8a8630bdd75ed066a14e96e4f765419ebde4b9a72ab42a5061b39ecbd58a",
-        "startLine": 741,
-        "endLine": 819,
         "path": "docs/quality/GIT_WORKFLOW.md",
-        "revision": "f2202c6421bef12c654fd64fa278a463e102ba5f"
+        "section": "5. Git hygiene",
+        "startLine": 731,
+        "endLine": 845,
+        "revision": "f2202c6421bef12c654fd64fa278a463e102ba5f",
+        "documentSha256": "bbfe50d629c65d73623db673f480eee7840c379ae6cafeb3f6832e2bbf742162",
+        "sectionSha256": "3f795518113920599577df41a387e955d1830c60cba9b7ac2f7f3bbc73c38877"
       },
-      "evidence": "Existing check_commit_format.validate_subject",
-      "remediation": "Use an allowed capitalized Type: prefix and descriptive action.",
-      "exceptions": "Git-generated Merge and Revert subjects are exempt per section 5.2."
+      "evidence": "Reuses scripts/ci/check_commit_format.py"
     },
     {
       "id": "git.commit-range-format",
+      "title": "Branch commit range follows canonical typed grammar with full history",
+      "owner": "Tavall Docs / Git Workflow",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "commit-range",
+      "scope": "All maintained repositories when --git-base or --git-range is supplied or origin/main exists",
+      "exceptions": "Historical commits predating the rule; shallow checkouts report INCOMPLETE rather than false PASS",
       "categories": [
         182,
         183
       ],
-      "title": "Typed commit subjects across affected Git range",
-      "owner": "Tavall Docs · Git Workflow",
-      "scope": "commits in <base>..HEAD for the active branch",
-      "severity": "error",
-      "policyStatus": "approved",
-      "lifecycle": "shadow",
-      "engine": "commit-range",
-      "entrypoint": "scripts/ci/check_commit_format.py::validate_git_range",
       "authority": {
-        "section": "5.2 Commit messages and pull-request titles",
-        "documentSha256": "bbfe50d629c65d73623db673f480eee7840c379ae6cafeb3f6832e2bbf742162",
-        "sectionSha256": "933a8a8630bdd75ed066a14e96e4f765419ebde4b9a72ab42a5061b39ecbd58a",
-        "startLine": 741,
-        "endLine": 819,
         "path": "docs/quality/GIT_WORKFLOW.md",
-        "revision": "f2202c6421bef12c654fd64fa278a463e102ba5f"
+        "section": "5. Git hygiene",
+        "startLine": 731,
+        "endLine": 845,
+        "revision": "f2202c6421bef12c654fd64fa278a463e102ba5f",
+        "documentSha256": "bbfe50d629c65d73623db673f480eee7840c379ae6cafeb3f6832e2bbf742162",
+        "sectionSha256": "3f795518113920599577df41a387e955d1830c60cba9b7ac2f7f3bbc73c38877"
       },
-      "evidence": "Existing check_commit_format.validate_git_range with explicit base verification",
-      "remediation": "Ensure every new commit in the active range uses an allowed Type: subject.",
-      "exceptions": "Historical commits predating the rule are not rewritten; missing or shallow base yields INCOMPLETE or SKIPPED."
+      "evidence": "Reuses scripts/ci/check_commit_format.py validate_git_range with shallow-repo guard"
     },
     {
       "id": "git.working-tree-hygiene",
+      "title": "Working tree has no unmerged conflicts, tracked secret files, or CRLF script drift",
+      "owner": "Tavall Docs / Git Workflow",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "CRITICAL",
+      "engine": "working-tree-hygiene",
+      "scope": "All maintained repositories",
+      "exceptions": ".env.example, .env.sample, .env.template",
       "categories": [
         183
       ],
-      "title": "Working tree hygiene and prohibited secret filenames",
-      "owner": "Tavall Docs · Git Workflow",
-      "scope": "tracked repository files and Git index state",
-      "severity": "error",
-      "policyStatus": "approved",
-      "lifecycle": "shadow",
-      "engine": "working-tree-hygiene",
-      "entrypoint": "scripts/ci/lint_shadow.py::check_working_tree_hygiene",
       "authority": {
-        "section": "5.3 Working tree discipline",
-        "documentSha256": "bbfe50d629c65d73623db673f480eee7840c379ae6cafeb3f6832e2bbf742162",
-        "sectionSha256": "146239108d5a511bf529f8846790d56e4a045fa1bf32981f49720a863bcacf9d",
-        "startLine": 820,
-        "endLine": 827,
         "path": "docs/quality/GIT_WORKFLOW.md",
-        "revision": "f2202c6421bef12c654fd64fa278a463e102ba5f"
+        "section": "5. Git hygiene",
+        "startLine": 731,
+        "endLine": 845,
+        "revision": "f2202c6421bef12c654fd64fa278a463e102ba5f",
+        "documentSha256": "bbfe50d629c65d73623db673f480eee7840c379ae6cafeb3f6832e2bbf742162",
+        "sectionSha256": "3f795518113920599577df41a387e955d1830c60cba9b7ac2f7f3bbc73c38877"
       },
-      "evidence": "Inspect tracked file paths for credential/key filenames and unmerged index states",
-      "remediation": "Remove tracked environment/key files, rotate exposed secrets, and resolve unmerged paths.",
-      "exceptions": "Template files (.env.example, .env.sample, .env.template) are permitted."
+      "evidence": "Deterministic Git index, tracked filename, and CRLF check"
+    },
+    {
+      "id": "git.no-local-orchestration-ledgers",
+      "title": "No prohibited local orchestration Markdown ledgers tracked in repository",
+      "owner": "Tavall AI / Work Tracking",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "no-local-ledgers",
+      "scope": "All maintained repositories (cross-provider work surface contract)",
+      "exceptions": "Read-only historical archives under docs/archive/ or archive/",
+      "categories": [
+        118,
+        202
+      ],
+      "authority": {
+        "path": "docs/quality/WORK_TRACKING.md",
+        "section": "2. Ownership graph",
+        "startLine": 15,
+        "endLine": 30,
+        "revision": "d723ecb0b325ce69eacb682b316c94d178b97fe4",
+        "documentSha256": "36200529218bcc586be8a5e0248ce6d30a770b7c4cb6c46ce1c0d72b83d0bb0a",
+        "sectionSha256": "21995dfa986618a694d01c50c89b06351b8907eaa345779dd35bee27f104ae49"
+      },
+      "evidence": "Deterministic tracked-file check matching INSTRUCTIONS.md prohibited ledger filenames"
+    },
+    {
+      "id": "git.worker-lane-terminology",
+      "title": "Orchestration docs use worker/workers rather than worker-as-lane phrasing",
+      "owner": "Tavall AI / Terminology",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "worker-lane-terminology",
+      "scope": "Active orchestration and quality docs (excluding NLEW/Cloud wire-contract lane identifiers and rule-definition prose)",
+      "exceptions": "NLEW Nodes/Lanes/Environments/Workspaces topology, Cloud route lane contracts, and lines defining the terminology rule itself",
+      "categories": [
+        154,
+        162,
+        163
+      ],
+      "authority": {
+        "path": "docs/quality/TAVALL_TERMINOLOGY.md",
+        "section": "1. Core Abstractions",
+        "startLine": 7,
+        "endLine": 124,
+        "revision": "1b3277d8771eaf5556bfa14592c7a4067265eebd",
+        "documentSha256": "ccb35a23b408da49cf40d06f7749eb349cd6474ffb6bd40cddc5992519b31d20",
+        "sectionSha256": "d9f23a672f460f8789fe427eb0a9db4722f29f4ac6b6b77f73d9aa4679831e0f"
+      },
+      "evidence": "Deterministic phrasing validator aligned with tavall-ai WorkerLaneTerminologyTest"
     },
     {
       "id": "docs.native-validation",
+      "title": "Documentation integrity, local links, and deterministic routing table are valid",
+      "owner": "Tavall Docs",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "docs-integration",
+      "scope": "Repositories with docs/ directory and docs/quality/DOCUMENT_ROUTING.yml",
+      "exceptions": "External http/https URLs; repositories without docs/ return NOT_APPLICABLE",
       "categories": [
         115
       ],
-      "title": "Tracked documentation text integrity, links, and routing",
-      "owner": "Tavall Docs",
-      "scope": "tracked Tavall Docs files and DOCUMENT_ROUTING.yml",
-      "severity": "error",
-      "policyStatus": "approved",
-      "lifecycle": "shadow",
-      "engine": "docs-integration",
-      "entrypoint": "scripts/ci/verify_docs.py::validate_routing",
       "authority": {
-        "canonicalNotion": "https://app.notion.com/p/3e738458ddfd813aa513f13de0975985",
-        "section": "Canonical Implementation and Tool Authority",
-        "documentSha256": "510ac02e41bc8b8470a713f53ae2b381638c44458cf8130485738c299b93d11f",
-        "sectionSha256": "2af552857fb7935b35a99a7fcff612a05895f0c401016aab98992bcfa43a9d78",
-        "startLine": 74,
-        "endLine": 99,
         "path": "docs/quality/DOCUMENTATION_STANDARDS.md",
-        "revision": "f2202c6421bef12c654fd64fa278a463e102ba5f"
+        "section": "1. Core Rules",
+        "startLine": 7,
+        "endLine": 99,
+        "revision": "132d9c82da470e4e5328440867678b94eae32ca3",
+        "documentSha256": "510ac02e41bc8b8470a713f53ae2b381638c44458cf8130485738c299b93d11f",
+        "sectionSha256": "4c75c5c78b4d07c9a2d28b5f8bd50d65ec43127fda7c948c860056ee464771e3"
       },
-      "evidence": "Existing verify_docs text, link and route validators",
-      "remediation": "Fix the reported source document, broken local link, or routing target.",
-      "exceptions": "Follow the cited authority and record explicit owner approval for any exception."
+      "evidence": "Reuses scripts/ci/verify_docs.py (text integrity, links, routing)"
     },
     {
       "id": "docs.readme-duplicate-index",
+      "title": "Root README does not duplicate Documentation with a Documentation Index section",
+      "owner": "Tavall Docs",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "readme-documentation",
+      "scope": "All repositories with a root README.md",
+      "exceptions": "Fenced code examples",
       "categories": [
         132
       ],
-      "title": "Duplicate Documentation Index in the repository README",
-      "owner": "Tavall Documentation Standards",
-      "scope": "ATX headings in the repository-root README.md",
-      "severity": "error",
-      "policyStatus": "approved",
-      "lifecycle": "shadow",
-      "engine": "readme-documentation",
-      "entrypoint": "scripts/ci/lint_shadow.py::check_readme_duplicate_index",
       "authority": {
-        "canonicalNotion": "https://app.notion.com/p/3e738458ddfd813aa513f13de0975985",
-        "section": "Repository and Module README Policy",
-        "documentSha256": "510ac02e41bc8b8470a713f53ae2b381638c44458cf8130485738c299b93d11f",
-        "sectionSha256": "a2611617da0fca873b8f25498bf8389ef9646d884a6942324d865b6d955aa042",
-        "startLine": 59,
-        "endLine": 73,
-        "path": "docs/quality/DOCUMENTATION_STANDARDS.md",
-        "revision": "f2202c6421bef12c654fd64fa278a463e102ba5f"
+        "path": "docs/quality/README_STANDARDS.md",
+        "section": "Documentation Section",
+        "startLine": 128,
+        "endLine": 157,
+        "revision": "1129ce0456ff0f28f6b5e1e65bdc3afaab78f3a3",
+        "documentSha256": "0485533a126aa615159386bcf6828e57cdb552ec440b5522978c94bd25781095",
+        "sectionSha256": "bcd2452094a2cdb5b9cfd80b9effe2cf51ea1c9bd2efee4e95aadff351b92ebb"
       },
-      "evidence": "Inspect Markdown headings outside fenced examples.",
-      "remediation": "Put links to owning documents in the existing Documentation section.",
-      "exceptions": "Module README discovery and linked document accuracy remain separate checks."
+      "evidence": "Deterministic Markdown heading parser outside fenced code blocks"
     },
     {
       "id": "docs.readme-routing-links",
+      "title": "Root README has a Documentation routing section and valid local Markdown links",
+      "owner": "Tavall Docs",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "readme-links",
+      "scope": "All repositories with a root README.md",
+      "exceptions": "External http/https URLs",
       "categories": [
         132
       ],
-      "title": "Repository README documentation routing and local link integrity",
-      "owner": "Tavall Documentation Standards",
-      "scope": "repository-root README.md headings and local Markdown links",
-      "severity": "error",
-      "policyStatus": "approved",
-      "lifecycle": "shadow",
-      "engine": "readme-links",
-      "entrypoint": "scripts/ci/lint_shadow.py::check_readme_routing_links",
       "authority": {
-        "canonicalNotion": "https://app.notion.com/p/3e738458ddfd813aa513f13de0975985",
+        "path": "docs/quality/README_STANDARDS.md",
         "section": "Documentation Section",
-        "documentSha256": "0485533a126aa615159386bcf6828e57cdb552ec440b5522978c94bd25781095",
-        "sectionSha256": "bcd2452094a2cdb5b9cfd80b9effe2cf51ea1c9bd2efee4e95aadff351b92ebb",
         "startLine": 128,
         "endLine": 157,
-        "path": "docs/quality/README_STANDARDS.md",
-        "revision": "f2202c6421bef12c654fd64fa278a463e102ba5f"
+        "revision": "1129ce0456ff0f28f6b5e1e65bdc3afaab78f3a3",
+        "documentSha256": "0485533a126aa615159386bcf6828e57cdb552ec440b5522978c94bd25781095",
+        "sectionSha256": "bcd2452094a2cdb5b9cfd80b9effe2cf51ea1c9bd2efee4e95aadff351b92ebb"
       },
-      "evidence": "Verify Documentation heading outside fences and validate local README links via verify_docs",
-      "remediation": "Ensure README.md includes a Documentation section and all local links resolve inside the repository.",
-      "exceptions": "External URLs and in-page anchors are skipped by local link resolution."
+      "evidence": "Reuses scripts/ci/verify_docs.py validate_markdown_links on README.md"
+    },
+    {
+      "id": "docs.readme-module-completeness",
+      "title": "Module READMEs validate local links, module taxonomy, and .tavallci/ci.yaml pointers",
+      "owner": "Tavall Docs",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "readme-module-completeness",
+      "scope": "Repositories containing sub-module README.md files alongside module build/CI descriptors",
+      "exceptions": "docs/ directory READMEs and repos with no sub-module READMEs return NOT_APPLICABLE",
+      "categories": [
+        132
+      ],
+      "authority": {
+        "path": "docs/quality/README_STANDARDS.md",
+        "section": "Module README Requirement",
+        "startLine": 27,
+        "endLine": 36,
+        "revision": "1129ce0456ff0f28f6b5e1e65bdc3afaab78f3a3",
+        "documentSha256": "0485533a126aa615159386bcf6828e57cdb552ec440b5522978c94bd25781095",
+        "sectionSha256": "0818b6c36678cd9e2378f93334ea26fdaf18c4c88752b765e1a068b3f3504665"
+      },
+      "evidence": "Deterministic module README link, primary-type taxonomy, and .tavallci/ci.yaml reference check"
     },
     {
       "id": "docs.no-hand-maintained-agents-md",
+      "title": "No hand-maintained tracked AGENTS.md or AGENT.md outside exempt plugin agent definitions",
+      "owner": "Tavall Docs / Tavall AI",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "agents-md-policy",
+      "scope": "All maintained repositories",
+      "exceptions": "plugins/tavall-ai/agents/<agent>/agent.md definitions",
       "categories": [
         115
       ],
-      "title": "Prohibit hand-maintained repository AGENT.md / AGENTS.md",
-      "owner": "Tavall Documentation Standards",
-      "scope": "tracked repository Markdown instruction files",
-      "severity": "error",
-      "policyStatus": "approved",
-      "lifecycle": "shadow",
-      "engine": "agents-md-policy",
-      "entrypoint": "scripts/ci/lint_shadow.py::check_agents_md_policy",
       "authority": {
-        "canonicalNotion": "https://app.notion.com/p/3e738458ddfd813aa513f13de0975985",
-        "section": "Repository Instruction Authority (AGENT.md / AGENTS.md Policy)",
-        "documentSha256": "510ac02e41bc8b8470a713f53ae2b381638c44458cf8130485738c299b93d11f",
-        "sectionSha256": "17829f2b67bf7c12075e455f0e9ebca16fce398d529d5ca9576c91b23e2215e1",
-        "startLine": 53,
-        "endLine": 58,
-        "path": "docs/quality/DOCUMENTATION_STANDARDS.md",
-        "revision": "f2202c6421bef12c654fd64fa278a463e102ba5f"
+        "path": "docs/quality/AGENT_ARCHITECTURE.md",
+        "section": "7. Plugin-Native Skill Surface Architecture",
+        "startLine": 192,
+        "endLine": 234,
+        "revision": "520caec51b3a079b8e61d25815a277477e749f8a",
+        "documentSha256": "bc0d2cc10b6465f304abaa791e3f83861475404bc410ab633e5d63793320bd25",
+        "sectionSha256": "1375ee9545a4bf08ba1226a6d525c49e3d10183466d8babcba66423e1913f8f4"
       },
-      "evidence": "Scan tracked repository paths for AGENT.md or AGENTS.md outside exempt agent-definition directories",
-      "remediation": "Move authored guidance to README.md, CONTRIBUTING.md, or docs/architecture/**.",
-      "exceptions": "Agent definitions under plugins/tavall-ai/agents/<agent>/agent.md and explicit allowlists are exempt."
+      "evidence": "Deterministic tracked-file check"
+    },
+    {
+      "id": "docs.uppercase-filenames",
+      "title": "Tracked Markdown documents under docs/ use uppercase descriptive filenames",
+      "owner": "Tavall Docs",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "docs-uppercase-filenames",
+      "scope": "All tracked docs/**/*.md files",
+      "exceptions": "README.md files and non-Markdown assets (JSON, YAML, SVG)",
+      "categories": [
+        115
+      ],
+      "authority": {
+        "path": "docs/quality/DOCUMENTATION_STANDARDS.md",
+        "section": "3. System Document Lifecycle and Naming",
+        "startLine": 119,
+        "endLine": 142,
+        "revision": "132d9c82da470e4e5328440867678b94eae32ca3",
+        "documentSha256": "510ac02e41bc8b8470a713f53ae2b381638c44458cf8130485738c299b93d11f",
+        "sectionSha256": "f089e28af52ddbcf164165df4f9e925e607b00182e5496c04a868c6884e8aefe"
+      },
+      "evidence": "Deterministic filename casing check on tracked docs/**/*.md"
     },
     {
       "id": "docs.svg-diagram-accessibility",
+      "title": "Canonical SVG diagrams include viewBox, role=img, title, desc, and no script or remote image",
+      "owner": "Tavall Docs",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "svg-diagram",
+      "scope": "All tracked docs/**/*.svg files",
+      "exceptions": "Repositories without tracked docs/**/*.svg files return NOT_APPLICABLE",
       "categories": [
         181
       ],
-      "title": "Editable SVG diagram accessibility and self-contained structure",
-      "owner": "Tavall Diagram Standards",
-      "scope": "tracked .svg technical diagrams under docs/",
-      "severity": "error",
-      "policyStatus": "approved",
-      "lifecycle": "shadow",
-      "engine": "svg-diagram",
-      "entrypoint": "scripts/ci/lint_shadow.py::check_svg_diagrams",
       "authority": {
+        "path": "docs/quality/DIAGRAM_STANDARDS.md",
         "section": "Authorship and Verification",
-        "documentSha256": "f69919082820a75f60dcd55eb40bb3ec4b3a9f7d614f14789732cc436c2c7f15",
-        "sectionSha256": "5910d8688b9255104f7480277ac1f1c7d22e15a62437cc98c10b301811c7a610",
         "startLine": 52,
         "endLine": 63,
-        "path": "docs/quality/DIAGRAM_STANDARDS.md",
-        "revision": "f2202c6421bef12c654fd64fa278a463e102ba5f"
+        "revision": "15765ac73db00a80a4dce4ad6a538395819a854f",
+        "documentSha256": "f69919082820a75f60dcd55eb40bb3ec4b3a9f7d614f14789732cc436c2c7f15",
+        "sectionSha256": "5910d8688b9255104f7480277ac1f1c7d22e15a62437cc98c10b301811c7a610"
       },
-      "evidence": "Parse tracked docs/**/*.svg XML and verify viewBox, role=img, title, desc, and no script/remote image refs",
-      "remediation": "Author self-contained SVG with viewBox, role=\"img\", <title>, <desc>, and no embedded scripts.",
-      "exceptions": "Rendered PNG parity and visual overflow checks remain manual/render-harness evidence."
+      "evidence": "Deterministic XML/SVG accessibility and safety check"
+    },
+    {
+      "id": "docs.todo-projection-metadata",
+      "title": "Non-authority repository TODO.md files carry canonical generated projection metadata",
+      "owner": "Tavall Docs / Work Tracking",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "todo-projection",
+      "scope": "Maintained repositories other than TavallStudios/tavall-docs that contain a root TODO.md",
+      "exceptions": "TavallStudios/tavall-docs retains legacy global authority during migration",
+      "categories": [
+        153
+      ],
+      "authority": {
+        "path": "docs/quality/TODO_STATIC_PROJECTIONS.md",
+        "section": "Required projection shape",
+        "startLine": 20,
+        "endLine": 28,
+        "revision": "e2ad057b95e1c8ae12d1d3fa59919f3e8f953fb4",
+        "documentSha256": "e777a08b1441f6f45e9948dca19a81e5ca8b12dfe4dada8a323deca578761261",
+        "sectionSha256": "741b1595ad3114c6a6f69ff033a7b7966f52a43170b5e5b6fe52304458ba5df2"
+      },
+      "evidence": "Deterministic HTML metadata comment and Global authority section check"
+    },
+    {
+      "id": "docs.descriptor-integrity",
+      "title": "Descriptor inventory records use only canonical lifecycle status tokens",
+      "owner": "Tavall Docs",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "descriptor-integrity",
+      "scope": "Repositories containing docs/quality/TAVALL_DESCRIPTOR_INVENTORY.md",
+      "exceptions": "Repositories without TAVALL_DESCRIPTOR_INVENTORY.md return NOT_APPLICABLE",
+      "categories": [
+        178
+      ],
+      "authority": {
+        "path": "docs/quality/TAVALL_DESCRIPTOR_INVENTORY.md",
+        "section": "3. Field and status vocabulary",
+        "startLine": 39,
+        "endLine": 52,
+        "revision": "1129ce0456ff0f28f6b5e1e65bdc3afaab78f3a3",
+        "documentSha256": "db4974bf704febab645de68e436ab7e213da1d305e96cc9cfe5ca6860208a1ea",
+        "sectionSha256": "94d63fc68ddb2e017ced801ab777c5c4e72584c94ced2f8c2b833f866b5fed22"
+      },
+      "evidence": "Deterministic table status-token validation (PROPOSED, REVIEWED, APPROVED, NEEDS_OWNER_REVIEW, STALE)"
     },
     {
       "id": "ci.no-github-actions-compute",
+      "title": "No GitHub Actions workflow files exist in repository",
+      "owner": "Tavall CI",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "CRITICAL",
+      "engine": "github-actions-boundary",
+      "scope": "All maintained repositories",
+      "exceptions": "None; GitHub Actions is prohibited as CI compute",
       "categories": [
         200
       ],
-      "title": "Prohibit GitHub Actions workflow compute",
-      "owner": "Tavall CI",
-      "scope": "tracked .github/workflows/*.yml and *.yaml files",
-      "severity": "error",
-      "policyStatus": "approved",
-      "lifecycle": "shadow",
-      "engine": "github-actions-boundary",
-      "entrypoint": "scripts/ci/lint_shadow.py::check_github_actions_boundary",
       "authority": {
+        "path": "docs/quality/CI_CD.md",
         "section": "GitHub boundary",
-        "documentSha256": "509f45d08bdda564235d218cf8c82fead7605659636d7cb97eb5f5752383ea5c",
-        "sectionSha256": "d8e6893bdea57868795229b71f0460281529fb645f9fc072fb68dfd145325eb0",
         "startLine": 294,
         "endLine": 322,
-        "path": "docs/quality/CI_CD.md",
-        "revision": "f2202c6421bef12c654fd64fa278a463e102ba5f"
+        "revision": "a0af268a99c83fc75d85af660687f9c87eef21c9",
+        "documentSha256": "509f45d08bdda564235d218cf8c82fead7605659636d7cb97eb5f5752383ea5c",
+        "sectionSha256": "d8e6893bdea57868795229b71f0460281529fb645f9fc072fb68dfd145325eb0"
       },
-      "evidence": "Inspect tracked repository paths for .github/workflows/* workflow definitions",
-      "remediation": "Route CI, scheduling, and publication through Tavall CI and Tavall GitHub Bot.",
-      "exceptions": "Explicit owner-approved external GitHub-hosted exceptions only."
+      "evidence": "Deterministic tracked-file check on .github/workflows/*.yml|*.yaml"
     },
     {
       "id": "ci.tavallci-contract",
+      "title": ".tavallci/ci.yaml conforms to schema v2, valid check scripts, and property boundaries",
+      "owner": "Tavall CI",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "tavallci-contract",
+      "scope": "All tracked .tavallci/ci.yaml files",
+      "exceptions": "Repositories without .tavallci/ci.yaml return NOT_APPLICABLE",
       "categories": [
         113,
         119,
         200,
         216
       ],
-      "title": "Valid .tavallci/ci.yaml contract and architecture-test suspension hygiene",
-      "owner": "Tavall CI",
-      "scope": "tracked .tavallci/ci.yaml definitions",
-      "severity": "error",
-      "policyStatus": "approved",
-      "lifecycle": "shadow",
-      "engine": "tavallci-contract",
-      "entrypoint": "scripts/ci/lint_shadow.py::check_tavallci_contract",
       "authority": {
+        "path": "docs/quality/CI_CD.md",
         "section": "`.tavallci`",
-        "documentSha256": "509f45d08bdda564235d218cf8c82fead7605659636d7cb97eb5f5752383ea5c",
-        "sectionSha256": "f6fb615980fdadb8d4563199a5003e4067fd4339021791fe968e13cd6c7141e6",
         "startLine": 201,
         "endLine": 223,
-        "path": "docs/quality/CI_CD.md",
-        "revision": "f2202c6421bef12c654fd64fa278a463e102ba5f"
+        "revision": "a0af268a99c83fc75d85af660687f9c87eef21c9",
+        "documentSha256": "509f45d08bdda564235d218cf8c82fead7605659636d7cb97eb5f5752383ea5c",
+        "sectionSha256": "f6fb615980fdadb8d4563199a5003e4067fd4339021791fe968e13cd6c7141e6"
       },
-      "evidence": "Validate declared scripts exist, shell checks omit gradleProperties, no reserved CI properties, and no suspended architectureTest/ArchUnit checks",
-      "remediation": "Fix broken script paths, remove reserved CI properties, and keep suspended architecture tests disabled.",
-      "exceptions": "Architecture-test re-enablement requires explicit canonical Docs policy update."
+      "evidence": "Deterministic .tavallci/ci.yaml contract, script-existence, and reserved-property check"
+    },
+    {
+      "id": "ci.exact-source-entrypoint",
+      "title": "CI configuration and entrypoints declare source identity and enforce TAVALL_CI_EXPECTED_HEAD",
+      "owner": "Tavall CI",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "exact-source-entrypoint",
+      "scope": "Repositories with .tavallci/ci.yaml and scripts/ci/verify or scripts/ci/run",
+      "exceptions": "Repositories without .tavallci/ci.yaml return NOT_APPLICABLE",
+      "categories": [
+        156,
+        200
+      ],
+      "authority": {
+        "path": "docs/quality/CI_CD.md",
+        "section": "Exact source and cross-repository candidates",
+        "startLine": 280,
+        "endLine": 293,
+        "revision": "a0af268a99c83fc75d85af660687f9c87eef21c9",
+        "documentSha256": "509f45d08bdda564235d218cf8c82fead7605659636d7cb97eb5f5752383ea5c",
+        "sectionSha256": "3a744351c1cb16172ab1b6f872ef4aced1978c2f254bcd38249036369faa69ef"
+      },
+      "evidence": "Deterministic source.repository/provider, requiredChecks, and TAVALL_CI_EXPECTED_HEAD entrypoint check"
+    },
+    {
+      "id": "ci.architecture-test-suspension",
+      "title": "Suspended ArchUnit and architectureTest gates remain inactive across CI and Gradle",
+      "owner": "Tavall CI / Docs #131",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "architecture-test-suspension",
+      "scope": "All tracked .tavallci/ci.yaml and Gradle build scripts",
+      "exceptions": "Explicitly commented-out historical references",
+      "categories": [
+        113,
+        119,
+        216
+      ],
+      "authority": {
+        "path": "docs/quality/CI_CD.md",
+        "section": "Verification ladder: traditional CI is the last resort",
+        "startLine": 105,
+        "endLine": 140,
+        "revision": "a0af268a99c83fc75d85af660687f9c87eef21c9",
+        "documentSha256": "509f45d08bdda564235d218cf8c82fead7605659636d7cb97eb5f5752383ea5c",
+        "sectionSha256": "4a5c09899b7fda27e9dce4b674a8be9ea9fb9c72715ae4e09bc295ff4e2c9147"
+      },
+      "evidence": "Deterministic check ensuring architectureTest/architecture-tests/ArchUnit are not wired as active gates"
     },
     {
       "id": "provenance.tavallai-format",
+      "title": ".tavallai directories use JSON exclusively with typed schemaVersion and directoryType",
+      "owner": "Tavall AI / Provenance",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "tavallai-format",
+      "scope": "All repositories containing tracked .tavallai/ roots",
+      "exceptions": "Legacy v1 untyped .tavallai roots documented in tavall-lint-baseline.json as read-only DEBT until provenance-owner migration",
       "categories": [
         116
       ],
-      "title": "Typed .tavallai directory format and JSON-only state",
-      "owner": "Tavall AI Governance",
-      "scope": "tracked .tavallai/ directories",
-      "severity": "error",
-      "policyStatus": "approved",
-      "lifecycle": "shadow",
-      "engine": "tavallai-format",
-      "entrypoint": "scripts/ci/lint_shadow.py::check_tavallai_format",
       "authority": {
+        "path": "docs/quality/AGENT_ARCHITECTURE.md",
         "section": "6. Typed Tavall AI Directory Format (`.tavallai`)",
-        "documentSha256": "bc0d2cc10b6465f304abaa791e3f83861475404bc410ab633e5d63793320bd25",
-        "sectionSha256": "eda46cc002ae4b8eebce77f5737af262d7d190130b8c8f42bd360af24c0892e1",
         "startLine": 168,
         "endLine": 191,
-        "path": "docs/quality/AGENT_ARCHITECTURE.md",
-        "revision": "f2202c6421bef12c654fd64fa278a463e102ba5f"
+        "revision": "520caec51b3a079b8e61d25815a277477e749f8a",
+        "documentSha256": "bc0d2cc10b6465f304abaa791e3f83861475404bc410ab633e5d63793320bd25",
+        "sectionSha256": "eda46cc002ae4b8eebce77f5737af262d7d190130b8c8f42bd360af24c0892e1"
       },
-      "evidence": "Inspect .tavallai/ files for JSON-only format and required schemaVersion/directoryType in tavallai.json",
-      "remediation": "Use deterministic JSON exclusively and migrate legacy .tavallai/tavallai.json only through an explicit migration.",
-      "exceptions": "Legacy untyped .tavallai roots are read-only until explicit migration classifies them; do not auto-mutate."
+      "evidence": "Deterministic JSON-only and typed tavallai.json manifest check with baseline debt ratchet"
     },
     {
       "id": "build.no-maven-or-github-packages",
+      "title": "No Maven build files, mavenLocal(), or retired GitHub Packages authority",
+      "owner": "Tavall CI / Versioning",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "build-authority",
+      "scope": "All maintained repositories",
+      "exceptions": "None for new work; existing Maven-compatible filesystem projections are tracked separately as migration debt",
       "categories": [
         94,
         97,
         105
       ],
-      "title": "Prohibit Maven build authority and GitHub Packages / Maven Local resolution",
-      "owner": "Tavall CI · Build Policy",
-      "scope": "tracked build descriptors and Gradle build scripts",
-      "severity": "error",
-      "policyStatus": "approved",
-      "lifecycle": "shadow",
-      "engine": "build-authority",
-      "entrypoint": "scripts/ci/lint_shadow.py::check_build_authority",
       "authority": {
-        "section": "One Gradle system",
-        "documentSha256": "509f45d08bdda564235d218cf8c82fead7605659636d7cb97eb5f5752383ea5c",
-        "sectionSha256": "5ba50d6521880c689f1b407372d71efe962662712594ef8b58a4fa2e42daf5d3",
-        "startLine": 169,
-        "endLine": 200,
-        "path": "docs/quality/CI_CD.md",
-        "revision": "f2202c6421bef12c654fd64fa278a463e102ba5f"
+        "path": "docs/quality/VERSIONING.md",
+        "section": "Dependency Versioning",
+        "startLine": 113,
+        "endLine": 133,
+        "revision": "0ab625c9acb93c215dcdf6a8f1ad2c10ba6c9626",
+        "documentSha256": "dcbdeb1073947688a18907b97f000b33dc3765a6d232771dc407885ce31505e5",
+        "sectionSha256": "8b604f309edcdfe3ce9da0818196de88e14a193888d159a839f775fb6d14bcbd"
       },
-      "evidence": "Scan tracked files for pom.xml/mvnw/.mvn and mavenLocal()/maven.pkg.github.com in Gradle scripts",
-      "remediation": "Use Gradle with exact-source composition or Tavall Artifact Store / GitHub Releases sync.",
-      "exceptions": "Documented legacy migration debt must be tracked explicitly before blocking activation."
+      "evidence": "Deterministic build-file and Gradle repository authority check"
     },
     {
-      "id": "ci.exact-source",
-      "categories": [
-        156,
-        200
-      ],
-      "title": "Exact-source verification",
-      "owner": "Tavall CI",
-      "scope": "merge and release candidates",
-      "severity": "error",
+      "id": "build.gradle-versioning-and-pins",
+      "title": "Gradle repositories include wrapper, exact pins, no sibling includeBuild, and canonical version format",
+      "owner": "Tavall CI / Versioning",
       "policyStatus": "approved",
-      "lifecycle": "binding-external",
-      "engine": "typed-ci",
-      "entrypoint": "tavall-ci::exact-source-runner",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "gradle-versioning",
+      "scope": "Gradle repositories (containing settings.gradle* or build.gradle*)",
+      "exceptions": "Non-Gradle repositories return NOT_APPLICABLE",
+      "categories": [
+        96,
+        98,
+        201
+      ],
       "authority": {
-        "section": "Exact source and cross-repository candidates",
-        "documentSha256": "509f45d08bdda564235d218cf8c82fead7605659636d7cb97eb5f5752383ea5c",
-        "sectionSha256": "3a744351c1cb16172ab1b6f872ef4aced1978c2f254bcd38249036369faa69ef",
-        "startLine": 280,
-        "endLine": 293,
-        "path": "docs/quality/CI_CD.md",
-        "revision": "f2202c6421bef12c654fd64fa278a463e102ba5f"
+        "path": "docs/quality/VERSIONING.md",
+        "section": "Version Number Policy",
+        "startLine": 72,
+        "endLine": 97,
+        "revision": "0ab625c9acb93c215dcdf6a8f1ad2c10ba6c9626",
+        "documentSha256": "dcbdeb1073947688a18907b97f000b33dc3765a6d232771dc407885ce31505e5",
+        "sectionSha256": "e116708ce42e05945e0160fddc57f9af555c2233a16a0f083337068aa802a11c"
       },
-      "evidence": "Match source graph and hosted evidence receipt",
-      "remediation": "Run the owning exact-source CI path and record the resulting receipt.",
-      "exceptions": "Follow the cited authority and record explicit owner approval for any exception."
+      "evidence": "Deterministic Gradle wrapper, dynamic-version pin, sibling includeBuild, and version format check"
     },
     {
-      "id": "git.review-evidence",
-      "categories": [
-        136,
-        171,
-        185,
-        188,
-        203
-      ],
-      "title": "Review evidence for reviewable changes",
-      "owner": "Tavall PR Workflow",
-      "scope": "reviewable Git changes",
-      "severity": "error",
+      "id": "security.no-hardcoded-secrets",
+      "title": "Tracked files contain no hardcoded private keys or live provider secret tokens",
+      "owner": "Tavall Security",
       "policyStatus": "approved",
-      "lifecycle": "binding-external",
-      "engine": "review-evidence",
-      "entrypoint": "tavall-ai::pr-workflow-review-evidence",
+      "lifecycle": "binding-ready",
+      "severity": "CRITICAL",
+      "engine": "secret-literals",
+      "scope": "All tracked text files in repository",
+      "exceptions": "Test fixture lines explicitly tagged lint:allow-secret-fixture",
+      "categories": [
+        90,
+        191,
+        208
+      ],
       "authority": {
-        "section": "4.3.1 Review evidence and media proof",
-        "documentSha256": "bbfe50d629c65d73623db673f480eee7840c379ae6cafeb3f6832e2bbf742162",
-        "sectionSha256": "b60df65e8ffd0b4b385246d26d311923e0dfb16b04b8a87612340bf7ce88bac3",
-        "startLine": 425,
-        "endLine": 452,
         "path": "docs/quality/GIT_WORKFLOW.md",
-        "revision": "f2202c6421bef12c654fd64fa278a463e102ba5f"
-      },
-      "evidence": "Use the owning review evidence verifier and inspect exact scope",
-      "remediation": "Attach source-bound visual or machine evidence appropriate to the change.",
-      "exceptions": "Read-only or non-visual changes may record NOT_APPLICABLE with a reason."
-    },
-    {
-      "id": "git.atomic-commits",
-      "categories": [
-        183,
-        184
-      ],
-      "title": "Atomic commit boundaries and PR metadata",
-      "owner": "Tavall Docs · Git Workflow",
-      "scope": "pull-request commits and descriptions",
-      "severity": "warning",
-      "policyStatus": "approved",
-      "lifecycle": "binding-external",
-      "engine": "advisory-review",
-      "entrypoint": "tavall-ai::pr-workflow-review",
-      "authority": {
-        "section": "5.1 Atomic commits",
+        "section": "5. Git hygiene",
+        "startLine": 731,
+        "endLine": 845,
+        "revision": "f2202c6421bef12c654fd64fa278a463e102ba5f",
         "documentSha256": "bbfe50d629c65d73623db673f480eee7840c379ae6cafeb3f6832e2bbf742162",
-        "sectionSha256": "d6b289720a1f07079e8b49512245167fa1782012fd8c30889b3b3727d365cc45",
-        "startLine": 733,
-        "endLine": 740,
-        "path": "docs/quality/GIT_WORKFLOW.md",
-        "revision": "f2202c6421bef12c654fd64fa278a463e102ba5f"
+        "sectionSha256": "3f795518113920599577df41a387e955d1830c60cba9b7ac2f7f3bbc73c38877"
       },
-      "evidence": "Contextual diff review for coherent commit boundaries",
-      "remediation": "Split unrelated changes into separate typed commits.",
-      "exceptions": "Large commits are permitted when one coherent system boundary genuinely requires it."
-    },
-    {
-      "id": "java.behavior-testing-first",
-      "categories": [
-        113
-      ],
-      "title": "Real behavior testing over mocks and reflective private tests",
-      "owner": "Tavall Code Architecture",
-      "scope": "Java and integration test suites",
-      "severity": "error",
-      "policyStatus": "approved",
-      "lifecycle": "binding-external",
-      "engine": "test-runner",
-      "entrypoint": "tavall-ci::affected-module-tests",
-      "authority": {
-        "section": "Real Behavior First",
-        "documentSha256": "31da6b22cf2a3afb9332845cd0693e4cb03670bb90d0937a959b55516bc4383a",
-        "sectionSha256": "07d48578076348f4dc27c628b0385cf3665d7e7b71ec574ddb969b7d2355bb5e",
-        "startLine": 84,
-        "endLine": 103,
-        "path": "docs/quality/code-architecture/TESTING_AND_GIT.md",
-        "revision": "f2202c6421bef12c654fd64fa278a463e102ba5f"
-      },
-      "evidence": "Affected-module behavioral test execution and code review",
-      "remediation": "Test real domain behavior and concrete types; delete redundant or mock-only tests.",
-      "exceptions": "External third-party network/paid boundaries may use controlled fakes."
-    },
-    {
-      "id": "java.jdt-tidi-lowering",
-      "categories": [
-        99,
-        100,
-        101
-      ],
-      "title": "TIDI DependencyAccess lowering, factories, and binding lifecycle",
-      "owner": "Tavall DI · Tavall CI (#94)",
-      "scope": "Java modules participating in TIDI",
-      "severity": "error",
-      "policyStatus": "approved",
-      "lifecycle": "binding-external",
-      "engine": "jdt-tidi",
-      "entrypoint": "tavall-ci#94::jdt-tidi-analyzer",
-      "authority": {
-        "section": "Dependency Injection",
-        "documentSha256": "9f5bc1f8c558ad561c4c8e7b84b67236618b4737deea12cffb51258f3f556759",
-        "sectionSha256": "27dd6f650d3d5945ce131a1c0de47e1dcaa3c45339453462a062638b59c04ff2",
-        "startLine": 152,
-        "endLine": 251,
-        "path": "docs/quality/CODE_ARCHITECTURE.md",
-        "revision": "f2202c6421bef12c654fd64fa278a463e102ba5f"
-      },
-      "evidence": "JDT AST/bindings over TIDI lowered sources with authored-source diagnostics",
-      "remediation": "Use typed DependencyAccess/@DelegatesTo and TIDI lifecycle ownership.",
-      "exceptions": "Records, pure stateless utilities, and documented DI exceptions per CODE_ARCHITECTURE.md."
-    },
-    {
-      "id": "java.cli-command-contract",
-      "categories": [
-        114
-      ],
-      "title": "Canonical Java CLI framework contract (CLICommand<R>)",
-      "owner": "Tavall CLI (#20)",
-      "scope": "Java CLI modules and commands",
-      "severity": "error",
-      "policyStatus": "approved",
-      "lifecycle": "binding-external",
-      "engine": "jdt-tidi",
-      "entrypoint": "tavall-cli#20::cli-contract-check",
-      "authority": {
-        "section": "3. Tavall DI as a First-Class Citizen",
-        "documentSha256": "9be62de4cdabb3a6fed869aff6e091570d1562461eb5eb818244801c9f7adefb",
-        "sectionSha256": "018454d9e781232a9984e85caea959ec1d62608ece51e75514a2412555848df1",
-        "startLine": 82,
-        "endLine": 122,
-        "path": "docs/quality/CLI_ARCHITECTURE.md",
-        "revision": "f2202c6421bef12c654fd64fa278a463e102ba5f"
-      },
-      "evidence": "Typed CLI bootstrap and CLICommand<R> verification",
-      "remediation": "Implement commands through canonical ICLIBootstrap and CLICommand<R> without handmade parsing.",
-      "exceptions": "Explicit thin compatibility shims pending migration."
+      "evidence": "Deterministic high-confidence secret-pattern scanner"
     },
     {
       "id": "java.http-route-contract",
+      "title": "Java HTTP routes avoid malformed/duplicate paths and inline literals when Routes.java exists",
+      "owner": "Tavall Web",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "java-routes",
+      "scope": "Java web modules containing Routes.java or Spring @*Mapping controllers",
+      "exceptions": "Non-Java repositories return NOT_APPLICABLE; resolved type-binding checks remain in CI #94",
       "categories": [
         174,
         175,
@@ -3142,305 +3375,296 @@
         198,
         199
       ],
-      "title": "Typed HTTP route declarations, discovery, and degraded responses",
-      "owner": "Tavall Web Architecture",
-      "scope": "HTTP controllers, Routes.java, and endpoint enums",
-      "severity": "error",
-      "policyStatus": "approved",
-      "lifecycle": "binding-external",
-      "engine": "jdt-tidi",
-      "entrypoint": "tavall-ci#94::web-route-analyzer",
       "authority": {
+        "path": "docs/quality/WEB_ARCHITECTURE.md",
         "section": "Endpoints & Routing",
-        "documentSha256": "d228df970941bcb48b233c397523a4f4edfc5868febcbafb84145e8745118ca5",
-        "sectionSha256": "0ef2100916d1a58f642d31fb6dfebb7266b2d9cdadf6308f605a253a2a780222",
         "startLine": 9,
         "endLine": 325,
-        "path": "docs/quality/WEB_ARCHITECTURE.md",
-        "revision": "f2202c6421bef12c654fd64fa278a463e102ba5f"
+        "revision": "32d940c6cf3b304ba03fc7c45032d109ecf0444f",
+        "documentSha256": "d228df970941bcb48b233c397523a4f4edfc5868febcbafb84145e8745118ca5",
+        "sectionSha256": "0ef2100916d1a58f642d31fb6dfebb7266b2d9cdadf6308f605a253a2a780222"
       },
-      "evidence": "JDT AST route and controller verification plus HTTP behavior tests",
-      "remediation": "Declare routes canonically in Routes.java and endpoint enums without duplicated string literals.",
-      "exceptions": "Documented legacy routes tracked for migration."
+      "evidence": "Deterministic Java route constant and Spring mapping source check"
+    },
+    {
+      "id": "java.third-party-ownership",
+      "title": "Java modules do not bypass canonical third-party tool wrappers via direct ProcessBuilder/Runtime.exec",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "java-vendor-boundaries",
+      "scope": "Java src/main/java outside canonical owning wrapper modules (tavall-ffmpeg, tavall-open-cv, tavall-playwright, tavall-chromium, tavall-remotion)",
+      "exceptions": "Owning wrapper modules and non-Java repositories (NOT_APPLICABLE)",
+      "categories": [
+        112
+      ],
+      "authority": {
+        "path": "docs/quality/MODULE_TYPES.md",
+        "section": "Third-Party Tool Wrapper Ownership",
+        "startLine": 110,
+        "endLine": 123,
+        "revision": "1f617a4df49333033f3e9e4eff9dfe1d4b1b8f2c",
+        "documentSha256": "6c86b84c561a8601dbae8a165bc9670e039182bb5786ae4381d385253ec86ffe",
+        "sectionSha256": "491c5852dfa834a758b83c5ecfc35143d292c68cf56a3f4fe815eb3ec971162e"
+      },
+      "evidence": "Deterministic Java subprocess invocation check for owned vendor executables"
+    },
+    {
+      "id": "java.database-and-logging-boundaries",
+      "title": "Java production code avoids raw JDBC/EntityManager bypasses and printStackTrace()",
+      "owner": "Tavall Database / Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "java-db-logging",
+      "scope": "Java src/main/java outside tavall-database* modules",
+      "exceptions": "tavall-database* owner modules and non-Java repositories (NOT_APPLICABLE)",
+      "categories": [
+        143,
+        189,
+        191
+      ],
+      "authority": {
+        "path": "docs/quality/CODE_ARCHITECTURE.md",
+        "section": "Tavall Database and Durable Persistence",
+        "startLine": 309,
+        "endLine": 322,
+        "revision": "1f617a4df49333033f3e9e4eff9dfe1d4b1b8f2c",
+        "documentSha256": "9f5bc1f8c558ad561c4c8e7b84b67236618b4737deea12cffb51258f3f556759",
+        "sectionSha256": "359565f8f715241ef9062799a6daabeefa81e170714cdb94e592a6b132af31ce"
+      },
+      "evidence": "Deterministic Java source check for DriverManager/Persistence bypasses and printStackTrace()"
+    },
+    {
+      "id": "deployment.lineage-and-db-manifests",
+      "title": "Deployment lineage manifests and DB privilege scripts conform to typed lineage and least-privilege rules",
+      "owner": "Tavall Cloud / Database",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "deployment-db-manifests",
+      "scope": "Repositories containing .tavallcd/deployment.json or SQL/database role provisioning scripts",
+      "exceptions": "Repositories without deployment or DB manifests return NOT_APPLICABLE",
+      "categories": [
+        126,
+        129,
+        146,
+        147,
+        171
+      ],
+      "authority": {
+        "path": "docs/quality/DATABASE_AND_PERSISTENCE_SEPARATION_DESIGN.md",
+        "section": "4. Database & Role Naming Conventions",
+        "startLine": 107,
+        "endLine": 145,
+        "revision": "f50ddf57d2f92e0c1eae6230da2c02b48e7ef546",
+        "documentSha256": "5de6909dd5ea30a2675c811ce5791c4b55e0980bb9fd9501a5effb8ffecec58a",
+        "sectionSha256": "441bd0693ed96f83cd22ed37daa6a9ee043d1217269461190586b15cea5f77ca"
+      },
+      "evidence": "Deterministic JSON lineage and SQL privilege-grant validator"
     },
     {
       "id": "web.js-ts-oxlint",
+      "title": "Native JS/TS source files pass Oxlint",
+      "owner": "Tavall Web (#326)",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "oxlint",
+      "scope": "Repositories containing tracked .js/.mjs/.cjs/.ts/.tsx/.jsx source files",
+      "exceptions": "Repositories without JS/TS files return NOT_APPLICABLE; missing oxlint binary on JS/TS repo returns INCOMPLETE",
       "categories": [
         186,
         187
       ],
-      "title": "JavaScript/TypeScript static analysis and accessibility checks",
-      "owner": "Tavall Web (#326)",
-      "scope": "JS/TS frontend modules (Forge and web surfaces)",
-      "severity": "error",
+      "authority": {
+        "path": "docs/quality/WEB_ARCHITECTURE.md",
+        "section": "Endpoints & Routing",
+        "startLine": 9,
+        "endLine": 325,
+        "revision": "32d940c6cf3b304ba03fc7c45032d109ecf0444f",
+        "documentSha256": "d228df970941bcb48b233c397523a4f4edfc5868febcbafb84145e8745118ca5",
+        "sectionSha256": "0ef2100916d1a58f642d31fb6dfebb7266b2d9cdadf6308f605a253a2a780222"
+      },
+      "evidence": "Delegates directly to oxlint CLI when JS/TS files exist"
+    },
+    {
+      "id": "ai.governance-and-qa-validators",
+      "title": "Canonical Tavall AI governance validators pass and legacy qa_task_board.py shim stays thin",
+      "owner": "Tavall AI (#241) / QA",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "delegated-ai-qa",
+      "scope": "Repositories containing Tavall AI orchestrator governance tools or qa_task_board.py shim",
+      "exceptions": "Repositories without Tavall AI governance tools or QA shims return NOT_APPLICABLE",
+      "categories": [
+        118,
+        160,
+        161,
+        162,
+        163,
+        202,
+        203,
+        204
+      ],
+      "authority": {
+        "path": "docs/quality/AGENT_ARCHITECTURE.md",
+        "section": "9. Orchestration Model, Concurrency, Escalation, and Review Authority",
+        "startLine": 257,
+        "endLine": 292,
+        "revision": "520caec51b3a079b8e61d25815a277477e749f8a",
+        "documentSha256": "bc0d2cc10b6465f304abaa791e3f83861475404bc410ab633e5d63793320bd25",
+        "sectionSha256": "9e525ff1ad90eb00e58335f68f2b41a3ca7cb4b3dea47ca79418577b8615e8f6"
+      },
+      "evidence": "Delegates to existing canonical Tavall AI Python validators and inspects qa_task_board.py shim"
+    },
+    {
+      "id": "java.jdt-tidi-lowering",
+      "title": "TIDI DependencyAccess lowering, @ProvidedDependency factories, and generation binding",
+      "owner": "Tavall CI (#94) / TIDI",
       "policyStatus": "approved",
       "lifecycle": "binding-external",
-      "engine": "oxlint",
-      "entrypoint": "tavall-web#326::oxlint",
+      "severity": "ERROR",
+      "engine": "jdt-tidi",
+      "scope": "Java modules using TIDI DependencyAccess / @ProvidedDependency",
+      "exceptions": "Requires resolved Eclipse JDT AST/bindings and TIDI lowerSources",
+      "categories": [
+        99,
+        100,
+        101
+      ],
       "authority": {
-        "section": "Architecture Validation",
-        "documentSha256": "d228df970941bcb48b233c397523a4f4edfc5868febcbafb84145e8745118ca5",
-        "sectionSha256": "5bd194352d1ebf4fe4888c4825825aaad78319a94444e1841402cc9ff924f87a",
-        "startLine": 293,
-        "endLine": 310,
-        "path": "docs/quality/WEB_ARCHITECTURE.md",
-        "revision": "f2202c6421bef12c654fd64fa278a463e102ba5f"
+        "path": "docs/quality/CODE_ARCHITECTURE.md",
+        "section": "Dependency Injection",
+        "startLine": 152,
+        "endLine": 251,
+        "revision": "1f617a4df49333033f3e9e4eff9dfe1d4b1b8f2c",
+        "documentSha256": "9f5bc1f8c558ad561c4c8e7b84b67236618b4737deea12cffb51258f3f556759",
+        "sectionSha256": "27dd6f650d3d5945ce131a1c0de47e1dcaa3c45339453462a062638b59c04ff2"
       },
-      "evidence": "Oxlint execution and frontend accessibility/behavior checks",
-      "remediation": "Resolve Oxlint diagnostics and accessibility findings in the owning web workspace.",
-      "exceptions": "Follow the cited authority and record explicit owner approval for any exception."
+      "evidence": "External owner: CI #94 JDT LS + TIDI lowerSources (cannot be proved by regex)",
+      "blocker": "Requires CI #94 JDT LS + TIDI lowerSources integration in tavall-ci"
+    },
+    {
+      "id": "java.cli-command-contract",
+      "title": "Java CLIs implement canonical CLICommand<R> and ICLIBootstrap contracts",
+      "owner": "Tavall CLI (#20)",
+      "policyStatus": "approved",
+      "lifecycle": "binding-external",
+      "severity": "ERROR",
+      "engine": "jdt-tidi",
+      "scope": "Java CLI modules",
+      "exceptions": "Native/third-party wrappers owned by their respective wrapper modules",
+      "categories": [
+        114
+      ],
+      "authority": {
+        "path": "docs/quality/CLI_ARCHITECTURE.md",
+        "section": "2. Canonical Ownership and Dependency Model",
+        "startLine": 33,
+        "endLine": 81,
+        "revision": "47aadc7b0e950592893cc4b1a2e8d6335b56a7c0",
+        "documentSha256": "9be62de4cdabb3a6fed869aff6e091570d1562461eb5eb818244801c9f7adefb",
+        "sectionSha256": "364921e9a36dbeb5db407e095f291417324da44e3bc4dc660c67f7c27c0c29db"
+      },
+      "evidence": "External owner: CLI #20 + CI #94 JDT type-binding validation",
+      "blocker": "Requires CI #94 JDT type-binding analysis and CLI #20 command projection"
+    },
+    {
+      "id": "java.behavior-testing-first",
+      "title": "Behavioral tests verify real outcomes with JUnit 5, Testcontainers, node:test, or Playwright",
+      "owner": "Owning Repository CI / Test Suite Tools (#25)",
+      "policyStatus": "approved",
+      "lifecycle": "binding-external",
+      "severity": "ERROR",
+      "engine": "test-runner",
+      "scope": "All repositories with behavioral test suites",
+      "exceptions": "No blanket coverage quota or unit-test-per-class mandate",
+      "categories": [
+        113
+      ],
+      "authority": {
+        "path": "docs/quality/CI_CD.md",
+        "section": "Verification ladder: traditional CI is the last resort",
+        "startLine": 105,
+        "endLine": 140,
+        "revision": "a0af268a99c83fc75d85af660687f9c87eef21c9",
+        "documentSha256": "509f45d08bdda564235d218cf8c82fead7605659636d7cb97eb5f5752383ea5c",
+        "sectionSha256": "4a5c09899b7fda27e9dce4b674a8be9ea9fb9c72715ae4e09bc295ff4e2c9147"
+      },
+      "evidence": "External owner: owning repository JUnit 5 / node:test / Playwright test runners",
+      "blocker": "Behavioral execution owned by each repository CI profile"
+    },
+    {
+      "id": "git.review-evidence",
+      "title": "PR review evidence, live E2E recordings, preview honesty, and QA acceptance receipts",
+      "owner": "Tavall PR Workflow / QA",
+      "policyStatus": "approved",
+      "lifecycle": "binding-external",
+      "severity": "REVIEW",
+      "engine": "review-evidence",
+      "scope": "Pull requests changing user-facing or behavioral flows",
+      "exceptions": "Read-only or non-behavioral changes marked NOT_APPLICABLE with reason",
+      "categories": [
+        136,
+        171,
+        184,
+        185,
+        188,
+        203
+      ],
+      "authority": {
+        "path": "docs/quality/GIT_WORKFLOW.md",
+        "section": "4. Code review and pull-request flow",
+        "startLine": 338,
+        "endLine": 730,
+        "revision": "f2202c6421bef12c654fd64fa278a463e102ba5f",
+        "documentSha256": "bbfe50d629c65d73623db673f480eee7840c379ae6cafeb3f6832e2bbf742162",
+        "sectionSha256": "4a1eb9942fde99c5106f56d72aafbec664553d8f9eac2f04b9f86d25961a67e2"
+      },
+      "evidence": "External owner: GIT_WORKFLOW §4.3.1 review-evidence workflow and QA Task Board",
+      "blocker": "Requires PR-surface and browser/E2E artifact verification at PR review stage"
     },
     {
       "id": "module.taxonomy-and-boundaries",
+      "title": "Cross-module taxonomy, dependency fan-in, and interface-first ownership boundaries",
+      "owner": "Tavall Docs (#162) / Test Suite Tools (#25)",
+      "policyStatus": "approved",
+      "lifecycle": "binding-external",
+      "severity": "ERROR",
+      "engine": "module-graph",
+      "scope": "Multi-module Tavall repositories and cross-repo dependency graphs",
+      "exceptions": "Requires Gradle/dependency graph resolution",
       "categories": [
         109,
         112,
         134,
         154
       ],
-      "title": "Canonical module types, third-party wrapper ownership, and boundaries",
-      "owner": "Tavall Docs · Module Architecture (#162)",
-      "scope": "repository and Gradle module boundaries",
-      "severity": "error",
-      "policyStatus": "approved",
-      "lifecycle": "binding-external",
-      "engine": "module-graph",
-      "entrypoint": "tavall-test-suite-tools#25::module-taxonomy",
       "authority": {
+        "path": "docs/quality/MODULE_TYPES.md",
         "section": "Canonical Module Types",
-        "documentSha256": "6c86b84c561a8601dbae8a165bc9670e039182bb5786ae4381d385253ec86ffe",
-        "sectionSha256": "ab0036a29cd91287148f064d67314e5f7c1e58eef2dd491f44b2a6bf2f16d128",
         "startLine": 11,
         "endLine": 22,
-        "path": "docs/quality/MODULE_TYPES.md",
-        "revision": "f2202c6421bef12c654fd64fa278a463e102ba5f"
+        "revision": "1f617a4df49333033f3e9e4eff9dfe1d4b1b8f2c",
+        "documentSha256": "6c86b84c561a8601dbae8a165bc9670e039182bb5786ae4381d385253ec86ffe",
+        "sectionSha256": "ab0036a29cd91287148f064d67314e5f7c1e58eef2dd491f44b2a6bf2f16d128"
       },
-      "evidence": "Module dependency graph and ownership verification",
-      "remediation": "Classify primary/secondary module types and route third-party integrations through their single owner.",
-      "exceptions": "Reconcile existing module naming exceptions before blocking activation."
-    },
-    {
-      "id": "work.issue-and-qa-sync",
-      "categories": [
-        118,
-        202,
-        203,
-        204
-      ],
-      "title": "GitHub Issue ownership, QA Task Board sync, and Human Verify gates",
-      "owner": "Tavall Work Tracking",
-      "scope": "GitHub Issues, QA Task Board tasks, and worker checkpoints",
-      "severity": "error",
-      "policyStatus": "approved",
-      "lifecycle": "binding-external",
-      "engine": "tavall-qa",
-      "entrypoint": "/usr/local/bin/tavall-qa",
-      "authority": {
-        "section": "1. Decision and non-goals",
-        "documentSha256": "36200529218bcc586be8a5e0248ce6d30a770b7c4cb6c46ce1c0d72b83d0bb0a",
-        "sectionSha256": "bc9edf995fa9146f0248532c84e38d79c481bd3564155aed87535efad4e42c29",
-        "startLine": 9,
-        "endLine": 14,
-        "path": "docs/quality/WORK_TRACKING.md",
-        "revision": "f2202c6421bef12c654fd64fa278a463e102ba5f"
-      },
-      "evidence": "Typed tavall-qa CLI synchronization and GitHub Issue linkage",
-      "remediation": "Track actionable work on GitHub Issues mirrored to QA Task Board; preserve Human Verify gates.",
-      "exceptions": "Agents never set DONE; only owner acceptance does."
-    },
-    {
-      "id": "java.repository-type-name",
-      "categories": [
-        110,
-        154
-      ],
-      "title": "Production type names ending in Repository",
-      "owner": "Tavall Code Architecture",
-      "scope": "production Java declarations",
-      "severity": "error",
-      "policyStatus": "suspended",
-      "lifecycle": "binding-analysis-suspended",
-      "engine": "none",
-      "entrypoint": "suspended::awaiting-jdt-replacement",
-      "authority": {
-        "section": "Prohibited `*Repository` Production Type Name",
-        "documentSha256": "9f5bc1f8c558ad561c4c8e7b84b67236618b4737deea12cffb51258f3f556759",
-        "sectionSha256": "490fcd8cbcaa406cb5f5244b65aeed1111d750b60f042290751169d85c451515",
-        "startLine": 102,
-        "endLine": 113,
-        "path": "docs/quality/CODE_ARCHITECTURE.md",
-        "revision": "f2202c6421bef12c654fd64fa278a463e102ba5f"
-      },
-      "evidence": "Written policy review while architecture analyzers are suspended",
-      "remediation": "Use the name of the actual persistence or query role.",
-      "exceptions": "Follow the cited authority and record explicit owner approval for any exception."
-    },
-    {
-      "id": "java.class-roles-and-declarations",
-      "categories": [
-        102,
-        107,
-        108,
-        110,
-        111,
-        142,
-        151,
-        152
-      ],
-      "title": "Java class roles, method vocabulary, variable outlining, and builders",
-      "owner": "Tavall Code Architecture",
-      "scope": "Java production declarations and abstractions",
-      "severity": "error",
-      "policyStatus": "suspended",
-      "lifecycle": "binding-analysis-suspended",
-      "engine": "jdt-tidi",
-      "entrypoint": "suspended::awaiting-jdt-replacement",
-      "authority": {
-        "section": "Package Ownership and Class Roles",
-        "documentSha256": "9f5bc1f8c558ad561c4c8e7b84b67236618b4737deea12cffb51258f3f556759",
-        "sectionSha256": "9bbacab2235822de4a95960c1a826913c9ee90e23d4311faa7c9888b47726c30",
-        "startLine": 94,
-        "endLine": 113,
-        "path": "docs/quality/CODE_ARCHITECTURE.md",
-        "revision": "f2202c6421bef12c654fd64fa278a463e102ba5f"
-      },
-      "evidence": "Written policy review until JDT AST replacement is approved; do not invoke suspended ArchUnit",
-      "remediation": "Follow canonical class-role, method-vocabulary, outlining, and builder conventions.",
-      "exceptions": "Do not activate automated blocking until JDT replacement and debt baseline are approved."
-    },
-    {
-      "id": "ci.architecture-test-suspension",
-      "categories": [
-        113,
-        119,
-        216
-      ],
-      "title": "Suspended architecture-test tasks",
-      "owner": "Tavall Docs · Architecture",
-      "scope": "architecture-test gates and task-facing ArchUnit",
-      "severity": "error",
-      "policyStatus": "approved",
-      "lifecycle": "binding-external",
-      "engine": "none",
-      "entrypoint": "docs/quality/CODE_ARCHITECTURE.md::Testing",
-      "authority": {
-        "section": "Testing",
-        "documentSha256": "9f5bc1f8c558ad561c4c8e7b84b67236618b4737deea12cffb51258f3f556759",
-        "sectionSha256": "da6b00fc856e9bcf947bbf7a64d286de0a0a263cde81034d2c6bbc28c32d9906",
-        "startLine": 382,
-        "endLine": 389,
-        "path": "docs/quality/CODE_ARCHITECTURE.md",
-        "revision": "f2202c6421bef12c654fd64fa278a463e102ba5f"
-      },
-      "evidence": "Review the canonical configuration and runner call path",
-      "remediation": "Retain regular verification. Resume the architecture-test suite only through its governing policy.",
-      "exceptions": "Follow the cited authority and record explicit owner approval for any exception."
-    },
-    {
-      "id": "docs.lifecycle-and-notion-authority",
-      "categories": [
-        127,
-        128,
-        129,
-        130,
-        131,
-        133,
-        153,
-        178,
-        179,
-        180
-      ],
-      "title": "Typed document structures and Notion sole-authority reconciliation",
-      "owner": "Tavall Documentation Standards",
-      "scope": "DESIGN, TECHNICAL, PROGRESSION, DEPLOYMENT, GENERAL, ARTICLE, MARKETING, and TODO projections",
-      "severity": "warning",
-      "policyStatus": "conflict",
-      "lifecycle": "conflict-reconciliation-required",
-      "engine": "none",
-      "entrypoint": "pending::notion-sole-authority-reconciliation",
-      "authority": {
-        "canonicalNotion": "https://app.notion.com/p/3e738458ddfd813aa513f13de0975985",
-        "section": "3.1 Notion ↔ GitHub Surface Placement and 1:1 Synchronization",
-        "documentSha256": "510ac02e41bc8b8470a713f53ae2b381638c44458cf8130485738c299b93d11f",
-        "sectionSha256": "c0e5820b9808205f9d6a16e1098cc313727bc6115f992142cc72c50858bfb108",
-        "startLine": 143,
-        "endLine": 192,
-        "path": "docs/quality/DOCUMENTATION_STANDARDS.md",
-        "revision": "f2202c6421bef12c654fd64fa278a463e102ba5f"
-      },
-      "evidence": "Dec 6 Notion sole-authority rule superseded bidirectional GitHub doc sync; reconcile GitHub backup text before automating",
-      "remediation": "Treat Notion as canonical documentation authority and GitHub copies as secondary backups until reconciled.",
-      "exceptions": "Do not enforce superseded bidirectional doc-sync rules."
-    },
-    {
-      "id": "artifact.native-distribution-and-versioning",
-      "categories": [
-        95,
-        96,
-        98,
-        106,
-        201,
-        214,
-        215
-      ],
-      "title": "Native artifact manifest, versioning, retention, and Gradle producer ownership",
-      "owner": "Tavall Versioning · Artifact Store",
-      "scope": "artifact manifests, release tags, retention, and dependency licensing",
-      "severity": "warning",
-      "policyStatus": "proposed",
-      "lifecycle": "proposed",
-      "engine": "none",
-      "entrypoint": "pending::artifact-store-manifest-contract",
-      "authority": {
-        "section": "Artifact Channels",
-        "documentSha256": "dcbdeb1073947688a18907b97f000b33dc3765a6d232771dc407885ce31505e5",
-        "sectionSha256": "0a5d935dfe8680a04bd928ba22f781ba670cc10e0b426783e58e9801a656055d",
-        "startLine": 98,
-        "endLine": 112,
-        "path": "docs/quality/VERSIONING.md",
-        "revision": "f2202c6421bef12c654fd64fa278a463e102ba5f"
-      },
-      "evidence": "Proposed native manifest and retention contracts require owner approval before enforcement",
-      "remediation": "Use local-first Tavall Artifact Store with bidirectional GitHub Releases sync and immutable digests.",
-      "exceptions": "Proposed defaults (categories 106, 214, 215) remain unactivated until approved."
-    },
-    {
-      "id": "security.crypto-and-secrets-policy",
-      "categories": [
-        88,
-        89,
-        90,
-        91,
-        92,
-        93,
-        103,
-        207,
-        208,
-        209
-      ],
-      "title": "Post-quantum crypto agility, privacy isolation, secrets references, and untrusted AI input",
-      "owner": "Tavall Security & Privacy",
-      "scope": "cryptographic profiles, transport/storage security, tenant isolation, and AI tool boundaries",
-      "severity": "warning",
-      "policyStatus": "proposed",
-      "lifecycle": "proposed",
-      "engine": "none",
-      "entrypoint": "pending::security-policy-reconciliation",
-      "authority": {
-        "section": "5.3 Working tree discipline",
-        "documentSha256": "bbfe50d629c65d73623db673f480eee7840c379ae6cafeb3f6832e2bbf742162",
-        "sectionSha256": "146239108d5a511bf529f8846790d56e4a045fa1bf32981f49720a863bcacf9d",
-        "startLine": 820,
-        "endLine": 827,
-        "path": "docs/quality/GIT_WORKFLOW.md",
-        "revision": "f2202c6421bef12c654fd64fa278a463e102ba5f"
-      },
-      "evidence": "Proposed security profiles (89, 207, 208, 209) require source-policy verification before activation",
-      "remediation": "Keep credential references distinct from material and follow owner-approved PQ/security migration.",
-      "exceptions": "Do not activate blanket regex or unverified RFC/PQ defaults without owner approval."
+      "evidence": "External owner: Test Suite Tools #25 module-graph validator",
+      "blocker": "Requires multi-module Gradle graph resolver under Test Suite Tools #25"
     },
     {
       "id": "runtime.cloud-networking-and-storage",
+      "title": "Cloud networking, isolation, firewall, storage, cache, registry, and concurrency runtime contracts",
+      "owner": "Tavall Cloud / Networking / Filesystem / Database",
+      "policyStatus": "approved",
+      "lifecycle": "binding-external",
+      "severity": "CRITICAL",
+      "engine": "tavall-cloud-runtime",
+      "scope": "Runtime services, control plane, storage mounts, and deployment admission",
+      "exceptions": "Enforced by owning runtime admission gates and integration tests",
       "categories": [
         120,
         121,
@@ -3454,42 +3678,36 @@
         143,
         144,
         145,
-        146,
-        147,
         170,
-        189,
         190,
-        191,
         192,
         193,
         194
       ],
-      "title": "Cloud networking, NLEW ownership, database/cache state, and runtime lifecycle",
-      "owner": "Tavall Cloud & Runtime Services",
-      "scope": "Cloud networking, firewall, storage, deployment recovery, DB/Redis/Cache, and concurrency",
-      "severity": "error",
-      "policyStatus": "approved",
-      "lifecycle": "binding-external",
-      "engine": "tavall-cloud-runtime",
-      "entrypoint": "tavall-cloud::runtime-admission-gates",
       "authority": {
-        "section": "Canonical rule",
-        "documentSha256": "c307950a5801169fe2f7eeca1bdd9099c23df8c626e84fcdfb1def60f77159fd",
-        "sectionSha256": "a8f7384e581ea23c115dc86133c15340244e061bb4dc2343917b60c4f3601b51",
-        "startLine": 9,
-        "endLine": 21,
         "path": "docs/quality/NLEW_AND_SERVICE_OWNERSHIP.md",
-        "revision": "f2202c6421bef12c654fd64fa278a463e102ba5f"
+        "section": "NLEW responsibilities",
+        "startLine": 51,
+        "endLine": 123,
+        "revision": "f50ddf57d2f92e0c1eae6230da2c02b48e7ef546",
+        "documentSha256": "c307950a5801169fe2f7eeca1bdd9099c23df8c626e84fcdfb1def60f77159fd",
+        "sectionSha256": "30de597dff50c52acba3f437dd5ce18de736d4f2966cdbeaa338fc9fb9d2cc7b"
       },
-      "evidence": "Domain-owned runtime admission, deployment health, and integration test gates",
-      "remediation": "Enforce topology, firewall, backup, and persistence invariants at their owning runtime boundaries.",
-      "exceptions": "Runtime admission gates are never replaced by static lint."
+      "evidence": "External owner: Tavall Cloud / Networking / Database / Filesystem runtime & integration tests",
+      "blocker": "Runtime/infrastructure admission gates belong to domain owners, not static Docs lint"
     },
     {
-      "id": "ai.agent-workflow-and-budget-governance",
+      "id": "ai.platform-and-workflow-runtime-governance",
+      "title": "Workflow publication, runner selection, account/org OAuth, support, and A2A runtime policies",
+      "owner": "Tavall Cloud / Tavall AI / Tavall Workflows",
+      "policyStatus": "approved",
+      "lifecycle": "binding-external",
+      "severity": "ERROR",
+      "engine": "tavall-ai-governance",
+      "scope": "Workflow registry, Cloud CONTROL, Account/Org auth, and agent-to-agent runtime",
+      "exceptions": "Enforced by owning service runtime and integration tests",
       "categories": [
         117,
-        136,
         137,
         139,
         140,
@@ -3497,17 +3715,12 @@
         157,
         158,
         159,
-        160,
-        161,
-        162,
-        163,
         164,
         165,
         166,
         167,
         168,
         169,
-        171,
         172,
         173,
         195,
@@ -3516,29 +3729,28 @@
         205,
         206
       ],
-      "title": "Agent identity, budget pacing, worker health, and Workflow governance",
-      "owner": "Tavall AI Governance (#241)",
-      "scope": "agent orchestration, provider quotas, Workflow registries, and A2A communication",
-      "severity": "error",
-      "policyStatus": "approved",
-      "lifecycle": "binding-external",
-      "engine": "tavall-ai-governance",
-      "entrypoint": "tavall-ai::.tavallci/validate.py",
       "authority": {
-        "section": "9. Orchestration Model, Concurrency, Escalation, and Review Authority",
-        "documentSha256": "bc0d2cc10b6465f304abaa791e3f83861475404bc410ab633e5d63793320bd25",
-        "sectionSha256": "9e525ff1ad90eb00e58335f68f2b41a3ca7cb4b3dea47ca79418577b8615e8f6",
-        "startLine": 257,
-        "endLine": 292,
-        "path": "docs/quality/AGENT_ARCHITECTURE.md",
-        "revision": "f2202c6421bef12c654fd64fa278a463e102ba5f"
+        "path": "docs/quality/WORKFLOW_REPOSITORY_AND_REGISTRY_OWNERSHIP.md",
+        "section": "Canonical rule",
+        "startLine": 7,
+        "endLine": 18,
+        "revision": "f605a43dc51a3d3fc2bfc03f314ba900f322f377",
+        "documentSha256": "76fa021f178601b2cfda4920c847d2eb3528fdce0bf40122f691f6168fdaf97b",
+        "sectionSha256": "6a23c4e32b0fc2831426931ff70a9e95eca2b722995a01660c29d6436847c6b4"
       },
-      "evidence": "Existing tavall-ai contract tests (agent_identity, budget_pacing, worker_monitor, prompt_contract)",
-      "remediation": "Run canonical tavall-ai governance validators and preserve owner budget/identity contracts.",
-      "exceptions": "Proposed observability/compatibility categories (172, 173) remain advisory until approved."
+      "evidence": "External owner: Tavall Cloud / Workflows / Account runtime admission and integration tests",
+      "blocker": "Runtime entitlement, OAuth, and workflow execution gates belong to service owners"
     },
     {
       "id": "inference.economics-and-benchmarks",
+      "title": "Inference margin floors, GPU funding/allocation, benchmarks, and pricing transparency",
+      "owner": "Inference Management Workflow / Product",
+      "policyStatus": "approved",
+      "lifecycle": "binding-external",
+      "severity": "CRITICAL",
+      "engine": "inference-manager",
+      "scope": "Inference calculator, live admission/metering runtime, and product pricing surfaces",
+      "exceptions": "Enforced by Inference Management workflow and runtime margin admission gates",
       "categories": [
         104,
         177,
@@ -3547,55 +3759,172 @@
         212,
         213
       ],
-      "title": "Inference financial correctness, GPU funding eligibility, and benchmark discipline",
-      "owner": "Tavall Inference Management",
-      "scope": "Inference Manager calculator, admission, GPU operator registry, and evaluations",
-      "severity": "error",
-      "policyStatus": "approved",
-      "lifecycle": "binding-external",
-      "engine": "inference-manager",
-      "entrypoint": "workflow-inference-management::atlas-calculator",
       "authority": {
-        "section": "8. Founder launch and finance priorities (November 4, 2026)",
-        "documentSha256": "36200529218bcc586be8a5e0248ce6d30a770b7c4cb6c46ce1c0d72b83d0bb0a",
-        "sectionSha256": "e6f2da8d183fbdb125fe4897bc669e9a569b3fcde408e9343ea3a8005d26128c",
-        "startLine": 136,
-        "endLine": 150,
-        "path": "docs/quality/WORK_TRACKING.md",
-        "revision": "f2202c6421bef12c654fd64fa278a463e102ba5f"
+        "path": "docs/quality/PRODUCT_DESIGN_STANDARDS.md",
+        "section": "3. Fairness, Trust, and Revenue Boundaries",
+        "startLine": 69,
+        "endLine": 75,
+        "revision": "ce1f539de463dcc5a9d1d88ee312fa2173130c37",
+        "documentSha256": "a72134ce30408694c1d08a3133f98b09f357a2c16e4fe48bf8bf513333fe979d",
+        "sectionSha256": "b86300a7a3302d310586b061faa6ce7d1875e1fa2a0d85d9b099bc82d34a0a6e"
       },
-      "evidence": "Inference Management calculator and admission tests",
-      "remediation": "Enforce margin floors, credit eligibility, and 95% confidence benchmark qualification.",
-      "exceptions": "No unapproved GPU spend or unverified hardware launches."
+      "evidence": "External owner: workflow-inference-management Atlas calculator and live admission gates",
+      "blocker": "Runtime financial/margin admission and benchmark simulation belong to Inference Management"
+    },
+    {
+      "id": "java.class-roles-and-declarations",
+      "title": "Java class roles, method vocabulary, variable outlining, builders, and Repository naming ban",
+      "owner": "Tavall Docs (#131) / CI (#94)",
+      "policyStatus": "suspended",
+      "lifecycle": "binding-analysis-suspended",
+      "severity": "ERROR",
+      "engine": "jdt-tidi",
+      "scope": "Java source files (suspended pending JDT-backed replacement approval)",
+      "exceptions": "ArchUnit remains suspended; must not be reactivated",
+      "categories": [
+        102,
+        107,
+        108,
+        110,
+        111,
+        142,
+        151,
+        152,
+        154
+      ],
+      "authority": {
+        "path": "docs/quality/CODE_ARCHITECTURE.md",
+        "section": "Package Ownership and Class Roles",
+        "startLine": 94,
+        "endLine": 113,
+        "revision": "1f617a4df49333033f3e9e4eff9dfe1d4b1b8f2c",
+        "documentSha256": "9f5bc1f8c558ad561c4c8e7b84b67236618b4737deea12cffb51258f3f556759",
+        "sectionSha256": "9bbacab2235822de4a95960c1a826913c9ee90e23d4311faa7c9888b47726c30"
+      },
+      "evidence": "Suspended by canonical CI/architecture policy until Docs #131 authorizes JDT replacement",
+      "blocker": "Suspended policy: requires Docs #131 approval and CI #94 JDT AST/binding engine"
+    },
+    {
+      "id": "docs.lifecycle-and-notion-authority",
+      "title": "Typed document structure, lifecycle suffixes, and Notion-sole-authority reconciliation",
+      "owner": "Tavall Docs (#131)",
+      "policyStatus": "conflict",
+      "lifecycle": "conflict-reconciliation-required",
+      "severity": "REVIEW",
+      "engine": "none",
+      "scope": "Typed Notion/GitHub documents (GENERAL, DESIGN, PROGRESSION, DEPLOYMENT, PRODUCT, UX, ARTICLE, MARKETING)",
+      "exceptions": "Blocked on reconciling Dec 6 Notion-sole-authority directive against older GitHub 1:1 twin wording",
+      "categories": [
+        127,
+        128,
+        129,
+        130,
+        131,
+        133,
+        179,
+        180
+      ],
+      "authority": {
+        "path": "docs/quality/DOCUMENT_TYPES.md",
+        "section": "Type Map",
+        "startLine": 9,
+        "endLine": 28,
+        "revision": "764d0ef0df4a96b97c8e5c61822a490ee9e67104",
+        "documentSha256": "156e37297b8d4da7297deab29b06608aa7421479d3ccddf6c26aa55a5e16f86e",
+        "sectionSha256": "ad319b558b9c64e3b2b54ae3c52ee398e8ecfd43d5abb4d3b99f57ed2a9d03d9"
+      },
+      "evidence": "Conflict reconciliation required under Docs #131 before mandatory activation",
+      "blocker": "Policy conflict between Dec 6 Notion-sole-authority and older GitHub twin/lifecycle docs (Docs #131)"
+    },
+    {
+      "id": "artifact.native-distribution-and-versioning",
+      "title": "Native artifact metadata manifests, bidirectional sync, retention GC, and dependency licensing",
+      "owner": "Tavall CI / Versioning",
+      "policyStatus": "proposed",
+      "lifecycle": "proposed",
+      "severity": "WARNING",
+      "engine": "none",
+      "scope": "Tavall Artifact Store and release retention/SBOM pipelines (proposed)",
+      "exceptions": "Proposed specification; must not block until approved",
+      "categories": [
+        95,
+        106,
+        214,
+        215
+      ],
+      "authority": {
+        "path": "docs/quality/VERSIONING.md",
+        "section": "Build and Artifact Promotion",
+        "startLine": 149,
+        "endLine": 177,
+        "revision": "0ab625c9acb93c215dcdf6a8f1ad2c10ba6c9626",
+        "documentSha256": "dcbdeb1073947688a18907b97f000b33dc3765a6d232771dc407885ce31505e5",
+        "sectionSha256": "fcab5c85c6c079ab5835f42ec02ffa8f6c5873483e1133e0945a871e220bf3b1"
+      },
+      "evidence": "Proposed in raw inventory; awaiting owner approval and native manifest implementation",
+      "blocker": "Proposed policy — not yet approved for mandatory enforcement"
+    },
+    {
+      "id": "security.crypto-and-secrets-policy",
+      "title": "Post-quantum crypto agility, proposed crypto profiles, tenant privacy, and untrusted AI input",
+      "owner": "Tavall Security / Cloud",
+      "policyStatus": "proposed",
+      "lifecycle": "proposed",
+      "severity": "WARNING",
+      "engine": "none",
+      "scope": "Platform cryptography, TLS/signing, tenant privacy, and AI tool sandboxing (proposed)",
+      "exceptions": "Proposed profiles; secret-literal hygiene is separately enforced by security.no-hardcoded-secrets",
+      "categories": [
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        103,
+        207,
+        208,
+        209
+      ],
+      "authority": {
+        "path": "docs/quality/GIT_WORKFLOW.md",
+        "section": "5. Git hygiene",
+        "startLine": 731,
+        "endLine": 845,
+        "revision": "f2202c6421bef12c654fd64fa278a463e102ba5f",
+        "documentSha256": "bbfe50d629c65d73623db673f480eee7840c379ae6cafeb3f6832e2bbf742162",
+        "sectionSha256": "3f795518113920599577df41a387e955d1830c60cba9b7ac2f7f3bbc73c38877"
+      },
+      "evidence": "Proposed profiles in raw inventory; requires source policy approval before mandatory checks",
+      "blocker": "Proposed policy — requires security policy approval (PQ/privacy/untrusted-input)"
     },
     {
       "id": "polyglot.language-boundaries",
+      "title": "Native/polyglot integration, cross-language selection, FFM/JNI, and WASM/POLY-lang research",
+      "owner": "Tavall Architecture",
+      "policyStatus": "proposed",
+      "lifecycle": "proposed",
+      "severity": "WARNING",
+      "engine": "ast-grep",
+      "scope": "Non-Java native/polyglot modules and research prototypes (proposed)",
+      "exceptions": "Research/proposed only; detailed Rust/C/C++ rules unrecovered",
       "categories": [
         135,
         148,
         149,
         150
       ],
-      "title": "Native/polyglot interoperability and cross-language architecture boundaries",
-      "owner": "Tavall Code Architecture",
-      "scope": "JVM/native, WASM, and polyglot integration modules",
-      "severity": "warning",
-      "policyStatus": "proposed",
-      "lifecycle": "proposed",
-      "engine": "ast-grep",
-      "entrypoint": "pending::polyglot-ast-grep-adapter",
       "authority": {
-        "section": "Platform Boundaries",
-        "documentSha256": "9f5bc1f8c558ad561c4c8e7b84b67236618b4737deea12cffb51258f3f556759",
-        "sectionSha256": "8437ad4ce42372f93197c5906f49079bd1c2871ab545cd96000fc0895137f64a",
-        "startLine": 364,
-        "endLine": 367,
         "path": "docs/quality/CODE_ARCHITECTURE.md",
-        "revision": "f2202c6421bef12c654fd64fa278a463e102ba5f"
+        "section": "Purpose",
+        "startLine": 13,
+        "endLine": 26,
+        "revision": "1f617a4df49333033f3e9e4eff9dfe1d4b1b8f2c",
+        "documentSha256": "9f5bc1f8c558ad561c4c8e7b84b67236618b4737deea12cffb51258f3f556759",
+        "sectionSha256": "ed0e5f3c9185ca595b0abc93f988e071aa529239640824c9508a27a9f333e500"
       },
-      "evidence": "Proposed polyglot integration guidance; not yet activated",
-      "remediation": "Respect platform boundaries and verify native/polyglot ownership before adoption.",
-      "exceptions": "Research and proposed categories (135, 148, 150) remain unactivated."
+      "evidence": "Proposed/research in raw inventory; must not block until finalized",
+      "blocker": "Proposed/research policy — not approved for mandatory enforcement"
     }
   ]
 }

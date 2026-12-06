@@ -1,0 +1,30 @@
+{
+  "schema": "tavall.lint.baseline/1",
+  "repository": "TavallStudios/tavall-docs",
+  "entries": [
+    {
+      "id": "legacy-tavallai-v1-schema-version",
+      "ruleId": "provenance.tavallai-format",
+      "path": ".tavallai/tavallai.json",
+      "finding": ".tavallai/tavallai.json: missing required schemaVersion field (legacy untyped root; read-only until migrated)",
+      "fingerprint": "edacddc318562783eefd15560c03ee3dac59f5ad140563687abe25541b3427f3",
+      "owner": "tavall-agent-provenance",
+      "issueRef": "TavallStudios/tavall-docs#186",
+      "authority": "docs/quality/AGENT_ARCHITECTURE.md#6-typed-tavall-ai-directory-format-tavallai",
+      "reason": "Legacy v1 .tavallai/tavallai.json predates schemaVersion; AGENT_ARCHITECTURE.md §6 requires read-only handling until provenance-owner migration.",
+      "reviewBy": "2027-01-31"
+    },
+    {
+      "id": "legacy-tavallai-v1-directory-type",
+      "ruleId": "provenance.tavallai-format",
+      "path": ".tavallai/tavallai.json",
+      "finding": ".tavallai/tavallai.json: missing or unknown directoryType (expected PROVENANCE; legacy untyped root is read-only)",
+      "fingerprint": "e7ffa67394b2c2778fc43e3cb1e55ae727da2f01dac384848725dab2f7868d14",
+      "owner": "tavall-agent-provenance",
+      "issueRef": "TavallStudios/tavall-docs#186",
+      "authority": "docs/quality/AGENT_ARCHITECTURE.md#6-typed-tavall-ai-directory-format-tavallai",
+      "reason": "Legacy v1 .tavallai/tavallai.json predates directoryType; AGENT_ARCHITECTURE.md §6 requires read-only handling until provenance-owner migration.",
+      "reviewBy": "2027-01-31"
+    }
+  ]
+}

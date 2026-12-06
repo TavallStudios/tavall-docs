@@ -52,11 +52,21 @@ case "${profile}" in
         ;;
 esac
 
-lint_args=(check --subject "$(git log -1 --format=%s)")
+lint_mode="${TAVALL_LINT_MODE:-strict}"
+case "${lint_mode}" in
+    shadow|strict)
+        ;;
+    *)
+        printf 'TAVALL_LINT_MODE must be shadow or strict: actual=%s\n' "${lint_mode}" >&2
+        exit 64
+        ;;
+esac
+
+lint_args=(check --mode "${lint_mode}" --subject "$(git log -1 --format=%s)")
 if [[ -n "${TAVALL_CI_BASE_REF:-}" ]]; then
     lint_args+=(--git-base "${TAVALL_CI_BASE_REF}")
 fi
 python3 scripts/ci/lint_shadow.py "${lint_args[@]}" |
-    tee "${evidence_directory}/lint-shadow.json"
+    tee "${evidence_directory}/lint-${lint_mode}.json"
 
 verify_expected_head
