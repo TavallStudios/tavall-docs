@@ -94,17 +94,18 @@ Rules cannot self-authorize deployment, spend, secrets or destructive action. Ru
 
 ## Shadow verification
 
-The [rule pack](tavall-lint-rules.json) projects a verified subset of current policy into stable IDs with pinned source sections. The pilot uses the existing commit-format and Docs validators. Hosted CI, review evidence, and suspended Java analysis remain with their owning capabilities.
+The [rule pack](tavall-lint-rules.json) projects the ten-pass inventory (216 positions: 129 individual entries, 85 grouped-recovered positions across Passes 1–4, and 2 explicitly unverified gaps at 55–56) into 32 deduplicated rules with pinned source sections and SHA-256 digests: 12 runnable deterministic shadow checks and 20 classified external, suspended, proposed, or conflict rules. Hosted CI, review evidence, Oxlint, JDT/TIDI, runtime admission gates, and suspended Java architecture analysis remain with their owning capabilities and are never activated here.
 
 From the Docs checkout, inspect, explain, or evaluate the projection:
 
 ```sh
-python scripts/ci/lint_shadow.py rules
-python scripts/ci/lint_shadow.py rules --category 182
-python scripts/ci/lint_shadow.py explain git.typed-subject
-python scripts/ci/lint_shadow.py check --subject "Docs: Record evidence"
+python3 scripts/ci/lint_shadow.py inventory
+python3 scripts/ci/lint_shadow.py rules
+python3 scripts/ci/lint_shadow.py rules --category 182
+python3 scripts/ci/lint_shadow.py explain git.typed-subject
+python3 scripts/ci/lint_shadow.py check --subject "Docs: Record evidence" --git-base origin/main
 ```
 
-A shadow finding is advisory. A stale or unreadable authority yields `INCOMPLETE`. An absent input yields `SKIPPED`; checks that require another capability yield `DEFERRED`. The report includes the rule-pack digest and the checkout revision and dirty state. This pilot invokes no architecture-test task and adds no CI gate.
+A shadow finding is advisory. A stale authority, missing/shallow Git range base, or unreadable source yields `INCOMPLETE`. An absent optional input yields `SKIPPED`; checks owned by external, suspended, proposed, or conflicting authorities yield `DEFERRED`. The report includes the rule-pack digest, checkout revision, dirty state, and per-status summary counts. This pilot invokes no architecture-test task and adds no blocking CI gate.
 
-The [Notion category lookup](https://app.notion.com/p/42e38458ddfd81ed85b9e3ff4d67cb9c) links the ten-pass intake, explains source gaps, and maps overlapping topics. `rules --category` returns the verified mappings for that number or `UNMAPPED` with the lookup link. Hosted Docs quality and local verification share `scripts/ci/verify`. It runs the validator self-tests and writes `lint-shadow.json` beside the existing Docs evidence.
+The [Notion category lookup](https://app.notion.com/p/42e38458ddfd81ed85b9e3ff4d67cb9c) links the ten-pass intake, explains source gaps, and maps overlapping topics. `rules --category` returns `MAPPED`, `UNMAPPED`, or `UNVERIFIED_GAP` (for 55–56) with the lookup link. Hosted Docs quality and local verification share `scripts/ci/verify`, which runs the validator self-tests and writes `lint-shadow.json` beside the existing Docs evidence.

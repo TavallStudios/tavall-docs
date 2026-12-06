@@ -52,7 +52,11 @@ case "${profile}" in
         ;;
 esac
 
-python3 scripts/ci/lint_shadow.py check --subject "$(git log -1 --format=%s)" |
+lint_args=(check --subject "$(git log -1 --format=%s)")
+if [[ -n "${TAVALL_CI_BASE_REF:-}" ]]; then
+    lint_args+=(--git-base "${TAVALL_CI_BASE_REF}")
+fi
+python3 scripts/ci/lint_shadow.py "${lint_args[@]}" |
     tee "${evidence_directory}/lint-shadow.json"
 
 verify_expected_head
