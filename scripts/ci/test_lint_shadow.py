@@ -64,6 +64,15 @@ class ShadowLintTest(unittest.TestCase):
         self.assertEqual(("DEFERRED", ["Caller-owned evidence"]),
                          evaluate(self.root, suspended, None))
 
+    def test_readme_reports_only_a_real_duplicate_documentation_index(self):
+        readme = self.root / "README.md"
+        rule = self.rule | {"engine": "readme-documentation"}
+        readme.write_text("## Documentation\n\n```md\n## Documentation Index\n```\n", encoding="utf-8")
+        self.assertEqual(("PASS", []), evaluate(self.root, rule, None))
+        with readme.open("a", encoding="utf-8") as stream:
+            stream.write("\n### Documentation Index ###\n")
+        self.assertEqual("FINDINGS", evaluate(self.root, rule, None)[0])
+
     def test_pack_rejects_duplicate_rule_ids(self):
         path = self.doc.parent / "tavall-lint-rules.json"
         path.write_text(json.dumps({

@@ -56,6 +56,29 @@
       "exceptions": "Follow the cited authority and record explicit owner approval for any exception."
     },
     {
+      "id": "docs.readme-duplicate-index",
+      "categories": [132],
+      "title": "Duplicate Documentation Index in the repository README",
+      "owner": "Tavall Documentation Standards",
+      "scope": "ATX headings in the repository-root README.md",
+      "severity": "error",
+      "lifecycle": "shadow",
+      "engine": "readme-documentation",
+      "authority": {
+        "canonicalNotion": "https://app.notion.com/p/3e738458ddfd813aa513f13de0975985",
+        "section": "Repository and Module README Policy",
+        "documentSha256": "510ac02e41bc8b8470a713f53ae2b381638c44458cf8130485738c299b93d11f",
+        "sectionSha256": "a2611617da0fca873b8f25498bf8389ef9646d884a6942324d865b6d955aa042",
+        "startLine": 59,
+        "endLine": 73,
+        "path": "docs/quality/DOCUMENTATION_STANDARDS.md",
+        "revision": "f2202c6421bef12c654fd64fa278a463e102ba5f"
+      },
+      "evidence": "Inspect Markdown headings outside fenced examples.",
+      "remediation": "Put the links to owning documents in the existing Documentation section.",
+      "exceptions": "Module README discovery and the accuracy of linked documents need separate evidence."
+    },
+    {
       "id": "ci.exact-source",
       "categories": [200],
       "title": "Exact-source verification",

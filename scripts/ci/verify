@@ -32,7 +32,7 @@ verify_expected_head() {
 
 cd "${repository_root}"
 verify_expected_head
-evidence_directory="${TAVALL_CI_EVIDENCE_DIRECTORY:-${repository_root}/.tavall/local-ci/verify}"
+evidence_directory="${TAVALL_JOB_DIRECTORY:-${TAVALL_CI_EVIDENCE_DIRECTORY:-${repository_root}/.tavall/local-ci/verify}}"
 mkdir -p "${evidence_directory}"
 
 python3 scripts/ci/test_verify_docs.py

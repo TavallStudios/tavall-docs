@@ -14,6 +14,7 @@ import subprocess
 from check_commit_format import validate_subject
 from verify_docs import (
     repository_root,
+    markdown_without_fenced_code,
     tracked_docs,
     validate_markdown_links,
     validate_routing,
@@ -21,7 +22,11 @@ from verify_docs import (
 )
 
 RULE_ID = re.compile(r"[a-z][a-z0-9-]*(?:\.[a-z][a-z0-9-]*)+")
-SUPPORTED = {"commit-format", "docs-integration"}
+SUPPORTED = {"commit-format", "docs-integration", "readme-documentation"}
+READ_ME_DOCUMENTATION = re.compile(
+    r"^ {0,3}#{1,6}[ \t]+(documentation(?:[ \t]+index)?)(?:[ \t]+#+)?[ \t]*$",
+    re.MULTILINE | re.IGNORECASE,
+)
 
 
 def git_text(root: Path, *args: str) -> str:
@@ -102,6 +107,18 @@ def evaluate(root: Path, rule: dict, subject: str | None) -> tuple[str, list[str
             return "SKIPPED", ["Supply --subject to check a commit or pull-request title"]
         finding = validate_subject(subject)
         return ("FINDINGS", [finding]) if finding else ("PASS", [])
+    if rule["engine"] == "readme-documentation":
+        try:
+            readme = (root / "README.md").read_text(encoding="utf-8")
+        except (OSError, UnicodeError):
+            return "INCOMPLETE", ["Repository README could not be read"]
+        headings = {
+            " ".join(heading.casefold().split())
+            for heading in READ_ME_DOCUMENTATION.findall(markdown_without_fenced_code(readme))
+        }
+        if {"documentation", "documentation index"} <= headings:
+            return "FINDINGS", ["README.md duplicates the Documentation section with a Documentation Index"]
+        return "PASS", []
     notes = StringIO()
     try:
         with redirect_stderr(notes):
