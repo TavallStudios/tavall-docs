@@ -123,12 +123,12 @@ def source_problem(root: Path, rule: dict) -> str | None:
     return None
 
 
-def _git_ref_exists(root: Path, ref: str) -> bool:
+def _resolve_git_commit(root: Path, ref: str) -> str | None:
     result = subprocess.run(
-        ["git", "rev-parse", "--verify", f"{ref}^{{commit}}"],
-        cwd=root, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        ["git", "rev-parse", "--verify", "--end-of-options", f"{ref}^{{commit}}"],
+        cwd=root, capture_output=True, text=True,
     )
-    return result.returncode == 0
+    return result.stdout.strip() if result.returncode == 0 else None
 
 
 def check_commit_range(root: Path, git_base: str | None, git_range: str | None) -> tuple[str, list[str]]:
@@ -136,29 +136,35 @@ def check_commit_range(root: Path, git_base: str | None, git_range: str | None) 
         if ".." not in git_range:
             return "INCOMPLETE", [f"Invalid git range {git_range!r}; expected <base>..<head>"]
         left, right = git_range.split("..", 1)
-        if not left or not right or not _git_ref_exists(root, left) or not _git_ref_exists(root, right):
+        left_sha = _resolve_git_commit(root, left) if left else None
+        right_sha = _resolve_git_commit(root, right) if right else None
+        if left_sha is None or right_sha is None:
             return "INCOMPLETE", [f"Git range endpoints unavailable in checkout (shallow or missing ref): {git_range}"]
-        failures = validate_git_range(root, git_range)
+        if git_text(root, "rev-parse", "--is-shallow-repository") == "true":
+            return "INCOMPLETE", ["A shallow checkout cannot establish complete commit-range coverage"]
+        failures = validate_git_range(root, f"{left_sha}..{right_sha}")
         return ("FINDINGS", failures) if failures else ("PASS", [])
 
-    resolved_base = git_base
-    if resolved_base is None:
+    base_sha = _resolve_git_commit(root, git_base) if git_base else None
+    if git_base is None:
         for candidate in ("origin/main", "main"):
-            if _git_ref_exists(root, candidate):
-                resolved_base = candidate
+            base_sha = _resolve_git_commit(root, candidate)
+            if base_sha:
                 break
-        if resolved_base is None:
+        if base_sha is None:
             return "SKIPPED", ["Supply --git-base or --git-range; no local origin/main or main ref found"]
 
-    if not _git_ref_exists(root, resolved_base):
-        return "INCOMPLETE", [f"Base ref {resolved_base!r} is missing or unreachable in this checkout"]
+    if base_sha is None:
+        return "INCOMPLETE", [f"Base ref {git_base!r} is missing or unreachable in this checkout"]
+    if git_text(root, "rev-parse", "--is-shallow-repository") == "true":
+        return "INCOMPLETE", ["A shallow checkout cannot establish complete commit-range coverage"]
 
     merge_base = subprocess.run(
-        ["git", "merge-base", resolved_base, "HEAD"],
+        ["git", "merge-base", base_sha, "HEAD"],
         cwd=root, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
     )
     if merge_base.returncode != 0 or not merge_base.stdout.strip():
-        return "INCOMPLETE", [f"Cannot determine merge-base between {resolved_base!r} and HEAD (shallow clone or unrelated history)"]
+        return "INCOMPLETE", [f"Cannot determine merge-base between {base_sha} and HEAD"]
 
     range_spec = f"{merge_base.stdout.strip()}..HEAD"
     failures = validate_git_range(root, range_spec)
@@ -358,6 +364,9 @@ def check_tavallai_format(root: Path) -> tuple[str, list[str]]:
         except (OSError, UnicodeError, json.JSONDecodeError) as exc:
             findings.append(f"{(ai_root / 'tavallai.json').as_posix()}: invalid JSON ({exc})")
             continue
+        if not isinstance(data, dict):
+            findings.append(f"{(ai_root / 'tavallai.json').as_posix()}: discovery entrypoint must be a JSON object")
+            continue
         if "schemaVersion" not in data:
             findings.append(f"{(ai_root / 'tavallai.json').as_posix()}: missing required schemaVersion field (legacy untyped root; read-only until migrated)")
         dir_type = data.get("directoryType")
@@ -417,7 +426,10 @@ def evaluate(
                 findings.append(f"PR title {pr_title!r}: {reason}")
         return ("FINDINGS", findings) if findings else ("PASS", [])
     if engine == "commit-range":
-        return check_commit_range(root, git_base, git_range)
+        try:
+            return check_commit_range(root, git_base, git_range)
+        except (OSError, subprocess.CalledProcessError):
+            return "INCOMPLETE", ["Commit history could not be inspected"]
     if engine == "working-tree-hygiene":
         return check_working_tree_hygiene(root)
     if engine == "readme-documentation":

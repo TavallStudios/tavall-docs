@@ -85,6 +85,17 @@ class ShadowLintTest(unittest.TestCase):
         self.assertEqual("FINDINGS", status)
         self.assertIn("Conventional Commit", findings[0])
 
+    def test_shallow_range_with_both_endpoints_is_incomplete(self):
+        base = self.git("rev-parse", "HEAD")
+        (self.root / "note.txt").write_text("change\n", encoding="utf-8")
+        self.git("add", "note.txt")
+        self.commit("Added: Verify shallow range handling")
+        shallow = self.root / "shallow"
+        self.git("clone", "-q", "--depth=2", self.root.as_uri(), str(shallow))
+        rule = self.rule | {"engine": "commit-range"}
+        self.assertEqual("INCOMPLETE", evaluate(shallow, rule, git_base=base)[0])
+        self.assertEqual("INCOMPLETE", evaluate(shallow, rule, git_range=f"{base}..HEAD")[0])
+
     def test_working_tree_hygiene_flags_secret_files_but_allows_env_example(self):
         rule = self.rule | {"engine": "working-tree-hygiene"}
         (self.root / ".env.example").write_text("KEY=placeholder\n", encoding="utf-8")
@@ -194,6 +205,10 @@ class ShadowLintTest(unittest.TestCase):
         self.assertEqual("FINDINGS", ai_status)
         self.assertTrue(any("JSON exclusively" in item for item in ai_findings))
         self.assertTrue(any("directoryType" in item for item in ai_findings))
+        manifest.write_text("[]", encoding="utf-8")
+        status, findings = evaluate(self.root, ai_rule)
+        self.assertEqual("FINDINGS", status)
+        self.assertTrue(any("must be a JSON object" in item for item in findings))
 
         gradle = self.root / "build.gradle.kts"
         gradle.write_text('repositories { mavenLocal(); maven { url = uri("https://maven.pkg.github.com/org/repo") } }\n', encoding="utf-8")
