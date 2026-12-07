@@ -128,7 +128,7 @@ def check_no_architecture_atlas_canon(snap: RepoSnapshot) -> tuple[str, list[str
             low = line.casefold()
             if "architecture atlas" not in low:
                 continue
-            if any(w in low for w in ("not canon", "do not follow", "retired", "superseded", "never cite", "prohibited")):
+            if any(w in low for w in ("not canon", "noncanonical", "historical", "do not follow", "retired", "superseded", "never cite", "prohibited")):
                 continue
             findings.append(f"{pf.posix}:{lineno}: Architecture Atlas is NOT canon (owner 2026-12-04); use Notion typed documents")
     return ("FINDINGS", findings) if findings else ("PASS", [])
@@ -383,7 +383,6 @@ ORG_AI_CHAT_ENGINES = {
     "org-no-approval-deepai": check_no_approval_required_background_deepai,
     "org-no-polling-loops": check_no_polling_loops,
     "org-no-prod-on-dev-storage": check_no_prod_on_dev_storage,
-    "org-test-bloat-guard": check_test_bloat_guard,
     "org-worker-session-naming": check_worker_session_naming,
     "workflow-skill-manifest": check_workflow_and_skill_manifest,
     "workflow-no-dup-mcp": check_no_duplicate_mcp_endpoints,

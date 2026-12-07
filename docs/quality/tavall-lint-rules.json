@@ -1985,7 +1985,7 @@
         "pass": 5,
         "recovery": "recovered-individual",
         "policyStatus": "approved",
-        "title": "Org discovery rename/archive, releases/tags/meta/manifests/assets bidirectional sync, verified authorized import/export, conflict/idempotence/resume/receipt/drift, no private→public, no auto promotion/cascade deletion",
+        "title": "Org discovery rename/archive, releases/tags/meta/manifests/assets bidirectional sync, verified authorized import/export, conflict/idempotence/resume/receipt/drift, no private\u2192public, no auto promotion/cascade deletion",
         "rules": [
           "security.release-manifest-signing"
         ]
@@ -2477,7 +2477,7 @@
         "pass": 7,
         "recovery": "individual-source",
         "policyStatus": "approved",
-        "title": "· docs.readme-duplicate-index checks the repository-root README for duplicate Documentation and Documentation Index headings. The clean candidate passed and a duplicate heading fixture produced a finding. Module discovery, README structure and ownership remain separate requirements. Governing authority is the Repository and Module README Policy in Tavall Documentation Standards.",
+        "title": "\u00b7 docs.readme-duplicate-index checks the repository-root README for duplicate Documentation and Documentation Index headings. The clean candidate passed and a duplicate heading fixture produced a finding. Module discovery, README structure and ownership remain separate requirements. Governing authority is the Repository and Module README Policy in Tavall Documentation Standards.",
         "rules": [
           "docs.markdownlint-hygiene",
           "docs.readme-duplicate-index",
@@ -3509,10 +3509,10 @@
       "authority": {
         "path": "docs/quality/GIT_WORKFLOW.md",
         "section": "5. Git hygiene",
-        "startLine": 731,
-        "endLine": 845,
-        "revision": "f2202c6421bef12c654fd64fa278a463e102ba5f",
-        "documentSha256": "bbfe50d629c65d73623db673f480eee7840c379ae6cafeb3f6832e2bbf742162",
+        "startLine": 729,
+        "endLine": 843,
+        "revision": "e50fafddbae73074e63a989d8ff5768b27ec4b51",
+        "documentSha256": "047391f8474e7074c92d900c60c07b2c7bd1da0a99446b68c2630f1296ca4622",
         "sectionSha256": "3f795518113920599577df41a387e955d1830c60cba9b7ac2f7f3bbc73c38877"
       },
       "evidence": "Deterministic Tavall Lint engine 'commit-format'"
@@ -3534,10 +3534,10 @@
       "authority": {
         "path": "docs/quality/GIT_WORKFLOW.md",
         "section": "5. Git hygiene",
-        "startLine": 731,
-        "endLine": 845,
-        "revision": "f2202c6421bef12c654fd64fa278a463e102ba5f",
-        "documentSha256": "bbfe50d629c65d73623db673f480eee7840c379ae6cafeb3f6832e2bbf742162",
+        "startLine": 729,
+        "endLine": 843,
+        "revision": "e50fafddbae73074e63a989d8ff5768b27ec4b51",
+        "documentSha256": "047391f8474e7074c92d900c60c07b2c7bd1da0a99446b68c2630f1296ca4622",
         "sectionSha256": "3f795518113920599577df41a387e955d1830c60cba9b7ac2f7f3bbc73c38877"
       },
       "evidence": "Deterministic Tavall Lint engine 'commit-range'"
@@ -3558,10 +3558,10 @@
       "authority": {
         "path": "docs/quality/GIT_WORKFLOW.md",
         "section": "5. Git hygiene",
-        "startLine": 731,
-        "endLine": 845,
-        "revision": "f2202c6421bef12c654fd64fa278a463e102ba5f",
-        "documentSha256": "bbfe50d629c65d73623db673f480eee7840c379ae6cafeb3f6832e2bbf742162",
+        "startLine": 729,
+        "endLine": 843,
+        "revision": "e50fafddbae73074e63a989d8ff5768b27ec4b51",
+        "documentSha256": "047391f8474e7074c92d900c60c07b2c7bd1da0a99446b68c2630f1296ca4622",
         "sectionSha256": "3f795518113920599577df41a387e955d1830c60cba9b7ac2f7f3bbc73c38877"
       },
       "evidence": "Deterministic Tavall Lint engine 'working-tree-hygiene'"
@@ -3635,8 +3635,8 @@
         "section": "1. Core Rules",
         "startLine": 7,
         "endLine": 99,
-        "revision": "132d9c82da470e4e5328440867678b94eae32ca3",
-        "documentSha256": "510ac02e41bc8b8470a713f53ae2b381638c44458cf8130485738c299b93d11f",
+        "revision": "e50fafddbae73074e63a989d8ff5768b27ec4b51",
+        "documentSha256": "1c04dad5ff6b39dbf592f68ed6271f93778d35f8b8ba211af4c37be9a65c82aa",
         "sectionSha256": "4c75c5c78b4d07c9a2d28b5f8bd50d65ec43127fda7c948c860056ee464771e3"
       },
       "evidence": "Deterministic Tavall Lint engine 'docs-integration'"
@@ -3755,8 +3755,8 @@
         "section": "3. System Document Lifecycle and Naming",
         "startLine": 119,
         "endLine": 142,
-        "revision": "132d9c82da470e4e5328440867678b94eae32ca3",
-        "documentSha256": "510ac02e41bc8b8470a713f53ae2b381638c44458cf8130485738c299b93d11f",
+        "revision": "e50fafddbae73074e63a989d8ff5768b27ec4b51",
+        "documentSha256": "1c04dad5ff6b39dbf592f68ed6271f93778d35f8b8ba211af4c37be9a65c82aa",
         "sectionSha256": "f089e28af52ddbcf164165df4f9e925e607b00182e5496c04a868c6884e8aefe"
       },
       "evidence": "Deterministic Tavall Lint engine 'docs-uppercase-filenames'"
@@ -3959,7 +3959,7 @@
     },
     {
       "id": "ci.no-github-actions-compute",
-      "title": "No GitHub Actions workflow files exist in repository",
+      "title": "GitHub Actions CI workflows may run alongside Tavall CI but must not publish retired GitHub Packages, run banned paid GPU tests, or bypass typed Tavall CD for production deploys",
       "owner": "Tavall Architecture",
       "policyStatus": "approved",
       "lifecycle": "binding-ready",
@@ -3975,11 +3975,11 @@
         "section": "GitHub boundary",
         "startLine": 294,
         "endLine": 322,
-        "revision": "a0af268a99c83fc75d85af660687f9c87eef21c9",
-        "documentSha256": "509f45d08bdda564235d218cf8c82fead7605659636d7cb97eb5f5752383ea5c",
-        "sectionSha256": "d8e6893bdea57868795229b71f0460281529fb645f9fc072fb68dfd145325eb0"
+        "revision": "e50fafddbae73074e63a989d8ff5768b27ec4b51",
+        "documentSha256": "13f96d3489b4ed17a55003ede75dbc2219daef1930f8b63f2e8ab769129fd965",
+        "sectionSha256": "c8987757addcbc3edde0105d3eee893d45ed921bdc6d99f263cd67b9c1e2cc89"
       },
-      "evidence": "Deterministic Tavall Lint engine 'github-actions-boundary'"
+      "evidence": "Deterministic Tavall Lint engine 'github-actions-boundary' (relaxed 2026-12-07 per owner direction to allow GitHub Actions CI alongside Tavall CI)"
     },
     {
       "id": "ci.tavallci-contract",
@@ -4002,8 +4002,8 @@
         "section": "`.tavallci`",
         "startLine": 201,
         "endLine": 223,
-        "revision": "a0af268a99c83fc75d85af660687f9c87eef21c9",
-        "documentSha256": "509f45d08bdda564235d218cf8c82fead7605659636d7cb97eb5f5752383ea5c",
+        "revision": "e50fafddbae73074e63a989d8ff5768b27ec4b51",
+        "documentSha256": "13f96d3489b4ed17a55003ede75dbc2219daef1930f8b63f2e8ab769129fd965",
         "sectionSha256": "f6fb615980fdadb8d4563199a5003e4067fd4339021791fe968e13cd6c7141e6"
       },
       "evidence": "Advisory implementation pending source reconciliation or approval of the concrete enforcement threshold."
@@ -4027,8 +4027,8 @@
         "section": "Exact source and cross-repository candidates",
         "startLine": 280,
         "endLine": 293,
-        "revision": "a0af268a99c83fc75d85af660687f9c87eef21c9",
-        "documentSha256": "509f45d08bdda564235d218cf8c82fead7605659636d7cb97eb5f5752383ea5c",
+        "revision": "e50fafddbae73074e63a989d8ff5768b27ec4b51",
+        "documentSha256": "13f96d3489b4ed17a55003ede75dbc2219daef1930f8b63f2e8ab769129fd965",
         "sectionSha256": "3a744351c1cb16172ab1b6f872ef4aced1978c2f254bcd38249036369faa69ef"
       },
       "evidence": "Deterministic Tavall Lint engine 'exact-source-entrypoint'"
@@ -4052,10 +4052,10 @@
         "path": "docs/quality/CI_CD.md",
         "section": "Verification ladder: traditional CI is the last resort",
         "startLine": 105,
-        "endLine": 140,
-        "revision": "a0af268a99c83fc75d85af660687f9c87eef21c9",
-        "documentSha256": "509f45d08bdda564235d218cf8c82fead7605659636d7cb97eb5f5752383ea5c",
-        "sectionSha256": "4a5c09899b7fda27e9dce4b674a8be9ea9fb9c72715ae4e09bc295ff4e2c9147"
+        "endLine": 132,
+        "revision": "e50fafddbae73074e63a989d8ff5768b27ec4b51",
+        "documentSha256": "13f96d3489b4ed17a55003ede75dbc2219daef1930f8b63f2e8ab769129fd965",
+        "sectionSha256": "532dda7135811840318ed909d5d831454fe859bf7fe4fa2b1dda8cf4408dbe51"
       },
       "evidence": "Advisory implementation pending source reconciliation or approval of the concrete enforcement threshold."
     },
@@ -4727,10 +4727,10 @@
         "path": "docs/quality/CI_CD.md",
         "section": "Verification ladder: traditional CI is the last resort",
         "startLine": 105,
-        "endLine": 140,
-        "revision": "a0af268a99c83fc75d85af660687f9c87eef21c9",
-        "documentSha256": "509f45d08bdda564235d218cf8c82fead7605659636d7cb97eb5f5752383ea5c",
-        "sectionSha256": "4a5c09899b7fda27e9dce4b674a8be9ea9fb9c72715ae4e09bc295ff4e2c9147"
+        "endLine": 132,
+        "revision": "e50fafddbae73074e63a989d8ff5768b27ec4b51",
+        "documentSha256": "13f96d3489b4ed17a55003ede75dbc2219daef1930f8b63f2e8ab769129fd965",
+        "sectionSha256": "532dda7135811840318ed909d5d831454fe859bf7fe4fa2b1dda8cf4408dbe51"
       },
       "evidence": "Deterministic Tavall Lint engine 'java-test-hygiene'"
     },
@@ -4980,10 +4980,10 @@
       "authority": {
         "path": "docs/quality/GIT_WORKFLOW.md",
         "section": "5. Git hygiene",
-        "startLine": 731,
-        "endLine": 845,
-        "revision": "f2202c6421bef12c654fd64fa278a463e102ba5f",
-        "documentSha256": "bbfe50d629c65d73623db673f480eee7840c379ae6cafeb3f6832e2bbf742162",
+        "startLine": 729,
+        "endLine": 843,
+        "revision": "e50fafddbae73074e63a989d8ff5768b27ec4b51",
+        "documentSha256": "047391f8474e7074c92d900c60c07b2c7bd1da0a99446b68c2630f1296ca4622",
         "sectionSha256": "3f795518113920599577df41a387e955d1830c60cba9b7ac2f7f3bbc73c38877"
       },
       "evidence": "Advisory implementation pending source reconciliation or approval of the concrete enforcement threshold."
@@ -5337,8 +5337,8 @@
         "section": "1. Core Rules",
         "startLine": 7,
         "endLine": 99,
-        "revision": "132d9c82da470e4e5328440867678b94eae32ca3",
-        "documentSha256": "510ac02e41bc8b8470a713f53ae2b381638c44458cf8130485738c299b93d11f",
+        "revision": "e50fafddbae73074e63a989d8ff5768b27ec4b51",
+        "documentSha256": "1c04dad5ff6b39dbf592f68ed6271f93778d35f8b8ba211af4c37be9a65c82aa",
         "sectionSha256": "4c75c5c78b4d07c9a2d28b5f8bd50d65ec43127fda7c948c860056ee464771e3"
       },
       "evidence": "Deterministic Tavall Lint engine 'org-no-atlas-canon'"
@@ -5362,8 +5362,8 @@
         "section": "Exact source and cross-repository candidates",
         "startLine": 280,
         "endLine": 293,
-        "revision": "a0af268a99c83fc75d85af660687f9c87eef21c9",
-        "documentSha256": "509f45d08bdda564235d218cf8c82fead7605659636d7cb97eb5f5752383ea5c",
+        "revision": "e50fafddbae73074e63a989d8ff5768b27ec4b51",
+        "documentSha256": "13f96d3489b4ed17a55003ede75dbc2219daef1930f8b63f2e8ab769129fd965",
         "sectionSha256": "3a744351c1cb16172ab1b6f872ef4aced1978c2f254bcd38249036369faa69ef"
       },
       "evidence": "Deterministic Tavall Lint engine 'org-no-hand-copied-jars'"
@@ -5447,8 +5447,8 @@
       "id": "org.test-file-bloat-guard",
       "title": "Java test classes stay focused (<=25 @Test methods) per 2026-12-04 test-pruning directive",
       "owner": "Tavall Architecture",
-      "policyStatus": "proposed",
-      "lifecycle": "shadow",
+      "policyStatus": "retired",
+      "lifecycle": "retired",
       "severity": "ERROR",
       "engine": "org-test-bloat-guard",
       "scope": "All applicable repositories",
@@ -5460,12 +5460,12 @@
         "path": "docs/quality/CI_CD.md",
         "section": "Verification ladder: traditional CI is the last resort",
         "startLine": 105,
-        "endLine": 140,
-        "revision": "a0af268a99c83fc75d85af660687f9c87eef21c9",
-        "documentSha256": "509f45d08bdda564235d218cf8c82fead7605659636d7cb97eb5f5752383ea5c",
-        "sectionSha256": "4a5c09899b7fda27e9dce4b674a8be9ea9fb9c72715ae4e09bc295ff4e2c9147"
+        "endLine": 132,
+        "revision": "e50fafddbae73074e63a989d8ff5768b27ec4b51",
+        "documentSha256": "13f96d3489b4ed17a55003ede75dbc2219daef1930f8b63f2e8ab769129fd965",
+        "sectionSha256": "532dda7135811840318ed909d5d831454fe859bf7fe4fa2b1dda8cf4408dbe51"
       },
-      "evidence": "Advisory implementation pending source reconciliation or approval of the concrete enforcement threshold."
+      "evidence": "Retired 2026-12-07 per owner autonomous Factory/Git direction: no arbitrary per-class test-count ceiling; Factory/Git selects targeted checks by risk."
     },
     {
       "id": "org.worker-session-naming-contract",
@@ -5725,8 +5725,8 @@
         "section": "Exact source and cross-repository candidates",
         "startLine": 280,
         "endLine": 293,
-        "revision": "a0af268a99c83fc75d85af660687f9c87eef21c9",
-        "documentSha256": "509f45d08bdda564235d218cf8c82fead7605659636d7cb97eb5f5752383ea5c",
+        "revision": "e50fafddbae73074e63a989d8ff5768b27ec4b51",
+        "documentSha256": "13f96d3489b4ed17a55003ede75dbc2219daef1930f8b63f2e8ab769129fd965",
         "sectionSha256": "3a744351c1cb16172ab1b6f872ef4aced1978c2f254bcd38249036369faa69ef"
       },
       "evidence": "Factory/AST Tavall Lint engine 'yamllint'"
@@ -5750,8 +5750,8 @@
         "section": "Exact source and cross-repository candidates",
         "startLine": 280,
         "endLine": 293,
-        "revision": "a0af268a99c83fc75d85af660687f9c87eef21c9",
-        "documentSha256": "509f45d08bdda564235d218cf8c82fead7605659636d7cb97eb5f5752383ea5c",
+        "revision": "e50fafddbae73074e63a989d8ff5768b27ec4b51",
+        "documentSha256": "13f96d3489b4ed17a55003ede75dbc2219daef1930f8b63f2e8ab769129fd965",
         "sectionSha256": "3a744351c1cb16172ab1b6f872ef4aced1978c2f254bcd38249036369faa69ef"
       },
       "evidence": "Factory/AST Tavall Lint engine 'jdeps-jars'"
@@ -5776,8 +5776,8 @@
         "section": "1. Core Rules",
         "startLine": 7,
         "endLine": 99,
-        "revision": "132d9c82da470e4e5328440867678b94eae32ca3",
-        "documentSha256": "510ac02e41bc8b8470a713f53ae2b381638c44458cf8130485738c299b93d11f",
+        "revision": "e50fafddbae73074e63a989d8ff5768b27ec4b51",
+        "documentSha256": "1c04dad5ff6b39dbf592f68ed6271f93778d35f8b8ba211af4c37be9a65c82aa",
         "sectionSha256": "4c75c5c78b4d07c9a2d28b5f8bd50d65ec43127fda7c948c860056ee464771e3"
       },
       "evidence": "Advisory implementation pending source reconciliation or approval of the concrete enforcement threshold."
@@ -5801,8 +5801,8 @@
         "section": "Exact source and cross-repository candidates",
         "startLine": 280,
         "endLine": 293,
-        "revision": "a0af268a99c83fc75d85af660687f9c87eef21c9",
-        "documentSha256": "509f45d08bdda564235d218cf8c82fead7605659636d7cb97eb5f5752383ea5c",
+        "revision": "e50fafddbae73074e63a989d8ff5768b27ec4b51",
+        "documentSha256": "13f96d3489b4ed17a55003ede75dbc2219daef1930f8b63f2e8ab769129fd965",
         "sectionSha256": "3a744351c1cb16172ab1b6f872ef4aced1978c2f254bcd38249036369faa69ef"
       },
       "evidence": "Factory/AST Tavall Lint engine 'ci-verification-receipts'"
@@ -5850,8 +5850,8 @@
         "section": "1. Core Rules",
         "startLine": 7,
         "endLine": 99,
-        "revision": "132d9c82da470e4e5328440867678b94eae32ca3",
-        "documentSha256": "510ac02e41bc8b8470a713f53ae2b381638c44458cf8130485738c299b93d11f",
+        "revision": "e50fafddbae73074e63a989d8ff5768b27ec4b51",
+        "documentSha256": "1c04dad5ff6b39dbf592f68ed6271f93778d35f8b8ba211af4c37be9a65c82aa",
         "sectionSha256": "4c75c5c78b4d07c9a2d28b5f8bd50d65ec43127fda7c948c860056ee464771e3"
       },
       "evidence": "Factory/AST Tavall Lint engine 'docs-decisions-choices'"
@@ -5971,11 +5971,11 @@
       "authority": {
         "path": "docs/quality/GIT_WORKFLOW.md",
         "section": "4. Code review and pull-request flow",
-        "startLine": 338,
-        "endLine": 730,
-        "revision": "f2202c6421bef12c654fd64fa278a463e102ba5f",
-        "documentSha256": "bbfe50d629c65d73623db673f480eee7840c379ae6cafeb3f6832e2bbf742162",
-        "sectionSha256": "4a1eb9942fde99c5106f56d72aafbec664553d8f9eac2f04b9f86d25961a67e2"
+        "startLine": 336,
+        "endLine": 728,
+        "revision": "e50fafddbae73074e63a989d8ff5768b27ec4b51",
+        "documentSha256": "047391f8474e7074c92d900c60c07b2c7bd1da0a99446b68c2630f1296ca4622",
+        "sectionSha256": "46a5be7c6c62fce25da718621097afab1e38868344258e24b56209f19cda32a7"
       },
       "evidence": "Factory/AST Tavall Lint engine 'git-pr-metadata'"
     },
@@ -6325,8 +6325,8 @@
       "id": "java.test-naming-and-no-self-mock",
       "title": "Java test classes follow ProductionTypeTest naming and never mock their own subject",
       "owner": "Tavall Architecture",
-      "policyStatus": "approved",
-      "lifecycle": "binding-ready",
+      "policyStatus": "retired",
+      "lifecycle": "retired",
       "severity": "ERROR",
       "engine": "java-test-naming-self-mock",
       "scope": "All applicable repositories",
@@ -6338,12 +6338,12 @@
         "path": "docs/quality/CI_CD.md",
         "section": "Verification ladder: traditional CI is the last resort",
         "startLine": 105,
-        "endLine": 140,
-        "revision": "a0af268a99c83fc75d85af660687f9c87eef21c9",
-        "documentSha256": "509f45d08bdda564235d218cf8c82fead7605659636d7cb97eb5f5752383ea5c",
-        "sectionSha256": "4a5c09899b7fda27e9dce4b674a8be9ea9fb9c72715ae4e09bc295ff4e2c9147"
+        "endLine": 132,
+        "revision": "e50fafddbae73074e63a989d8ff5768b27ec4b51",
+        "documentSha256": "13f96d3489b4ed17a55003ede75dbc2219daef1930f8b63f2e8ab769129fd965",
+        "sectionSha256": "532dda7135811840318ed909d5d831454fe859bf7fe4fa2b1dda8cf4408dbe51"
       },
-      "evidence": "Factory/AST Tavall Lint engine 'java-test-naming-self-mock'"
+      "evidence": "Retired 2026-12-07 per owner autonomous Factory/Git direction: blanket test-style naming/mock heuristics removed in favor of Factory/Git risk-selected verification."
     },
     {
       "id": "java.custom-enum-exact-case",
@@ -6675,8 +6675,8 @@
         "section": "Exact source and cross-repository candidates",
         "startLine": 280,
         "endLine": 293,
-        "revision": "a0af268a99c83fc75d85af660687f9c87eef21c9",
-        "documentSha256": "509f45d08bdda564235d218cf8c82fead7605659636d7cb97eb5f5752383ea5c",
+        "revision": "e50fafddbae73074e63a989d8ff5768b27ec4b51",
+        "documentSha256": "13f96d3489b4ed17a55003ede75dbc2219daef1930f8b63f2e8ab769129fd965",
         "sectionSha256": "3a744351c1cb16172ab1b6f872ef4aced1978c2f254bcd38249036369faa69ef"
       },
       "evidence": "Factory/AST Tavall Lint engine 'ci-no-global-git-config'"
@@ -6697,10 +6697,10 @@
       "authority": {
         "path": "docs/quality/GIT_WORKFLOW.md",
         "section": "5. Git hygiene",
-        "startLine": 731,
-        "endLine": 845,
-        "revision": "f2202c6421bef12c654fd64fa278a463e102ba5f",
-        "documentSha256": "bbfe50d629c65d73623db673f480eee7840c379ae6cafeb3f6832e2bbf742162",
+        "startLine": 729,
+        "endLine": 843,
+        "revision": "e50fafddbae73074e63a989d8ff5768b27ec4b51",
+        "documentSha256": "047391f8474e7074c92d900c60c07b2c7bd1da0a99446b68c2630f1296ca4622",
         "sectionSha256": "3f795518113920599577df41a387e955d1830c60cba9b7ac2f7f3bbc73c38877"
       },
       "evidence": "Advisory implementation pending source reconciliation or approval of the concrete enforcement threshold."
@@ -6725,8 +6725,8 @@
         "section": "1. Core Rules",
         "startLine": 7,
         "endLine": 99,
-        "revision": "132d9c82da470e4e5328440867678b94eae32ca3",
-        "documentSha256": "510ac02e41bc8b8470a713f53ae2b381638c44458cf8130485738c299b93d11f",
+        "revision": "e50fafddbae73074e63a989d8ff5768b27ec4b51",
+        "documentSha256": "1c04dad5ff6b39dbf592f68ed6271f93778d35f8b8ba211af4c37be9a65c82aa",
         "sectionSha256": "4c75c5c78b4d07c9a2d28b5f8bd50d65ec43127fda7c948c860056ee464771e3"
       },
       "evidence": "Advisory implementation pending source reconciliation or approval of the concrete enforcement threshold."
@@ -6750,8 +6750,8 @@
         "section": "3. System Document Lifecycle and Naming",
         "startLine": 119,
         "endLine": 142,
-        "revision": "132d9c82da470e4e5328440867678b94eae32ca3",
-        "documentSha256": "510ac02e41bc8b8470a713f53ae2b381638c44458cf8130485738c299b93d11f",
+        "revision": "e50fafddbae73074e63a989d8ff5768b27ec4b51",
+        "documentSha256": "1c04dad5ff6b39dbf592f68ed6271f93778d35f8b8ba211af4c37be9a65c82aa",
         "sectionSha256": "f089e28af52ddbcf164165df4f9e925e607b00182e5496c04a868c6884e8aefe"
       },
       "evidence": "Advisory implementation pending source reconciliation or approval of the concrete enforcement threshold."
@@ -6775,8 +6775,8 @@
         "section": "1. Core Rules",
         "startLine": 7,
         "endLine": 99,
-        "revision": "132d9c82da470e4e5328440867678b94eae32ca3",
-        "documentSha256": "510ac02e41bc8b8470a713f53ae2b381638c44458cf8130485738c299b93d11f",
+        "revision": "e50fafddbae73074e63a989d8ff5768b27ec4b51",
+        "documentSha256": "1c04dad5ff6b39dbf592f68ed6271f93778d35f8b8ba211af4c37be9a65c82aa",
         "sectionSha256": "4c75c5c78b4d07c9a2d28b5f8bd50d65ec43127fda7c948c860056ee464771e3"
       },
       "evidence": "Advisory implementation pending source reconciliation or approval of the concrete enforcement threshold."
@@ -6848,8 +6848,8 @@
         "section": "1. Core Rules",
         "startLine": 7,
         "endLine": 99,
-        "revision": "132d9c82da470e4e5328440867678b94eae32ca3",
-        "documentSha256": "510ac02e41bc8b8470a713f53ae2b381638c44458cf8130485738c299b93d11f",
+        "revision": "e50fafddbae73074e63a989d8ff5768b27ec4b51",
+        "documentSha256": "1c04dad5ff6b39dbf592f68ed6271f93778d35f8b8ba211af4c37be9a65c82aa",
         "sectionSha256": "4c75c5c78b4d07c9a2d28b5f8bd50d65ec43127fda7c948c860056ee464771e3"
       },
       "evidence": "Tavall Lint sub-bullet engine 'docs-routing-coverage'"
@@ -6873,8 +6873,8 @@
         "section": "1. Core Rules",
         "startLine": 7,
         "endLine": 99,
-        "revision": "132d9c82da470e4e5328440867678b94eae32ca3",
-        "documentSha256": "510ac02e41bc8b8470a713f53ae2b381638c44458cf8130485738c299b93d11f",
+        "revision": "e50fafddbae73074e63a989d8ff5768b27ec4b51",
+        "documentSha256": "1c04dad5ff6b39dbf592f68ed6271f93778d35f8b8ba211af4c37be9a65c82aa",
         "sectionSha256": "4c75c5c78b4d07c9a2d28b5f8bd50d65ec43127fda7c948c860056ee464771e3"
       },
       "evidence": "Tavall Lint sub-bullet engine 'machine-json-utc-ts'"
@@ -6898,8 +6898,8 @@
         "section": "1. Core Rules",
         "startLine": 7,
         "endLine": 99,
-        "revision": "132d9c82da470e4e5328440867678b94eae32ca3",
-        "documentSha256": "510ac02e41bc8b8470a713f53ae2b381638c44458cf8130485738c299b93d11f",
+        "revision": "e50fafddbae73074e63a989d8ff5768b27ec4b51",
+        "documentSha256": "1c04dad5ff6b39dbf592f68ed6271f93778d35f8b8ba211af4c37be9a65c82aa",
         "sectionSha256": "4c75c5c78b4d07c9a2d28b5f8bd50d65ec43127fda7c948c860056ee464771e3"
       },
       "evidence": "Tavall Lint sub-bullet engine 'docs-worker-no-prod-deploy'"
@@ -7536,10 +7536,10 @@
       "authority": {
         "path": "docs/quality/GIT_WORKFLOW.md",
         "section": "5. Git hygiene",
-        "startLine": 731,
-        "endLine": 845,
-        "revision": "f2202c6421bef12c654fd64fa278a463e102ba5f",
-        "documentSha256": "bbfe50d629c65d73623db673f480eee7840c379ae6cafeb3f6832e2bbf742162",
+        "startLine": 729,
+        "endLine": 843,
+        "revision": "e50fafddbae73074e63a989d8ff5768b27ec4b51",
+        "documentSha256": "047391f8474e7074c92d900c60c07b2c7bd1da0a99446b68c2630f1296ca4622",
         "sectionSha256": "3f795518113920599577df41a387e955d1830c60cba9b7ac2f7f3bbc73c38877"
       },
       "evidence": "Advisory implementation pending source reconciliation or approval of the concrete enforcement threshold."
@@ -7956,10 +7956,10 @@
       "authority": {
         "path": "docs/quality/GIT_WORKFLOW.md",
         "section": "5. Git hygiene",
-        "startLine": 731,
-        "endLine": 845,
-        "revision": "f2202c6421bef12c654fd64fa278a463e102ba5f",
-        "documentSha256": "bbfe50d629c65d73623db673f480eee7840c379ae6cafeb3f6832e2bbf742162",
+        "startLine": 729,
+        "endLine": 843,
+        "revision": "e50fafddbae73074e63a989d8ff5768b27ec4b51",
+        "documentSha256": "047391f8474e7074c92d900c60c07b2c7bd1da0a99446b68c2630f1296ca4622",
         "sectionSha256": "3f795518113920599577df41a387e955d1830c60cba9b7ac2f7f3bbc73c38877"
       },
       "evidence": "Tavall Lint sub-bullet engine 'git-no-force-push-main'"
@@ -8239,8 +8239,8 @@
         "section": "Core rules",
         "startLine": 48,
         "endLine": 60,
-        "revision": "a0af268a99c83fc75d85af660687f9c87eef21c9",
-        "documentSha256": "509f45d08bdda564235d218cf8c82fead7605659636d7cb97eb5f5752383ea5c",
+        "revision": "e50fafddbae73074e63a989d8ff5768b27ec4b51",
+        "documentSha256": "13f96d3489b4ed17a55003ede75dbc2219daef1930f8b63f2e8ab769129fd965",
         "sectionSha256": "d80f774fd2ab8127630485412819e5bb4e515103d963e767d172e861eaad5760"
       },
       "remediation": "Remove references to the retired runner and invoke GitHub operations through Tavall CI's wrapped `tavall-gh` CLI.",
@@ -8503,8 +8503,8 @@
       "id": "java.test-no-tautological-mock-suite",
       "title": "Tests exercise real behavior/composition rather than mock-heavy (>=8 mocks) tautological suites",
       "owner": "Tavall Architecture",
-      "policyStatus": "approved",
-      "lifecycle": "binding-ready",
+      "policyStatus": "retired",
+      "lifecycle": "retired",
       "severity": "WARNING",
       "engine": "java-test-no-mock-bloat",
       "scope": "All applicable repositories",
@@ -8522,7 +8522,7 @@
         "sectionSha256": "0052d8c131a114175bdb5111979a06fd172008e0f403a4cc9cbe71ae86e39bfe"
       },
       "remediation": "Reduce mocks of in-process classes. Compose the real runtime or container, assert observable behavior, and mock only external system boundaries.",
-      "evidence": "Deterministic Tavall Lint engine 'java-test-no-mock-bloat'"
+      "evidence": "Retired 2026-12-07 per owner autonomous Factory/Git direction: blanket mock-count heuristic removed in favor of Factory/Git risk-selected verification."
     },
     {
       "id": "java.jdt-tidi-lowering",
@@ -8555,8 +8555,8 @@
       "id": "java.behavior-testing-first",
       "title": "Behavioral tests verify real outcomes with JUnit 5, Testcontainers, node:test, or Playwright",
       "owner": "Owning Repository CI / Test Suite Tools (#25)",
-      "policyStatus": "approved",
-      "lifecycle": "binding-external",
+      "policyStatus": "retired",
+      "lifecycle": "retired",
       "severity": "ERROR",
       "engine": "test-runner",
       "scope": "All repositories with behavioral test suites",
@@ -8568,12 +8568,12 @@
         "path": "docs/quality/CI_CD.md",
         "section": "Verification ladder: traditional CI is the last resort",
         "startLine": 105,
-        "endLine": 140,
-        "revision": "a0af268a99c83fc75d85af660687f9c87eef21c9",
-        "documentSha256": "509f45d08bdda564235d218cf8c82fead7605659636d7cb97eb5f5752383ea5c",
-        "sectionSha256": "4a5c09899b7fda27e9dce4b674a8be9ea9fb9c72715ae4e09bc295ff4e2c9147"
+        "endLine": 132,
+        "revision": "e50fafddbae73074e63a989d8ff5768b27ec4b51",
+        "documentSha256": "13f96d3489b4ed17a55003ede75dbc2219daef1930f8b63f2e8ab769129fd965",
+        "sectionSha256": "532dda7135811840318ed909d5d831454fe859bf7fe4fa2b1dda8cf4408dbe51"
       },
-      "evidence": "External owner: owning repository JUnit 5 / node:test / Playwright test runners",
+      "evidence": "Retired 2026-12-07 per owner autonomous Factory/Git direction: universal behavior-test mandate replaced by Factory/Git change-impact selection.",
       "blocker": "Behavioral execution owned by each repository CI profile"
     },
     {
@@ -8597,13 +8597,13 @@
       "authority": {
         "path": "docs/quality/GIT_WORKFLOW.md",
         "section": "4. Code review and pull-request flow",
-        "startLine": 338,
-        "endLine": 730,
-        "revision": "f2202c6421bef12c654fd64fa278a463e102ba5f",
-        "documentSha256": "bbfe50d629c65d73623db673f480eee7840c379ae6cafeb3f6832e2bbf742162",
-        "sectionSha256": "4a1eb9942fde99c5106f56d72aafbec664553d8f9eac2f04b9f86d25961a67e2"
+        "startLine": 336,
+        "endLine": 728,
+        "revision": "e50fafddbae73074e63a989d8ff5768b27ec4b51",
+        "documentSha256": "047391f8474e7074c92d900c60c07b2c7bd1da0a99446b68c2630f1296ca4622",
+        "sectionSha256": "46a5be7c6c62fce25da718621097afab1e38868344258e24b56209f19cda32a7"
       },
-      "evidence": "External owner: GIT_WORKFLOW §4.3.1 review-evidence workflow and QA Task Board",
+      "evidence": "External owner: GIT_WORKFLOW \u00a74.3.1 review-evidence workflow and QA Task Board",
       "blocker": "Requires PR-surface and browser/E2E artifact verification at PR review stage"
     },
     {
@@ -8750,5 +8750,6 @@
       "evidence": "External owner: workflow-inference-management Atlas calculator and live admission gates",
       "blocker": "Runtime financial/margin admission and benchmark simulation belong to Inference Management"
     }
-  ]
+  ],
+  "policyRevision": "e50fafddbae73074e63a989d8ff5768b27ec4b51"
 }

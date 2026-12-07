@@ -179,7 +179,11 @@ class TavallLintTest(unittest.TestCase):
             self.assertEqual(("PASS", []), evaluate(self.root, self.rule | {"engine": eng}), eng)
 
         (self.root / ".github/workflows").mkdir(parents=True)
-        (self.root / ".github/workflows/ci.yml").write_text("name: bad\n", encoding="utf-8")
+        (self.root / ".github/workflows/ci.yml").write_text("name: build-and-test\non: [push]\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - run: ./gradlew test\n", encoding="utf-8")
+        self.git("add", ".github")
+        self.assertEqual(("PASS", []), evaluate(self.root, self.rule | {"engine": "github-actions-boundary"}), "standard GHA CI allowed alongside Tavall CI")
+
+        (self.root / ".github/workflows/bad.yml").write_text("name: bad\njobs:\n  pub:\n    steps:\n      - run: echo https://maven.pkg.github.com/TavallStudios/x && modal run test.py\n", encoding="utf-8")
         ci.write_text("version: 1\nchecks:\n  a:\n    executor: shell\n    script: missing.sh\n    gradleProperties:\n      tavallCiX: 1\n    tasks: [architectureTest]\n", encoding="utf-8")
         (self.root / ".tavallci/scripts/ok.sh").write_text("#!/bin/sh\n./gradlew clean test\ncurl https://x | sh\n", encoding="utf-8")
         (self.root / ".tavallai/tavallai.json").write_text("[]", encoding="utf-8")
@@ -245,7 +249,7 @@ class TavallLintTest(unittest.TestCase):
         (tdir / "BadSubjectSpec.java").write_text("import com.tngtech.archunit.core.domain.JavaClasses;\nclass BadSubjectSpec { @Test @Disabled void x() { mock(BadSubjectSpec.class); f.setAccessible(true); } }\n", encoding="utf-8")
         self.git("add", "tavall-filesystem-cli-cache", "tavall-networking", "demo")
 
-        for eng in ("java-no-repository-store", "java-no-manager-junk-util", "java-no-non-static-inner", "java-no-empty-marker", "java-no-var-locals", "java-no-numbered-vars", "java-no-vague-methods", "java-no-forwarding-methods", "java-no-mutable-static", "java-no-app-mutable-maps", "java-no-static-locator", "java-no-managed-ctor-di", "java-tidi-provided-dep", "java-custom-enum", "java-registry-singleton", "java-cli-contract", "java-routes", "java-vendor-boundaries", "java-vendor-imports", "java-db-logging", "java-redis-fs-boundaries", "java-concurrency", "java-networking-boundaries", "java-test-hygiene", "java-native-interop", "java-cache-boundaries", "java-file-state-atomicity", "java-db-postcommit", "java-no-retired-packages", "java-no-swallowed-exceptions", "java-no-thread-sleep", "java-no-localhost-ipc", "java-no-sql-concat", "java-no-second-dispatcher", "java-entity-contract", "java-public-mutable-fields", "java-constant-casing", "java-boolean-prefix", "java-redundant-const-alias", "java-class-role-purity", "java-builder-no-auth-io", "java-test-naming-self-mock", "java-custom-enum-exact-case", "java-platform-neutral-no-mc", "java-http-typed-method", "java-db-no-swallow-empty", "java-registry-no-null-put", "java-logging-canonical", "java-interrupt-restoration", "web-no-csrf-disabled", "web-no-stacktrace-response"):
+        for eng in ("java-no-repository-store", "java-no-manager-junk-util", "java-no-non-static-inner", "java-no-empty-marker", "java-no-var-locals", "java-no-numbered-vars", "java-no-vague-methods", "java-no-forwarding-methods", "java-no-mutable-static", "java-no-app-mutable-maps", "java-no-static-locator", "java-no-managed-ctor-di", "java-tidi-provided-dep", "java-custom-enum", "java-registry-singleton", "java-cli-contract", "java-routes", "java-vendor-boundaries", "java-vendor-imports", "java-db-logging", "java-redis-fs-boundaries", "java-concurrency", "java-networking-boundaries", "java-test-hygiene", "java-native-interop", "java-cache-boundaries", "java-file-state-atomicity", "java-db-postcommit", "java-no-retired-packages", "java-no-swallowed-exceptions", "java-no-thread-sleep", "java-no-localhost-ipc", "java-no-sql-concat", "java-no-second-dispatcher", "java-entity-contract", "java-public-mutable-fields", "java-constant-casing", "java-boolean-prefix", "java-redundant-const-alias", "java-class-role-purity", "java-builder-no-auth-io", "java-custom-enum-exact-case", "java-platform-neutral-no-mc", "java-http-typed-method", "java-db-no-swallow-empty", "java-registry-no-null-put", "java-logging-canonical", "java-interrupt-restoration", "web-no-csrf-disabled", "web-no-stacktrace-response"):
             self.assertEqual("FINDINGS", evaluate(self.root, self.rule | {"engine": eng})[0], eng)
 
     def test_05_factory_linters_web_db_security_crypto_and_ops_rules(self):
@@ -301,7 +305,7 @@ class TavallLintTest(unittest.TestCase):
         (self.root / "landing.html").write_text("<p>Join our fake waitlist!</p>\n", encoding="utf-8")
         self.git("add", "qa_task_board.py", "cfg.json", "scripts/ci/bad.sh", "infra.yaml", "docs/NOTE.md", ".tavallcd/deploy.json", "src/test", "worker-session.json", "SKILL.md", "mcp.json", "inference-benchmarks.json", "worker-checkpoint.json", "landing.html")
 
-        for eng in ("delegated-ai-qa", "org-no-old-account", "org-no-modal-runpod-tests", "org-no-ovh-provider", "org-no-atlas-canon", "org-no-hand-copied-jars", "org-no-approval-deepai", "org-no-polling-loops", "org-no-prod-on-dev-storage", "org-test-bloat-guard", "org-worker-session-naming", "workflow-skill-manifest", "workflow-no-dup-mcp", "inference-margin-benchmarks", "qa-task-checkpoint", "product-no-dark-patterns"):
+        for eng in ("delegated-ai-qa", "org-no-old-account", "org-no-modal-runpod-tests", "org-no-ovh-provider", "org-no-atlas-canon", "org-no-hand-copied-jars", "org-no-approval-deepai", "org-no-polling-loops", "org-no-prod-on-dev-storage", "org-worker-session-naming", "workflow-skill-manifest", "workflow-no-dup-mcp", "inference-margin-benchmarks", "qa-task-checkpoint", "product-no-dark-patterns"):
             self.assertEqual("FINDINGS", evaluate(self.root, self.rule | {"engine": eng})[0], eng)
 
     def test_07_pack2_notion_backup_and_50_subbullet_rules_positive_and_negative(self):
@@ -415,7 +419,7 @@ class TavallLintTest(unittest.TestCase):
             "java-di-max-four-deps", "java-di-no-direct-dep-map", "java-builder-no-di-container",
             "java-router-no-persistence", "java-request-result-immutable", "java-formatter-viewer-readonly",
             "java-utility-pure-final", "java-cli-uses-tavall-cli", "java-method-max-length",
-            "java-entity-no-dao-evasion", "java-test-no-mock-bloat",
+            "java-entity-no-dao-evasion",
         ):
             status, findings = evaluate(self.root, self.rule | {"engine": eng})
             self.assertEqual("FINDINGS", status, eng)
@@ -435,9 +439,6 @@ class TavallLintTest(unittest.TestCase):
         cli_status, cli_findings = evaluate(self.root, self.rule | {"engine": "java-cli-uses-tavall-cli"})
         self.assertEqual("FINDINGS", cli_status)
         self.assertTrue(any(f.startswith("app/src/main/java/org/tavall/app/BadCommand.java:2:") and "implement the Tavall CLICommand" in f for f in cli_findings))
-        mock_status, mock_findings = evaluate(self.root, self.rule | {"engine": "java-test-no-mock-bloat"})
-        self.assertEqual("FINDINGS", mock_status)
-        self.assertTrue(any(f.startswith("app/src/test/java/org/tavall/app/OverMockedTest.java:3:") and "exercise the real behavior" in f for f in mock_findings))
 
     def test_08_baseline_debt_ratchet_and_strict_vs_shadow_exit_contracts(self):
         finding = "sample violation"
@@ -529,7 +530,14 @@ class TavallLintTest(unittest.TestCase):
         self.assertEqual(85, sum(1 for c in cats if c["recovery"] == "grouped-recovered"))
         self.assertEqual(129, sum(1 for c in cats if c["recovery"] in {"recovered-individual", "individual-source"}))
         exec_rules = [r for r in rules if r["lifecycle"] in EXECUTABLE_LIFECYCLES]
-        self.assertEqual(202, len(exec_rules))
+        retired_ids = {r["id"] for r in rules if r["lifecycle"] == "retired"}
+        self.assertEqual({
+            "org.test-file-bloat-guard",
+            "java.test-naming-and-no-self-mock",
+            "java.test-no-tautological-mock-suite",
+            "java.behavior-testing-first",
+        }, retired_ids)
+        self.assertEqual(199, len(exec_rules))
         self.assertEqual(SUPPORTED, {r["engine"] for r in exec_rules})
         wrappers = wrapper_inventory()
         self.assertEqual(8, len(wrappers))

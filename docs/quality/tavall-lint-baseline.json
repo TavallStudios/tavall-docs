@@ -11,7 +11,7 @@
       "owner": "tavall-agent-provenance",
       "issueRef": "TavallStudios/tavall-docs#186",
       "authority": "docs/quality/AGENT_ARCHITECTURE.md#6-typed-tavall-ai-directory-format-tavallai",
-      "reason": "Legacy v1 .tavallai/tavallai.json predates schemaVersion; AGENT_ARCHITECTURE.md §6 requires read-only handling until provenance-owner migration.",
+      "reason": "Legacy v1 .tavallai/tavallai.json predates schemaVersion; AGENT_ARCHITECTURE.md \u00a76 requires read-only handling until provenance-owner migration.",
       "reviewBy": "2027-01-31"
     },
     {
@@ -23,19 +23,19 @@
       "owner": "tavall-agent-provenance",
       "issueRef": "TavallStudios/tavall-docs#186",
       "authority": "docs/quality/AGENT_ARCHITECTURE.md#6-typed-tavall-ai-directory-format-tavallai",
-      "reason": "Legacy v1 .tavallai/tavallai.json predates directoryType; AGENT_ARCHITECTURE.md §6 requires read-only handling until provenance-owner migration.",
+      "reason": "Legacy v1 .tavallai/tavallai.json predates directoryType; AGENT_ARCHITECTURE.md \u00a76 requires read-only handling until provenance-owner migration.",
       "reviewBy": "2027-01-31"
     },
     {
       "id": "legacy-apply-issue-types-raw-gh",
       "ruleId": "thirdparty.all-external-tools-wrapped",
       "path": "scripts/ops/apply_issue_types.py",
-      "finding": "scripts/ops/apply_issue_types.py:80: direct invocation of third-party CLI outside its canonical tavall-<tool> wrapper is prohibited (THIRD_PARTY_TOOL_BOUNDARIES.md)",
-      "fingerprint": "05fb623603cd477ac7583d1d61cede27c6331420feb8bf8ca2c2f24d882a5a10",
+      "finding": "scripts/ops/apply_issue_types.py:80: replace this direct third-party CLI call with the owning `tavall-<tool>` wrapper API",
+      "fingerprint": "b65c605b0dbcc74729561ddbda88f283e5622dcd91ef2ece86bc89e891594c06",
       "owner": "tavall-docs-ops",
       "issueRef": "TavallStudios/tavall-ci#132",
       "authority": "docs/quality/code-architecture/THIRD_PARTY_TOOL_BOUNDARIES.md#migration-rule",
-      "reason": "Pre-existing legacy ops script invokes raw gh CLI directly; tracked as migration debt until migrated to wrapped tavall-gh per THIRD_PARTY_TOOL_BOUNDARIES.md §Migration Rule.",
+      "reason": "Pre-existing legacy ops script invokes raw gh CLI directly; tracked as migration debt until migrated to wrapped tavall-gh per THIRD_PARTY_TOOL_BOUNDARIES.md \u00a7Migration Rule.",
       "reviewBy": "2027-01-31"
     }
   ]

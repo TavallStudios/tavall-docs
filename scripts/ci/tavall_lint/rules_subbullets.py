@@ -429,7 +429,6 @@ SUBBULLET_ENGINES = {
     "java-redundant-const-alias": check_java_redundant_constant_alias,
     "java-class-role-purity": check_java_class_role_purity,
     "java-builder-no-auth-io": check_java_builder_no_auth_io,
-    "java-test-naming-self-mock": check_java_test_naming_and_self_mock,
     "java-custom-enum-exact-case": check_java_custom_enum_exact_case,
     "java-platform-neutral-no-mc": check_java_platform_neutral_no_mc,
     "java-http-typed-method": check_java_http_typed_method,

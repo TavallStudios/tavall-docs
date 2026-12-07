@@ -468,12 +468,34 @@ def check_docs_no_retired_infra(snap: RepoSnapshot) -> tuple[str, list[str]]:
     return ("FINDINGS", findings) if findings else ("PASS", [])
 
 
+GHA_FORBIDDEN_PATTERNS = (
+    (re.compile(r"maven\.pkg\.github\.com", re.IGNORECASE), "publishes to or resolves retired GitHub Packages (maven.pkg.github.com)"),
+    (re.compile(r"\b(?:modal\s+(?:run|deploy|app)|runpod(?:ctl)?)\b", re.IGNORECASE), "invokes banned paid Modal/RunPod tests ($0 cash rule)"),
+    (re.compile(r"\b(?:scp|rsync)\b[^\n]*\.jar\b|\bssh\b[^\n]*(?:systemctl\s+restart|prod-)", re.IGNORECASE), "bypasses typed Tavall CD to deploy directly to production"),
+)
+
+
 def check_github_actions_boundary(snap: RepoSnapshot) -> tuple[str, list[str]]:
-    findings = [
-        f"GitHub Actions workflow file violates Tavall CI GitHub boundary: {p.as_posix()}"
+    workflows = [
+        p
         for p in snap.files()
         if len(p.parts) >= 3 and p.parts[:2] == (".github", "workflows") and p.suffix.casefold() in {".yml", ".yaml"}
     ]
+    if not workflows:
+        return "PASS", []
+    findings: list[str] = []
+    for rel in workflows:
+        pf = snap.parse(rel)
+        if not pf:
+            findings.append(f"{rel.as_posix()}: unreadable GitHub Actions workflow file")
+            continue
+        for lineno, line in enumerate(pf.text.splitlines(), 1):
+            stripped = line.strip()
+            if not stripped or stripped.startswith("#"):
+                continue
+            for pattern, reason in GHA_FORBIDDEN_PATTERNS:
+                if pattern.search(line):
+                    findings.append(f"{pf.posix}:{lineno}: GitHub Actions workflow {reason}")
     return ("FINDINGS", findings) if findings else ("PASS", [])
 
 

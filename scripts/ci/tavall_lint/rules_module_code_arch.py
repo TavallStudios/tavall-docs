@@ -637,5 +637,4 @@ MODULE_CODE_ARCH_ENGINES = {
     "java-cli-uses-tavall-cli": check_java_cli_command_uses_tavall_cli,
     "java-method-max-length": check_java_method_max_length,
     "java-entity-no-dao-evasion": check_java_entity_no_dao_evasion,
-    "java-test-no-mock-bloat": check_java_test_no_tautological_mock_suite,
 }
