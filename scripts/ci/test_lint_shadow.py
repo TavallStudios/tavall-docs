@@ -251,7 +251,7 @@ class TavallLintTest(unittest.TestCase):
         for eng in ("oxlint", "ast-grep-polyglot", "ruff-python", "shellcheck", "yamllint", "markdownlint-docs", "web-html-a11y", "web-forge-composition", "web-preview-honesty", "web-no-private-ips", "web-no-external-font-cdn", "web-css-a11y", "docs-svg-stable-ids", "deployment-db-manifests", "db-env-naming", "ops-firewall-loopback", "ops-backup-manifest", "secret-literals", "plaintext-tavall-urls", "weak-crypto", "oauth-tls-guards", "shell-injection-eval", "privacy-no-secret-logs", "release-manifest-signing", "dependency-licensing", "api-schema-contract", "ci-verification-receipts", "docs-decisions-choices", "ai-provider-account-quota", "git-pr-metadata", "support-policy-contract", "a2a-contract-auth", "ci-no-global-git-config", "security-no-creds-in-urls"):
             self.assertEqual("FINDINGS", evaluate(self.root, self.rule | {"engine": eng})[0], eng)
         self.assertEqual("NOT_APPLICABLE", evaluate(self.root, self.rule | {"engine": "jdeps-jars"})[0])
-        with patch("tavall_lint.rules_factory_tools.resolve_factory_tool", return_value=None):
+        with patch("tavall_lint.wrappers.base.resolve_tool_binary", return_value=None):
             self.assertEqual("INCOMPLETE", evaluate(self.root, self.rule | {"engine": "oxlint"})[0])
 
     def test_06_org_owner_chat_workflow_inference_qa_and_product_rules(self):
@@ -355,6 +355,43 @@ class TavallLintTest(unittest.TestCase):
         ):
             self.assertEqual("FINDINGS", evaluate(self.root, self.rule | {"engine": eng})[0], eng)
 
+        # Pack 3: Tavall Module Architecture, Third-Party Wrapper Boundaries, Wrapped GH CLI, and Deep Code Architecture (22 engines)
+        (self.root / "settings.gradle.kts").write_text('include(":mod-api")\ninclude(":mod-runtime")\ninclude(":mod-test-suite")\ninclude(":mod-tools")\ninclude(":prod-web-frontend")\n', encoding="utf-8")
+        for sub, body in (
+            ("mod-api/MODULE_TYPE", "LIBRARY\n"),
+            ("mod-api/README.md", "# mod-api\n"),
+            ("mod-api/build.gradle.kts", 'dependencies { implementation(project(":mod-runtime")); implementation(project(":mod-test-suite")) }\n'),
+            ("mod-runtime/build.gradle.kts", 'dependencies { implementation(project(":mod-api")) }\n'),
+            ("mod-test-suite/build.gradle.kts", 'dependencies {}\n'),
+            ("mod-tools/src/main/java/org/tavall/tools/MediaTools.java", "package org.tavall.tools;\nimport org.bytedeco.opencv.opencv_core.Mat;\npublic class MediaTools {}\n"),
+            ("prod-web-frontend/src/main/java/org/tavall/prod/AuthFront.java", "package org.tavall.prod;\nimport com.stripe.Stripe;\npublic class AuthFront {}\n"),
+            ("app/src/main/java/org/tavall/app/LifecycleHub.java", "package org.tavall.app;\nimport java.util.concurrent.ConcurrentHashMap;\npublic class LifecycleHub {\n  private final ConcurrentHashMap<String, MyFeature> map = new ConcurrentHashMap<>();\n  private DependencyAccess<A, B, C, D, E> da;\n  private IDependencyMap rawMap;\n  void exec() { new ProcessBuilder(\"gh\", \"pr\", \"list\"); System.getenv(\"GH_TOKEN\"); }\n  void huge() {\n" + "    int x = 1;\n" * 125 + "  }\n}\n"),
+            ("app/src/main/java/org/tavall/app/BadBuilder.java", "package org.tavall.app;\npublic class BadBuilder { private DependencyAccess<A> da; }\n"),
+            ("app/src/main/java/org/tavall/app/BadRouter.java", "package org.tavall.app;\npublic class BadRouter { private EntityManager em; }\n"),
+            ("app/src/main/java/org/tavall/app/BadRequest.java", "package org.tavall.app;\npublic class BadRequest { public void setName(String n) {} }\n"),
+            ("app/src/main/java/org/tavall/app/BadFormatter.java", "package org.tavall.app;\npublic class BadFormatter { void fmt() { Files.write(p, b); } }\n"),
+            ("app/src/main/java/org/tavall/app/BadUtils.java", "package org.tavall.app;\npublic class BadUtils { private DependencyAccess<A> da; }\n"),
+            ("app/src/main/java/org/tavall/app/BadCommand.java", "package org.tavall.app;\npublic class BadCommand { void run(String[] a) { System.exit(1); } }\n"),
+            ("app/src/main/java/org/tavall/app/UserDao.java", "package org.tavall.app;\npublic class UserDao {}\n"),
+            ("app/src/test/java/org/tavall/app/OverMockedTest.java", "package org.tavall.app;\nclass OverMockedTest {\n" + "  @Mock Object m;\n" * 8 + "}\n"),
+            ("scripts/legacy_gh.sh", "#!/bin/sh\nset -eu\n/usr/local/bin/tavall-cloud-github-operation run\n"),
+        ):
+            fp = self.root / sub
+            fp.parent.mkdir(parents=True, exist_ok=True)
+            fp.write_text(body, encoding="utf-8")
+        self.git("add", ".")
+        for eng in (
+            "module-canonical-primary-type", "module-six-identity-axes", "module-subproject-tavallci",
+            "module-no-cyclic-gradle", "module-dependency-direction", "module-no-handmade-lifecycle-map",
+            "module-web-frontend-boundary", "module-no-vendor-dumping-ground",
+            "thirdparty-all-tools-wrapped", "thirdparty-no-vendor-env-vars", "ci-wrapped-gh-no-legacy-op",
+            "java-di-max-four-deps", "java-di-no-direct-dep-map", "java-builder-no-di-container",
+            "java-router-no-persistence", "java-request-result-immutable", "java-formatter-viewer-readonly",
+            "java-utility-pure-final", "java-cli-uses-tavall-cli", "java-method-max-length",
+            "java-entity-no-dao-evasion", "java-test-no-mock-bloat",
+        ):
+            self.assertEqual("FINDINGS", evaluate(self.root, self.rule | {"engine": eng})[0], eng)
+
     def test_08_baseline_debt_ratchet_and_strict_vs_shadow_exit_contracts(self):
         finding = "sample violation"
         entries = [{
@@ -414,11 +451,13 @@ class TavallLintTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "approved policy"):
             load_pack(self.root)
 
-    def test_10_live_180_rule_pack_and_baseline_reconcile_all_216_positions(self):
+    def test_10_live_202_rule_pack_wrappers_and_baseline_reconcile_all_216_positions(self):
+        from tavall_lint.wrappers import wrapper_inventory
+
         live_root = repository_root()
         pack, rules, _digest = load_pack(live_root)
         _bl, bl_entries, _bl_sha = load_baseline(live_root / pack["baselinePath"])
-        self.assertEqual(2, len(bl_entries))
+        self.assertEqual(3, len(bl_entries))
         inv = pack["inventory"]
         self.assertEqual(216, inv["categoryCount"])
         cats = inv["categories"]
@@ -427,8 +466,11 @@ class TavallLintTest(unittest.TestCase):
         self.assertEqual(85, sum(1 for c in cats if c["recovery"] == "grouped-recovered"))
         self.assertEqual(129, sum(1 for c in cats if c["recovery"] in {"recovered-individual", "individual-source"}))
         exec_rules = [r for r in rules if r["lifecycle"] in EXECUTABLE_LIFECYCLES]
-        self.assertEqual(180, len(exec_rules))
+        self.assertEqual(202, len(exec_rules))
         self.assertEqual(SUPPORTED, {r["engine"] for r in exec_rules})
+        wrappers = wrapper_inventory()
+        self.assertEqual(8, len(wrappers))
+        self.assertTrue(all(k.startswith("tavall-") for k in wrappers))
         for rule in rules:
             self.assertIsNone(source_problem(live_root, rule), f"authority drift in {rule['id']}")
 

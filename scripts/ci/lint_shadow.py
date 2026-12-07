@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read the Tavall Lint rule pack and run 180 deterministic AST/factory-tool validators in shadow or strict mode."""
+"""Read the Tavall Lint rule pack and run 202 deterministic AST/module/wrapped-tool validators in shadow or strict mode."""
 from __future__ import annotations
 
 import argparse
@@ -16,12 +16,14 @@ from check_commit_format import validate_subject, validate_typed_block
 from tavall_lint.ast_helpers import RepoSnapshot
 from tavall_lint.rules_docs_git_ci import CRLF_TEXT_SUFFIXES, DOCS_GIT_CI_ENGINES, check_commit_range, git_text
 from tavall_lint.rules_extended_coverage import EXTENDED_COVERAGE_ENGINES
-from tavall_lint.rules_factory_tools import FACTORY_TOOL_ENGINES, resolve_factory_tool
+from tavall_lint.rules_factory_tools import FACTORY_TOOL_ENGINES
 from tavall_lint.rules_java_ast import JAVA_AST_ENGINES
+from tavall_lint.rules_module_code_arch import MODULE_CODE_ARCH_ENGINES
 from tavall_lint.rules_org_ai_chat import ORG_AI_CHAT_ENGINES
 from tavall_lint.rules_subbullets import SUBBULLET_ENGINES
 from tavall_lint.rules_subbullets_pack2 import SUBBULLET_PACK2_ENGINES
 from tavall_lint.rules_web_db_sec_ops import WEB_DB_SEC_OPS_ENGINES
+from tavall_lint.wrappers import RUFF, wrapper_inventory
 from verify_docs import repository_root
 
 RULE_ID = re.compile(r"[a-z][a-z0-9-]*(?:\.[a-z][a-z0-9-]*)+")
@@ -35,6 +37,7 @@ SNAPSHOT_ENGINES = {
     **EXTENDED_COVERAGE_ENGINES,
     **SUBBULLET_ENGINES,
     **SUBBULLET_PACK2_ENGINES,
+    **MODULE_CODE_ARCH_ENGINES,
     **FACTORY_TOOL_ENGINES,
 }
 SUPPORTED = frozenset({"commit-format", "commit-range", *SNAPSHOT_ENGINES.keys()})
@@ -216,15 +219,11 @@ def apply_safe_fixes(root: Path, files: list[Path]) -> list[str]:
             if b"\r\n" in raw:
                 path.write_bytes(raw.replace(b"\r\n", b"\n"))
                 applied.append(f"Normalized CRLF -> LF: {relative.as_posix()}")
-    py_files = [p.as_posix() for p in files if p.suffix == ".py" and (root / p).is_file()]
-    ruff_bin = resolve_factory_tool("ruff")
-    if py_files and ruff_bin:
-        proc = subprocess.run(
-            [ruff_bin, "check", "--no-cache", "--select", "F401", "--fix", *py_files],
-            cwd=root, capture_output=True, text=True,
-        )
-        if "Fixed" in proc.stdout:
-            applied.append("Removed unused Python imports via ruff --fix --select F401")
+    py_files = [p for p in files if p.suffix == ".py" and (root / p).is_file()]
+    if py_files and RUFF.executable():
+        res = RUFF.fix_unused_imports(root, py_files)
+        if res.available and "Fixed" in res.stdout:
+            applied.append("Removed unused Python imports via tavall-ruff (--fix --select F401)")
     return applied
 
 
@@ -579,6 +578,7 @@ def run(argv: list[str] | None = None) -> int:
         for r in results:
             counts[r["status"]] = counts.get(r["status"], 0) + 1
         report["results"] = results
+        report["wrappedTools"] = wrapper_inventory()
         report["baselineIssues"] = {"expired": expired_errors, "stale": stale_errors}
         report["totalDurationMs"] = round((time.monotonic() - t_start) * 1000, 2)
         report["summary"] = {

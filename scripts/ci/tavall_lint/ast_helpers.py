@@ -6,21 +6,11 @@ from pathlib import Path
 import subprocess
 from typing import Any
 
-try:
-    from tree_sitter_language_pack import get_parser as _ts_get_parser
-except ImportError:  # pragma: no cover
-    _ts_get_parser = None
-
-
-_PARSERS: dict[str, Any] = {}
+from tavall_lint.wrappers import TREE_SITTER
 
 
 def get_ts_parser(language: str) -> Any | None:
-    if _ts_get_parser is None:
-        return None
-    if language not in _PARSERS:
-        _PARSERS[language] = _ts_get_parser(language)
-    return _PARSERS[language]
+    return TREE_SITTER.parser_for(language)
 
 
 def tracked_files(root: Path) -> list[Path]:

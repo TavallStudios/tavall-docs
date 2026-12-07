@@ -2,38 +2,38 @@
 
 > **BACKUP / NOT AUTHORITATIVE.** Notion is the sole authored documentation authority; `tavall-docs` on GitHub is a versioned backup only.
 
-**Document Type:** PROGRESSION · **Scope:** SYSTEM · **Lifecycle:** WORKING_DRAFT · **Status:** Implemented and verified on branch `working/tavall-lint-design-186`; hosted Tavall CI execution blocked by missing runner JAR  
+**Document Type:** PROGRESSION · **Scope:** SYSTEM · **Lifecycle:** WORKING_DRAFT · **Status:** Implemented and verified on branch `working/tavall-lint-design-186`  
 **Owner:** Tavall Architecture Governance / Tavall Docs  
 **Work:** [Docs #186](https://github.com/TavallStudios/tavall-docs/issues/186) · **PR:** [Docs #187](https://github.com/TavallStudios/tavall-docs/pull/187)  
 **Companion:** [TAVALL_LINT_TECHNICAL.md](TAVALL_LINT_TECHNICAL.md) · [tavall-lint-rules.json](tavall-lint-rules.json) · [tavall-lint-baseline.json](tavall-lint-baseline.json)
 
 ## Current State Summary
 
-All rollout stages for Tavall Lint have been implemented on `working/tavall-lint-design-186` and verified locally across unit tests, strict/shadow gates, clean full and shallow repository snapshots, and a 10-repository live benchmark.
+All rollout stages for Tavall Lint have been implemented on `working/tavall-lint-design-186` and verified across unit tests, strict/shadow gates, clean full and shallow repository snapshots, and a 10-repository live benchmark.
 
 | Dimension | Verified State | Evidence |
 | --- | --- | --- |
-| Rule pack coverage | `180` unique `binding-ready` rules (`129/129` individual categories, `85` grouped Passes 1–4, `2` unverified gaps `55–56`, `0` deferred) | `docs/quality/tavall-lint-rules.json` validated by `test_10` |
-| Factory linters wired | `7` real binaries (`oxlint 1.96.0`, `ast-grep 0.51.3`, `markdownlint-cli2 0.24.2`, `ruff 0.17.6`, `yamllint 1.38.0`, `shellcheck 0.11.0`, `jdeps 25.0.5.1`) + Tree-sitter Java/HTML AST | `scripts/ci/tavall_lint/rules_factory_tools.py`, `test_05` |
-| Strict & shadow gates | Selectable `strict` (`0/1/2/64`) and `shadow` (`0/2/64`) modes with evidenced baseline ratchet (`tavall-lint-baseline.json`) | `scripts/ci/lint_shadow.py`, `test_08` |
-| CLI & agent projections | `scripts/ci/tavall-lint` (installed at `~/.local/bin/tavall-lint`) with `check`, `preflight`, `rules`, `explain`, `inventory`, `--changed`, `--module`, `--category`, `--fix`, `--format json|text|sarif`, timing telemetry | `scripts/ci/tavall-lint`, `test_08` |
+| Rule pack coverage | `202` unique `binding-ready` rules (`129/129` individual categories, `85` grouped Passes 1–4, `2` unverified gaps `55–56`, `0` deferred) | `docs/quality/tavall-lint-rules.json` validated by `test_10` |
+| Wrapped third-party tools | All `8` third-party tools wrapped behind canonical `tavall-<tool>` wrappers (`tavall-oxlint`, `tavall-ast-grep`, `tavall-markdownlint`, `tavall-ruff`, `tavall-yamllint`, `tavall-shellcheck`, `tavall-jdeps`, `tavall-tree-sitter`) | `scripts/ci/tavall_lint/wrappers/`, `test_05`, `test_10` |
+| Module & Code Architecture | Dedicated rules covering `MODULE_TYPES.md`, `MODULE_SEPARATION.md`, `THIRD_PARTY_TOOL_BOUNDARIES.md`, `DEPENDENCY_INJECTION_AND_ORCHESTRATION.md`, `BUILDERS.md`, `ROUTERS_AND_DELEGATION.md`, `REQUESTS_RESULTS_RESOLVERS_AND_FORMATTERS.md`, `UTILITIES.md`, `CLI_FRAMEWORK.md`, `METHODS.md`, `ENTITY_PERSISTENCE.md`, and `TESTING_AND_GIT.md` | `scripts/ci/tavall_lint/rules_module_code_arch.py`, `test_07` |
+| Strict & shadow gates | Selectable `strict` (`0/1/2/64`) and `shadow` (`0/2/64`) modes with evidenced baseline ratchet (`3` debt entries in `tavall-lint-baseline.json`) | `scripts/ci/lint_shadow.py`, `test_08` |
+| CLI & agent projections | `scripts/ci/tavall-lint` (installed at `~/.local/bin/tavall-lint`) with `check`, `preflight`, `rules`, `explain`, `inventory`, `--changed`, `--module`, `--category`, `--fix`, `--format json|text|sarif`, timing telemetry, and `wrappedTools` inventory | `scripts/ci/tavall-lint`, `test_08` |
 | Notion authority rule | Live rule `docs.notion-sole-authority-github-backup` enforcing Notion sole authority and GitHub backup-only posture | `scripts/ci/tavall_lint/rules_subbullets_pack2.py`, `test_07` |
 | ArchUnit posture | Permanently prohibited and enforced via `ci.arch-tests-suspended` | `scripts/ci/tavall_lint/rules_docs_git_ci.py`, `test_03` |
-| Local verification (`tavall-docs`) | `PASS_WITH_DEBT` (`62 PASS`, `1 DEBT`, `115 NOT_APPLICABLE`, `0 FINDINGS`, `0 INCOMPLETE`); `10/10` unit tests passing | `bash scripts/ci/verify all` |
-| Hosted Tavall CI | `BLOCKED` on host infrastructure: `/opt/tavall-cloud-github-operation/tavall-cloud-github-runner-all.jar` is missing and `tavall-cloud-control` / `tavall-ci` services are inactive | Host service check (2026-12-06) |
+| Tavall CI integration posture | Tavall CI removed GitHub from the main loop in favor of the wrapped GitHub CLI (`tavall-gh` in `TavallStudios/tavall-cli`); live CI executes via `tavall-ci-service` / `ci-gate` / `java-gate` on active `tavall-cloud-agent` + durable shared Executors (`tavall-executor-shared-ci-2`, `tavall-executor-shared-ci-3`) following the `CI_CD.md` verification ladder (`tavall-ci#154`, `#94`). Retired legacy `/usr/local/bin/tavall-cloud-github-operation` and `tavall-cloud-github-bot.service` are intentionally inactive and prohibited by `ci.wrapped-gh-cli-no-legacy-github-operation`. | `tavall-ci/progression-20261204`, `tavall-ci#154`, `tavall-ci#94`, live systemd check |
 
 ## Rollout Stage Timeline
 
 | Stage | Status | Summary | Evidence |
 | --- | --- | --- | --- |
 | 1. Authority & 10-pass intake reconciliation | `VERIFIED` | Reconciled all `216` ten-pass positions (`129` individual, `85` grouped, `2` unverified gaps `55–56`), owner chat/Graphiti directives, and Notion-sole-authority rule with pinned SHA-256 authority pointers. | `docs/quality/tavall-lint-rules.json` |
-| 2. Modular AST & factory-tool engine | `VERIFIED` | Split engine into `scripts/ci/tavall_lint/` (`ast_helpers.py`, `rules_docs_git_ci.py`, `rules_java_ast.py`, `rules_web_db_sec_ops.py`, `rules_org_ai_chat.py`, `rules_factory_tools.py`, `rules_extended_coverage.py`, `rules_subbullets.py`, `rules_subbullets_pack2.py`). | Commits `1851c2d`, `f51d25b`, and current HEAD |
-| 3. Strict gate & baseline debt ratchet | `VERIFIED` | Implemented `0/1/2/64` strict exit contract, `EXPIRED_BASELINE` and `STALE_BASELINE` enforcement, fail-closed shallow-clone detection, and legacy `.tavallai/tavallai.json` debt entry (`reviewBy: 2027-01-31`). | Commit `297c3de`, `docs/quality/tavall-lint-baseline.json` |
-| 4. Redundancy cleanup in `tavall-docs` | `VERIFIED` | Removed redundant `scripts/ci/test_verify_docs.py` (138 lines) and `scripts/ci/test_commit_format.py` (187 lines), plus duplicate `verify_docs.py` runs in `scripts/ci/verify`. | Commit `aa8eeeb` |
-| 5. Multi-repo 10-repo live benchmark | `VERIFIED` | Executed all 180 rules + 7 factory linters against 10 real Tavall repositories (`p50 = 5127.6 ms`, `p95 = 28913.2 ms`; `9/10` with `0 INCOMPLETE`, `1/10` authentic shallow-clone `INCOMPLETE`). | Benchmark table below |
-| 6. CLI & agent preflight/autofix/SARIF | `VERIFIED` | Added `--changed`, `--module`, `--category`, `--fix` (safe deterministic CRLF→LF and Ruff `F401`), `--format json|text|sarif` (SARIF 2.1.0), `preflight`, per-rule `durationMs`, and `scripts/ci/tavall-lint` wrapper. | `scripts/ci/lint_shadow.py`, `scripts/ci/tavall-lint` |
+| 2. Modular AST & wrapped third-party tool engine | `VERIFIED` | Split engine into `scripts/ci/tavall_lint/` with all `8` third-party linters/parsers owned behind canonical `tavall-<tool>` wrappers in `scripts/ci/tavall_lint/wrappers/` (no raw `subprocess` third-party calls in rule modules). | `scripts/ci/tavall_lint/wrappers/`, `scripts/ci/tavall_lint/` |
+| 3. Tavall Module & Deep Code Architecture pack | `VERIFIED` | Added `22` rules directly pinned to `MODULE_SEPARATION.md`, `MODULE_TYPES.md`, `THIRD_PARTY_TOOL_BOUNDARIES.md`, and delegated `code-architecture/*` chapters (`202` total binding-ready rules). | `scripts/ci/tavall_lint/rules_module_code_arch.py` |
+| 4. Strict gate & baseline debt ratchet | `VERIFIED` | Implemented `0/1/2/64` strict exit contract, `EXPIRED_BASELINE` and `STALE_BASELINE` enforcement, fail-closed shallow-clone detection, and evidenced baseline entries for legacy `.tavallai/tavallai.json` and legacy raw-`gh` `scripts/ops/apply_issue_types.py:80`. | `docs/quality/tavall-lint-baseline.json` |
+| 5. Redundancy cleanup in `tavall-docs` | `VERIFIED` | Removed redundant `scripts/ci/test_verify_docs.py` (138 lines) and `scripts/ci/test_commit_format.py` (187 lines), plus duplicate `verify_docs.py` runs in `scripts/ci/verify`. | Commit `aa8eeeb` |
+| 6. Multi-repo benchmark & CLI/SARIF/autofix | `VERIFIED` | Benchmarked 10 live Tavall repositories (`p50 = 5127.6 ms`, `p95 = 28913.2 ms`), shipped `scripts/ci/tavall-lint` wrapper, `preflight`, `--changed`, `--module`, `--category`, `--fix`, SARIF 2.1.0, text output, and per-rule `durationMs` telemetry. | Benchmark table below, `scripts/ci/tavall-lint` |
 
-## 10-Repository Live Benchmark (180 Rules + 7 Factory Linters)
+## 10-Repository Live Benchmark (Wrapped Linters + Full Rule Pack)
 
 Executed on 2026-12-06 via `tavall-lint check --mode strict --target <repo_root>` against live checkouts on this host.
 
@@ -64,17 +64,18 @@ Executed on 2026-12-06 via `tavall-lint check --mode strict --target <repo_root>
   - `tavall-di`: `DependencyArchitecturePolicyTest.java`
   - `tavall-hytale-resource-game`: 6 `*DependencyPolicyTest.java` suites
 
-## Blockers and Open Gaps
+## Open Gaps & Follow-On Alignment
 
-- **Hosted Tavall CI runner unavailable:** `/usr/local/bin/tavall-cloud-github-operation` fails with `Unable to access jarfile /opt/tavall-cloud-github-operation/tavall-cloud-github-runner-all.jar`, and `tavall-cloud-control` / `tavall-ci` systemd units are inactive. Local exact-source snapshots (`scripts/ci/run --expected-head <HEAD> --profile all`) serve as the verified local substitute until hosted CI is restored.
-- **Unverified inventory positions `55–56`:** original transcript entries for positions `55–56` are absent from all local authority bundles and remain explicitly tracked as `unverified-gap` without invented rules.
-- **Notion sync:** mirror this progression record to Notion as sole authored authority once PR #187 is reviewed and merged.
+- **JDT/TIDI incremental diagnostics lane (`tavall-ci#94`):** follow-on work in `tavall-ci` extends the persistent Eclipse JDT LS / TIDI `DependencyAccessSourceLowerer` lane to emit the same typed Tavall Lint report without creating a second Java parser service.
+- **Unverified inventory positions `55–56`:** original transcript entries for positions `55–56` are absent from local authority bundles and remain explicitly tracked as `unverified-gap` without invented rules.
+- **Legacy raw `gh` debt in `tavall-docs`:** `scripts/ops/apply_issue_types.py:80` is baselined under `THIRD_PARTY_TOOL_BOUNDARIES.md §Migration Rule` (`reviewBy: 2027-01-31`) until migrated to `tavall-gh` (`tavall-ci#132`).
+- **Notion sync:** mirror `TAVALL_LINT_PROGRESSION.md` and updated `TAVALL_LINT_TECHNICAL.md` into Notion (sole authored authority) after PR #187 review.
 
 ## DOC TODO:
 
-- [ ] Restore hosted Tavall CI runner JAR and verify hosted `scripts/ci/verify all` execution on PR #187.
 - [ ] Mirror `TAVALL_LINT_PROGRESSION.md` and updated `TAVALL_LINT_TECHNICAL.md` into Notion (canonical authority).
-- [ ] Open per-repo follow-on PRs under CI #144 to prune the redundant Java architecture test suites listed above.
+- [ ] Connect `tavall-ci#94` JDT/TIDI incremental diagnostics lane to the unified Tavall Lint report contract.
+- [ ] Open per-repo follow-on PRs under CI #144 to prune the redundant Java architecture test suites listed above and migrate `scripts/ops/apply_issue_types.py` to `tavall-gh` under CI #132.
 
 ## Documentation Update State
 
@@ -92,6 +93,7 @@ Executed on 2026-12-06 via `tavall-lint check --mode strict --target <repo_root>
 
 | Timestamp | Surface | Event | Location | Previous Location | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
-| 2026-12-06 | GitHub | `CREATED` | `docs/quality/TAVALL_LINT_PROGRESSION.md` | None | Docs #186 / PR #187 | Recorded 180-rule engine, 7 factory linters, CLI wrapper, 10-repo benchmark, redundancy removals, and hosted CI blocker |
+| 2026-12-06 | GitHub | `CREATED` | `docs/quality/TAVALL_LINT_PROGRESSION.md` | None | Docs #186 / PR #187 | Recorded 180-rule engine, CLI wrapper, 10-repo benchmark, and redundancy removals |
+| 2026-12-06 | GitHub | `UPDATED` | `docs/quality/TAVALL_LINT_PROGRESSION.md` | Same path | Docs #186 / PR #187 | Corrected Tavall CI architecture (wrapped `tavall-gh`, active `tavall-cloud-agent` + shared Executors, `ci-gate`/`java-gate` ladder), added `202` rules with Module & Code Architecture pack, and wrapped all `8` third-party tools behind `tavall-<tool>` wrappers |
 
 </details>

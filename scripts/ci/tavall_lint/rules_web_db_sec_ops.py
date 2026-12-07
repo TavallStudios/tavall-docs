@@ -3,8 +3,6 @@ from __future__ import annotations
 
 import json
 import re
-import shutil
-import subprocess
 
 from tavall_lint.ast_helpers import RepoSnapshot, get_ts_parser, node_line, node_text, walk_nodes
 
@@ -35,21 +33,6 @@ BIND_ALL_INTERNAL = re.compile(r"(?:0\.0\.0\.0:(?:6379|5432|2049)|bind\s+0\.0\.0
 CURL_PIPE_SH = re.compile(r"\b(?:curl|wget)\b[^\n|]*\|\s*(?:ba)?sh\b")
 FIND_ROOT = re.compile(r"\bfind\s+/\s")
 PREVIEW_OPERATOR_LEAK = re.compile(r"""href\s*=\s*["'](?:/admin|/internal|/operator)""", re.IGNORECASE)
-
-
-def check_oxlint(snap: RepoSnapshot) -> tuple[str, list[str]]:
-    js_files = [p for p in snap.files() if p.suffix.casefold() in JS_TS_SUFFIXES and "node_modules" not in p.parts]
-    if not js_files:
-        return "NOT_APPLICABLE", ["No tracked JS/TS source files in repository"]
-    oxlint_bin = shutil.which("oxlint")
-    if not oxlint_bin:
-        return "INCOMPLETE", ["JS/TS source files exist but oxlint binary is not installed on PATH"]
-    proc = subprocess.run([oxlint_bin, "--format", "unix", *[p.as_posix() for p in js_files]], cwd=snap.root, capture_output=True, text=True)
-    if proc.returncode == 0:
-        return "PASS", []
-    output = (proc.stdout + "\n" + proc.stderr).strip()
-    lines = [ln for ln in output.splitlines() if ln.strip()][:50]
-    return "FINDINGS", lines or ["oxlint reported violations"]
 
 
 def check_web_html_accessibility(snap: RepoSnapshot) -> tuple[str, list[str]]:
@@ -456,7 +439,6 @@ def check_shell_scripts_safety(snap: RepoSnapshot) -> tuple[str, list[str]]:
 
 
 WEB_DB_SEC_OPS_ENGINES = {
-    "oxlint": check_oxlint,
     "web-html-a11y": check_web_html_accessibility,
     "web-forge-composition": check_web_forge_composition,
     "web-preview-honesty": check_web_preview_honesty,
