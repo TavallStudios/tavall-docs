@@ -2113,7 +2113,8 @@
           "inference.margin-and-benchmark-contract",
           "inference.no-speed-degradation-or-fake-savings",
           "org.no-modal-or-runpod-paid-tests",
-          "inference.economics-and-benchmarks"
+          "inference.economics-and-benchmarks",
+          "simulation.atlas-registry-contract"
         ]
       },
       {
@@ -3017,7 +3018,8 @@
         "rules": [
           "commerce.webhook-signature-verification",
           "product.no-dark-patterns-or-fake-scarcity",
-          "inference.economics-and-benchmarks"
+          "inference.economics-and-benchmarks",
+          "simulation.atlas-registry-contract"
         ]
       },
       {
@@ -3419,7 +3421,8 @@
         "rules": [
           "inference.margin-and-benchmark-contract",
           "inference.no-speed-degradation-or-fake-savings",
-          "inference.economics-and-benchmarks"
+          "inference.economics-and-benchmarks",
+          "simulation.atlas-registry-contract"
         ]
       },
       {
