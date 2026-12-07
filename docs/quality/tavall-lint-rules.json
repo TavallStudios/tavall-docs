@@ -2113,7 +2113,8 @@
           "inference.margin-and-benchmark-contract",
           "inference.no-speed-degradation-or-fake-savings",
           "org.no-modal-or-runpod-paid-tests",
-          "inference.economics-and-benchmarks"
+          "inference.economics-and-benchmarks",
+          "simulation.atlas-registry-contract"
         ]
       },
       {
@@ -3017,7 +3018,8 @@
         "rules": [
           "commerce.webhook-signature-verification",
           "product.no-dark-patterns-or-fake-scarcity",
-          "inference.economics-and-benchmarks"
+          "inference.economics-and-benchmarks",
+          "simulation.atlas-registry-contract"
         ]
       },
       {
@@ -3419,7 +3421,8 @@
         "rules": [
           "inference.margin-and-benchmark-contract",
           "inference.no-speed-degradation-or-fake-savings",
-          "inference.economics-and-benchmarks"
+          "inference.economics-and-benchmarks",
+          "simulation.atlas-registry-contract"
         ]
       },
       {
@@ -8749,7 +8752,34 @@
       },
       "evidence": "External owner: workflow-inference-management Atlas calculator and live admission gates",
       "blocker": "Runtime financial/margin admission and benchmark simulation belong to Inference Management"
+    },
+    {
+      "id": "simulation.atlas-registry-contract",
+      "title": "Org-wide Simulation Atlas registration, per-user run cost, raised reasoning budgets, and profitable speed forcing",
+      "owner": "AI Factory Operations / Tavall Docs",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "HIGH",
+      "engine": "simulation-atlas-registry",
+      "scope": "Repositories maintaining docs/quality/simulation-atlas-registry.json and Simulation Atlas harnesses",
+      "exceptions": "Non-LLM transport/security simulators set reasoningBudgetDefaultTokens=0 and tracksPerUserConsumption=false",
+      "remediation": "Register every simulation harness in docs/quality/simulation-atlas-registry.json with zeroCashSafe=true, tracksPerUserConsumption=true, supportsProfitableSpeedForcing=true, reasoningBudgetDefaultTokens>=4096 for LLM domains, and render its ID in docs/quality/TAVALL_SIMULATION_ATLAS.html.",
+      "categories": [
+        104,
+        177,
+        210
+      ],
+      "authority": {
+        "path": "docs/quality/SIMULATION_ATLAS.md",
+        "section": "Canonical Requirements",
+        "startLine": 13,
+        "endLine": 30,
+        "revision": "f12895cdc9b90eda0bacce991e05367c1207a8b0",
+        "documentSha256": "6553154fc9bdceccdcba2bb712fc01dc8f82fd2914b434b1dfe85fb46eb99b9f",
+        "sectionSha256": "7e286ab9c7839a5577b67a495c1faa34057cd123e17517a916b6691d8e4baf2b"
+      },
+      "evidence": "Deterministic engine simulation-atlas-registry + test_simulation_atlas_registry_contract_rule"
     }
   ],
-  "policyRevision": "e50fafddbae73074e63a989d8ff5768b27ec4b51"
+  "policyRevision": "f12895cdc9b90eda0bacce991e05367c1207a8b0"
 }

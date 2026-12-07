@@ -44,6 +44,7 @@ Use this directory for shared Tavall engineering and documentation policy.
 - [GIT_WORKFLOW.md](GIT_WORKFLOW.md)
 - [STAGING.md](STAGING.md) — persistent repository/release staging boundary for this documentation repository.
 - [TAVALL_SERVICE_RELEASE_ON_A_DIME_RUNBOOK.md](TAVALL_SERVICE_RELEASE_ON_A_DIME_RUNBOOK.md) — typed service release promotion, immutable artifact propagation, verification, and rollback runbook.
+- [SIMULATION_ATLAS.md](SIMULATION_ATLAS.md) — org-wide Simulation Atlas standard, machine registry (`simulation-atlas-registry.json`), rendered HTML visual atlas (`TAVALL_SIMULATION_ATLAS.html`), and Tavall Lint rule `simulation.atlas-registry-contract`.
 - [`code-architecture/`](code-architecture/) — delegated architecture chapters; [CODE_ARCHITECTURE.md](CODE_ARCHITECTURE.md) Required Topic Routing indexes which chapter owns which topic.
 
 ## Agent and AI Policy

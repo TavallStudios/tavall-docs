@@ -537,7 +537,7 @@ class TavallLintTest(unittest.TestCase):
             "java.test-no-tautological-mock-suite",
             "java.behavior-testing-first",
         }, retired_ids)
-        self.assertEqual(199, len(exec_rules))
+        self.assertEqual(200, len(exec_rules))
         self.assertEqual(SUPPORTED, {r["engine"] for r in exec_rules})
         wrappers = wrapper_inventory()
         self.assertEqual(8, len(wrappers))
@@ -606,6 +606,76 @@ class TavallLintTest(unittest.TestCase):
             self.assertEqual(0, run(["preflight", "--category", "111"]))
         preflight = json.loads(preflight_buf.getvalue())
         self.assertIn("authority", preflight["rules"][0])
+
+    def test_simulation_atlas_registry_contract_rule(self) -> None:
+        def put(rel: str, text: str) -> None:
+            p = self.root / rel
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(text, encoding="utf-8")
+
+        put("docs/quality/SIMULATION_ATLAS.md", "# Tavall Simulation Atlas Standard\n")
+        put("docs/quality/TAVALL_SIMULATION_ATLAS.html", "<html><body>demo-sim</body></html>\n")
+        put(
+            "docs/quality/simulation-atlas-registry.json",
+            json.dumps({
+                "schemaVersion": "tavall.simulation-atlas/1",
+                "authorityDoc": "docs/quality/SIMULATION_ATLAS.md",
+                "visualHtmlPath": "docs/quality/TAVALL_SIMULATION_ATLAS.html",
+                "simulations": [{
+                    "id": "demo-sim",
+                    "name": "Demo Simulator",
+                    "repository": "TavallStudios/tavall-web",
+                    "entryPath": "sim/demo.java",
+                    "testPath": "sim/demoTest.java",
+                    "domain": "inference-economics",
+                    "tracksPerUserConsumption": True,
+                    "reasoningBudgetDefaultTokens": 4096,
+                    "supportsProfitableSpeedForcing": True,
+                    "zeroCashSafe": True,
+                    "authorityDoc": "docs/quality/SIMULATION_ATLAS.md",
+                }],
+            }),
+        )
+        self.git("add", "docs")
+        ok_buf = StringIO()
+        with redirect_stdout(ok_buf):
+            self.assertEqual(0, run([
+                "check", "--target", str(self.root), "--no-baseline", "--format", "json",
+                "--rule", "simulation.atlas-registry-contract",
+            ]))
+        self.assertEqual("PASS", json.loads(ok_buf.getvalue())["results"][0]["status"])
+
+        # Lowering reasoning budget below 4096 or omitting per-user consumption must fail the rule
+        put(
+            "docs/quality/simulation-atlas-registry.json",
+            json.dumps({
+                "schemaVersion": "tavall.simulation-atlas/1",
+                "authorityDoc": "docs/quality/SIMULATION_ATLAS.md",
+                "visualHtmlPath": "docs/quality/TAVALL_SIMULATION_ATLAS.html",
+                "simulations": [{
+                    "id": "demo-sim",
+                    "name": "Demo Simulator",
+                    "repository": "TavallStudios/tavall-web",
+                    "entryPath": "sim/demo.java",
+                    "testPath": "sim/demoTest.java",
+                    "domain": "inference-economics",
+                    "tracksPerUserConsumption": False,
+                    "reasoningBudgetDefaultTokens": 1024,
+                    "supportsProfitableSpeedForcing": False,
+                    "zeroCashSafe": False,
+                    "authorityDoc": "docs/quality/SIMULATION_ATLAS.md",
+                }],
+            }),
+        )
+        bad_buf = StringIO()
+        with redirect_stdout(bad_buf):
+            self.assertEqual(0, run([
+                "check", "--target", str(self.root), "--no-baseline", "--format", "json",
+                "--rule", "simulation.atlas-registry-contract",
+            ]))
+        bad_result = json.loads(bad_buf.getvalue())["results"][0]
+        self.assertEqual("FINDINGS", bad_result["status"])
+        self.assertGreaterEqual(len(bad_result["findings"]), 4)
 
 
 if __name__ == "__main__":
