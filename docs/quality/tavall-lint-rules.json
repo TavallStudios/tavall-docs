@@ -8758,7 +8758,7 @@
       "title": "Org-wide Simulation Atlas registration, per-user run cost, raised reasoning budgets, and profitable speed forcing",
       "owner": "AI Factory Operations / Tavall Docs",
       "policyStatus": "approved",
-      "lifecycle": "implemented",
+      "lifecycle": "binding-ready",
       "severity": "HIGH",
       "engine": "simulation-atlas-registry",
       "scope": "Repositories maintaining docs/quality/simulation-atlas-registry.json and Simulation Atlas harnesses",
