@@ -771,6 +771,16 @@ routes:
     documents:
       - docs/quality/DESIGN_DOCUMENT_TEMPLATE.md
 
+  - id: simulation-atlas
+    signals:
+      - simulation atlas
+      - simulation harness
+      - simulation registry
+      - per-user simulation
+      - profitable speed forcing
+    documents:
+      - docs/quality/SIMULATION_ATLAS.md
+
 rules:
   - An individual signal routes to its owning chapter; combine chapters only when distinct concerns are actually present.
   - For Tavall DI, Database, Registry, Cache, and other canonical tool API/access behavior, consult the owning tool's current checked-in access guide after routing to the relevant shared architecture chapter; shared docs must not duplicate tool internals.

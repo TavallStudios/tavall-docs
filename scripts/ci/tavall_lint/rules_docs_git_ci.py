@@ -673,6 +673,78 @@ def check_gradle_versioning(snap: RepoSnapshot) -> tuple[str, list[str]]:
     return ("FINDINGS", findings) if findings else ("PASS", [])
 
 
+SIMULATION_ATLAS_DOMAINS = frozenset({
+    "inference-economics",
+    "elastic-load-balancing",
+    "chat-hosting-storage",
+    "commerce-settlement",
+    "cloud-delivery",
+    "security-transport",
+})
+LLM_SIMULATION_DOMAINS = frozenset({
+    "inference-economics",
+    "elastic-load-balancing",
+    "chat-hosting-storage",
+})
+
+
+def check_simulation_atlas_registry(snap: RepoSnapshot) -> tuple[str, list[str]]:
+    registry_path = snap.root / "docs/quality/simulation-atlas-registry.json"
+    if not registry_path.is_file():
+        return "NOT_APPLICABLE", ["No docs/quality/simulation-atlas-registry.json in repository"]
+    findings: list[str] = []
+    try:
+        data = json.loads(registry_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        return "FINDINGS", [f"docs/quality/simulation-atlas-registry.json: invalid JSON ({exc})"]
+    if data.get("schemaVersion") != "tavall.simulation-atlas/1":
+        findings.append("docs/quality/simulation-atlas-registry.json: schemaVersion must be 'tavall.simulation-atlas/1'")
+    authority_rel = data.get("authorityDoc")
+    if authority_rel != "docs/quality/SIMULATION_ATLAS.md" or not (snap.root / str(authority_rel)).is_file():
+        findings.append("docs/quality/simulation-atlas-registry.json: authorityDoc must point to existing docs/quality/SIMULATION_ATLAS.md")
+    visual_rel = data.get("visualHtmlPath")
+    visual_text = ""
+    if not isinstance(visual_rel, str) or not (snap.root / visual_rel).is_file():
+        findings.append("docs/quality/simulation-atlas-registry.json: visualHtmlPath must point to an existing HTML Simulation Atlas")
+    else:
+        visual_text = (snap.root / visual_rel).read_text(encoding="utf-8")
+    simulations = data.get("simulations")
+    if not isinstance(simulations, list) or not simulations:
+        findings.append("docs/quality/simulation-atlas-registry.json: simulations list must be non-empty")
+        return "FINDINGS", findings
+    seen_ids: set[str] = set()
+    for idx, sim in enumerate(simulations):
+        if not isinstance(sim, dict):
+            findings.append(f"docs/quality/simulation-atlas-registry.json: simulations[{idx}] must be an object")
+            continue
+        sim_id = sim.get("id")
+        if not isinstance(sim_id, str) or not re.fullmatch(r"[a-z0-9][a-z0-9-]*", sim_id):
+            findings.append(f"docs/quality/simulation-atlas-registry.json: simulations[{idx}].id must be lowercase kebab-case")
+            continue
+        if sim_id in seen_ids:
+            findings.append(f"docs/quality/simulation-atlas-registry.json: duplicate simulation id {sim_id!r}")
+        seen_ids.add(sim_id)
+        for field in ("name", "repository", "entryPath", "testPath", "authorityDoc"):
+            if not isinstance(sim.get(field), str) or not sim[field].strip():
+                findings.append(f"docs/quality/simulation-atlas-registry.json: {sim_id} missing required string field {field}")
+        domain = sim.get("domain")
+        if domain not in SIMULATION_ATLAS_DOMAINS:
+            findings.append(f"docs/quality/simulation-atlas-registry.json: {sim_id} has invalid domain {domain!r}")
+        if sim.get("zeroCashSafe") is not True:
+            findings.append(f"docs/quality/simulation-atlas-registry.json: {sim_id} must declare zeroCashSafe: true")
+        if domain in LLM_SIMULATION_DOMAINS:
+            if sim.get("tracksPerUserConsumption") is not True:
+                findings.append(f"docs/quality/simulation-atlas-registry.json: {sim_id} must track single-user per-workload consumption")
+            if sim.get("supportsProfitableSpeedForcing") is not True:
+                findings.append(f"docs/quality/simulation-atlas-registry.json: {sim_id} must support profitable speed forcing")
+            budget = sim.get("reasoningBudgetDefaultTokens")
+            if not isinstance(budget, int) or budget < 4096:
+                findings.append(f"docs/quality/simulation-atlas-registry.json: {sim_id} must raise reasoningBudgetDefaultTokens >= 4096 for code/agentic work")
+        if visual_text and sim_id not in visual_text:
+            findings.append(f"{visual_rel}: missing rendered entry for simulation id {sim_id!r}")
+    return ("FINDINGS", findings) if findings else ("PASS", [])
+
+
 DOCS_GIT_CI_ENGINES = {
     "working-tree-hygiene": check_working_tree_hygiene,
     "no-local-ledgers": check_no_local_ledgers,
@@ -698,4 +770,5 @@ DOCS_GIT_CI_ENGINES = {
     "tavallai-format": check_tavallai_format,
     "build-authority": check_build_authority,
     "gradle-versioning": check_gradle_versioning,
+    "simulation-atlas-registry": check_simulation_atlas_registry,
 }
