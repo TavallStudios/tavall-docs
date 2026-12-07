@@ -343,7 +343,7 @@ def format_sarif(report: dict, known: dict[str, dict]) -> dict:
                 "shortDescription": {"text": rule.get("title", rid)},
                 "helpUri": f"file://{rule.get('authority', {}).get('path', '')}",
             })
-        level = "error" if res.get("severity") in {"CRITICAL", "ERROR"} else "warning"
+        level = "error" if res["lifecycle"] == "binding-ready" and res.get("severity") in {"CRITICAL", "ERROR"} else "warning"
         for msg in res.get("findings", []):
             loc_match = re.match(r"^([^:\s]+):(\d+):\s*(.*)$", msg)
             loc = {}
@@ -382,7 +382,7 @@ def format_text(report: dict) -> str:
             lines.append(f"  * {fx}")
     for r in report.get("results", []):
         if r["status"] in {"FINDINGS", "INCOMPLETE"}:
-            lines.append(f"[{r['status']}] {r['id']} ({len(r['findings'])})")
+            lines.append(f"[{r['status']}, {r['lifecycle']}] {r['id']} ({len(r['findings'])})")
             for f in r["findings"][:10]:
                 lines.append(f"  - {f}")
     return "\n".join(lines)
@@ -573,10 +573,18 @@ def run(argv: list[str] | None = None) -> int:
                 "findings": findings, "authority": rule["authority"],
             })
 
+        if mode == "strict":
+            binding_ids = {key for key in selected if known[key]["lifecycle"] == "binding-ready"}
+            baseline_entries = [entry for entry in baseline_entries if entry["ruleId"] in binding_ids]
+        else:
+            binding_ids = set(selected)
         results, expired_errors, stale_errors = apply_baseline(raw_results, baseline_entries, today)
         counts = {"PASS": 0, "DEBT": 0, "FINDINGS": 0, "NOT_APPLICABLE": 0, "SKIPPED": 0, "INCOMPLETE": 0, "DEFERRED": 0}
+        verdict_counts = dict(counts)
         for r in results:
             counts[r["status"]] = counts.get(r["status"], 0) + 1
+            if r["id"] in binding_ids:
+                verdict_counts[r["status"]] = verdict_counts.get(r["status"], 0) + 1
         report["results"] = results
         report["wrappedTools"] = wrapper_inventory()
         report["baselineIssues"] = {"expired": expired_errors, "stale": stale_errors}
@@ -585,18 +593,19 @@ def run(argv: list[str] | None = None) -> int:
             "totalEvaluated": len(results),
             "executableRules": sum(1 for r in results if r["lifecycle"] in EXECUTABLE_LIFECYCLES),
             "byStatus": counts,
+            "verdictByStatus": verdict_counts,
         }
 
-        has_incomplete = counts["INCOMPLETE"] > 0
-        has_findings = counts["FINDINGS"] > 0 or bool(expired_errors) or bool(stale_errors)
+        has_incomplete = verdict_counts["INCOMPLETE"] > 0
+        has_findings = verdict_counts["FINDINGS"] > 0 or bool(expired_errors) or bool(stale_errors)
         if has_incomplete:
             report["status"] = "INCOMPLETE"
             exit_code = 2 if mode == "strict" else 0
         elif has_findings:
             report["status"] = "FINDINGS"
             exit_code = 1 if mode == "strict" else 0
-        elif counts["PASS"] > 0 or counts["DEBT"] > 0 or counts["NOT_APPLICABLE"] > 0:
-            report["status"] = "PASS_WITH_DEBT" if counts["DEBT"] > 0 else "PASS"
+        elif any(verdict_counts[status] for status in ("PASS", "DEBT", "NOT_APPLICABLE")):
+            report["status"] = "PASS_WITH_DEBT" if verdict_counts["DEBT"] > 0 else "PASS"
             exit_code = 0
         else:
             report["status"] = "NO_CHECKS_RUN"

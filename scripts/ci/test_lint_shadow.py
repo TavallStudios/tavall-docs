@@ -430,6 +430,22 @@ class TavallLintTest(unittest.TestCase):
         self.assertEqual(1, len(sarif["runs"][0]["results"]))
         self.assertEqual("git.typed-subject", sarif["runs"][0]["results"][0]["ruleId"])
 
+        # Advisory findings remain visible without blocking approved checks.
+        java = self.root / "LongMethod.java"
+        java.write_text("class LongMethod {\nvoid run() {\n" + "System.nanoTime();\n" * 125 + "}\n}\n", encoding="utf-8")
+        self.git("add", "LongMethod.java")
+        mixed = StringIO()
+        with redirect_stdout(mixed):
+            self.assertEqual(0, run([
+                "check", "--mode", "strict", "--target", str(self.root),
+                "--rule", "git.typed-subject", "--subject", "Fixed: Valid",
+                "--rule", "java.method-max-length-120",
+            ]))
+        report = json.loads(mixed.getvalue())
+        self.assertEqual("FINDINGS", report["results"][1]["status"])
+        self.assertEqual(1, report["summary"]["byStatus"]["FINDINGS"])
+        self.assertEqual(0, report["summary"]["verdictByStatus"]["FINDINGS"])
+
         crlf_file = self.root / "docs/crlf_fix.md"
         crlf_file.write_bytes(b"# Title\r\nline\r\n")
         self.git("add", "docs/crlf_fix.md")

@@ -13,7 +13,7 @@ All rollout stages for Tavall Lint have been implemented on `working/tavall-lint
 
 | Dimension | Verified State | Evidence |
 | --- | --- | --- |
-| Rule pack coverage | `202` unique `binding-ready` rules (`129/129` individual categories, `85` grouped Passes 1–4, `2` unverified gaps `55–56`, `0` deferred) | `docs/quality/tavall-lint-rules.json` validated by `test_10` |
+| Rule pack coverage | `159` binding checks, `43` advisory checks, and `7` external evidence records. The inventory includes `129` individual mappings, `85` grouped positions and `2` unverified gaps (`55–56`). | `docs/quality/tavall-lint-rules.json` validated by `test_10` |
 | Wrapped third-party tools | All `8` third-party tools wrapped behind canonical `tavall-<tool>` wrappers (`tavall-oxlint`, `tavall-ast-grep`, `tavall-markdownlint`, `tavall-ruff`, `tavall-yamllint`, `tavall-shellcheck`, `tavall-jdeps`, `tavall-tree-sitter`) | `scripts/ci/tavall_lint/wrappers/`, `test_05`, `test_10` |
 | Module & Code Architecture | Dedicated rules covering `MODULE_TYPES.md`, `MODULE_SEPARATION.md`, `THIRD_PARTY_TOOL_BOUNDARIES.md`, `DEPENDENCY_INJECTION_AND_ORCHESTRATION.md`, `BUILDERS.md`, `ROUTERS_AND_DELEGATION.md`, `REQUESTS_RESULTS_RESOLVERS_AND_FORMATTERS.md`, `UTILITIES.md`, `CLI_FRAMEWORK.md`, `METHODS.md`, `ENTITY_PERSISTENCE.md`, and `TESTING_AND_GIT.md` | `scripts/ci/tavall_lint/rules_module_code_arch.py`, `test_07` |
 | Strict & shadow gates | Selectable `strict` (`0/1/2/64`) and `shadow` (`0/2/64`) modes with evidenced baseline ratchet (`3` debt entries in `tavall-lint-baseline.json`) | `scripts/ci/lint_shadow.py`, `test_08` |
@@ -28,7 +28,7 @@ All rollout stages for Tavall Lint have been implemented on `working/tavall-lint
 | --- | --- | --- | --- |
 | 1. Authority & 10-pass intake reconciliation | `VERIFIED` | Reconciled all `216` ten-pass positions (`129` individual, `85` grouped, `2` unverified gaps `55–56`), owner chat/Graphiti directives, and Notion-sole-authority rule with pinned SHA-256 authority pointers. | `docs/quality/tavall-lint-rules.json` |
 | 2. Modular AST & wrapped third-party tool engine | `VERIFIED` | Split engine into `scripts/ci/tavall_lint/` with all `8` third-party linters/parsers owned behind canonical `tavall-<tool>` wrappers in `scripts/ci/tavall_lint/wrappers/` (no raw `subprocess` third-party calls in rule modules). | `scripts/ci/tavall_lint/wrappers/`, `scripts/ci/tavall_lint/` |
-| 3. Tavall Module & Deep Code Architecture pack | `VERIFIED` | Added `22` rules directly pinned to `MODULE_SEPARATION.md`, `MODULE_TYPES.md`, `THIRD_PARTY_TOOL_BOUNDARIES.md`, and delegated `code-architecture/*` chapters (`202` total binding-ready rules). | `scripts/ci/tavall_lint/rules_module_code_arch.py` |
+| 3. Tavall Module & Deep Code Architecture pack | `VERIFIED` | Added `22` rules directly pinned to `MODULE_SEPARATION.md`, `MODULE_TYPES.md`, `THIRD_PARTY_TOOL_BOUNDARIES.md`, and delegated `code-architecture/*` chapters (`202` total executable checks). | `scripts/ci/tavall_lint/rules_module_code_arch.py` |
 | 4. Strict gate & baseline debt ratchet | `VERIFIED` | Implemented `0/1/2/64` strict exit contract, `EXPIRED_BASELINE` and `STALE_BASELINE` enforcement, fail-closed shallow-clone detection, and evidenced baseline entries for legacy `.tavallai/tavallai.json` and legacy raw-`gh` `scripts/ops/apply_issue_types.py:80`. | `docs/quality/tavall-lint-baseline.json` |
 | 5. Redundancy cleanup in `tavall-docs` | `VERIFIED` | Removed redundant `scripts/ci/test_verify_docs.py` (138 lines) and `scripts/ci/test_commit_format.py` (187 lines), plus duplicate `verify_docs.py` runs in `scripts/ci/verify`. | Commit `aa8eeeb` |
 | 6. Multi-repo benchmark & CLI/SARIF/autofix | `VERIFIED` | Benchmarked 10 live Tavall repositories (`p50 = 5127.6 ms`, `p95 = 28913.2 ms`), shipped `scripts/ci/tavall-lint` wrapper, `preflight`, `--changed`, `--module`, `--category`, `--fix`, SARIF 2.1.0, text output, and per-rule `durationMs` telemetry. | Benchmark table below, `scripts/ci/tavall-lint` |
@@ -65,6 +65,8 @@ Executed on 2026-12-06 via `tavall-lint check --mode strict --target <repo_root>
   - `tavall-hytale-resource-game`: 6 `*DependencyPolicyTest.java` suites
 
 ## Open Gaps & Follow-On Alignment
+
+- **Adoption:** The local benchmark shows candidate behavior. Per-repository rollout requires source-matched CI evidence and proof that any replaced test assertions still run at their original entry points.
 
 - **JDT/TIDI incremental diagnostics lane (`tavall-ci#94`):** follow-on work in `tavall-ci` extends the persistent Eclipse JDT LS / TIDI `DependencyAccessSourceLowerer` lane to emit the same typed Tavall Lint report without creating a second Java parser service.
 - **Unverified inventory positions `55–56`:** original transcript entries for positions `55–56` are absent from local authority bundles and remain explicitly tracked as `unverified-gap` without invented rules.

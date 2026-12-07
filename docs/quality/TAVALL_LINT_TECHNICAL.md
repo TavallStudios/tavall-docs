@@ -65,7 +65,7 @@ Rules cannot self-authorize deployment, spend, secrets or destructive action. Ru
 
 - DESIGN: [TAVALL_LINT_DESIGN.md](https://github.com/TavallStudios/tavall-docs/blob/working/tavall-lint-design-186/docs/quality/TAVALL_LINT_DESIGN.md).
 - Governing: [CI_CD.md](https://github.com/TavallStudios/tavall-docs/blob/main/docs/quality/CI_CD.md), [CODE_ARCHITECTURE.md](https://github.com/TavallStudios/tavall-docs/blob/main/docs/quality/CODE_ARCHITECTURE.md), [VERSIONING.md](https://github.com/TavallStudios/tavall-docs/blob/main/docs/quality/VERSIONING.md).
-- PROGRESSION: [TAVALL_LINT_PROGRESSION.md](TAVALL_LINT_PROGRESSION.md) — implementation status, 180-rule coverage, 7 factory linters, 10-repo live benchmark, redundancy removals, and hosted CI blocker.
+- PROGRESSION: [TAVALL_LINT_PROGRESSION.md](TAVALL_LINT_PROGRESSION.md) — implementation status, rule coverage, wrapped linters, benchmark evidence, and rollout gaps.
 
 ## DOC TODO
 
@@ -94,7 +94,7 @@ Rules cannot self-authorize deployment, spend, secrets or destructive action. Ru
 
 ## Shadow and strict enforcement
 
-The [rule pack](tavall-lint-rules.json) projects the ten-pass inventory (216 positions: 129 individual entries, 85 grouped-recovered positions across Passes 1–4, and 2 explicitly unverified gaps at 55–56), the full Tavall Module Architecture and delegated Code Architecture chapters (`docs/quality/code-architecture/*`), third-party tool wrapper boundaries, the wrapped GitHub CLI boundary (`tavall-gh`), the Notion-sole-authority / GitHub-backup rule (`docs.notion-sole-authority-github-backup`), and owner chat/org directives into 202 executable `binding-ready` rules (`129/129` individual categories covered) with pinned source sections, reciprocal inventory validation, and SHA-256 digests. Every third-party linter and parser (`oxlint`, `ast-grep`, `ruff`, `shellcheck`, `yamllint`, JDK `jdeps`, `markdownlint-cli2`, `tree-sitter`) is invoked exclusively through its canonical `tavall-<tool>` wrapper in `scripts/ci/tavall_lint/wrappers/`. Suspended ArchUnit/architecture-test tasks remain permanently inactive and prohibited.
+The [rule pack](tavall-lint-rules.json) projects the ten-pass inventory (216 positions: 129 individual entries, 85 grouped-recovered positions across Passes 1–4, and 2 explicitly unverified gaps at 55–56), the full Tavall Module Architecture and delegated Code Architecture chapters (`docs/quality/code-architecture/*`), third-party tool wrapper boundaries, the wrapped GitHub CLI boundary (`tavall-gh`), the Notion-sole-authority / GitHub-backup rule (`docs.notion-sole-authority-github-backup`), and owner chat/org directives into 202 executable checks with pinned source sections, reciprocal inventory validation, and SHA-256 digests. Of those, 159 can block in strict mode and 43 are advisory. Seven additional rule records identify evidence that must come from the owning runtime, review, or analyzer. The inventory report distinguishes category mappings from binding enforcement. Every third-party linter and parser (`oxlint`, `ast-grep`, `ruff`, `shellcheck`, `yamllint`, JDK `jdeps`, `markdownlint-cli2`, `tree-sitter`) is invoked exclusively through its canonical `tavall-<tool>` wrapper in `scripts/ci/tavall_lint/wrappers/`. Suspended ArchUnit/architecture-test tasks remain permanently inactive and prohibited.
 
 From the Docs checkout (or targeting any repository via `--target`), inspect, explain, or evaluate in `--mode shadow` (advisory migration) or `--mode strict` (binding gate):
 
@@ -112,11 +112,11 @@ tavall-lint check --mode shadow --target /path/to/repo
 ```
 
 Strict-mode exit contract:
-- `0`: `PASS` or `PASS_WITH_DEBT` (every applicable executable rule passed, or findings are matched by valid unexpired entries in [tavall-lint-baseline.json](tavall-lint-baseline.json) with no stale or expired entries).
+- `0`: `PASS` or `PASS_WITH_DEBT` (every applicable binding rule passed, or findings are matched by valid unexpired entries in [tavall-lint-baseline.json](tavall-lint-baseline.json) with no stale or expired entries).
 - `1`: `FINDINGS` (unbaselined violation of an accepted applicable rule, `EXPIRED_BASELINE`, or `STALE_BASELINE` after a baselined violation is fixed).
 - `2`: `INCOMPLETE` (authority drift, invalid pack/baseline, unreadable source identity, missing/shallow required Git range, or missing required external binary such as `oxlint` when JS/TS files exist).
 - `64`: invalid CLI arguments or unknown rule ID.
 
-Shadow mode (`--mode shadow`) coexists for migration and exits `0` on findings while still returning `2` when the rule pack, baseline, or source identity cannot be loaded. Existing legacy `.tavallai/tavallai.json` is baselined explicitly as `DEBT` under `AGENT_ARCHITECTURE.md §6` until provenance-owner migration.
+Shadow mode (`--mode shadow`) coexists for migration and exits `0` on findings while still returning `2` when the rule pack, baseline, or source identity cannot be loaded. Advisory results remain visible in strict reports without changing the strict exit status. Existing legacy `.tavallai/tavallai.json` is baselined explicitly as `DEBT` under `AGENT_ARCHITECTURE.md §6` until provenance-owner migration.
 
 The [Notion category lookup](https://app.notion.com/p/42e38458ddfd81ed85b9e3ff4d67cb9c) links the ten-pass intake, explains source gaps, and maps overlapping topics. `rules --category` returns `MAPPED`, `UNMAPPED`, or `UNVERIFIED_GAP` (for 55–56) with the lookup link. Hosted Docs quality and local verification share `scripts/ci/verify`, which runs all validator self-tests, Docs build/integration checks, and the strict gate (`TAVALL_LINT_MODE=strict` default; `shadow` selectable) and writes `lint-<mode>.json` beside the existing Docs evidence.
