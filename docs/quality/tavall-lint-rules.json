@@ -7986,6 +7986,7 @@
         "documentSha256": "6c86b84c561a8601dbae8a165bc9670e039182bb5786ae4381d385253ec86ffe",
         "sectionSha256": "ab0036a29cd91287148f064d67314e5f7c1e58eef2dd491f44b2a6bf2f16d128"
       },
+      "remediation": "Set the first line of each MODULE_TYPE file to exactly one of RUNTIME, SYSTEM, FEATURE, APPLICATION, API, TOOLING, or TEST_SUITE. Put LIBRARY, PROVIDER, ADAPTER, or INTEGRATION in a separate secondary-role field.",
       "evidence": "Deterministic Tavall Lint engine 'module-canonical-primary-type'"
     },
     {
@@ -8011,6 +8012,7 @@
         "documentSha256": "93c226d735b7cb8668d7c25aad31f9d8eab7de7c5b4b848c8b5636f503dbd503",
         "sectionSha256": "a1a0506ffddcf6005d2aa3d168bf6b096e5a8c9908037e0efc0fd57a0c391e6c"
       },
+      "remediation": "Create the missing module README or add `Primary Module Type: <actual type>` and `Runtime owner: Self|<module>|None` at its top. Derive type and owner from the module's code and build dependencies.",
       "evidence": "Deterministic Tavall Lint engine 'module-six-identity-axes'"
     },
     {
@@ -8036,6 +8038,7 @@
         "documentSha256": "93c226d735b7cb8668d7c25aad31f9d8eab7de7c5b4b848c8b5636f503dbd503",
         "sectionSha256": "a1a0506ffddcf6005d2aa3d168bf6b096e5a8c9908037e0efc0fd57a0c391e6c"
       },
+      "remediation": "Add `<module>/.tavallci/ci.yaml` with checks for that module, or add the exact module path to the root `.tavallci/ci.yaml` declaration.",
       "evidence": "Deterministic Tavall Lint engine 'module-subproject-tavallci'"
     },
     {
@@ -8061,6 +8064,7 @@
         "documentSha256": "93c226d735b7cb8668d7c25aad31f9d8eab7de7c5b4b848c8b5636f503dbd503",
         "sectionSha256": "d3f9e3f48e9e759e11a25063bb6ae8e6986857f59e45a2ef62bb94933fe0312f"
       },
+      "remediation": "Remove the Gradle project dependency that closes the cycle; have both modules depend on a shared lower-level API if they need common types.",
       "evidence": "Deterministic Tavall Lint engine 'module-no-cyclic-gradle'"
     },
     {
@@ -8086,6 +8090,7 @@
         "documentSha256": "93c226d735b7cb8668d7c25aad31f9d8eab7de7c5b4b848c8b5636f503dbd503",
         "sectionSha256": "d3f9e3f48e9e759e11a25063bb6ae8e6986857f59e45a2ef62bb94933fe0312f"
       },
+      "remediation": "Remove the forbidden project dependency. Move shared contracts into the API module; remove test-suite dependencies from production modules; remove Redis/database dependencies from filesystem modules.",
       "evidence": "Deterministic Tavall Lint engine 'module-dependency-direction'"
     },
     {
@@ -8111,6 +8116,7 @@
         "documentSha256": "93c226d735b7cb8668d7c25aad31f9d8eab7de7c5b4b848c8b5636f503dbd503",
         "sectionSha256": "e927a30d17c5d34ade4f2e08443b3261a1aa8c4184a1bb737869ecdf0f18e871"
       },
+      "remediation": "Delete the hand-maintained per-system map and use tavall-di/tavall-registry lifecycle registration and lookup at the owning module boundary.",
       "evidence": "Deterministic Tavall Lint engine 'module-no-handmade-lifecycle-map'"
     },
     {
@@ -8135,6 +8141,7 @@
         "documentSha256": "93c226d735b7cb8668d7c25aad31f9d8eab7de7c5b4b848c8b5636f503dbd503",
         "sectionSha256": "8475dc48ed04173a39c220e28ce9848be0ebb5ba8ed3da6010f07dcd2b4d0dd8"
       },
+      "remediation": "Move auth/MFA, MCP transport, and payment integrations to their owning modules; keep the consolidated web frontend on presentation and delegation. Reuse central Forge primitives instead of copying them.",
       "evidence": "Deterministic Tavall Lint engine 'module-web-frontend-boundary'"
     },
     {
@@ -8160,6 +8167,7 @@
         "documentSha256": "6c86b84c561a8601dbae8a165bc9670e039182bb5786ae4381d385253ec86ffe",
         "sectionSha256": "491c5852dfa834a758b83c5ecfc35143d292c68cf56a3f4fe815eb3ec971162e"
       },
+      "remediation": "Move reusable vendor imports, SDK calls, and dependencies into a dedicated `tavall-<tool>` wrapper module; expose only its stable Tavall API to generic modules.",
       "evidence": "Deterministic Tavall Lint engine 'module-no-vendor-dumping-ground'"
     },
     {
@@ -8184,6 +8192,7 @@
         "documentSha256": "1328ff2a6ed87197211d00ac199a0fdf5d559598d3bd5e0cf9a198c250f2566d",
         "sectionSha256": "a0905d4ee784379fe0e98698e249e9f3ea78497a4f6625945b4a1d3a49c80f74"
       },
+      "remediation": "Replace each direct third-party process call with a method on its canonical `tavall-<tool>` wrapper, and route callers through that method.",
       "evidence": "Deterministic Tavall Lint engine 'thirdparty-all-tools-wrapped'"
     },
     {
@@ -8208,6 +8217,7 @@
         "documentSha256": "1328ff2a6ed87197211d00ac199a0fdf5d559598d3bd5e0cf9a198c250f2566d",
         "sectionSha256": "a0905d4ee784379fe0e98698e249e9f3ea78497a4f6625945b4a1d3a49c80f74"
       },
+      "remediation": "Move vendor-specific environment reads into the owning `tavall-<tool>` wrapper and pass validated values to consumers through the wrapper API.",
       "evidence": "Deterministic Tavall Lint engine 'thirdparty-no-vendor-env-vars'"
     },
     {
@@ -8233,6 +8243,7 @@
         "documentSha256": "509f45d08bdda564235d218cf8c82fead7605659636d7cb97eb5f5752383ea5c",
         "sectionSha256": "d80f774fd2ab8127630485412819e5bb4e515103d963e767d172e861eaad5760"
       },
+      "remediation": "Remove references to the retired runner and invoke GitHub operations through Tavall CI's wrapped `tavall-gh` CLI.",
       "evidence": "Deterministic Tavall Lint engine 'ci-wrapped-gh-no-legacy-op'"
     },
     {
@@ -8258,6 +8269,7 @@
         "documentSha256": "338e44fae49f3cd14f956a259132538370f0a35bfc3aba8adba873de62dfdea3",
         "sectionSha256": "c0a7e635449442010042cd13e2ae25f2b4c320c697c6b36b483a649e3680be56"
       },
+      "remediation": "Split the class at a separate responsibility boundary or move a cohesive group of dependencies behind a collaborator; keep dependencies typed and avoid aggregation created only to lower the count.",
       "evidence": "Deterministic Tavall Lint engine 'java-di-max-four-deps'"
     },
     {
@@ -8283,6 +8295,7 @@
         "documentSha256": "338e44fae49f3cd14f956a259132538370f0a35bfc3aba8adba873de62dfdea3",
         "sectionSha256": "61e9031b98fd96321a377a7af756d3ff4d003ba08a0a4043b47fef5917bf2a35"
       },
+      "remediation": "Replace direct IDependencyMap/DependencyMap access with constructor-injected `DependencyAccess<T>` for each concrete dependency. Keep map access inside DI/bootstrap composition.",
       "evidence": "Deterministic Tavall Lint engine 'java-di-no-direct-dep-map'"
     },
     {
@@ -8307,6 +8320,7 @@
         "documentSha256": "bc3ca44da29aafaab17b29770b7ba4707c34f7946ed01a3037a208b023b3f649",
         "sectionSha256": "8421ca0642683a922dd72759792556c7728636b9950507b5511a78738258cccd"
       },
+      "remediation": "Remove dependency access and network/database work from the builder. Accept simple construction inputs and return the configured value.",
       "evidence": "Deterministic Tavall Lint engine 'java-builder-no-di-container'"
     },
     {
@@ -8331,6 +8345,7 @@
         "documentSha256": "abb29fb60c801899569fbd3492283959df0b2427b53afe2d8e38acb204de7bc2",
         "sectionSha256": "50d7dc4e851bf13350d487cd2bfe76020a39c07335647a1aef0fcd2d0c13fdb7"
       },
+      "remediation": "Remove persistence, transaction, and mutable state code from the router. Call the owning application service and return its result.",
       "evidence": "Advisory implementation pending source reconciliation or approval of the concrete enforcement threshold."
     },
     {
@@ -8356,6 +8371,7 @@
         "documentSha256": "ed712526f63059cbb5e94468e23c48a3db5f21e9ab479cb5008edba8fd10e74d",
         "sectionSha256": "cf9ae5b907395a8ea767d7a006020ee10ef2cce897438b6fbf0ecbef0f45a33a"
       },
+      "remediation": "Replace public setters and mutable fields with an immutable record or final fields initialized by the constructor; return a new value for updates.",
       "evidence": "Advisory implementation pending source reconciliation or approval of the concrete enforcement threshold."
     },
     {
@@ -8380,6 +8396,7 @@
         "documentSha256": "ed712526f63059cbb5e94468e23c48a3db5f21e9ab479cb5008edba8fd10e74d",
         "sectionSha256": "0e59c3f1d0853fdf205955896350622b95a0976fa84fe054834a2aaf85e6f0f6"
       },
+      "remediation": "Remove writes, database mutations, and state changes from the formatter/viewer; read data from its input and move mutations into a service.",
       "evidence": "Advisory implementation pending source reconciliation or approval of the concrete enforcement threshold."
     },
     {
@@ -8404,6 +8421,7 @@
         "documentSha256": "b65adee3af9cdca53690a839ee5f815de819974784fef3b1ec8e48a4599d2fa3",
         "sectionSha256": "87eab84461ef4e907e828125bede23be18015721b84f27eba8d8aba23c48bd08"
       },
+      "remediation": "Declare stateless utility classes final; remove instance fields, DI dependencies, and side-effecting methods. Keep only pure static operations.",
       "evidence": "Deterministic Tavall Lint engine 'java-utility-pure-final'"
     },
     {
@@ -8428,6 +8446,7 @@
         "documentSha256": "f3116c7c74dba4e000ad66f1164b4f2f3b731b3486141d83ca5bba577a848c1a",
         "sectionSha256": "758ffa882016803b50e8983eddaf4b37b00aebee28931578a0098c8b887344c6"
       },
+      "remediation": "Implement the Tavall CLICommand or ICLICommand contract, move argument handling into framework hooks, and let the framework own process exit.",
       "evidence": "Deterministic Tavall Lint engine 'java-cli-uses-tavall-cli'"
     },
     {
@@ -8452,6 +8471,7 @@
         "documentSha256": "79ea1d0a59ed0dce674bee4e0167d9de2d1ff854c8f7b8dc7fcaead12925d365",
         "sectionSha256": "3f961b8bb155e4246c6e234e9c7ceb9bb8beeb3dc56c1c84e1ebf03f56269732"
       },
+      "remediation": "Extract a cohesive responsibility into a named helper or collaborator; keep the method's control flow clear and don't split solely to satisfy a line count.",
       "evidence": "Advisory implementation pending source reconciliation or approval of the concrete enforcement threshold."
     },
     {
@@ -8476,6 +8496,7 @@
         "documentSha256": "5c9ad7e88b13a9f4239c6b18c79f1aef03e7fa25f2c3176b3176eeaf3deb7b6f",
         "sectionSha256": "f25124d243ac3d958ecaccf521d5dfea21026536263bb724fcbfab00803e2cfb"
       },
+      "remediation": "Remove the DAO/repository-named persistence wrapper. Model the persisted state with a Tavall Database entity and use its supported persistence API.",
       "evidence": "Deterministic Tavall Lint engine 'java-entity-no-dao-evasion'"
     },
     {
@@ -8500,6 +8521,7 @@
         "documentSha256": "31da6b22cf2a3afb9332845cd0693e4cb03670bb90d0937a959b55516bc4383a",
         "sectionSha256": "0052d8c131a114175bdb5111979a06fd172008e0f403a4cc9cbe71ae86e39bfe"
       },
+      "remediation": "Reduce mocks of in-process classes. Compose the real runtime or container, assert observable behavior, and mock only external system boundaries.",
       "evidence": "Deterministic Tavall Lint engine 'java-test-no-mock-bloat'"
     },
     {

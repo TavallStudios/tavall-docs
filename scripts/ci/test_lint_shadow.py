@@ -417,7 +417,27 @@ class TavallLintTest(unittest.TestCase):
             "java-utility-pure-final", "java-cli-uses-tavall-cli", "java-method-max-length",
             "java-entity-no-dao-evasion", "java-test-no-mock-bloat",
         ):
-            self.assertEqual("FINDINGS", evaluate(self.root, self.rule | {"engine": eng})[0], eng)
+            status, findings = evaluate(self.root, self.rule | {"engine": eng})
+            self.assertEqual("FINDINGS", status, eng)
+            for finding in findings:
+                self.assertNotIn("docs/quality/", finding, eng)
+                self.assertNotRegex(finding, r"(?:MODULE_SEPARATION|MODULE_TYPES|BUILDERS|ROUTERS_AND_DELEGATION|THIRD_PARTY_TOOL_BOUNDARIES|DEPENDENCY_INJECTION_AND_ORCHESTRATION|UTILITIES|CLI_FRAMEWORK|METHODS|ENTITY_PERSISTENCE|TESTING_AND_GIT)\.md", eng)
+
+        cycle_status, cycle_findings = evaluate(self.root, self.rule | {"engine": "module-no-cyclic-gradle"})
+        self.assertEqual("FINDINGS", cycle_status)
+        self.assertTrue(any(f.startswith("mod-runtime/build.gradle.kts:1:") and "remove this edge" in f for f in cycle_findings))
+        direction_status, direction_findings = evaluate(self.root, self.rule | {"engine": "module-dependency-direction"})
+        self.assertEqual("FINDINGS", direction_status)
+        self.assertTrue(any(f.startswith("mod-api/build.gradle.kts:1:") and "remove this dependency" in f for f in direction_findings))
+        builder_status, builder_findings = evaluate(self.root, self.rule | {"engine": "java-builder-no-di-container"})
+        self.assertEqual("FINDINGS", builder_status)
+        self.assertTrue(any(f.startswith("app/src/main/java/org/tavall/app/BadBuilder.java:2:") and "remove dependency injection" in f for f in builder_findings))
+        cli_status, cli_findings = evaluate(self.root, self.rule | {"engine": "java-cli-uses-tavall-cli"})
+        self.assertEqual("FINDINGS", cli_status)
+        self.assertTrue(any(f.startswith("app/src/main/java/org/tavall/app/BadCommand.java:2:") and "implement the Tavall CLICommand" in f for f in cli_findings))
+        mock_status, mock_findings = evaluate(self.root, self.rule | {"engine": "java-test-no-mock-bloat"})
+        self.assertEqual("FINDINGS", mock_status)
+        self.assertTrue(any(f.startswith("app/src/test/java/org/tavall/app/OverMockedTest.java:3:") and "exercise the real behavior" in f for f in mock_findings))
 
     def test_08_baseline_debt_ratchet_and_strict_vs_shadow_exit_contracts(self):
         finding = "sample violation"
@@ -516,6 +536,68 @@ class TavallLintTest(unittest.TestCase):
         self.assertTrue(all(k.startswith("tavall-") for k in wrappers))
         for rule in rules:
             self.assertIsNone(source_problem(live_root, rule), f"authority drift in {rule['id']}")
+
+    def test_11_code_architecture_agent_output_has_fixes_without_policy_links(self):
+        builder = self.root / "src/main/java/org/tavall/BadBuilder.java"
+        builder.parent.mkdir(parents=True)
+        builder.write_text("package org.tavall;\npublic class BadBuilder {\n  DependencyAccess<A> dependencies;\n}\n", encoding="utf-8")
+        self.git("add", "src")
+
+        json_buf = StringIO()
+        with redirect_stdout(json_buf):
+            self.assertEqual(0, run([
+                "check", "--target", str(self.root), "--no-baseline",
+                "--rule", "java.builder-not-dependency-container",
+            ]))
+        report = json.loads(json_buf.getvalue())
+        result = report["results"][0]
+        self.assertEqual("FINDINGS", result["status"])
+        self.assertNotIn("authority", result)
+        self.assertIn("title", result)
+        self.assertIn("Remove dependency access", result["remediation"])
+        self.assertTrue(result["findings"][0].startswith("src/main/java/org/tavall/BadBuilder.java:3:"))
+        self.assertNotIn("docs/quality/", json_buf.getvalue())
+        self.assertNotIn("BUILDERS.md", json_buf.getvalue())
+
+        text_buf = StringIO()
+        with redirect_stdout(text_buf):
+            self.assertEqual(0, run([
+                "check", "--target", str(self.root), "--no-baseline", "--format", "text",
+                "--rule", "java.builder-not-dependency-container",
+            ]))
+        self.assertIn("Fix: Remove dependency access", text_buf.getvalue())
+        self.assertNotIn("BUILDERS.md", text_buf.getvalue())
+
+        sarif_buf = StringIO()
+        with redirect_stdout(sarif_buf):
+            self.assertEqual(0, run([
+                "check", "--target", str(self.root), "--no-baseline", "--format", "sarif",
+                "--rule", "java.builder-not-dependency-container",
+            ]))
+        sarif = json.loads(sarif_buf.getvalue())
+        driver = sarif["runs"][0]["tool"]["driver"]
+        self.assertNotIn("informationUri", driver)
+        sarif_rule = driver["rules"][0]
+        self.assertNotIn("helpUri", sarif_rule)
+        self.assertIn("Remove dependency access", sarif_rule["help"]["text"])
+        sarif_result = sarif["runs"][0]["results"][0]
+        self.assertIn("remediation", sarif_result["properties"])
+        region = sarif_result["locations"][0]["physicalLocation"]["region"]
+        self.assertEqual(3, region["startLine"])
+        self.assertNotIn("BUILDERS.md", sarif_buf.getvalue())
+
+        rules_buf = StringIO()
+        with redirect_stdout(rules_buf):
+            self.assertEqual(0, run(["explain", "java.builder-not-dependency-container"]))
+        explanation = json.loads(rules_buf.getvalue())["rules"][0]
+        self.assertNotIn("authority", explanation)
+        self.assertIn("Remove dependency access", explanation["remediation"])
+
+        preflight_buf = StringIO()
+        with redirect_stdout(preflight_buf):
+            self.assertEqual(0, run(["preflight", "--category", "111"]))
+        preflight = json.loads(preflight_buf.getvalue())
+        self.assertIn("authority", preflight["rules"][0])
 
 
 if __name__ == "__main__":

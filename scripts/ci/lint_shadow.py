@@ -28,6 +28,7 @@ from verify_docs import repository_root
 
 RULE_ID = re.compile(r"[a-z][a-z0-9-]*(?:\.[a-z][a-z0-9-]*)+")
 EXECUTABLE_LIFECYCLES = frozenset({"shadow", "binding-ready"})
+AUTHORITY_POINTER = re.compile(r"https?://|\bdocs/quality(?:/|\b)|(?<!README)\.md\b|§\s*\d", re.IGNORECASE)
 
 SNAPSHOT_ENGINES = {
     **DOCS_GIT_CI_ENGINES,
@@ -61,6 +62,12 @@ def load_pack(root: Path) -> tuple[dict, list[dict], str]:
     for rule in rules:
         if rule["lifecycle"] in EXECUTABLE_LIFECYCLES and rule["engine"] not in SUPPORTED:
             raise ValueError(f"{rule['id']}: unsupported executable adapter {rule['engine']!r}")
+        if rule["engine"] in MODULE_CODE_ARCH_ENGINES:
+            remediation = rule.get("remediation")
+            if not isinstance(remediation, str) or not remediation.strip():
+                raise ValueError(f"{rule['id']}: code-architecture rules require direct remediation")
+            if AUTHORITY_POINTER.search(remediation):
+                raise ValueError(f"{rule['id']}: remediation must not point to policy documents")
         if rule["lifecycle"] == "binding-ready" and rule["policyStatus"] != "approved":
             raise ValueError(f"{rule['id']}: blocking rules require approved policy")
         categories = rule.get("categories", [])
@@ -338,11 +345,14 @@ def format_sarif(report: dict, known: dict[str, dict]) -> dict:
         rule = known.get(rid, {})
         if rid not in seen_rules:
             seen_rules.add(rid)
-            sarif_rules.append({
+            sarif_rule = {
                 "id": rid,
                 "shortDescription": {"text": rule.get("title", rid)},
-                "helpUri": f"file://{rule.get('authority', {}).get('path', '')}",
-            })
+            }
+            remediation = rule.get("remediation")
+            if remediation:
+                sarif_rule["help"] = {"text": remediation, "markdown": remediation}
+            sarif_rules.append(sarif_rule)
         level = "error" if res["lifecycle"] == "binding-ready" and res.get("severity") in {"CRITICAL", "ERROR"} else "warning"
         for msg in res.get("findings", []):
             loc_match = re.match(r"^([^:\s]+):(\d+):\s*(.*)$", msg)
@@ -355,6 +365,8 @@ def format_sarif(report: dict, known: dict[str, dict]) -> dict:
                     }
                 }
             entry: dict = {"ruleId": rid, "level": level, "message": {"text": msg}}
+            if rule.get("remediation"):
+                entry["properties"] = {"remediation": rule["remediation"]}
             if loc:
                 entry["locations"] = [loc]
             sarif_results.append(entry)
@@ -362,7 +374,7 @@ def format_sarif(report: dict, known: dict[str, dict]) -> dict:
         "version": "2.1.0",
         "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
         "runs": [{
-            "tool": {"driver": {"name": "Tavall Lint", "informationUri": "https://github.com/TavallStudios/tavall-docs", "rules": sarif_rules}},
+            "tool": {"driver": {"name": "Tavall Lint", "rules": sarif_rules}},
             "results": sarif_results,
         }],
     }
@@ -382,7 +394,10 @@ def format_text(report: dict) -> str:
             lines.append(f"  * {fx}")
     for r in report.get("results", []):
         if r["status"] in {"FINDINGS", "INCOMPLETE"}:
-            lines.append(f"[{r['status']}, {r['lifecycle']}] {r['id']} ({len(r['findings'])})")
+            title = f": {r['title']}" if r.get("title") else ""
+            lines.append(f"[{r['status']}, {r['lifecycle']}] {r['id']}{title} ({len(r['findings'])})")
+            if r.get("remediation"):
+                lines.append(f"  Fix: {r['remediation']}")
             for f in r["findings"][:10]:
                 lines.append(f"  - {f}")
     return "\n".join(lines)
@@ -566,12 +581,15 @@ def run(argv: list[str] | None = None) -> int:
                 pr_title=args.pr_title, git_base=args.git_base, git_range=args.git_range,
                 authority_root=authority_root, snapshot=snap,
             )
-            raw_results.append({
-                "id": key, "status": status, "lifecycle": rule["lifecycle"],
+            item = {
+                "id": key, "title": rule["title"], "status": status, "lifecycle": rule["lifecycle"],
                 "severity": rule.get("severity", "ERROR"), "engine": rule["engine"],
                 "durationMs": round((time.monotonic() - r0) * 1000, 2),
-                "findings": findings, "authority": rule["authority"],
-            })
+                "findings": findings,
+            }
+            if rule["engine"] in MODULE_CODE_ARCH_ENGINES and status == "FINDINGS":
+                item["remediation"] = rule["remediation"]
+            raw_results.append(item)
 
         if mode == "strict":
             binding_ids = {key for key in selected if known[key]["lifecycle"] == "binding-ready"}
@@ -619,7 +637,12 @@ def run(argv: list[str] | None = None) -> int:
             print(json.dumps(report, indent=2, ensure_ascii=False))
         return exit_code
 
-    report["rules"] = [known[key] for key in selected]
+    # `rules` and `explain` are agent-facing projections. Keep pinned authority
+    # internally and expose it only through the explicit `preflight` audit path.
+    report["rules"] = [
+        {key: value for key, value in known[rid].items() if key != "authority"}
+        for rid in selected
+    ]
     report["inventory"] = {k: v for k, v in pack["inventory"].items() if k != "categories"}
     if args.command == "rules" and args.category is not None:
         report["category"] = args.category

@@ -40,17 +40,21 @@ WEB_FRONTEND_FORBIDDEN_RE = re.compile(
 DAO_EVASION_TYPE_RE = re.compile(r"^[A-Z][A-Za-z0-9_]*(?:Dao|DAO|DataAccessObject|RepositoryImpl|RepositoryAdapter|RepositoryStore)$")
 
 
-def _gradle_subprojects(snap: RepoSnapshot) -> list[str]:
+def _gradle_subproject_declarations(snap: RepoSnapshot) -> list[tuple[str, str, int]]:
     settings_paths = [p for p in snap.files() if p.as_posix() in {"settings.gradle.kts", "settings.gradle"}]
-    modules: list[str] = []
+    modules: list[tuple[str, str, int]] = []
+    seen: set[str] = set()
     for sp in settings_paths:
         pf = snap.parse(sp)
         if not pf:
             continue
         for m in GRADLE_INCLUDE_RE.finditer(pf.text):
             mod = m.group(1).replace(":", "/")
-            if mod not in modules:
-                modules.append(mod)
+            if mod in seen:
+                continue
+            seen.add(mod)
+            line = pf.text[:m.start()].count("\n") + 1
+            modules.append((mod, pf.posix, line))
     return modules
 
 
@@ -72,7 +76,7 @@ def _is_wrapper_path(posix: str) -> bool:
     return False
 
 
-# ── A. Tavall Module Architecture (MODULE_SEPARATION.md & MODULE_TYPES.md) ──
+# ── A. Tavall Module Architecture ──
 
 
 def check_module_canonical_primary_type(snap: RepoSnapshot) -> tuple[str, list[str]]:
@@ -89,17 +93,20 @@ def check_module_canonical_primary_type(snap: RepoSnapshot) -> tuple[str, list[s
         pf = snap.parse(p)
         if not pf:
             continue
-        first_line = pf.text.strip().splitlines()[0].strip().upper() if pf.text.strip() else ""
+        raw_lines = pf.text.splitlines()
+        first_line_index = next((index for index, text in enumerate(raw_lines) if text.strip()), 0)
+        first_line = raw_lines[first_line_index].strip().upper() if raw_lines else ""
+        first_line_number = first_line_index + 1
         tokens = [t.strip() for t in re.split(r"[/,;+]", first_line) if t.strip()]
         val = tokens[0] if tokens else ""
         if val in SECONDARY_ONLY_ROLES:
-            findings.append(f"{pf.posix}: '{val}' is a secondary role, not a canonical primary module type (use RUNTIME|SYSTEM|FEATURE|APPLICATION|API|TOOLING|TEST_SUITE)")
+            findings.append(f"{pf.posix}:{first_line_number}: '{val}' is a secondary role; replace it with one primary type: RUNTIME, SYSTEM, FEATURE, APPLICATION, API, TOOLING, or TEST_SUITE")
         elif val not in CANONICAL_PRIMARY_TYPES:
-            findings.append(f"{pf.posix}: unknown primary module type '{first_line}' (expected one of {sorted(CANONICAL_PRIMARY_TYPES)})")
+            findings.append(f"{pf.posix}:{first_line_number}: replace unknown primary type '{first_line}' with one of: RUNTIME, SYSTEM, FEATURE, APPLICATION, API, TOOLING, TEST_SUITE")
         else:
             bad_sec = [t for t in tokens[1:] if t not in SECONDARY_ONLY_ROLES and t not in CANONICAL_PRIMARY_TYPES]
             if bad_sec:
-                findings.append(f"{pf.posix}: unknown secondary module role(s) {bad_sec} in '{first_line}'")
+                findings.append(f"{pf.posix}:{first_line_number}: replace unknown secondary role(s) {bad_sec} in '{first_line}' with a supported module role")
     for p in mod_readmes:
         pf = snap.parse(p)
         if not pf:
@@ -108,53 +115,51 @@ def check_module_canonical_primary_type(snap: RepoSnapshot) -> tuple[str, list[s
         if not m:
             continue
         val = m.group(1).upper()
+        line = pf.text[:m.start(1)].count("\n") + 1
         if val in SECONDARY_ONLY_ROLES:
-            findings.append(f"{pf.posix}: primary module type '{val}' is a secondary role; classify using canonical primary type and record '{val}' as secondary role")
+            findings.append(f"{pf.posix}:{line}: '{val}' is a secondary role; replace it with one primary type and keep '{val}' in the secondary-role field")
         elif val not in CANONICAL_PRIMARY_TYPES:
-            findings.append(f"{pf.posix}: non-canonical primary module type '{val}' (expected RUNTIME|SYSTEM|FEATURE|APPLICATION|API|TOOLING|TEST_SUITE)")
+            findings.append(f"{pf.posix}:{line}: replace non-canonical primary type '{val}' with one of: RUNTIME, SYSTEM, FEATURE, APPLICATION, API, TOOLING, TEST_SUITE")
     return ("FINDINGS", findings) if findings else ("PASS", [])
 
 
 def check_module_six_identity_axes_readme(snap: RepoSnapshot) -> tuple[str, list[str]]:
-    subprojects = _gradle_subprojects(snap)
+    subprojects = _gradle_subproject_declarations(snap)
     if not subprojects:
         return "NOT_APPLICABLE", ["No Gradle subprojects declared in settings.gradle(.kts)"]
     tracked = {p.as_posix() for p in snap.files()}
-    checked = 0
     findings: list[str] = []
-    for mod in subprojects:
+    for mod, settings_path, include_line in subprojects:
         readme_rel = f"{mod}/README.md"
         if readme_rel not in tracked:
+            findings.append(f"{settings_path}:{include_line}: Gradle module '{mod}' is missing {readme_rel}; create it with the primary module type and runtime owner")
             continue
-        checked += 1
         pf = snap.parse(Path(readme_rel))
         if not pf:
             continue
         if not MODULE_TYPE_README_RE.search(pf.text):
-            findings.append(f"{readme_rel}: module README must record canonical Module Type (MODULE_SEPARATION.md §2)")
+            findings.append(f"{readme_rel}:1: add a `Primary Module Type: <type>` field using the module's actual role")
         if not RUNTIME_OWNER_README_RE.search(pf.text):
-            findings.append(f"{readme_rel}: module README must record Runtime ownership (Self, owning module, or None)")
-    if checked == 0:
-        return "NOT_APPLICABLE", ["No Gradle subproject README.md files to verify"]
+            findings.append(f"{readme_rel}:1: add `Runtime owner: Self`, the owning module name, or `None`")
     return ("FINDINGS", findings) if findings else ("PASS", [])
 
 
 def check_module_subproject_tavallci_and_progression(snap: RepoSnapshot) -> tuple[str, list[str]]:
-    subprojects = _gradle_subprojects(snap)
+    subprojects = _gradle_subproject_declarations(snap)
     if not subprojects:
         return "NOT_APPLICABLE", ["No Gradle subprojects declared in settings.gradle(.kts)"]
     tracked = {p.as_posix() for p in snap.files()}
     root_ci = ".tavallci/ci.yaml" in tracked
     root_ci_text = (snap.parse(Path(".tavallci/ci.yaml")).text if root_ci and snap.parse(Path(".tavallci/ci.yaml")) else "")
     findings: list[str] = []
-    for mod in subprojects:
+    for mod, settings_path, include_line in subprojects:
         if f"{mod}/build.gradle.kts" not in tracked and f"{mod}/build.gradle" not in tracked:
             continue
         has_local_ci = f"{mod}/.tavallci/ci.yaml" in tracked
         mod_leaf = mod.split("/")[-1]
         in_root_ci = root_ci and (mod in root_ci_text or mod_leaf in root_ci_text)
         if not has_local_ci and not in_root_ci:
-            findings.append(f"{mod}: Gradle module has neither module-local .tavallci/ci.yaml nor root .tavallci/ci.yaml declaration")
+            findings.append(f"{settings_path}:{include_line}: module '{mod}' has no Tavall CI declaration; add `{mod}/.tavallci/ci.yaml` or declare this module in root `.tavallci/ci.yaml`")
     return ("FINDINGS", findings) if findings else ("PASS", [])
 
 
@@ -165,13 +170,16 @@ def check_module_no_cyclic_gradle_dependencies(snap: RepoSnapshot) -> tuple[str,
     ]
     if not build_files:
         return "NOT_APPLICABLE", ["No subproject Gradle build files in repository"]
-    graph: dict[str, list[str]] = {}
+    graph: dict[str, list[tuple[str, str, int]]] = {}
     for bf in build_files:
         mod = ":".join(bf.parts[:-1])
         pf = snap.parse(bf)
         if not pf:
             continue
-        deps = [m.group(1) for m in GRADLE_PROJECT_DEP_RE.finditer(pf.text)]
+        deps = [
+            (m.group(1), pf.posix, pf.text[:m.start()].count("\n") + 1)
+            for m in GRADLE_PROJECT_DEP_RE.finditer(pf.text)
+        ]
         graph[mod] = deps
     findings: list[str] = []
     visited: set[str] = set()
@@ -182,12 +190,12 @@ def check_module_no_cyclic_gradle_dependencies(snap: RepoSnapshot) -> tuple[str,
         visited.add(node)
         on_stack.add(node)
         stack.append(node)
-        for nxt in graph.get(node, ()):
+        for nxt, path, line in graph.get(node, ()):
             if nxt not in graph:
                 continue
             if nxt in on_stack:
                 cycle = " -> ".join(stack[stack.index(nxt):] + [nxt])
-                findings.append(f"Cyclic Gradle module dependency detected: {cycle}")
+                findings.append(f"{path}:{line}: project dependency from '{node}' to '{nxt}' closes cycle {cycle}; remove this edge or depend on a shared lower-level API")
             elif nxt not in visited:
                 dfs(nxt)
         stack.pop()
@@ -212,18 +220,23 @@ def check_module_dependency_direction(snap: RepoSnapshot) -> tuple[str, list[str
         pf = snap.parse(bf)
         if not pf:
             continue
-        deps = [m.group(1).casefold() for m in GRADLE_PROJECT_DEP_RE.finditer(pf.text)]
+        deps = [
+            (m.group(1), pf.text[:m.start()].count("\n") + 1)
+            for m in GRADLE_PROJECT_DEP_RE.finditer(pf.text)
+        ]
         if mod.endswith("-api"):
-            for dep in deps:
+            for dep, line in deps:
                 if dep.endswith(("-runtime", "-app", "-system", "-feature", "-service", "-provider")):
-                    findings.append(f"{pf.posix}: API module '{mod}' must not depend on implementation/runtime module ':{dep}'")
+                    findings.append(f"{pf.posix}:{line}: API module '{mod}' depends on implementation module ':{dep}'; remove this dependency and move the shared contract into the API")
         if not mod.endswith("-test-suite"):
-            for dep in deps:
+            for dep, line in deps:
                 if dep.endswith("-test-suite"):
-                    findings.append(f"{pf.posix}: production module '{mod}' must not depend on TEST_SUITE module ':{dep}'")
+                    findings.append(f"{pf.posix}:{line}: production module '{mod}' depends on TEST_SUITE module ':{dep}'; remove this test-only dependency")
         if "filesystem" in mod and (mod.endswith("-zfs") or mod.endswith("-nfs") or mod.endswith("-feature")):
-            if re.search(r"(?:io\.lettuce|redis\.clients|jedis|tavall-database)", pf.text):
-                findings.append(f"{pf.posix}: Filesystem FEATURE module '{mod}' must not depend on Redis/tavall-database")
+            redis_dep = re.search(r"(?:io\.lettuce|redis\.clients|jedis|tavall-database)", pf.text, re.IGNORECASE)
+            if redis_dep:
+                line = pf.text[:redis_dep.start()].count("\n") + 1
+                findings.append(f"{pf.posix}:{line}: filesystem module '{mod}' depends on Redis or tavall-database; remove that dependency and keep storage access within the filesystem module")
     return ("FINDINGS", findings) if findings else ("PASS", [])
 
 
@@ -266,7 +279,7 @@ def check_module_web_frontend_consolidation_boundary(snap: RepoSnapshot) -> tupl
             if line.lstrip().startswith("//"):
                 continue
             if WEB_FRONTEND_FORBIDDEN_RE.search(line):
-                findings.append(f"{pf.posix}:{lineno}: product *-web-frontend module must not own auth/MFA, MCP transport, payment provider SDK, or duplicate Forge primitives (MODULE_SEPARATION.md §8.3)")
+                findings.append(f"{pf.posix}:{lineno}: move auth/MFA, MCP transport, payment SDK, or duplicate Forge code to its owning module; keep this web frontend limited to presentation and delegation")
     return ("FINDINGS", findings) if findings else ("PASS", [])
 
 
@@ -319,7 +332,7 @@ def check_thirdparty_all_external_tools_wrapped(snap: RepoSnapshot) -> tuple[str
             if stripped.startswith(("//", "#")):
                 continue
             if THIRD_PARTY_CLI_CALL_RE.search(line):
-                findings.append(f"{pf.posix}:{lineno}: direct invocation of third-party CLI outside its canonical tavall-<tool> wrapper is prohibited (THIRD_PARTY_TOOL_BOUNDARIES.md)")
+                findings.append(f"{pf.posix}:{lineno}: replace this direct third-party CLI call with the owning `tavall-<tool>` wrapper API")
     return ("FINDINGS", findings) if findings else ("PASS", [])
 
 
@@ -367,6 +380,8 @@ def check_ci_wrapped_gh_cli_no_legacy_github_op(snap: RepoSnapshot) -> tuple[str
         if not pf:
             continue
         for lineno, line in enumerate(pf.text.splitlines(), 1):
+            if line.lstrip().startswith(("//", "#")):
+                continue
             if LEGACY_GITHUB_OP_RE.search(line):
                 findings.append(f"{pf.posix}:{lineno}: retired tavall-cloud-github-operation runner is prohibited; use Tavall CI with wrapped tavall-gh CLI")
     return ("FINDINGS", findings) if findings else ("PASS", [])
@@ -398,7 +413,7 @@ def check_java_di_max_four_managed_dependencies(snap: RepoSnapshot) -> tuple[str
                     count += 1
             if count > 4:
                 line = pf.text[:m.start()].count("\n") + 1
-                findings.append(f"{pf.posix}:{line}: DependencyAccess declares {count} managed dependencies (max 4 without architectural split/review; DEPENDENCY_INJECTION_AND_ORCHESTRATION.md)")
+                findings.append(f"{pf.posix}:{line}: DependencyAccess declares {count} managed dependencies; move a cohesive responsibility behind one collaborator or split this class by responsibility")
     return ("FINDINGS", findings) if findings else ("PASS", [])
 
 
@@ -434,8 +449,12 @@ def check_java_builder_not_dependency_container(snap: RepoSnapshot) -> tuple[str
         pf = snap.parse(p, "java")
         if not pf:
             continue
-        if re.search(r"\bDependencyAccess\b|\bEntityManager\b|\bHttpClient\b", pf.text):
-            findings.append(f"{pf.posix}: *Builder must remain construction-only and must not act as a DI dependency container or perform DB/HTTP I/O (BUILDERS.md)")
+        for lineno, source_line in enumerate(pf.text.splitlines(), 1):
+            if source_line.lstrip().startswith("//"):
+                continue
+            if re.search(r"\bDependencyAccess\b|\bEntityManager\b|\bHttpClient\b", source_line):
+                findings.append(f"{pf.posix}:{lineno}: remove dependency injection and DB/HTTP access from this builder; keep it limited to constructing the requested value")
+                break
     return ("FINDINGS", findings) if findings else ("PASS", [])
 
 
@@ -452,7 +471,7 @@ def check_java_router_no_persistence_or_state(snap: RepoSnapshot) -> tuple[str, 
             if line.lstrip().startswith("//"):
                 continue
             if re.search(r"\b(?:EntityManager|JdbcTemplate|PreparedStatement|DataSource|DriverManager)\b|\.beginTransaction\s*\(", line):
-                findings.append(f"{pf.posix}:{lineno}: *Router must only route/delegate and must not perform direct JDBC/JPA persistence (ROUTERS_AND_DELEGATION.md)")
+                findings.append(f"{pf.posix}:{lineno}: move persistence into the owning service and have this router call that service")
     return ("FINDINGS", findings) if findings else ("PASS", [])
 
 
@@ -513,7 +532,7 @@ def check_java_utility_class_pure_and_final(snap: RepoSnapshot) -> tuple[str, li
                     continue
                 header = node_text(node, pf.raw).split("{", 1)[0]
                 if "final " not in header and "abstract " not in header:
-                    findings.append(f"{pf.posix}:{node_line(node)}: pure utility class '{cname}' must be declared final (UTILITIES.md)")
+                    findings.append(f"{pf.posix}:{node_line(node)}: declare pure utility class '{cname}' final and remove instance state or overridable behavior")
                 if "DependencyAccess" in node_text(node, pf.raw):
                     findings.append(f"{pf.posix}:{node_line(node)}: pure utility class '{cname}' must not depend on Tavall DI DependencyAccess")
     return ("FINDINGS", findings) if findings else ("PASS", [])
@@ -531,8 +550,12 @@ def check_java_cli_command_uses_tavall_cli(snap: RepoSnapshot) -> tuple[str, lis
         pf = snap.parse(p)
         if not pf:
             continue
-        if "System.exit(" in pf.text and not re.search(r"\b(?:CLICommand|ICLICommand)\b", pf.text):
-            findings.append(f"{pf.posix}: *Command calls System.exit() without implementing Tavall CLI CLICommand/ICLICommand contract (CLI_FRAMEWORK.md)")
+        if not re.search(r"\b(?:CLICommand|ICLICommand)\b", pf.text):
+            for lineno, line in enumerate(pf.text.splitlines(), 1):
+                if line.lstrip().startswith("//"):
+                    continue
+                if re.search(r"System\.exit\s*\(", line):
+                    findings.append(f"{pf.posix}:{lineno}: implement the Tavall CLICommand or ICLICommand contract and let the CLI framework own process exit")
     return ("FINDINGS", findings) if findings else ("PASS", [])
 
 
@@ -551,7 +574,7 @@ def check_java_method_max_length(snap: RepoSnapshot) -> tuple[str, list[str]]:
                 if length > 120:
                     name_node = node.child_by_field_name("name")
                     mname = node_text(name_node, pf.raw) if name_node else "?"
-                    findings.append(f"{pf.posix}:{node_line(node)}: method '{mname}' is {length} lines (>120); split cohesive helper or handler (METHODS.md)")
+                    findings.append(f"{pf.posix}:{node_line(node)}: method '{mname}' is {length} lines; extract a cohesive responsibility into a named helper or collaborator, without splitting just to meet a line count")
     return ("FINDINGS", findings) if findings else ("PASS", [])
 
 
@@ -571,7 +594,7 @@ def check_java_entity_no_dao_evasion(snap: RepoSnapshot) -> tuple[str, list[str]
                     continue
                 tname = node_text(name_node, pf.raw)
                 if DAO_EVASION_TYPE_RE.match(tname):
-                    findings.append(f"{pf.posix}:{node_line(node)}: type '{tname}' evades *Repository prohibition; use Tavall Database entity persistence (ENTITY_PERSISTENCE.md)")
+                    findings.append(f"{pf.posix}:{node_line(node)}: type '{tname}' uses a persistence wrapper name; remove the DAO/repository wrapper and model persisted state with the Tavall Database entity API")
     return ("FINDINGS", findings) if findings else ("PASS", [])
 
 
@@ -584,9 +607,11 @@ def check_java_test_no_tautological_mock_suite(snap: RepoSnapshot) -> tuple[str,
         pf = snap.parse(p)
         if not pf:
             continue
-        mock_count = len(re.findall(r"(?:@Mock\b|\bMockito\.mock\s*\(|\bmock\s*\()", pf.text))
+        mock_matches = list(re.finditer(r"(?:@Mock\b|\bMockito\.mock\s*\(|\bmock\s*\()", pf.text))
+        mock_count = len(mock_matches)
         if mock_count >= 8 and not re.search(r"\b(?:Testcontainers|PostgreSQLContainer|GenericContainer|TavallDependency|DependencyBootstrap)\b", pf.text):
-            findings.append(f"{pf.posix}: test declares {mock_count} mocks with no real runtime/container composition; prefer real behavior tests (TESTING_AND_GIT.md)")
+            line = pf.text[:mock_matches[0].start()].count("\n") + 1
+            findings.append(f"{pf.posix}:{line}: test declares {mock_count} mocks without real runtime/container composition; exercise the real behavior and mock only external boundaries")
     return ("FINDINGS", findings) if findings else ("PASS", [])
 
 
