@@ -32,17 +32,34 @@ verify_expected_head() {
 
 cd "${repository_root}"
 verify_expected_head
-mkdir -p "${TAVALL_CI_EVIDENCE_DIRECTORY:-${repository_root}/.tavall/local-ci/verify}"
+evidence_directory="${TAVALL_JOB_DIRECTORY:-${TAVALL_CI_EVIDENCE_DIRECTORY:-${repository_root}/.tavall/local-ci/verify}}"
+mkdir -p "${evidence_directory}"
+export TAVALL_CI_EVIDENCE_DIRECTORY="${evidence_directory}"
 
-python3 scripts/ci/test_verify_docs.py
+python3 scripts/ci/test_lint_shadow.py
 
-case "${profile}" in
-    build)
-        python3 scripts/ci/verify_docs.py --mode build
+if [[ "${profile}" == "build" ]]; then
+    python3 scripts/ci/verify_docs.py --mode build
+fi
+
+lint_mode="${TAVALL_LINT_MODE:-strict}"
+case "${lint_mode}" in
+    shadow|strict)
         ;;
-    integration|all)
-        python3 scripts/ci/verify_docs.py --mode integration
+    *)
+        printf 'TAVALL_LINT_MODE must be shadow or strict: actual=%s\n' "${lint_mode}" >&2
+        exit 64
         ;;
 esac
+
+# Strict Tavall Lint executes docs.native-validation (text integrity, links,
+# routing, and docs-validation.txt evidence) alongside all binding-ready rules
+# in a single pass, replacing duplicate verify_docs.py invocations.
+lint_args=(check --mode "${lint_mode}" --subject "$(git log -1 --format=%s)")
+if [[ -n "${TAVALL_CI_BASE_REF:-}" ]]; then
+    lint_args+=(--git-base "${TAVALL_CI_BASE_REF}")
+fi
+python3 scripts/ci/lint_shadow.py "${lint_args[@]}" |
+    tee "${evidence_directory}/lint-${lint_mode}.json"
 
 verify_expected_head

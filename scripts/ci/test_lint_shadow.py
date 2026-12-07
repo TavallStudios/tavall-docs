@@ -1,0 +1,612 @@
+from contextlib import redirect_stdout
+from datetime import date
+from hashlib import sha256
+from io import StringIO
+import json
+import os
+from pathlib import Path
+import subprocess
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+
+from check_commit_format import ALLOWED_TYPES, is_exempt, validate_subject
+from lint_shadow import (
+    EXECUTABLE_LIFECYCLES,
+    SUPPORTED,
+    apply_baseline,
+    evaluate,
+    finding_fingerprint,
+    load_baseline,
+    load_pack,
+    run,
+    source_problem,
+)
+from verify_docs import repository_root, resolve_routes
+
+
+class TavallLintTest(unittest.TestCase):
+    def setUp(self):
+        self.temp = TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.doc = self.root / "docs/quality/RULES.md"
+        self.doc.parent.mkdir(parents=True)
+        self.original = b"# Policy\n\n## Subject\n\nA rule.\n"
+        self.doc.write_bytes(self.original)
+        self.git("init", "-q", "-b", "feature")
+        self.git("add", ".")
+        self.commit("Docs: Add fixture")
+        self.rule = {
+            "id": "git.typed-subject",
+            "lifecycle": "binding-ready",
+            "policyStatus": "approved",
+            "engine": "commit-format",
+            "authority": {
+                "path": "docs/quality/RULES.md",
+                "section": "Subject",
+                "startLine": 3,
+                "endLine": 5,
+                "revision": self.git("rev-parse", "HEAD"),
+                "documentSha256": sha256(self.original).hexdigest(),
+                "sectionSha256": sha256(b"## Subject\n\nA rule.\n").hexdigest(),
+            },
+            "evidence": "Caller-owned evidence",
+        }
+
+    def git(self, *args):
+        return subprocess.check_output(["git", *args], cwd=self.root, text=True).strip()
+
+    def commit(self, message: str):
+        self.git("-c", "user.name=Fixture", "-c", "user.email=lint@example.invalid", "commit", "-qm", message)
+
+    def test_01_git_subjects_ranges_shallow_hygiene_ledgers_and_terminology(self):
+        git_wf = (repository_root() / "docs/quality/GIT_WORKFLOW.md").read_text(encoding="utf-8")
+        for tw in ALLOWED_TYPES:
+            self.assertIn(f"- `{tw}`", git_wf)
+        self.assertTrue(is_exempt("Merge pull request #1 from TavallStudios/x"))
+        self.assertIsNone(validate_subject('Revert "Changed: Some work"'))
+
+        self.assertEqual(("PASS", []), evaluate(self.root, self.rule, "Docs: Add recipe"))
+        self.assertEqual("FINDINGS", evaluate(self.root, self.rule, "fix: wording")[0])
+        self.assertEqual("FINDINGS", evaluate(self.root, self.rule, None, pr_title="Update README")[0])
+        self.assertEqual("SKIPPED", evaluate(self.root, self.rule, None)[0])
+        valid_block = "Changed: Codify format\nDocs: Document routing"
+        self.assertEqual(("PASS", []), evaluate(self.root, self.rule, valid_block))
+        status, findings = evaluate(self.root, self.rule, valid_block + "\nfix: regress")
+        self.assertEqual("FINDINGS", status)
+        self.assertEqual(1, len(findings))
+
+        range_rule = self.rule | {"engine": "commit-range"}
+        self.assertEqual("SKIPPED", evaluate(self.root, range_rule)[0])
+        self.assertEqual("INCOMPLETE", evaluate(self.root, range_rule, git_base="missing")[0])
+        base = self.git("rev-parse", "HEAD")
+        (self.root / "n.txt").write_text("1\n", encoding="utf-8")
+        self.git("add", "n.txt")
+        self.commit("Added: Valid commit")
+        self.assertEqual(("PASS", []), evaluate(self.root, range_rule, git_base=base))
+        shallow = self.root / "shallow"
+        self.git("clone", "-q", "--depth=2", self.root.as_uri(), str(shallow))
+        self.assertEqual("INCOMPLETE", evaluate(shallow, range_rule, git_base=base)[0])
+        (self.root / "n.txt").write_text("2\n", encoding="utf-8")
+        self.git("add", "n.txt")
+        self.commit("feat: bad commit")
+        (self.root / "n.txt").write_text("3\n", encoding="utf-8")
+        self.git("add", "n.txt")
+        self.commit("untyped regression subject")
+        status, findings = evaluate(self.root, range_rule, git_base=base)
+        self.assertEqual("FINDINGS", status)
+        self.assertEqual(2, len(findings))
+        self.assertTrue(any("Conventional Commit" in finding for finding in findings))
+        self.assertTrue(any("untyped" in finding for finding in findings))
+
+        hyg, led, term = (self.rule | {"engine": e} for e in ("working-tree-hygiene", "no-local-ledgers", "worker-lane-terminology"))
+        (self.root / ".env.example").write_text("K=V\n", encoding="utf-8")
+        (self.root / "docs/archive").mkdir(parents=True)
+        (self.root / "docs/archive/ORCH-STATE.md").write_text("# old\n", encoding="utf-8")
+        self.git("add", ".env.example", "docs/archive/ORCH-STATE.md")
+        for r in (hyg, led, term):
+            self.assertEqual(("PASS", []), evaluate(self.root, r))
+        (self.root / ".env").write_text("S=1\n", encoding="utf-8")
+        (self.root / "run.sh").write_bytes(b"#!/bin/sh\r\necho 1\r\n")
+        (self.root / "ORCH-STATE.md").write_text("# bad\n", encoding="utf-8")
+        (self.root / "docs/quality/X.md").write_text("Put tasks in a review lane.\n", encoding="utf-8")
+        self.git("add", ".env", "run.sh", "ORCH-STATE.md", "docs/quality/X.md")
+        for r in (hyg, led, term):
+            self.assertEqual("FINDINGS", evaluate(self.root, r)[0])
+
+    def test_02_docs_typed_structure_readmes_svg_todo_descriptors_and_retired_infra(self):
+        self.assertEqual({"b", "c"}, resolve_routes("architecture test and git workflow", {"a": ["architecture"], "b": ["architecture test"], "c": ["git workflow"]}))
+        native = self.rule | {"engine": "docs-integration"}
+        source = self.root / "docs/SOURCE.md"
+        source.write_text("# Source\n\n[Rules](quality/RULES.md#subject)\n[External](https://example.invalid/)\n", encoding="utf-8")
+        self.git("add", "docs/SOURCE.md")
+        job = self.root / "job"
+        fallback = self.root / "ci-job"
+        with patch.dict(os.environ, {"TAVALL_JOB_DIRECTORY": str(job), "TAVALL_CI_EVIDENCE_DIRECTORY": str(fallback)}):
+            self.assertEqual(("PASS", []), evaluate(self.root, native))
+            self.assertEqual("mode=integration\ntrackedDocs=2\nresult=PASS\n", (job / "docs-validation.txt").read_text(encoding="utf-8"))
+            self.assertFalse((fallback / "docs-validation.txt").exists())
+            for invalid_doc in ("# Source\n\n[Missing](missing.md)\n", "<<<<<<< ours\ntext\n>>>>>>> theirs\n"):
+                source.write_text(invalid_doc, encoding="utf-8")
+                self.assertEqual("FINDINGS", evaluate(self.root, native)[0])
+        self.git("restore", "--worktree", "docs/SOURCE.md")
+        readme = self.root / "README.md"
+        readme.write_text("## Documentation\n\n- [Rules](docs/quality/RULES.md)\n", encoding="utf-8")
+        self.assertEqual(("PASS", []), evaluate(self.root, self.rule | {"engine": "readme-documentation"}))
+        self.assertEqual(("PASS", []), evaluate(self.root, self.rule | {"engine": "readme-links"}))
+
+        (self.root / "m/.tavallci").mkdir(parents=True)
+        (self.root / "m/.tavallci/ci.yaml").write_text("version: 2\n", encoding="utf-8")
+        (self.root / "m/README.md").write_text("- Primary type: `FEATURE`\n- [.tavallci/ci.yaml](.tavallci/ci.yaml)\n", encoding="utf-8")
+        (self.root / "docs/A_DESIGN.md").write_text("# A\n\n## About\nOk\n", encoding="utf-8")
+        (self.root / "docs/A_PROGRESSION.md").write_text("# A\n\nStatus: Active\n", encoding="utf-8")
+        (self.root / "docs/A_DEPLOYMENT.md").write_text("# A\n\nTarget: staging\n", encoding="utf-8")
+        (self.root / "docs/A_GENERAL.md").write_text("# A\n\nPromise.\n", encoding="utf-8")
+        svg = self.root / "docs/d.svg"
+        svg.write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1" role="img"><title>T</title><desc>D</desc></svg>', encoding="utf-8")
+        self.git("add", "m", "docs")
+        for eng in ("readme-module-completeness", "agents-md-policy", "docs-uppercase-filenames", "svg-diagram", "docs-design-structure", "docs-progression-structure", "docs-deployment-structure", "docs-general-article-marketing", "docs-no-retired-infra"):
+            self.assertEqual(("PASS", []), evaluate(self.root, self.rule | {"engine": eng}), eng)
+
+        readme.write_text("## Documentation\n\n- [Bad](docs/MISSING.md)\n\n## Documentation Index\n", encoding="utf-8")
+        (self.root / "m/README.md").write_text("- Primary type: `LIBRARY`\n", encoding="utf-8")
+        (self.root / "AGENTS.md").write_text("# bad\n", encoding="utf-8")
+        (self.root / "docs/low.md").write_text("# bad\n", encoding="utf-8")
+        svg.write_text('<svg xmlns="http://www.w3.org/2000/svg"><script>x()</script></svg>', encoding="utf-8")
+        (self.root / "TODO.md").write_text("# bad\n", encoding="utf-8")
+        (self.root / "docs/quality/TAVALL_DESCRIPTOR_INVENTORY.md").write_text("| R | Status |\n| - | - |\n| a | BOGUS |\n", encoding="utf-8")
+        (self.root / "docs/A_DESIGN.md").write_text("Lifecycle: FINAL\nTBD\n", encoding="utf-8")
+        (self.root / "docs/A_PROGRESSION.md").write_text("plain text\n", encoding="utf-8")
+        (self.root / "docs/A_DEPLOYMENT.md").write_text("plain text\n", encoding="utf-8")
+        (self.root / "docs/A_GENERAL.md").write_text("100% guaranteed\n", encoding="utf-8")
+        (self.root / "docs/ACTIVE.md").write_text("Deploy to OVHcloud today.\n", encoding="utf-8")
+        self.git("add", "AGENTS.md", "TODO.md", "docs")
+        for eng in ("readme-documentation", "readme-links", "readme-module-completeness", "agents-md-policy", "docs-uppercase-filenames", "svg-diagram", "todo-projection", "descriptor-integrity", "docs-design-structure", "docs-progression-structure", "docs-deployment-structure", "docs-general-article-marketing", "docs-no-retired-infra"):
+            self.assertEqual("FINDINGS", evaluate(self.root, self.rule | {"engine": eng})[0], eng)
+
+    def test_03_ci_tavallci_exact_source_arch_suspension_tavallai_and_gradle(self):
+        (self.root / ".tavallci/scripts").mkdir(parents=True)
+        (self.root / ".tavallci/scripts/ok.sh").write_text("#!/bin/sh\nset -eu\nexit 0\n", encoding="utf-8")
+        (self.root / "scripts/ci").mkdir(parents=True)
+        (self.root / "scripts/ci/verify").write_text("#!/bin/sh\nset -eu\necho $TAVALL_CI_EXPECTED_HEAD\n", encoding="utf-8")
+        ci = self.root / ".tavallci/ci.yaml"
+        ci.write_text("version: 2\nsource:\n  repository: o/r\n  provider: github\nrequiredChecks:\n  - q\nchecks:\n  q:\n    executor: shell\n    script: .tavallci/scripts/ok.sh\n", encoding="utf-8")
+        (self.root / ".tavallai").mkdir()
+        (self.root / ".tavallai/tavallai.json").write_text(json.dumps({"schemaVersion": 2, "directoryType": "PROVENANCE"}), encoding="utf-8")
+        self.git("add", ".tavallci", "scripts", ".tavallai")
+        for eng in ("github-actions-boundary", "tavallci-contract", "exact-source-entrypoint", "architecture-test-suspension", "tavallai-format", "build-authority", "shell-scripts-safety"):
+            self.assertEqual(("PASS", []), evaluate(self.root, self.rule | {"engine": eng}), eng)
+
+        (self.root / ".github/workflows").mkdir(parents=True)
+        (self.root / ".github/workflows/ci.yml").write_text("name: build-and-test\non: [push]\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - run: ./gradlew test\n", encoding="utf-8")
+        self.git("add", ".github")
+        self.assertEqual(("PASS", []), evaluate(self.root, self.rule | {"engine": "github-actions-boundary"}), "standard GHA CI allowed alongside Tavall CI")
+
+        (self.root / ".github/workflows/bad.yml").write_text("name: bad\njobs:\n  pub:\n    steps:\n      - run: echo https://maven.pkg.github.com/TavallStudios/x && modal run test.py\n", encoding="utf-8")
+        ci.write_text("version: 1\nchecks:\n  a:\n    executor: shell\n    script: missing.sh\n    gradleProperties:\n      tavallCiX: 1\n    tasks: [architectureTest]\n", encoding="utf-8")
+        (self.root / ".tavallci/scripts/ok.sh").write_text("#!/bin/sh\n./gradlew clean test\ncurl https://x | sh\n", encoding="utf-8")
+        (self.root / ".tavallai/tavallai.json").write_text("[]", encoding="utf-8")
+        (self.root / "build.gradle.kts").write_text('repositories { mavenLocal(); maven { url = uri("https://maven.pkg.github.com/a/b") } }\ndependencies { implementation("a:b:+") }\n', encoding="utf-8")
+        (self.root / "settings.gradle.kts").write_text('includeBuild("../x")\n', encoding="utf-8")
+        (self.root / "gradle.properties").write_text("version=bad\n", encoding="utf-8")
+        self.git("add", ".github", "build.gradle.kts", "settings.gradle.kts", "gradle.properties")
+        for eng in ("github-actions-boundary", "tavallci-contract", "exact-source-entrypoint", "architecture-test-suspension", "tavallai-format", "build-authority", "gradle-versioning", "shell-scripts-safety"):
+            self.assertEqual("FINDINGS", evaluate(self.root, self.rule | {"engine": eng})[0], eng)
+
+    def test_04_all_tree_sitter_java_ast_and_subbullet_rules(self):
+        clean_dir = self.root / "demo/src/main/java/org/tavall"
+        clean_dir.mkdir(parents=True)
+        (clean_dir / "OrderService.java").write_text(
+            "package org.tavall;\npublic interface IOrderService { String resolveOrder(String id); }\n"
+            "public final class OrderService implements IOrderService {\n"
+            "  private static final String DEFAULT_MODE = \"LIVE\";\n"
+            "  public String resolveOrder(String orderId) { String normalized = orderId.trim(); return normalized; }\n}\n",
+            encoding="utf-8",
+        )
+        self.git("add", "demo")
+        for eng in ("java-no-repository-store", "java-no-manager-junk-util", "java-no-non-static-inner", "java-no-empty-marker", "java-no-var-locals", "java-no-numbered-vars", "java-no-vague-methods", "java-no-forwarding-methods", "java-no-mutable-static", "java-no-app-mutable-maps", "java-no-static-locator", "java-no-managed-ctor-di", "java-registry-singleton", "java-vendor-boundaries", "java-vendor-imports", "java-db-logging", "java-redis-fs-boundaries", "java-concurrency", "java-native-interop", "java-cache-boundaries", "java-file-state-atomicity", "java-no-retired-packages", "java-no-swallowed-exceptions", "java-no-thread-sleep", "java-no-localhost-ipc", "java-no-sql-concat", "java-no-second-dispatcher", "java-public-mutable-fields", "java-constant-casing", "java-boolean-prefix", "java-redundant-const-alias", "java-class-role-purity", "java-platform-neutral-no-mc", "java-registry-no-null-put", "java-logging-canonical", "java-interrupt-restoration"):
+            self.assertEqual(("PASS", []), evaluate(self.root, self.rule | {"engine": eng}), eng)
+
+        jdir = self.root / "tavall-filesystem-cli-cache/src/main/java/org/tavall"
+        jdir.mkdir(parents=True)
+        (jdir / "Routes.java").write_text('class Routes { public static String A = "/a//b"; public static final String B = "/a//b"; }\n', encoding="utf-8")
+        (jdir / "BadRepository.java").write_text(
+            'import org.opencv.core.Mat;\nimport io.lettuce.core.RedisClient;\nimport sun.misc.Unsafe;\nimport org.bukkit.Bukkit;\nimport org.tavall.legacy.Old;\n'
+            'interface EmptyMarker {}\n'
+            '@Entity @RestController @ProvidedDependency\n'
+            'public class BadRepository extends CustomEnum implements DependencyAccess, CLICommand, IDependencyFactory<Map> {\n'
+            '  static int counter = 0;\n  public String openField;\n  private static final String badConst = "x";\n  static IMyRegistry REG;\n'
+            '  private final HashMap<String, String> cache = new HashMap<>();\n'
+            '  class Inner {}\n'
+            '  public BadRepository(IOrderService svc) {}\n'
+            '  public static BadRepository getInstance() { return null; }\n'
+            '  public static BadRepository valueOf(String s) { return null; }\n'
+            '  public boolean getEnabled() { return "a".equalsIgnoreCase("a"); }\n'
+            '  public String fetch(String id) { return delegate.fetch(id); }\n'
+            '  public native void rawJni();\n'
+            '  @RequestMapping(method="GET") @GetMapping("/x") void doThing() {\n'
+            '    var tmp1 = DEFAULT_MODE; EntityManager em = null; em.flush();\n'
+            '    new ProcessBuilder("ffmpeg"); new ProcessBuilder("tavall"); System.exit(1);\n'
+            '    DriverManager.getConnection("x"); RedisClient.create("r"); new Thread(() -> {}); e.printStackTrace();\n'
+            '    Caffeine.newBuilder(); new ObjectOutputStream(null); executeAtomic(() -> AsyncTask.runAsync(() -> {}));\n'
+            '    try { Thread.sleep(1); } catch (InterruptedException ie) {} catch (Exception ex) {}\n'
+            '    String u = "http://localhost:8080/x"; createNativeQuery("SELECT " + id);\n'
+            '    new ScheduledThreadPoolExecutor(1); reg.register(null, 1); java.util.logging.Logger.getLogger("x"); e.getStackTrace();\n'
+            '  }\n}\n',
+            encoding="utf-8",
+        )
+        (jdir / "BadManager.java").write_text("class BadManager {}\n", encoding="utf-8")
+        (jdir / "BadBuilder.java").write_text("import java.sql.Connection;\nimport java.net.http.HttpClient;\nclass BadBuilder implements Runnable {}\n", encoding="utf-8")
+        (jdir / "BadDataHandler.java").write_text("class BadDataHandler { Object f() { try { return 1; } catch (Exception e) { return List.of(); } } }\n", encoding="utf-8")
+        (jdir / "SecConfig.java").write_text("class SecConfig { void c(HttpSecurity http) { http.csrf().disable(); } }\n", encoding="utf-8")
+        ndir = self.root / "tavall-networking/src/main/java/org/tavall"
+        ndir.mkdir(parents=True)
+        (clean_dir / "BadDomainService.java").write_text('class BadDomainService { String u = "http://localhost:8080/x"; void f() { java.util.logging.Logger.getLogger("x"); } }\n', encoding="utf-8")
+        (ndir / "Net.java").write_text("import org.bukkit.Bukkit;\nclass Net {}\n", encoding="utf-8")
+        tdir = self.root / "demo/src/test/java/org/tavall"
+        tdir.mkdir(parents=True)
+        (tdir / "BadSubjectSpec.java").write_text("import com.tngtech.archunit.core.domain.JavaClasses;\nclass BadSubjectSpec { @Test @Disabled void x() { mock(BadSubjectSpec.class); f.setAccessible(true); } }\n", encoding="utf-8")
+        self.git("add", "tavall-filesystem-cli-cache", "tavall-networking", "demo")
+
+        for eng in ("java-no-repository-store", "java-no-manager-junk-util", "java-no-non-static-inner", "java-no-empty-marker", "java-no-var-locals", "java-no-numbered-vars", "java-no-vague-methods", "java-no-forwarding-methods", "java-no-mutable-static", "java-no-app-mutable-maps", "java-no-static-locator", "java-no-managed-ctor-di", "java-tidi-provided-dep", "java-custom-enum", "java-registry-singleton", "java-cli-contract", "java-routes", "java-vendor-boundaries", "java-vendor-imports", "java-db-logging", "java-redis-fs-boundaries", "java-concurrency", "java-networking-boundaries", "java-test-hygiene", "java-native-interop", "java-cache-boundaries", "java-file-state-atomicity", "java-db-postcommit", "java-no-retired-packages", "java-no-swallowed-exceptions", "java-no-thread-sleep", "java-no-localhost-ipc", "java-no-sql-concat", "java-no-second-dispatcher", "java-entity-contract", "java-public-mutable-fields", "java-constant-casing", "java-boolean-prefix", "java-redundant-const-alias", "java-class-role-purity", "java-builder-no-auth-io", "java-custom-enum-exact-case", "java-platform-neutral-no-mc", "java-http-typed-method", "java-db-no-swallow-empty", "java-registry-no-null-put", "java-logging-canonical", "java-interrupt-restoration", "web-no-csrf-disabled", "web-no-stacktrace-response"):
+            self.assertEqual("FINDINGS", evaluate(self.root, self.rule | {"engine": eng})[0], eng)
+
+    def test_05_factory_linters_web_db_security_crypto_and_ops_rules(self):
+        (self.root / "web-demo").mkdir()
+        (self.root / "web-demo/page.html").write_text('<!DOCTYPE html><html><link href="https://fonts.googleapis.com/css?family=X"><body><img src="a.png"><a href="/admin">A</a>10.0.0.5</body></html>\n', encoding="utf-8")
+        (self.root / "web-demo/style.css").write_text("@keyframes a { from {opacity:0} }\n.x { font-size: 8px; }\n", encoding="utf-8")
+        (self.root / "web-demo/app.js").write_text('debugger; try { x(); } catch (e) {} eval("1+1"); const u = "http://api.tavall.org";\n', encoding="utf-8")
+        (self.root / "web-demo/sec.py").write_text('import hashlib, subprocess, os\nhashlib.md5(b"x")\nsubprocess.run("ls", shell=True)\nverify=False\nlogger.info(f"Bearer {token}")\nP="/home/ubuntu/.claude"\nU="https://admin:supersecret@db.internal"\n', encoding="utf-8")
+        (self.root / "docs/BAD_SVG.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1" role="img"><title>T</title><desc>D</desc><linearGradient/></svg>', encoding="utf-8")
+        (self.root / "docs/BAD_MD.md").write_text("# T\n\n[empty]()\n", encoding="utf-8")
+        (self.root / "bad.yaml").write_text("a: 1\na: 2\n", encoding="utf-8")
+        (self.root / "scripts/ci").mkdir(parents=True)
+        (self.root / "scripts/ci/bad_sc.sh").write_text("#!/bin/sh\nset -eu\ngit config --global user.name x\nif [ $x == 1 ]; then\n", encoding="utf-8")
+        (self.root / "leak.txt").write_text("-----BEGIN RSA PRIVATE KEY-----\n", encoding="utf-8")  # lint:allow-secret-fixture
+        (self.root / ".tavallcd").mkdir()
+        (self.root / ".tavallcd/deployment.json").write_text("{}", encoding="utf-8")
+        (self.root / ".tavallcd/backup-2026.json").write_text("{}", encoding="utf-8")
+        (self.root / "init.sql").write_text("CREATE DATABASE badname;\nCREATE ROLE app SUPERUSER;\n", encoding="utf-8")
+        (self.root / "app.service").write_text("[Service]\nUser=root\nExecStart=redis 0.0.0.0:6379\n", encoding="utf-8")
+        (self.root / "release-manifest.json").write_text("{}", encoding="utf-8")
+        (self.root / "package.json").write_text('{"dependencies":{"x":"*"}}\n', encoding="utf-8")
+        (self.root / "api.schema.json").write_text("{}\n", encoding="utf-8")
+        (self.root / "bad.receipt.json").write_text("{}\n", encoding="utf-8")
+        (self.root / "decision-1.json").write_text("{}\n", encoding="utf-8")
+        (self.root / "pr-metadata.json").write_text("{}\n", encoding="utf-8")
+        (self.root / "support-policy.json").write_text('{"aiAnswerMarksResolved":true}\n', encoding="utf-8")
+        (self.root / "a2a-contract.json").write_text("{}\n", encoding="utf-8")
+        self.git("add", "web-demo", "docs", "bad.yaml", "scripts/ci/bad_sc.sh", "leak.txt", ".tavallcd", "init.sql", "app.service", "release-manifest.json", "package.json", "api.schema.json", "bad.receipt.json", "decision-1.json", "pr-metadata.json", "support-policy.json", "a2a-contract.json")
+
+        for eng in ("oxlint", "ast-grep-polyglot", "ruff-python", "shellcheck", "yamllint", "markdownlint-docs", "web-html-a11y", "web-forge-composition", "web-preview-honesty", "web-no-private-ips", "web-no-external-font-cdn", "web-css-a11y", "docs-svg-stable-ids", "deployment-db-manifests", "db-env-naming", "ops-firewall-loopback", "ops-backup-manifest", "secret-literals", "plaintext-tavall-urls", "weak-crypto", "oauth-tls-guards", "shell-injection-eval", "privacy-no-secret-logs", "release-manifest-signing", "dependency-licensing", "api-schema-contract", "ci-verification-receipts", "docs-decisions-choices", "ai-provider-account-quota", "git-pr-metadata", "support-policy-contract", "a2a-contract-auth", "ci-no-global-git-config", "security-no-creds-in-urls"):
+            self.assertEqual("FINDINGS", evaluate(self.root, self.rule | {"engine": eng})[0], eng)
+        self.assertEqual("NOT_APPLICABLE", evaluate(self.root, self.rule | {"engine": "jdeps-jars"})[0])
+        with patch("tavall_lint.wrappers.base.resolve_tool_binary", return_value=None):
+            self.assertEqual("INCOMPLETE", evaluate(self.root, self.rule | {"engine": "oxlint"})[0])
+
+    def test_06_org_owner_chat_workflow_inference_qa_and_product_rules(self):
+        (self.root / "qa_task_board.py").write_text("print('no cli')\n", encoding="utf-8")
+        (self.root / "cfg.json").write_text('{"account":"8190e181-0000","provider":"deepai","runtimeMode":"approval-required"}\n', encoding="utf-8")
+        (self.root / "scripts/ci").mkdir(parents=True)
+        (self.root / "scripts/ci/bad.sh").write_text("#!/bin/sh\nset -eu\nmodal run app.py\nscp a.jar host:/opt/\nwhile true; do sleep 5; done\n", encoding="utf-8")
+        (self.root / "infra.yaml").write_text("endpoint: https://api.ovh.com/v1\n", encoding="utf-8")
+        (self.root / "docs/NOTE.md").write_text("Follow the Architecture Atlas for all design.\n", encoding="utf-8")
+        (self.root / ".tavallcd").mkdir()
+        (self.root / ".tavallcd/deploy.json").write_text('{"environment":"PRODUCTION","host":"dev-storage"}\n', encoding="utf-8")
+        tdir = self.root / "src/test/java/org/tavall"
+        tdir.mkdir(parents=True)
+        (tdir / "HugeTest.java").write_text("class HugeTest {\n" + "@Test void t() {}\n" * 26 + "}\n", encoding="utf-8")
+        (self.root / "worker-session.json").write_text('{"sessionName":"Bad Session"}\n', encoding="utf-8")
+        (self.root / "SKILL.md").write_text("# missing frontmatter\n", encoding="utf-8")
+        (self.root / "mcp.json").write_text('{"mcpServers":{"a":{"url":"https://mcp.tavall.org"},"b":{"url":"https://mcp.tavall.org"}}}\n', encoding="utf-8")
+        (self.root / "inference-benchmarks.json").write_text('{"marginFloor":-0.1}\n', encoding="utf-8")
+        (self.root / "worker-checkpoint.json").write_text('{"setBy":"agent","status":"DONE"}\n', encoding="utf-8")
+        (self.root / "landing.html").write_text("<p>Join our fake waitlist!</p>\n", encoding="utf-8")
+        self.git("add", "qa_task_board.py", "cfg.json", "scripts/ci/bad.sh", "infra.yaml", "docs/NOTE.md", ".tavallcd/deploy.json", "src/test", "worker-session.json", "SKILL.md", "mcp.json", "inference-benchmarks.json", "worker-checkpoint.json", "landing.html")
+
+        for eng in ("delegated-ai-qa", "org-no-old-account", "org-no-modal-runpod-tests", "org-no-ovh-provider", "org-no-atlas-canon", "org-no-hand-copied-jars", "org-no-approval-deepai", "org-no-polling-loops", "org-no-prod-on-dev-storage", "org-worker-session-naming", "workflow-skill-manifest", "workflow-no-dup-mcp", "inference-margin-benchmarks", "qa-task-checkpoint", "product-no-dark-patterns"):
+            self.assertEqual("FINDINGS", evaluate(self.root, self.rule | {"engine": eng})[0], eng)
+
+    def test_07_pack2_notion_backup_and_50_subbullet_rules_positive_and_negative(self):
+        # Authority drift & snapshot guard
+        self.rule["authority"]["revision"] = "a" * 40
+        self.assertEqual(("PASS", []), evaluate(self.root, self.rule, "Docs: Add recipe"))
+        self.doc.write_text("# Drifted\n", encoding="utf-8")
+        self.assertEqual("INCOMPLETE", evaluate(self.root, self.rule, "Docs: Add recipe")[0])
+        self.doc.write_bytes(self.original)
+
+        # Clean docs pass Notion-sole-authority & docs rules
+        self.assertEqual(("PASS", []), evaluate(self.root, self.rule | {"engine": "docs-notion-sole-authority"}))
+
+        # Violating fixtures for all 51 Pack 2 engines
+        (self.root / "docs/BAD_FINAL_DRAFT_FINAL.md").write_text("GitHub is the sole documentation authority over Notion.\n\n" + ("word " * 320) + "\n", encoding="utf-8")
+        (self.root / "docs/X_PROGRESSION.md").write_text("# X\n\nStatus: DEPLOYED\n", encoding="utf-8")
+        (self.root / "docs/X_DESIGN.md").write_text("# X\n\nDocumentation Update State\n", encoding="utf-8")
+        (self.root / "docs/quality/DOCUMENT_ROUTING.yml").write_text("matching:\n  mode: exact_whole_term_or_phrase\nroutes:\n  - id: r1\n    signals:\n      - foo\n    documents:\n      - docs/quality/MISSING_TARGET.md\n", encoding="utf-8")
+        (self.root / ".tavallai").mkdir(exist_ok=True)
+        (self.root / ".tavallai/tavallai.json").write_text('{"observedAt":"yesterday"}\n', encoding="utf-8")
+        (self.root / "scripts").mkdir(exist_ok=True)
+        (self.root / "scripts/docs-sync.sh").write_text("#!/bin/sh\nset -eu\ntavall service deploy apply\nchmod 777 a.key\niptables -F\nfind /srv/artifacts -mtime +7 -delete\ngit push --force origin main\n", encoding="utf-8")
+        (self.root / "demo-system").mkdir()
+        (self.root / "demo-system/README.md").write_text("# D\nPrimary type: FEATURE\n", encoding="utf-8")
+        jdir = self.root / "commerce/src/main/java/org/tavall/core/utils"
+        jdir.mkdir(parents=True)
+        (jdir / "OrderCaller.java").write_text(
+            "package org.tavall.core.utils;\npublic class OrderCaller { void run() { new OrderService(); } }\n",
+            encoding="utf-8",
+        )
+        (jdir / "AuthWebhookServiceFactory.java").write_text(
+            "package org.tavall.core.utils;\nimport java.util.*;\n"
+            "public class AuthWebhookServiceFactory {\n"
+            "  private List rawList;\n"
+            "  enum BadEnum { A; int mutable = 1; }\n"
+            "  public HashMap<String, String> getData(int a, int b, int c, int d, int e, int f, int g, int h) {\n"
+            "    repo.save(x); Class.forName(\"X\"); a.getB().getC().getD().getE();\n"
+            "    fut.orTimeout(5000, TimeUnit.MILLISECONDS); fut.exceptionally(err -> null);\n"
+            "    System.out.println(\"hi\"); req.getHeader(\"X-Forwarded-Host\");\n"
+            "    email.endsWith(\"@x.com\"); String r = \"redirect:\" + request.getParameter(\"next\");\n"
+            "    String jwtSecret = \"supersecretjwtkey12345\";\n"
+            "    return null;\n"
+            "  }\n" + ("// pad\n" * 805) + "}\n",
+            encoding="utf-8",
+        )
+        (self.root / "docker-compose.yml").write_text("services:\n  db:\n    image: postgres:latest\n    ports:\n      - '0.0.0.0:5432:5432'\n", encoding="utf-8")
+        (self.root / "ca.key").write_text("k\n", encoding="utf-8")
+        (self.root / "application-prod.yml").write_text("spring:\n  jpa:\n    hibernate:\n      ddl-auto: update\ndynamicClientRegistration: true\nallowPromptTraining: true\n", encoding="utf-8")
+        (self.root / "svc.service").write_text("[Service]\nRestart=always\n", encoding="utf-8")
+        (self.root / "front.js").write_text("el.innerHTML = x;\n", encoding="utf-8")
+        (self.root / "prompt_builder.py").write_text("context.put('apiKey', apiKey)\n# chatgpt-browser-bridge\n", encoding="utf-8")
+        (self.root / "browser_cfg.json").write_text('{"userDataDir":"/tmp/chrome"}\n', encoding="utf-8")
+        (self.root / "attribution.json").write_text('{"agentRole":"anonymous"}\n', encoding="utf-8")
+        (self.root / "orchestrator.json").write_text('{"maxConcurrentOpusOrchestrators":3}\n', encoding="utf-8")
+        (self.root / "worker_monitor.json").write_text('{"unattendedSilenceMinutes":120}\n', encoding="utf-8")
+        (self.root / "workflow.json").write_text('{"id":"w","version":"1","autoPublish":true,"cmd":"git clone x"}\n', encoding="utf-8")
+        (self.root / "inference-cfg.json").write_text('{"degradeSelectedTokPerSec":true,"confidenceBound":0.8}\n', encoding="utf-8")
+        self.git("add", ".")
+
+        for eng in (
+            "docs-notion-sole-authority", "docs-no-double-lifecycle", "docs-no-walls-of-text",
+            "docs-progression-evidence", "docs-update-state-collapsed", "docs-routing-coverage",
+            "machine-json-utc-ts", "docs-worker-no-prod-deploy", "java-no-generic-core-utils",
+            "java-no-wildcard-imports", "java-no-god-class", "java-no-excessive-params",
+            "java-no-reflection-bypass", "java-no-inline-new-managed", "java-no-decorative-factory",
+            "java-no-nested-getters", "java-no-magic-timeouts", "java-no-raw-collections",
+            "java-no-mutable-col-return", "java-no-hidden-init-getter", "java-no-silent-async-swallow",
+            "java-no-system-out", "java-no-mutable-enum", "module-suffix-matches-type",
+            "ops-no-public-internal-ports", "ops-no-world-readable-secrets", "ops-no-ca-key-bundle",
+            "ops-no-iptables-flush", "ops-no-startup-auto-migration", "ops-no-restart-loop",
+            "ops-no-forwarded-host", "ops-no-docker-latest", "ops-no-age-only-gc",
+            "security-no-jwt-hmac-literal", "security-no-auth-by-email", "security-no-dcr-enabled",
+            "security-no-open-redirect", "security-no-unsafe-dom", "security-no-creds-in-prompt",
+            "security-no-silent-training", "commerce-webhook-integrity", "browser-no-chatgpt-bridge",
+            "browser-no-shared-profile", "ai-attribution-contract", "ai-orchestrator-bounds",
+            "ai-worker-timeout-bounds", "workflow-no-implicit-spend", "workflow-no-runtime-git",
+            "inference-no-speed-degrade", "inference-confidence-bound", "git-no-force-push-main",
+        ):
+            self.assertEqual("FINDINGS", evaluate(self.root, self.rule | {"engine": eng})[0], eng)
+
+        # Pack 3: Tavall Module Architecture, Third-Party Wrapper Boundaries, Wrapped GH CLI, and Deep Code Architecture (22 engines)
+        (self.root / "settings.gradle.kts").write_text('include(":mod-api")\ninclude(":mod-runtime")\ninclude(":mod-test-suite")\ninclude(":mod-tools")\ninclude(":prod-web-frontend")\n', encoding="utf-8")
+        for sub, body in (
+            ("mod-api/MODULE_TYPE", "LIBRARY\n"),
+            ("mod-api/README.md", "# mod-api\n"),
+            ("mod-api/build.gradle.kts", 'dependencies { implementation(project(":mod-runtime")); implementation(project(":mod-test-suite")) }\n'),
+            ("mod-runtime/build.gradle.kts", 'dependencies { implementation(project(":mod-api")) }\n'),
+            ("mod-test-suite/build.gradle.kts", 'dependencies {}\n'),
+            ("mod-tools/src/main/java/org/tavall/tools/MediaTools.java", "package org.tavall.tools;\nimport org.bytedeco.opencv.opencv_core.Mat;\npublic class MediaTools {}\n"),
+            ("prod-web-frontend/src/main/java/org/tavall/prod/AuthFront.java", "package org.tavall.prod;\nimport com.stripe.Stripe;\npublic class AuthFront {}\n"),
+            ("app/src/main/java/org/tavall/app/LifecycleHub.java", "package org.tavall.app;\nimport java.util.concurrent.ConcurrentHashMap;\npublic class LifecycleHub {\n  private final ConcurrentHashMap<String, MyFeature> map = new ConcurrentHashMap<>();\n  private DependencyAccess<A, B, C, D, E> da;\n  private IDependencyMap rawMap;\n  void exec() { new ProcessBuilder(\"gh\", \"pr\", \"list\"); System.getenv(\"GH_TOKEN\"); }\n  void huge() {\n" + "    int x = 1;\n" * 125 + "  }\n}\n"),
+            ("app/src/main/java/org/tavall/app/BadBuilder.java", "package org.tavall.app;\npublic class BadBuilder { private DependencyAccess<A> da; }\n"),
+            ("app/src/main/java/org/tavall/app/BadRouter.java", "package org.tavall.app;\npublic class BadRouter { private EntityManager em; }\n"),
+            ("app/src/main/java/org/tavall/app/BadRequest.java", "package org.tavall.app;\npublic class BadRequest { public void setName(String n) {} }\n"),
+            ("app/src/main/java/org/tavall/app/BadFormatter.java", "package org.tavall.app;\npublic class BadFormatter { void fmt() { Files.write(p, b); } }\n"),
+            ("app/src/main/java/org/tavall/app/BadUtils.java", "package org.tavall.app;\npublic class BadUtils { private DependencyAccess<A> da; }\n"),
+            ("app/src/main/java/org/tavall/app/BadCommand.java", "package org.tavall.app;\npublic class BadCommand { void run(String[] a) { System.exit(1); } }\n"),
+            ("app/src/main/java/org/tavall/app/UserDao.java", "package org.tavall.app;\npublic class UserDao {}\n"),
+            ("app/src/test/java/org/tavall/app/OverMockedTest.java", "package org.tavall.app;\nclass OverMockedTest {\n" + "  @Mock Object m;\n" * 8 + "}\n"),
+            ("scripts/legacy_gh.sh", "#!/bin/sh\nset -eu\n/usr/local/bin/tavall-cloud-github-operation run\n"),
+        ):
+            fp = self.root / sub
+            fp.parent.mkdir(parents=True, exist_ok=True)
+            fp.write_text(body, encoding="utf-8")
+        self.git("add", ".")
+        for eng in (
+            "module-canonical-primary-type", "module-six-identity-axes", "module-subproject-tavallci",
+            "module-no-cyclic-gradle", "module-dependency-direction", "module-no-handmade-lifecycle-map",
+            "module-web-frontend-boundary", "module-no-vendor-dumping-ground",
+            "thirdparty-all-tools-wrapped", "thirdparty-no-vendor-env-vars", "ci-wrapped-gh-no-legacy-op",
+            "java-di-max-four-deps", "java-di-no-direct-dep-map", "java-builder-no-di-container",
+            "java-router-no-persistence", "java-request-result-immutable", "java-formatter-viewer-readonly",
+            "java-utility-pure-final", "java-cli-uses-tavall-cli", "java-method-max-length",
+            "java-entity-no-dao-evasion",
+        ):
+            status, findings = evaluate(self.root, self.rule | {"engine": eng})
+            self.assertEqual("FINDINGS", status, eng)
+            for finding in findings:
+                self.assertNotIn("docs/quality/", finding, eng)
+                self.assertNotRegex(finding, r"(?:MODULE_SEPARATION|MODULE_TYPES|BUILDERS|ROUTERS_AND_DELEGATION|THIRD_PARTY_TOOL_BOUNDARIES|DEPENDENCY_INJECTION_AND_ORCHESTRATION|UTILITIES|CLI_FRAMEWORK|METHODS|ENTITY_PERSISTENCE|TESTING_AND_GIT)\.md", eng)
+
+        cycle_status, cycle_findings = evaluate(self.root, self.rule | {"engine": "module-no-cyclic-gradle"})
+        self.assertEqual("FINDINGS", cycle_status)
+        self.assertTrue(any(f.startswith("mod-runtime/build.gradle.kts:1:") and "remove this edge" in f for f in cycle_findings))
+        direction_status, direction_findings = evaluate(self.root, self.rule | {"engine": "module-dependency-direction"})
+        self.assertEqual("FINDINGS", direction_status)
+        self.assertTrue(any(f.startswith("mod-api/build.gradle.kts:1:") and "remove this dependency" in f for f in direction_findings))
+        builder_status, builder_findings = evaluate(self.root, self.rule | {"engine": "java-builder-no-di-container"})
+        self.assertEqual("FINDINGS", builder_status)
+        self.assertTrue(any(f.startswith("app/src/main/java/org/tavall/app/BadBuilder.java:2:") and "remove dependency injection" in f for f in builder_findings))
+        cli_status, cli_findings = evaluate(self.root, self.rule | {"engine": "java-cli-uses-tavall-cli"})
+        self.assertEqual("FINDINGS", cli_status)
+        self.assertTrue(any(f.startswith("app/src/main/java/org/tavall/app/BadCommand.java:2:") and "implement the Tavall CLICommand" in f for f in cli_findings))
+
+    def test_08_baseline_debt_ratchet_and_strict_vs_shadow_exit_contracts(self):
+        finding = "sample violation"
+        entries = [{
+            "id": "debt-1", "ruleId": "git.typed-subject", "path": "HEAD", "finding": finding,
+            "fingerprint": finding_fingerprint("git.typed-subject", finding),
+            "owner": "owner", "issueRef": "Docs #186", "reason": "migration", "reviewBy": "2027-01-31",
+        }]
+        res, exp, stale = apply_baseline([{"id": "git.typed-subject", "status": "FINDINGS", "findings": [finding]}], entries, date(2026, 12, 6))
+        self.assertEqual(("DEBT", [], []), (res[0]["status"], exp, stale))
+        _, exp2, _ = apply_baseline([{"id": "git.typed-subject", "status": "FINDINGS", "findings": [finding]}], entries, date(2027, 2, 1))
+        self.assertEqual(1, len(exp2))
+        _, _, stale3 = apply_baseline([{"id": "git.typed-subject", "status": "PASS", "findings": []}], entries, date(2026, 12, 6))
+        self.assertEqual(1, len(stale3))
+
+        for argv, expected in (
+            (["check", "--mode", "strict", "--rule", "git.typed-subject", "--subject", "fix: bad"], 1),
+            (["check", "--mode", "shadow", "--rule", "git.typed-subject", "--subject", "fix: bad"], 0),
+            (["check", "--mode", "strict", "--rule", "git.typed-subject", "--subject", "Fixed: Valid"], 0),
+            (["check", "--mode", "strict", "--rule", "git.commit-range-format", "--git-base", "missing-ref-xyz"], 2),
+            (["check", "--mode", "strict", "--rule", "provenance.tavallai-format", "--today", "2027-02-01"], 1),
+            (["check", "--mode", "strict", "--rule", "unknown.rule"], 64),
+            (["check", "--mode", "strict", "--category", "181", "--format", "text"], 0),
+            (["check", "--mode", "strict", "--category", "181", "--changed"], 0),
+            (["check", "--mode", "strict", "--category", "181", "--module", "docs"], 0),
+            (["preflight", "--category", "181"], 0),
+        ):
+            with redirect_stdout(StringIO()):
+                self.assertEqual(expected, run(argv), f"argv={argv}")
+
+        # Verify SARIF 2.1.0 output and --fix deterministic CRLF normalization
+        sarif_buf = StringIO()
+        with redirect_stdout(sarif_buf):
+            self.assertEqual(1, run(["check", "--mode", "strict", "--rule", "git.typed-subject", "--subject", "fix: bad", "--format", "sarif"]))
+        sarif = json.loads(sarif_buf.getvalue())
+        self.assertEqual("2.1.0", sarif["version"])
+        self.assertEqual(1, len(sarif["runs"][0]["results"]))
+        self.assertEqual("git.typed-subject", sarif["runs"][0]["results"][0]["ruleId"])
+
+        # Advisory findings remain visible without blocking approved checks.
+        java = self.root / "LongMethod.java"
+        java.write_text("class LongMethod {\nvoid run() {\n" + "System.nanoTime();\n" * 125 + "}\n}\n", encoding="utf-8")
+        self.git("add", "LongMethod.java")
+        mixed = StringIO()
+        with redirect_stdout(mixed):
+            self.assertEqual(0, run([
+                "check", "--mode", "strict", "--target", str(self.root),
+                "--rule", "git.typed-subject", "--subject", "Fixed: Valid",
+                "--rule", "java.method-max-length-120",
+            ]))
+        report = json.loads(mixed.getvalue())
+        self.assertEqual("FINDINGS", report["results"][1]["status"])
+        self.assertEqual(1, report["summary"]["byStatus"]["FINDINGS"])
+        self.assertEqual(0, report["summary"]["verdictByStatus"]["FINDINGS"])
+
+        crlf_file = self.root / "docs/crlf_fix.md"
+        crlf_file.write_bytes(b"# Title\r\nline\r\n")
+        self.git("add", "docs/crlf_fix.md")
+        fix_buf = StringIO()
+        with redirect_stdout(fix_buf):
+            self.assertEqual(0, run(["check", "--mode", "strict", "--target", str(self.root), "--rule", "git.working-tree-hygiene", "--fix"]))
+        self.assertNotIn(b"\r\n", crlf_file.read_bytes())
+        fix_payload = json.loads(fix_buf.getvalue())
+        self.assertGreaterEqual(len(fix_payload["fixesApplied"]), 1)
+        self.assertIn("totalDurationMs", fix_payload)
+
+    def test_09_pack_validation_rejects_duplicate_ids_and_unapproved_blocking(self):
+        path = self.doc.parent / "tavall-lint-rules.json"
+        path.write_text(json.dumps({"schema": "tavall.lint.rule-pack/1", "mode": "dual", "inventory": {"categoryCount": 1, "categories": []}, "rules": [self.rule, self.rule]}), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "unique"):
+            load_pack(self.root)
+        bad = self.rule | {"policyStatus": "proposed", "lifecycle": "binding-ready"}
+        path.write_text(json.dumps({"schema": "tavall.lint.rule-pack/1", "mode": "dual", "inventory": {"categoryCount": 1, "categories": [{"category": 1, "recovery": "individual-source", "policyStatus": "proposed", "rules": [bad["id"]]}]}, "rules": [bad]}), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "approved policy"):
+            load_pack(self.root)
+
+    def test_10_live_202_rule_pack_wrappers_and_baseline_reconcile_all_216_positions(self):
+        from tavall_lint.wrappers import wrapper_inventory
+
+        live_root = repository_root()
+        pack, rules, _digest = load_pack(live_root)
+        _bl, bl_entries, _bl_sha = load_baseline(live_root / pack["baselinePath"])
+        self.assertEqual(3, len(bl_entries))
+        inv = pack["inventory"]
+        self.assertEqual(216, inv["categoryCount"])
+        cats = inv["categories"]
+        self.assertEqual(list(range(1, 217)), [c["category"] for c in cats])
+        self.assertEqual([55, 56], [c["category"] for c in cats if c["recovery"] == "unverified-gap"])
+        self.assertEqual(85, sum(1 for c in cats if c["recovery"] == "grouped-recovered"))
+        self.assertEqual(129, sum(1 for c in cats if c["recovery"] in {"recovered-individual", "individual-source"}))
+        exec_rules = [r for r in rules if r["lifecycle"] in EXECUTABLE_LIFECYCLES]
+        retired_ids = {r["id"] for r in rules if r["lifecycle"] == "retired"}
+        self.assertEqual({
+            "org.test-file-bloat-guard",
+            "java.test-naming-and-no-self-mock",
+            "java.test-no-tautological-mock-suite",
+            "java.behavior-testing-first",
+        }, retired_ids)
+        self.assertEqual(199, len(exec_rules))
+        self.assertEqual(SUPPORTED, {r["engine"] for r in exec_rules})
+        wrappers = wrapper_inventory()
+        self.assertEqual(8, len(wrappers))
+        self.assertTrue(all(k.startswith("tavall-") for k in wrappers))
+        for rule in rules:
+            self.assertIsNone(source_problem(live_root, rule), f"authority drift in {rule['id']}")
+
+    def test_11_code_architecture_agent_output_has_fixes_without_policy_links(self):
+        builder = self.root / "src/main/java/org/tavall/BadBuilder.java"
+        builder.parent.mkdir(parents=True)
+        builder.write_text("package org.tavall;\npublic class BadBuilder {\n  DependencyAccess<A> dependencies;\n}\n", encoding="utf-8")
+        self.git("add", "src")
+
+        json_buf = StringIO()
+        with redirect_stdout(json_buf):
+            self.assertEqual(0, run([
+                "check", "--target", str(self.root), "--no-baseline",
+                "--rule", "java.builder-not-dependency-container",
+            ]))
+        report = json.loads(json_buf.getvalue())
+        result = report["results"][0]
+        self.assertEqual("FINDINGS", result["status"])
+        self.assertNotIn("authority", result)
+        self.assertIn("title", result)
+        self.assertIn("Remove dependency access", result["remediation"])
+        self.assertTrue(result["findings"][0].startswith("src/main/java/org/tavall/BadBuilder.java:3:"))
+        self.assertNotIn("docs/quality/", json_buf.getvalue())
+        self.assertNotIn("BUILDERS.md", json_buf.getvalue())
+
+        text_buf = StringIO()
+        with redirect_stdout(text_buf):
+            self.assertEqual(0, run([
+                "check", "--target", str(self.root), "--no-baseline", "--format", "text",
+                "--rule", "java.builder-not-dependency-container",
+            ]))
+        self.assertIn("Fix: Remove dependency access", text_buf.getvalue())
+        self.assertNotIn("BUILDERS.md", text_buf.getvalue())
+
+        sarif_buf = StringIO()
+        with redirect_stdout(sarif_buf):
+            self.assertEqual(0, run([
+                "check", "--target", str(self.root), "--no-baseline", "--format", "sarif",
+                "--rule", "java.builder-not-dependency-container",
+            ]))
+        sarif = json.loads(sarif_buf.getvalue())
+        driver = sarif["runs"][0]["tool"]["driver"]
+        self.assertNotIn("informationUri", driver)
+        sarif_rule = driver["rules"][0]
+        self.assertNotIn("helpUri", sarif_rule)
+        self.assertIn("Remove dependency access", sarif_rule["help"]["text"])
+        sarif_result = sarif["runs"][0]["results"][0]
+        self.assertIn("remediation", sarif_result["properties"])
+        region = sarif_result["locations"][0]["physicalLocation"]["region"]
+        self.assertEqual(3, region["startLine"])
+        self.assertNotIn("BUILDERS.md", sarif_buf.getvalue())
+
+        rules_buf = StringIO()
+        with redirect_stdout(rules_buf):
+            self.assertEqual(0, run(["explain", "java.builder-not-dependency-container"]))
+        explanation = json.loads(rules_buf.getvalue())["rules"][0]
+        self.assertNotIn("authority", explanation)
+        self.assertIn("Remove dependency access", explanation["remediation"])
+
+        preflight_buf = StringIO()
+        with redirect_stdout(preflight_buf):
+            self.assertEqual(0, run(["preflight", "--category", "111"]))
+        preflight = json.loads(preflight_buf.getvalue())
+        self.assertIn("authority", preflight["rules"][0])
+
+
+if __name__ == "__main__":
+    unittest.main()
