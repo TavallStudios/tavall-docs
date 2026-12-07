@@ -162,6 +162,19 @@ When a shared document changes, update both surfaces in the same coherent docume
 
 GENERAL remains the human-readable rendezvous point in Notion. It may link to shared Design, Technical, Progression, and Deployment documents, but it must not be committed to GitHub merely to make the surfaces symmetrical. Symmetry is useful. Pointless duplication is how humans manufacture chores for future humans.
 
+### HTML documents and the unified Atlas — December 7, 2026
+
+Owner direction supersedes Markdown-first and dual-authority wording for new or materially updated authored documentation:
+
+- Author new or substantially updated documents as self-contained .html files. Attach each file to its owning Notion page and render it with Notion's supported embed attachment form. Notion remains the canonical owner, type, access and lifecycle surface; the attached HTML supplies the document body.
+- Store a GitHub backup as .html only when its visibility is permitted. Include the owning Notion URL and content hash in the backup record. Never place private Notion or private-repository content in a public repository.
+- Keep existing documents in place and migrate them to HTML when materially updated. Do not bulk-convert pages or create parallel replacement documents.
+- Maintain one active Tavall Atlas: the Notion page Tavall Unified Atlas — Code, Products & Workflows. Its typed graph spans organizations, repositories, modules, code, products, workflows, documents, issues, builds, artifacts, environments, deployments and runtime services.
+- Use source-linked, typed relationships and label each one verified, inferred or unknown. The Atlas routes to the owners; it does not replace code, product contracts, workflow policy or runtime evidence.
+- Existing Idea and Architecture Atlas pages remain historical provenance. Do not delete or reactivate them, and do not create another active Atlas.
+
+See [HTML Documentation and Unified Atlas Policy](TAVALL_DOCUMENTATION_AND_ATLAS_POLICY.html).
+
 Other document types are shared only by request. A document-specific rule may opt a quality or operational document into 1:1 synchronization without changing the default for its whole type.
 
 ### Sync enabled by default (2026-12-04 owner upgrade)
@@ -397,14 +410,15 @@ For historical repositories, the consolidation loop should backfill these rows i
 
 | Surface | Sync State | Location | Last Updated | Evidence |
 | --- | --- | --- | --- | --- |
-| GitHub | `1:1` | `TavallStudios/tavall-docs/docs/quality/DOCUMENTATION_STANDARDS.md` | 2026-11-06 9:19 PM PST | Visual evidence policy update (commit 1695de74cb1d). |
-| Notion | `1:1` | [Tavall Documentation Standards](https://app.notion.com/p/3e738458ddfd813aa513f13de0975985?pvs=204) | 2026-11-06 9:19 PM PST | Matching visual media section synced and read back in Notion; other pre-existing differences not audited. |
+| GitHub | `TEMPORARY_DRIFT` | `TavallStudios/tavall-docs/docs/quality/DOCUMENTATION_STANDARDS.md` | 2026-12-07 5:45 AM PST | Branch `working/tavall-lint-design-186`, PR #187; HTML-policy backup pending push/main promotion. |
+| Notion | `PRIMARY` | [Tavall Documentation Standards](https://app.notion.com/p/3e738458ddfd813aa513f13de0975985?pvs=204) | 2026-12-07 5:45 AM PST | Owner HTML/Atlas rule rendered from `TAVALL_DOCUMENTATION_AND_ATLAS_POLICY.html`; source SHA-256 `27955d64b2d9172706358c17eeadcb8c675d49a7ea54ab95ebcb99c331c5b871`. Readback confirmed the embed. |
 
 ### Update History
 
 | Timestamp | Surface | Event | Location | Previous Location | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
 | 2026-11-06 9:19 PM PST | GitHub | `UPDATED` | `TavallStudios/tavall-docs/docs/quality/DOCUMENTATION_STANDARDS.md` | Same path | [Commit](https://github.com/TavallStudios/tavall-docs/commit/1695de74cb1d53261e7ee955a76fd18b6a55907b) | Added visual media lifecycle: design concepts, real build/QA capture, verified production capture; synced matching section to Notion. |
+| 2026-12-07 5:45 AM PST | Notion | `UPDATED` | Tavall Documentation Standards | Same page | HTML attachment TAVALL_DOCUMENTATION_AND_ATLAS_POLICY.html; SHA-256 27955d64b2d9172706358c17eeadcb8c675d49a7ea54ab95ebcb99c331c5b871 | Added HTML-source lifecycle and the single cross-domain Atlas rule; verified embedded render. |
 | 2026-11-06 9:19 PM PST | Notion | `SYNCED` | Existing canonical Notion twin | Same page | Notion page edit and readback | Mirrored the visual media policy section; no broader content drift audit performed. |
 | 2026-09-27 11:45 AM PDT | GitHub | `UPDATED` | `TavallStudios/tavall-docs/docs/quality/DOCUMENTATION_STANDARDS.md` | Same path | Direct docs-only update to `main`. | Added README routing authority and required 1:1 Deployment placement. |
 | 2026-09-26 9:22 AM PDT | Notion | `CREATED` | `Tavall / Tavall Documentation Standards` | — | Notion page creation | Created as the requested 1:1 shared counterpart to the GitHub documentation standards. |
