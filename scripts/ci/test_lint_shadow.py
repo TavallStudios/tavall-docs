@@ -3,6 +3,7 @@ from datetime import date
 from hashlib import sha256
 from io import StringIO
 import json
+import os
 from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
@@ -70,6 +71,11 @@ class TavallLintTest(unittest.TestCase):
         self.assertEqual("FINDINGS", evaluate(self.root, self.rule, "fix: wording")[0])
         self.assertEqual("FINDINGS", evaluate(self.root, self.rule, None, pr_title="Update README")[0])
         self.assertEqual("SKIPPED", evaluate(self.root, self.rule, None)[0])
+        valid_block = "Changed: Codify format\nDocs: Document routing"
+        self.assertEqual(("PASS", []), evaluate(self.root, self.rule, valid_block))
+        status, findings = evaluate(self.root, self.rule, valid_block + "\nfix: regress")
+        self.assertEqual("FINDINGS", status)
+        self.assertEqual(1, len(findings))
 
         range_rule = self.rule | {"engine": "commit-range"}
         self.assertEqual("SKIPPED", evaluate(self.root, range_rule)[0])
@@ -85,7 +91,14 @@ class TavallLintTest(unittest.TestCase):
         (self.root / "n.txt").write_text("2\n", encoding="utf-8")
         self.git("add", "n.txt")
         self.commit("feat: bad commit")
-        self.assertEqual("FINDINGS", evaluate(self.root, range_rule, git_base=base)[0])
+        (self.root / "n.txt").write_text("3\n", encoding="utf-8")
+        self.git("add", "n.txt")
+        self.commit("untyped regression subject")
+        status, findings = evaluate(self.root, range_rule, git_base=base)
+        self.assertEqual("FINDINGS", status)
+        self.assertEqual(2, len(findings))
+        self.assertTrue(any("Conventional Commit" in finding for finding in findings))
+        self.assertTrue(any("untyped" in finding for finding in findings))
 
         hyg, led, term = (self.rule | {"engine": e} for e in ("working-tree-hygiene", "no-local-ledgers", "worker-lane-terminology"))
         (self.root / ".env.example").write_text("K=V\n", encoding="utf-8")
@@ -104,6 +117,20 @@ class TavallLintTest(unittest.TestCase):
 
     def test_02_docs_typed_structure_readmes_svg_todo_descriptors_and_retired_infra(self):
         self.assertEqual({"b", "c"}, resolve_routes("architecture test and git workflow", {"a": ["architecture"], "b": ["architecture test"], "c": ["git workflow"]}))
+        native = self.rule | {"engine": "docs-integration"}
+        source = self.root / "docs/SOURCE.md"
+        source.write_text("# Source\n\n[Rules](quality/RULES.md#subject)\n[External](https://example.invalid/)\n", encoding="utf-8")
+        self.git("add", "docs/SOURCE.md")
+        job = self.root / "job"
+        fallback = self.root / "ci-job"
+        with patch.dict(os.environ, {"TAVALL_JOB_DIRECTORY": str(job), "TAVALL_CI_EVIDENCE_DIRECTORY": str(fallback)}):
+            self.assertEqual(("PASS", []), evaluate(self.root, native))
+            self.assertEqual("mode=integration\ntrackedDocs=2\nresult=PASS\n", (job / "docs-validation.txt").read_text(encoding="utf-8"))
+            self.assertFalse((fallback / "docs-validation.txt").exists())
+            for invalid_doc in ("# Source\n\n[Missing](missing.md)\n", "<<<<<<< ours\ntext\n>>>>>>> theirs\n"):
+                source.write_text(invalid_doc, encoding="utf-8")
+                self.assertEqual("FINDINGS", evaluate(self.root, native)[0])
+        self.git("restore", "--worktree", "docs/SOURCE.md")
         readme = self.root / "README.md"
         readme.write_text("## Documentation\n\n- [Rules](docs/quality/RULES.md)\n", encoding="utf-8")
         self.assertEqual(("PASS", []), evaluate(self.root, self.rule | {"engine": "readme-documentation"}))
