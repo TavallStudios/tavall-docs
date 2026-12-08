@@ -454,6 +454,10 @@ def run(argv: list[str] | None = None) -> int:
     report: dict = {"mode": mode, "rulePackSha256": digest, "policyRevision": pack["revision"]}
     if args.command in {"inventory", "check"}:
         report["inventoryCoverage"] = inventory_coverage(pack["inventory"], known)
+        report["inventoryCoverageMeaning"] = (
+            "Mapping and lifecycle coverage only; category links do not prove every documented obligation. "
+            "Consult canonical Notion requirements and applicable semantic/runtime evidence for conformance."
+        )
 
     if args.command == "inventory":
         inv = pack["inventory"]
@@ -592,7 +596,11 @@ def run(argv: list[str] | None = None) -> int:
             raw_results.append(item)
 
         if mode == "strict":
-            binding_ids = {key for key in selected if known[key]["lifecycle"] == "binding-ready"}
+            binding_ids = {
+                key for key in selected
+                if known[key]["lifecycle"] == "binding-ready"
+                and known[key].get("severity", "ERROR") not in {"WARNING", "INFO", "REVIEW"}
+            }
             baseline_entries = [entry for entry in baseline_entries if entry["ruleId"] in binding_ids]
         else:
             binding_ids = set(selected)
@@ -624,6 +632,14 @@ def run(argv: list[str] | None = None) -> int:
             exit_code = 1 if mode == "strict" else 0
         elif any(verdict_counts[status] for status in ("PASS", "DEBT", "NOT_APPLICABLE")):
             report["status"] = "PASS_WITH_DEBT" if verdict_counts["DEBT"] > 0 else "PASS"
+            exit_code = 0
+        elif mode == "strict" and selected and all(
+            known[key]["lifecycle"] == "binding-ready"
+            and known[key].get("severity", "ERROR") in {"WARNING", "INFO", "REVIEW"}
+            for key in selected
+        ):
+            # An advisory-only selection is not required verification evidence.
+            report["status"] = "ADVISORY_ONLY"
             exit_code = 0
         else:
             report["status"] = "NO_CHECKS_RUN"
