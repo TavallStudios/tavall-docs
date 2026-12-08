@@ -38,6 +38,26 @@ WEB_FRONTEND_FORBIDDEN_RE = re.compile(
     r"(?:POST\s+/mcp/|/mcp/\{service\}|com\.stripe\.|com\.paypal\.|package\s+org\.tavall\.web\.frontend\.forge\b|SessionAuthenticationStrategy|MfaVerificationService)"
 )
 DAO_EVASION_TYPE_RE = re.compile(r"^[A-Z][A-Za-z0-9_]*(?:Dao|DAO|DataAccessObject|RepositoryImpl|RepositoryAdapter|RepositoryStore)$")
+MANAGED_COLLABORATOR_TYPE_RE = re.compile(
+    r"\bI?[A-Z][A-Za-z0-9_]*(?:Service|Handler|Registry|Cache|Router|Orchestrator|Resolver|DataHandler|MetaDataHandler)\b"
+)
+STATIC_LOOKUP_METHOD_NAMES = frozenset({"getInstance", "instance", "globalInstance"})
+JCA_FACTORY_RECEIVERS = frozenset({
+    "MessageDigest", "SecretKeyFactory", "KeyFactory", "Cipher", "Mac", "Signature",
+    "KeyPairGenerator", "KeyAgreement", "KeyStore", "CertificateFactory", "SecureRandom",
+    "KeyGenerator", "DRBG", "PasswordHasher",
+})
+RAW_REGISTRY_CACHE_METHOD_NAMES = frozenset(
+    {"put", "putAll", "putIfAbsent", "remove", "clear", "replace", "merge", "compute", "computeIfAbsent", "computeIfPresent"}
+)
+REGISTRY_CACHE_RECEIVER_RE = re.compile(r"(?i)(?:registry|cache)")
+BACKING_MAP_MEMBER_RE = re.compile(r"(?i)(?:backing|raw|underlying|internal|delegate|shadow)[_-]?map")
+CONSUMER_PERSISTENCE_BYPASS_RE = re.compile(
+    r"\b(?:EntityManager|EntityManagerFactory|EntityTransaction|JdbcTemplate|EntityListeners)\b"
+    r"|@(?:PersistenceContext|PrePersist|PostPersist|PreUpdate|PostUpdate|PreRemove|PostRemove|PostLoad)\b"
+    r"|^\s*import\s+(?:jakarta|javax)\.persistence\.|^\s*import\s+java\.sql\."
+)
+CONSUMER_COMPOSITION_OWNER_PATHS = ("tavall-di", "/dependency/", "bootstrap", "composition", "runtimebuilder")
 
 
 def _gradle_subproject_declarations(snap: RepoSnapshot) -> list[tuple[str, str, int]]:
@@ -615,6 +635,122 @@ def check_java_test_no_tautological_mock_suite(snap: RepoSnapshot) -> tuple[str,
     return ("FINDINGS", findings) if findings else ("PASS", [])
 
 
+def _method_invocation_name_and_receiver(node, pf) -> tuple[str, str]:
+    named = [ch for ch in node.children if ch.is_named]
+    if named and named[-1].type == "argument_list":
+        named = named[:-1]
+    if not named:
+        return "", ""
+    name = node_text(named[-1], pf.raw)
+    receiver = node_text(named[-2], pf.raw) if len(named) >= 2 else ""
+    return name, receiver
+
+
+def _field_access_member_name(node, pf) -> str:
+    named = [ch for ch in node.children if ch.is_named]
+    return node_text(named[-1], pf.raw) if named else ""
+
+
+def check_java_consumer_no_static_managed_lookup(snap: RepoSnapshot) -> tuple[str, list[str]]:
+    java_files = [
+        p for p in snap.java_files(main_only=True)
+        if not any(k in p.as_posix().casefold() for k in CONSUMER_COMPOSITION_OWNER_PATHS)
+    ]
+    if not java_files:
+        return "NOT_APPLICABLE", ["No consumer Java files outside DI/bootstrap infrastructure"]
+    findings: list[str] = []
+    for p in java_files:
+        pf = snap.parse(p, "java")
+        if not pf or pf.tree is None:
+            continue
+        for node in walk_nodes(pf.tree.root_node):
+            if node.type == "method_invocation":
+                name, receiver = _method_invocation_name_and_receiver(node, pf)
+                receiver_head = receiver.rsplit(".", 1)[-1].strip()
+                if (
+                    name in STATIC_LOOKUP_METHOD_NAMES
+                    and receiver_head[:1].isupper()
+                    and receiver_head not in JCA_FACTORY_RECEIVERS
+                ):
+                    findings.append(
+                        f"{pf.posix}:{node_line(node)}: static dependency lookup call '{receiver}.{name}()' is prohibited in a consumer; declare collaborators through DependencyAccess<...>"
+                    )
+            elif node.type == "field_declaration":
+                mods_node = next((ch for ch in node.children if ch.type == "modifiers"), None)
+                mods = node_text(mods_node, pf.raw) if mods_node is not None else ""
+                if "static" not in mods.split():
+                    continue
+                type_node = node.child_by_field_name("type")
+                if type_node is None:
+                    continue
+                type_text = node_text(type_node, pf.raw).strip()
+                simple_type = re.match(r"[A-Za-z_$][A-Za-z0-9_$.]*", type_text)
+                if simple_type and simple_type.group(0).rsplit(".", 1)[-1] == p.stem:
+                    continue
+                if MANAGED_COLLABORATOR_TYPE_RE.search(type_text):
+                    findings.append(
+                        f"{pf.posix}:{node_line(node)}: static managed collaborator field of type '{type_text.strip()}' is prohibited; bind dependencies through DependencyAccess<...> at composition time"
+                    )
+    return ("FINDINGS", findings) if findings else ("PASS", [])
+
+
+def check_java_consumer_no_raw_registry_cache_access(snap: RepoSnapshot) -> tuple[str, list[str]]:
+    java_files = [
+        p for p in snap.java_files(main_only=True)
+        if "tavall-registry" not in p.as_posix() and "tavall-cache" not in p.as_posix()
+        and not p.stem.endswith(("Registry", "Cache"))
+        and not any(k in p.as_posix().casefold() for k in CONSUMER_COMPOSITION_OWNER_PATHS)
+    ]
+    if not java_files:
+        return "NOT_APPLICABLE", ["No consumer Java files outside Registry/Cache implementation owners"]
+    findings: list[str] = []
+    for p in java_files:
+        pf = snap.parse(p, "java")
+        if not pf or pf.tree is None:
+            continue
+        for node in walk_nodes(pf.tree.root_node):
+            if node.type == "method_invocation":
+                name, receiver = _method_invocation_name_and_receiver(node, pf)
+                if BACKING_MAP_MEMBER_RE.search(name):
+                    findings.append(
+                        f"{pf.posix}:{node_line(node)}: backing-map accessor '{name}()' is prohibited; call domain lookup/registration methods on the Registry/Cache contract"
+                    )
+                elif name in RAW_REGISTRY_CACHE_METHOD_NAMES and REGISTRY_CACHE_RECEIVER_RE.search(receiver):
+                    findings.append(
+                        f"{pf.posix}:{node_line(node)}: raw backing-map mutation '{receiver}.{name}()' is prohibited; use the domain Registry/Cache operation instead"
+                    )
+            elif node.type == "field_access":
+                if BACKING_MAP_MEMBER_RE.search(_field_access_member_name(node, pf)):
+                    findings.append(
+                        f"{pf.posix}:{node_line(node)}: backing-map member access is prohibited; call domain lookup/registration methods on the Registry/Cache contract"
+                    )
+    return ("FINDINGS", findings) if findings else ("PASS", [])
+
+
+def check_java_consumer_no_persistence_bypass(snap: RepoSnapshot) -> tuple[str, list[str]]:
+    java_files = [
+        p for p in snap.java_files(main_only=True)
+        if "tavall-database" not in p.as_posix() and "/persistence/" not in p.as_posix()
+        and not any(k in p.as_posix().casefold() for k in CONSUMER_COMPOSITION_OWNER_PATHS)
+    ]
+    if not java_files:
+        return "NOT_APPLICABLE", ["No consumer Java files outside persistence owners"]
+    findings: list[str] = []
+    for p in java_files:
+        pf = snap.parse(p, "java")
+        if not pf:
+            continue
+        if "@Entity" in pf.text or "@MappedSuperclass" in pf.text or "@Embeddable" in pf.text or "@Configuration" in pf.text:
+            continue
+        for lineno, line in enumerate(pf.text.splitlines(), 1):
+            code = line.split("//", 1)[0]
+            if CONSUMER_PERSISTENCE_BYPASS_RE.search(code):
+                findings.append(
+                    f"{pf.posix}:{lineno}: EntityManager/JPA callback/JDBC access is prohibited in an ordinary consumer; persist through the owning Tavall Database entity and repository contract"
+                )
+    return ("FINDINGS", findings) if findings else ("PASS", [])
+
+
 MODULE_CODE_ARCH_ENGINES = {
     "module-canonical-primary-type": check_module_canonical_primary_type,
     "module-six-identity-axes": check_module_six_identity_axes_readme,
@@ -637,4 +773,7 @@ MODULE_CODE_ARCH_ENGINES = {
     "java-cli-uses-tavall-cli": check_java_cli_command_uses_tavall_cli,
     "java-method-max-length": check_java_method_max_length,
     "java-entity-no-dao-evasion": check_java_entity_no_dao_evasion,
+    "java-consumer-no-static-lookup": check_java_consumer_no_static_managed_lookup,
+    "java-consumer-no-raw-registry-cache": check_java_consumer_no_raw_registry_cache_access,
+    "java-consumer-no-persistence-bypass": check_java_consumer_no_persistence_bypass,
 }

@@ -2054,7 +2054,8 @@
           "java.no-reflection-bypass",
           "java.no-static-service-locator",
           "java.tidi-provided-dependency-contract",
-          "java.jdt-tidi-lowering"
+          "java.jdt-tidi-lowering",
+          "java.consumer-no-static-managed-lookup"
         ]
       },
       {
@@ -2070,7 +2071,8 @@
           "java.no-static-service-locator",
           "java.tidi-provided-dependency-contract",
           "module.no-per-system-handmade-lifecycle-map",
-          "java.jdt-tidi-lowering"
+          "java.jdt-tidi-lowering",
+          "java.consumer-no-static-managed-lookup"
         ]
       },
       {
@@ -2195,7 +2197,9 @@
           "java.no-non-static-inner-classes",
           "java.no-repository-or-store-class-name",
           "java.request-result-immutable",
-          "java.router-no-persistence-or-state"
+          "java.router-no-persistence-or-state",
+          "java.consumer-no-raw-registry-cache-access",
+          "java.consumer-no-persistence-bypass"
         ]
       },
       {
@@ -2612,7 +2616,8 @@
           "java.database-and-logging-boundaries",
           "java.entity-contract-hygiene",
           "java.entity-no-dao-evasion",
-          "runtime.cloud-networking-and-storage"
+          "runtime.cloud-networking-and-storage",
+          "java.consumer-no-persistence-bypass"
         ]
       },
       {
@@ -2718,7 +2723,8 @@
           "java.no-static-service-locator",
           "java.platform-neutral-no-bukkit-imports",
           "java.utility-class-pure-and-final",
-          "module.no-generic-vendor-dumping-ground"
+          "module.no-generic-vendor-dumping-ground",
+          "java.consumer-no-static-managed-lookup"
         ]
       },
       {
@@ -3165,7 +3171,8 @@
           "java.db-postcommit-ordering",
           "java.entity-contract-hygiene",
           "java.no-forwarding-only-public-methods",
-          "java.no-sql-string-concatenation"
+          "java.no-sql-string-concatenation",
+          "java.consumer-no-persistence-bypass"
         ]
       },
       {
@@ -3179,7 +3186,8 @@
           "java.no-public-mutable-collection-return",
           "java.registry-no-null-put",
           "java.registry-no-static-singleton",
-          "runtime.cloud-networking-and-storage"
+          "runtime.cloud-networking-and-storage",
+          "java.consumer-no-raw-registry-cache-access"
         ]
       },
       {
@@ -3204,7 +3212,8 @@
         "title": "Cache adapters",
         "rules": [
           "java.cache-and-tier-boundaries",
-          "runtime.cloud-networking-and-storage"
+          "runtime.cloud-networking-and-storage",
+          "java.consumer-no-raw-registry-cache-access"
         ]
       },
       {
@@ -8906,6 +8915,87 @@
         "sectionSha256": "2941565415e66ae316037423272467def8e9029783b7a246c5a4bc7de443b12d"
       },
       "evidence": "Deterministic Tavall Lint engine 'ai-worker-attribution-fields'"
+    },
+    {
+      "id": "java.consumer-no-static-managed-lookup",
+      "title": "Consumers declare collaborators through DependencyAccess and perform no static dependency lookup",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "java-consumer-no-static-lookup",
+      "scope": "All applicable repositories",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        100,
+        101,
+        152
+      ],
+      "authority": {
+        "path": "docs/quality/code-architecture/DEPENDENCY_INJECTION_AND_ORCHESTRATION.md",
+        "section": "Default Consumer Pattern",
+        "startLine": 262,
+        "endLine": 300,
+        "revision": "d48bc9f0b8dc6089b7bfb44e82ed6b59254e7a4c",
+        "documentSha256": "338e44fae49f3cd14f956a259132538370f0a35bfc3aba8adba873de62dfdea3",
+        "sectionSha256": "248372fc6196821b763ce0b35ea6964fd5156e985122c5de329f66ddb0ef2e7f"
+      },
+      "remediation": "Declare each managed collaborator through DependencyAccess<...> and let composition bind it. Remove static getInstance()/instance()/globalInstance() lookup calls and static fields of managed Service/Handler/Registry/Cache/Router/Orchestrator/Resolver types.",
+      "evidence": "Deterministic Tavall Lint engine 'java-consumer-no-static-lookup'"
+    },
+    {
+      "id": "java.consumer-no-raw-registry-cache-access",
+      "title": "Consumers call domain Registry/Cache methods and never touch backing-map mutation or accessors",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "java-consumer-no-raw-registry-cache",
+      "scope": "All applicable repositories",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        110,
+        190,
+        192
+      ],
+      "authority": {
+        "path": "docs/quality/code-architecture/DEPENDENCY_INJECTION_AND_ORCHESTRATION.md",
+        "section": "Default Consumer Pattern",
+        "startLine": 262,
+        "endLine": 300,
+        "revision": "d48bc9f0b8dc6089b7bfb44e82ed6b59254e7a4c",
+        "documentSha256": "338e44fae49f3cd14f956a259132538370f0a35bfc3aba8adba873de62dfdea3",
+        "sectionSha256": "248372fc6196821b763ce0b35ea6964fd5156e985122c5de329f66ddb0ef2e7f"
+      },
+      "remediation": "Replace raw put/remove/clear/compute calls and backing-map member access with the domain lookup, registration, or mutation method declared on the Registry/Cache contract.",
+      "evidence": "Deterministic Tavall Lint engine 'java-consumer-no-raw-registry-cache'"
+    },
+    {
+      "id": "java.consumer-no-persistence-bypass",
+      "title": "Ordinary consumers do not own EntityManager, JPA callbacks, or JDBC access",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "java-consumer-no-persistence-bypass",
+      "scope": "All applicable repositories",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        110,
+        143,
+        189
+      ],
+      "authority": {
+        "path": "docs/quality/code-architecture/DEPENDENCY_INJECTION_AND_ORCHESTRATION.md",
+        "section": "Default Consumer Pattern",
+        "startLine": 262,
+        "endLine": 300,
+        "revision": "d48bc9f0b8dc6089b7bfb44e82ed6b59254e7a4c",
+        "documentSha256": "338e44fae49f3cd14f956a259132538370f0a35bfc3aba8adba873de62dfdea3",
+        "sectionSha256": "248372fc6196821b763ce0b35ea6964fd5156e985122c5de329f66ddb0ef2e7f"
+      },
+      "remediation": "Move EntityManager, JPA lifecycle callback, and JDBC access into the owning Tavall Database persistence type; consumers call the typed entity and repository contract instead.",
+      "evidence": "Deterministic Tavall Lint engine 'java-consumer-no-persistence-bypass'"
     }
   ],
   "policyRevision": "f12895cdc9b90eda0bacce991e05367c1207a8b0"
