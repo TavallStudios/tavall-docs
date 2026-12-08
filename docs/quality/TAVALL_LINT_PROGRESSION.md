@@ -13,7 +13,7 @@ All rollout stages for Tavall Lint have been implemented on `working/tavall-lint
 
 | Dimension | Verified State | Evidence |
 | --- | --- | --- |
-| Rule pack coverage | `159` binding checks, `43` advisory checks, and `7` external evidence records. The inventory includes `129` individual mappings, `85` grouped positions and `2` unverified gaps (`55–56`). | `docs/quality/tavall-lint-rules.json` validated by `test_10` |
+| Rule pack coverage | `163` binding-ready checks, `42` advisory (shadow) checks, `6` external evidence records, and `4` retired records (`215` total rule records, `205` executable). The inventory includes `129` individual mappings, `85` grouped positions and `2` unverified gaps (`55–56`). On 2026-12-08 five orchestration-governance rules were added (`ai.claude-budget-pacing-thresholds`, `ai.discovery-worker-context-caps`, `org.deepai-worker-runtime-mode-contract`, `ai.worker-checkin-cadence-contract`, `ai.worker-attribution-fields`) pinned to `AGENT_ARCHITECTURE.md` §9 items 14–18. | `docs/quality/tavall-lint-rules.json` validated by `test_10` |
 | Wrapped third-party tools | All `8` third-party tools wrapped behind canonical `tavall-<tool>` wrappers (`tavall-oxlint`, `tavall-ast-grep`, `tavall-markdownlint`, `tavall-ruff`, `tavall-yamllint`, `tavall-shellcheck`, `tavall-jdeps`, `tavall-tree-sitter`) | `scripts/ci/tavall_lint/wrappers/`, `test_05`, `test_10` |
 | Module & Code Architecture | Dedicated rules covering `MODULE_TYPES.md`, `MODULE_SEPARATION.md`, `THIRD_PARTY_TOOL_BOUNDARIES.md`, `DEPENDENCY_INJECTION_AND_ORCHESTRATION.md`, `BUILDERS.md`, `ROUTERS_AND_DELEGATION.md`, `REQUESTS_RESULTS_RESOLVERS_AND_FORMATTERS.md`, `UTILITIES.md`, `CLI_FRAMEWORK.md`, `METHODS.md`, `ENTITY_PERSISTENCE.md`, and `TESTING_AND_GIT.md` | `scripts/ci/tavall_lint/rules_module_code_arch.py`, `test_07` |
 | Strict & shadow gates | Selectable `strict` (`0/1/2/64`) and `shadow` (`0/2/64`) modes with evidenced baseline ratchet (`3` debt entries in `tavall-lint-baseline.json`) | `scripts/ci/lint_shadow.py`, `test_08` |
@@ -97,5 +97,6 @@ Executed on 2026-12-06 via `tavall-lint check --mode strict --target <repo_root>
 | --- | --- | --- | --- | --- | --- | --- |
 | 2026-12-06 | GitHub | `CREATED` | `docs/quality/TAVALL_LINT_PROGRESSION.md` | None | Docs #186 / PR #187 | Recorded 180-rule engine, CLI wrapper, 10-repo benchmark, and redundancy removals |
 | 2026-12-06 | GitHub | `UPDATED` | `docs/quality/TAVALL_LINT_PROGRESSION.md` | Same path | Docs #186 / PR #187 | Corrected Tavall CI architecture (wrapped `tavall-gh`, active `tavall-cloud-agent` + shared Executors, `ci-gate`/`java-gate` ladder), added `202` rules with Module & Code Architecture pack, and wrapped all `8` third-party tools behind `tavall-<tool>` wrappers |
+| 2026-12-08 | GitHub | `UPDATED` | `docs/quality/TAVALL_LINT_PROGRESSION.md`, `docs/quality/AGENT_ARCHITECTURE.md`, `docs/quality/tavall-lint-rules.json` | Same paths | `working/lint-rules-20261208` | Added five binding-ready orchestration-governance rules (#198–#204 directives) and codified AGENT_ARCHITECTURE §9 items 14–18; refreshed authority pins |
 
 </details>

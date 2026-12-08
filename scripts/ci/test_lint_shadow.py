@@ -537,7 +537,7 @@ class TavallLintTest(unittest.TestCase):
             "java.test-no-tautological-mock-suite",
             "java.behavior-testing-first",
         }, retired_ids)
-        self.assertEqual(200, len(exec_rules))
+        self.assertEqual(205, len(exec_rules))
         self.assertEqual(SUPPORTED, {r["engine"] for r in exec_rules})
         wrappers = wrapper_inventory()
         self.assertEqual(8, len(wrappers))
@@ -676,6 +676,32 @@ class TavallLintTest(unittest.TestCase):
         bad_result = json.loads(bad_buf.getvalue())["results"][0]
         self.assertEqual("FINDINGS", bad_result["status"])
         self.assertGreaterEqual(len(bad_result["findings"]), 4)
+
+    def test_ai_budget_pacing_discovery_deepai_checkin_attribution_rules(self) -> None:
+        def put(rel: str, payload: dict) -> None:
+            p = self.root / rel
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(json.dumps(payload), encoding="utf-8")
+
+        # Clean baseline: compliant configs must pass every new engine.
+        put("claude-pacing.json", {"thresholds": {"hourlyBurnCeilingPct": 25, "weekly_pause_pct": 90, "compactPct": 45}})
+        put("worker-spawn-ok.json", {"workers": [{"providerInstanceId": "deepai", "driverKind": "pi", "runtimeMode": "full-access", "interactive": False, "maxContextTokens": 100000, "autoCompactAtTokens": 85000}]})
+        put("worker-monitor-ok.json", {"checkinIntervalMinutes": 30, "maxUnattendedMinutes": 60, "staleAlertMinutes": 90, "intervalHours": 6, "maxRunsPerDay": 4})
+        put("worker-session-ok.json", {"sessionName": "web282-ssrf-deepseek-v4.1-flash-1", "agentRole": "worker", "provider": "deepai", "model": "deepseek-v4.1-flash", "runtimeMode": "auto", "interactive": False, "actingAccountId": "acct-1", "delegatedByAccountId": "acct-owner"})
+        self.git("add", ".")
+        for eng in ("ai-budget-pacing-thresholds", "ai-discovery-worker-caps", "org-deepai-runtime-mode", "ai-worker-checkin-cadence", "ai-worker-attribution-fields"):
+            self.assertEqual("PASS", evaluate(self.root, self.rule | {"engine": eng})[0], eng)
+
+        # Violating fixtures: each engine must report FINDINGS.
+        put("claude-pacing.json", {"thresholds": {"hourlyBurnCeilingPct": 40, "early_window_ceiling_pct": 80, "fiveHourPausePct": 90}})
+        put("worker-spawn-bad.json", {"workers": [{"providerInstanceId": "deepai", "driverKind": "pi", "runtimeMode": "approval-required", "maxContextTokens": 250000, "model": "deepseek-v4.1-flash", "sessionName": "Bad Session!"}]})
+        put("worker-monitor-bad.json", {"checkin_interval_minutes": 45, "max_unattended_minutes": 75, "stale_alert_minutes": 120, "intervalHours": 3, "max_runs_per_day": 9})
+        put("worker-session-bad.json", {"sessionName": "Bad Session", "agentRole": "worker"})
+        self.git("add", ".")
+        for eng in ("ai-budget-pacing-thresholds", "ai-discovery-worker-caps", "org-deepai-runtime-mode", "ai-worker-checkin-cadence", "ai-worker-attribution-fields"):
+            status, findings = evaluate(self.root, self.rule | {"engine": eng})
+            self.assertEqual("FINDINGS", status, eng)
+            self.assertTrue(findings, eng)
 
 
 if __name__ == "__main__":

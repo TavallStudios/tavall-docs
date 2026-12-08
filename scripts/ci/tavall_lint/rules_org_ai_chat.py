@@ -373,6 +373,221 @@ def check_product_no_dark_patterns(snap: RepoSnapshot) -> tuple[str, list[str]]:
     return ("FINDINGS", findings) if findings else ("PASS", [])
 
 
+def _iter_json_dicts(data):
+    if isinstance(data, dict):
+        yield data
+        for value in data.values():
+            yield from _iter_json_dicts(value)
+    elif isinstance(data, list):
+        for value in data:
+            yield from _iter_json_dicts(value)
+
+
+def _json_candidates(snap: RepoSnapshot, name_keys: tuple[str, ...], text_keys: tuple[str, ...] = ()) -> list:
+    files = [
+        p for p in snap.files()
+        if p.suffix == ".json" and p.parts[:1] != ("docs",)
+        and "tavall_lint" not in p.parts and not p.name.startswith("test_")
+    ]
+    out = []
+    for relative in files:
+        low_name = relative.name.casefold()
+        if any(k in low_name for k in name_keys):
+            out.append(relative)
+            continue
+        if text_keys:
+            try:
+                text = (snap.root / relative).read_text(encoding="utf-8")
+            except (OSError, UnicodeError):
+                continue
+            if any(k in text for k in text_keys):
+                out.append(relative)
+    return out
+
+
+def _load_json_dicts(snap: RepoSnapshot, relative) -> tuple[list[dict], str | None]:
+    try:
+        data = json.loads((snap.root / relative).read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+        return [], f"{relative.as_posix()}: invalid JSON ({exc})"
+    return list(_iter_json_dicts(data)), None
+
+
+PACING_CEILINGS = {
+    "hourlyBurnCeilingPct": 25.0, "hourly_burn_ceiling_pct": 25.0,
+    "earlyWindowCeilingPct": 60.0, "early_window_ceiling_pct": 60.0,
+    "firstThreeHoursCeilingPct": 60.0, "first_three_hours_ceiling_pct": 60.0,
+    "fiveHourPausePct": 75.0, "five_hour_pause_pct": 75.0,
+    "weeklyOffloadPct": 80.0, "weekly_offload_pct": 80.0,
+    "weeklyPausePct": 90.0, "weekly_pause_pct": 90.0,
+    "softThrottlePct": 65.0, "soft_throttle_pct": 65.0,
+    "compactPct": 45.0, "compact_pct": 45.0,
+}
+
+
+def check_ai_claude_budget_pacing_thresholds(snap: RepoSnapshot) -> tuple[str, list[str]]:
+    files = _json_candidates(snap, ("pacing", "budget", "claude"), tuple(PACING_CEILINGS))
+    if not files:
+        return "NOT_APPLICABLE", ["No Claude budget pacing JSON configs in repository"]
+    findings: list[str] = []
+    for relative in files:
+        dicts, error = _load_json_dicts(snap, relative)
+        if error:
+            findings.append(error)
+            continue
+        for record in dicts:
+            for key, ceiling in PACING_CEILINGS.items():
+                value = record.get(key)
+                if isinstance(value, (int, float)) and not isinstance(value, bool) and value > ceiling:
+                    findings.append(
+                        f"{relative.as_posix()}: {key}={value} exceeds canonical #198 pacing ceiling {ceiling}"
+                    )
+    return ("FINDINGS", findings) if findings else ("PASS", [])
+
+
+DISCOVERY_CTX_KEYS = ("maxContextTokens", "max_context_tokens")
+DISCOVERY_COMPACT_KEYS = ("autoCompactAtTokens", "auto_compact_at_tokens")
+
+
+def check_ai_discovery_worker_context_caps(snap: RepoSnapshot) -> tuple[str, list[str]]:
+    files = _json_candidates(snap, ("worker", "spawn", "delegate", "discovery", "cap"), DISCOVERY_CTX_KEYS + DISCOVERY_COMPACT_KEYS)
+    if not files:
+        return "NOT_APPLICABLE", ["No worker spawn/delegation JSON configs in repository"]
+    findings: list[str] = []
+    for relative in files:
+        dicts, error = _load_json_dicts(snap, relative)
+        if error:
+            findings.append(error)
+            continue
+        for record in dicts:
+            ctx = next((record[k] for k in DISCOVERY_CTX_KEYS if isinstance(record.get(k), int) and not isinstance(record.get(k), bool)), None)
+            compact = next((record[k] for k in DISCOVERY_COMPACT_KEYS if isinstance(record.get(k), int) and not isinstance(record.get(k), bool)), None)
+            if ctx is None and compact is None:
+                continue
+            provider = str(record.get("providerInstanceId") or record.get("provider") or "")
+            model = str(record.get("model") or "")
+            deepai_haiku = "deepai" in provider.casefold() and "haiku" in model.casefold()
+            ctx_cap, compact_cap = (1_000_000, 850_000) if deepai_haiku else (100_000, 85_000)
+            label = f"{provider}/{model}".strip("/") or "worker"
+            if ctx is not None and ctx > ctx_cap:
+                findings.append(f"{relative.as_posix()}: {label} maxContextTokens={ctx} exceeds #200 cap {ctx_cap}")
+            if ctx is not None and compact is None:
+                findings.append(f"{relative.as_posix()}: {label} declares maxContextTokens without proactive autoCompactAtTokens")
+            if compact is not None and compact > compact_cap:
+                findings.append(f"{relative.as_posix()}: {label} autoCompactAtTokens={compact} exceeds #200 cap {compact_cap}")
+            if compact is not None and ctx is not None and compact > ctx:
+                findings.append(f"{relative.as_posix()}: {label} autoCompactAtTokens={compact} exceeds maxContextTokens={ctx}")
+    return ("FINDINGS", findings) if findings else ("PASS", [])
+
+
+DEEPAI_PROVIDERS = {"deepai", "deepai-code"}
+DEEPWAI_ALLOWED_RUNTIME_MODES = {"full-access", "auto", "auto-accept-edits"}
+
+
+def check_org_deepai_worker_runtime_mode(snap: RepoSnapshot) -> tuple[str, list[str]]:
+    files = _json_candidates(snap, ("worker", "spawn", "delegate", "deepai"), ('"deepai', "'deepai"))
+    if not files:
+        return "NOT_APPLICABLE", ["No DeepAI worker spawn/delegation JSON configs in repository"]
+    findings: list[str] = []
+    for relative in files:
+        dicts, error = _load_json_dicts(snap, relative)
+        if error:
+            findings.append(error)
+            continue
+        for record in dicts:
+            provider = str(record.get("providerInstanceId") or record.get("provider") or "").casefold()
+            if provider not in DEEPAI_PROVIDERS:
+                continue
+            runtime_mode = record.get("runtimeMode", record.get("runtime_mode"))
+            interactive = record.get("interactive", record.get("isInteractive"))
+            if runtime_mode == "approval-required":
+                findings.append(f"{relative.as_posix()}: background DeepAI worker runtimeMode 'approval-required' is rejected (#204)")
+            elif interactive is not True and runtime_mode not in DEEPWAI_ALLOWED_RUNTIME_MODES:
+                findings.append(
+                    f"{relative.as_posix()}: non-interactive DeepAI worker must declare runtimeMode 'full-access' or 'auto' scoped to an isolated worktree (#204)"
+                )
+    return ("FINDINGS", findings) if findings else ("PASS", [])
+
+
+CHECKIN_CADENCE_KEYS = ("checkin_interval_minutes", "checkinIntervalMinutes", "checkin_interval", "checkinIntervalMinutes", "cadenceMinutes")
+CHECKIN_UNATTENDED_KEYS = ("max_unattended_minutes", "maxUnattendedMinutes", "unattendedSilenceMinutes", "max_unattended_silence_minutes")
+CHECKIN_STALE_KEYS = ("stale_alert_minutes", "staleAlertMinutes", "stale_alert_after_minutes")
+
+
+def _first_number(record: dict, keys: tuple[str, ...]):
+    for key in keys:
+        value = record.get(key)
+        if isinstance(value, (int, float)) and not isinstance(value, bool):
+            return value
+    return None
+
+
+def check_ai_worker_checkin_cadence_bounds(snap: RepoSnapshot) -> tuple[str, list[str]]:
+    files = _json_candidates(snap, ("worker", "monitor", "checkin", "check-in", "heartbeat", "cadence"), CHECKIN_CADENCE_KEYS + CHECKIN_UNATTENDED_KEYS + CHECKIN_STALE_KEYS)
+    if not files:
+        return "NOT_APPLICABLE", ["No worker monitor/check-in JSON configs in repository"]
+    findings: list[str] = []
+    for relative in files:
+        dicts, error = _load_json_dicts(snap, relative)
+        if error:
+            findings.append(error)
+            continue
+        for record in dicts:
+            cadence = _first_number(record, CHECKIN_CADENCE_KEYS)
+            unattended = _first_number(record, CHECKIN_UNATTENDED_KEYS)
+            stale = _first_number(record, CHECKIN_STALE_KEYS)
+            interval_hours = _first_number(record, ("intervalHours", "interval_hours"))
+            max_runs = _first_number(record, ("maxRunsPerDay", "max_runs_per_day"))
+            if cadence is not None and not 15 <= cadence <= 30:
+                findings.append(f"{relative.as_posix()}: check-in cadence {cadence} minutes outside the canonical 15-30 minute band (#199)")
+            if unattended is not None and unattended > 60:
+                findings.append(f"{relative.as_posix()}: unattended bound {unattended} minutes exceeds the hard 60-minute bound (#199)")
+            if cadence is not None and unattended is not None and unattended < cadence:
+                findings.append(f"{relative.as_posix()}: unattended bound {unattended} minutes is below the check-in cadence {cadence}")
+            if stale is not None and stale > 90:
+                findings.append(f"{relative.as_posix()}: stale alert {stale} minutes exceeds the hard 90-minute bound (#199)")
+            if unattended is not None and stale is not None and stale <= unattended:
+                findings.append(f"{relative.as_posix()}: stale alert {stale} minutes must be strictly above the unattended bound {unattended}")
+            low_name = relative.name.casefold()
+            if any(k in low_name for k in ("checkin", "check-in", "schedule", "job")):
+                if interval_hours is not None and interval_hours < 6:
+                    findings.append(f"{relative.as_posix()}: scheduled check-in intervalHours={interval_hours} violates the bounded 6-hour Durable Jobs cadence (#203)")
+                if max_runs is not None and max_runs > 4:
+                    findings.append(f"{relative.as_posix()}: maxRunsPerDay={max_runs} exceeds the Durable Jobs daily cap of 4 (#203)")
+    return ("FINDINGS", findings) if findings else ("PASS", [])
+
+
+WORKER_ATTRIBUTION_REQUIRED = ("agentRole", "provider", "model", "actingAccountId", "delegatedByAccountId")
+
+
+def check_ai_worker_attribution_fields(snap: RepoSnapshot) -> tuple[str, list[str]]:
+    files = _json_candidates(snap, ("worker", "session", "spawn", "delegate"), ("delegatedByAccountId", "tavall-attribution"))
+    if not files:
+        return "NOT_APPLICABLE", ["No worker session/spawn JSON manifests in repository"]
+    findings: list[str] = []
+    for relative in files:
+        dicts, error = _load_json_dicts(snap, relative)
+        if error:
+            findings.append(error)
+            continue
+        for record in dicts:
+            session_name = record.get("sessionName")
+            is_worker_record = (
+                isinstance(session_name, str)
+                or "delegatedByAccountId" in record
+                or ("agentRole" in record and any(k in relative.name.casefold() for k in ("worker", "spawn", "delegate")))
+            )
+            if not is_worker_record:
+                continue
+            if isinstance(session_name, str) and not WORKER_SESSION_RE.fullmatch(session_name):
+                findings.append(f"{relative.as_posix()}: sessionName {session_name!r} must match <task>-<model>-<instance>")
+            for field in WORKER_ATTRIBUTION_REQUIRED:
+                value = record.get(field)
+                if not isinstance(value, str) or not value.strip() or value.strip().casefold() == "anonymous":
+                    findings.append(f"{relative.as_posix()}: worker attribution field {field!r} must be non-empty and non-anonymous")
+    return ("FINDINGS", findings) if findings else ("PASS", [])
+
+
 ORG_AI_CHAT_ENGINES = {
     "delegated-ai-qa": check_delegated_ai_qa,
     "org-no-old-account": check_no_old_seeded_account,
@@ -389,4 +604,9 @@ ORG_AI_CHAT_ENGINES = {
     "inference-margin-benchmarks": check_inference_margin_and_benchmarks,
     "qa-task-checkpoint": check_qa_task_and_checkpoint_contract,
     "product-no-dark-patterns": check_product_no_dark_patterns,
+    "ai-budget-pacing-thresholds": check_ai_claude_budget_pacing_thresholds,
+    "ai-discovery-worker-caps": check_ai_discovery_worker_context_caps,
+    "org-deepai-runtime-mode": check_org_deepai_worker_runtime_mode,
+    "ai-worker-checkin-cadence": check_ai_worker_checkin_cadence_bounds,
+    "ai-worker-attribution-fields": check_ai_worker_attribution_fields,
 }
