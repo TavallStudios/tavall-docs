@@ -386,7 +386,7 @@ class TavallLintTest(unittest.TestCase):
         ):
             self.assertEqual("FINDINGS", evaluate(self.root, self.rule | {"engine": eng})[0], eng)
 
-        # Pack 3: Tavall Module Architecture, Third-Party Wrapper Boundaries, Wrapped GH CLI, and Deep Code Architecture (22 engines)
+        # Pack 3: Tavall Module Architecture, Third-Party Wrapper Boundaries, Wrapped GH CLI, and Deep Code Architecture (25 engines)
         (self.root / "settings.gradle.kts").write_text('include(":mod-api")\ninclude(":mod-runtime")\ninclude(":mod-test-suite")\ninclude(":mod-tools")\ninclude(":prod-web-frontend")\n', encoding="utf-8")
         for sub, body in (
             ("mod-api/MODULE_TYPE", "LIBRARY\n"),
@@ -404,6 +404,8 @@ class TavallLintTest(unittest.TestCase):
             ("app/src/main/java/org/tavall/app/BadUtils.java", "package org.tavall.app;\npublic class BadUtils { private DependencyAccess<A> da; }\n"),
             ("app/src/main/java/org/tavall/app/BadCommand.java", "package org.tavall.app;\npublic class BadCommand { void run(String[] a) { System.exit(1); } }\n"),
             ("app/src/main/java/org/tavall/app/UserDao.java", "package org.tavall.app;\npublic class UserDao {}\n"),
+            ("app/src/main/java/org/tavall/app/BadConsumer.java", "package org.tavall.app;\nimport jakarta.persistence.EntityManager;\npublic class BadConsumer {\n  private static IPlayerService players;\n  void run() { IPlayerService svc = FooRegistry.getInstance(); playerRegistry.put(\"k\", v); playerRegistry.getBackingMap(); EntityManager em; }\n}\n"),
+            ("app/src/main/java/org/tavall/app/GoodConsumer.java", "package org.tavall.app;\npublic class GoodConsumer {\n  private final DependencyAccess<IPlayerService> players;\n  GoodConsumer(DependencyAccess<IPlayerService> players) { this.players = players; }\n  IPlayerService lookup(String id) { return players.get(); }\n}\n"),
             ("app/src/test/java/org/tavall/app/OverMockedTest.java", "package org.tavall.app;\nclass OverMockedTest {\n" + "  @Mock Object m;\n" * 8 + "}\n"),
             ("scripts/legacy_gh.sh", "#!/bin/sh\nset -eu\n/usr/local/bin/tavall-cloud-github-operation run\n"),
         ):
@@ -419,7 +421,8 @@ class TavallLintTest(unittest.TestCase):
             "java-di-max-four-deps", "java-di-no-direct-dep-map", "java-builder-no-di-container",
             "java-router-no-persistence", "java-request-result-immutable", "java-formatter-viewer-readonly",
             "java-utility-pure-final", "java-cli-uses-tavall-cli", "java-method-max-length",
-            "java-entity-no-dao-evasion",
+            "java-entity-no-dao-evasion", "java-consumer-no-static-lookup",
+            "java-consumer-no-raw-registry-cache", "java-consumer-no-persistence-bypass",
         ):
             status, findings = evaluate(self.root, self.rule | {"engine": eng})
             self.assertEqual("FINDINGS", status, eng)
@@ -439,6 +442,10 @@ class TavallLintTest(unittest.TestCase):
         cli_status, cli_findings = evaluate(self.root, self.rule | {"engine": "java-cli-uses-tavall-cli"})
         self.assertEqual("FINDINGS", cli_status)
         self.assertTrue(any(f.startswith("app/src/main/java/org/tavall/app/BadCommand.java:2:") and "implement the Tavall CLICommand" in f for f in cli_findings))
+        for eng in ("java-consumer-no-static-lookup", "java-consumer-no-raw-registry-cache", "java-consumer-no-persistence-bypass"):
+            _status, consumer_findings = evaluate(self.root, self.rule | {"engine": eng})
+            self.assertTrue(any(f.startswith("app/src/main/java/org/tavall/app/BadConsumer.java:") for f in consumer_findings), eng)
+            self.assertFalse(any(f.startswith("app/src/main/java/org/tavall/app/GoodConsumer.java:") for f in consumer_findings), eng)
 
     def test_08_baseline_debt_ratchet_and_strict_vs_shadow_exit_contracts(self):
         finding = "sample violation"
@@ -537,7 +544,7 @@ class TavallLintTest(unittest.TestCase):
             "java.test-no-tautological-mock-suite",
             "java.behavior-testing-first",
         }, retired_ids)
-        self.assertEqual(205, len(exec_rules))
+        self.assertEqual(208, len(exec_rules))
         self.assertEqual(SUPPORTED, {r["engine"] for r in exec_rules})
         wrappers = wrapper_inventory()
         self.assertEqual(8, len(wrappers))
