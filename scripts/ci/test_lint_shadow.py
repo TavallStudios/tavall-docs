@@ -362,7 +362,7 @@ class TavallLintTest(unittest.TestCase):
         (self.root / "orchestrator.json").write_text('{"maxConcurrentOpusOrchestrators":3}\n', encoding="utf-8")
         (self.root / "worker_monitor.json").write_text('{"unattendedSilenceMinutes":120}\n', encoding="utf-8")
         (self.root / "workflow.json").write_text('{"id":"w","version":"1","autoPublish":true,"cmd":"git clone x"}\n', encoding="utf-8")
-        (self.root / "inference-cfg.json").write_text('{"degradeSelectedTokPerSec":true,"confidenceBound":0.8}\n', encoding="utf-8")
+        (self.root / "inference-cfg.json").write_text('{"degradeSelectedTokPerSec":true,"deployReady":true,"confidenceBound":0.8}\n', encoding="utf-8")
         self.git("add", ".")
 
         for eng in (
@@ -382,7 +382,7 @@ class TavallLintTest(unittest.TestCase):
             "security-no-silent-training", "commerce-webhook-integrity", "browser-no-chatgpt-bridge",
             "browser-no-shared-profile", "ai-attribution-contract", "ai-orchestrator-bounds",
             "ai-worker-timeout-bounds", "workflow-no-implicit-spend", "workflow-no-runtime-git",
-            "inference-no-speed-degrade", "inference-confidence-bound", "git-no-force-push-main",
+            "inference-no-speed-degrade", "inference-deploy-ready-gate", "git-no-force-push-main",
         ):
             self.assertEqual("FINDINGS", evaluate(self.root, self.rule | {"engine": eng})[0], eng)
 
@@ -550,6 +550,7 @@ class TavallLintTest(unittest.TestCase):
             "java.test-naming-and-no-self-mock",
             "java.test-no-tautological-mock-suite",
             "java.behavior-testing-first",
+            "inference.no-deploy-below-95-confidence",
         }, retired_ids)
         self.assertEqual(214, len(exec_rules))
         self.assertEqual(SUPPORTED, {r["engine"] for r in exec_rules})
@@ -620,6 +621,51 @@ class TavallLintTest(unittest.TestCase):
             self.assertEqual(0, run(["preflight", "--category", "111"]))
         preflight = json.loads(preflight_buf.getvalue())
         self.assertIn("authority", preflight["rules"][0])
+
+    def test_12_inference_deploy_ready_gate_margin_benchmark_blockers_and_simulation(self) -> None:
+        gate = self.rule | {"engine": "inference-deploy-ready-gate"}
+
+        def put(payload: str) -> None:
+            (self.root / "inference-cfg.json").write_text(payload + "\n", encoding="utf-8")
+            self.git("add", "inference-cfg.json")
+
+        # Positive: deploy-ready with margin pass + benchmark URL + no blocker passes,
+        # even with confidenceBound below 0.95 (95% gate retired 2026-12-09).
+        put('{"deployReady":true,"confidenceBound":0.5,"marginFloor":0.2,"fullCycleMargin":0.31,"benchmarkSourceUrl":"https://example.invalid/bench"}')
+        self.assertEqual(("PASS", []), evaluate(self.root, gate))
+        put('{"status":"deploy-ready","marginFloorPass":true,"benchmarkSourceUrls":["https://example.invalid/bench"]}')
+        self.assertEqual(("PASS", []), evaluate(self.root, gate))
+        # Not marked deploy-ready: gate does not fire.
+        put('{"confidenceBound":0.5}')
+        self.assertEqual(("PASS", []), evaluate(self.root, gate))
+
+        # Negative (a): deploy-ready without a margin-floor pass.
+        put('{"deployReady":true,"benchmarkSourceUrl":"https://example.invalid/bench"}')
+        self.assertEqual("FINDINGS", evaluate(self.root, gate)[0])
+        put('{"deployReady":true,"marginFloor":0.2,"fullCycleMargin":0.1,"benchmarkSourceUrl":"https://example.invalid/bench"}')
+        self.assertEqual("FINDINGS", evaluate(self.root, gate)[0])
+
+        # Negative (b): deploy-ready without a published benchmark source URL.
+        put('{"deployReady":true,"marginFloorPass":true}')
+        self.assertEqual("FINDINGS", evaluate(self.root, gate)[0])
+        put('{"deployReady":true,"marginFloorPass":true,"benchmarkSourceUrl":"not-a-url"}')
+        self.assertEqual("FINDINGS", evaluate(self.root, gate)[0])
+
+        # Negative (c): deploy-ready with a hard blocker (testbed-only / missing price / declared).
+        put('{"deployReady":true,"marginFloorPass":true,"benchmarkSourceUrl":"https://example.invalid/bench","testbedOnly":true}')
+        self.assertEqual("FINDINGS", evaluate(self.root, gate)[0])
+        put('{"deployReady":true,"marginFloorPass":true,"benchmarkSourceUrl":"https://example.invalid/bench","hourlyPrice":null}')
+        self.assertEqual("FINDINGS", evaluate(self.root, gate)[0])
+        put('{"deployReady":true,"marginFloorPass":true,"benchmarkSourceUrl":"https://example.invalid/bench","hardBlockers":["missing-price"]}')
+        self.assertEqual("FINDINGS", evaluate(self.root, gate)[0])
+
+        # Simulation before hardware still applies.
+        put('{"deployReady":true,"marginFloorPass":true,"benchmarkSourceUrl":"https://example.invalid/bench","skipSimulationGate":true}')
+        self.assertEqual("FINDINGS", evaluate(self.root, gate)[0])
+        put('{"deployReady":true,"marginFloorPass":true,"benchmarkSourceUrl":"https://example.invalid/bench","hardwareRun":true}')
+        self.assertEqual("FINDINGS", evaluate(self.root, gate)[0])
+        put('{"deployReady":true,"marginFloorPass":true,"benchmarkSourceUrl":"https://example.invalid/bench","hardwareRun":true,"simulationCompleted":true}')
+        self.assertEqual(("PASS", []), evaluate(self.root, gate))
 
     def test_simulation_atlas_registry_contract_rule(self) -> None:
         def put(rel: str, text: str) -> None:

@@ -851,7 +851,80 @@ def check_inference_no_speed_degrade_or_fake_savings(snap: RepoSnapshot) -> tupl
     return ("FINDINGS", findings) if findings else ("PASS", [])
 
 
-def check_inference_confidence_bound(snap: RepoSnapshot) -> tuple[str, list[str]]:
+def _inference_config_entries(data):
+    if isinstance(data, dict):
+        yield "", data
+        for key in ("configurations", "configs", "inferenceConfigurations"):
+            entries = data.get(key)
+            if isinstance(entries, list):
+                for index, entry in enumerate(entries):
+                    if isinstance(entry, dict):
+                        yield f"[{key}:{index}]", entry
+    elif isinstance(data, list):
+        for index, entry in enumerate(data):
+            if isinstance(entry, dict):
+                yield f"[{index}]", entry
+
+
+def _is_deploy_ready(cfg: dict) -> bool:
+    if cfg.get("deployReady") is True:
+        return True
+    for key in ("status", "deployStatus", "readiness"):
+        value = cfg.get(key)
+        if isinstance(value, str) and value.strip().casefold() in {
+            "deploy-ready", "deploy_ready", "ready-to-deploy", "ready_to_deploy",
+        }:
+            return True
+    return False
+
+
+def _clears_margin_floor(cfg: dict) -> bool:
+    if cfg.get("marginFloorPass") is True or cfg.get("marginClearsFloor") is True:
+        return True
+    floor = cfg.get("marginFloor")
+    margin = cfg.get("fullCycleMargin")
+    return isinstance(floor, (int, float)) and isinstance(margin, (int, float)) and margin >= floor
+
+
+def _has_benchmark_source(cfg: dict) -> bool:
+    urls: list[str] = []
+
+    def collect(value):
+        if isinstance(value, str):
+            urls.append(value)
+        elif isinstance(value, dict):
+            for url_key in ("url", "sourceUrl", "benchmarkUrl"):
+                if isinstance(value.get(url_key), str):
+                    urls.append(value[url_key])
+        elif isinstance(value, list):
+            for item in value:
+                collect(item)
+
+    for key in ("benchmarkSourceUrl", "benchmarkSourceUrls", "benchmarkSources", "publishedBenchmarkUrl", "publishedBenchmarkUrls"):
+        if key in cfg:
+            collect(cfg[key])
+    return any(url.strip().casefold().startswith(("http://", "https://")) for url in urls)
+
+
+def _hard_blockers(cfg: dict) -> list[str]:
+    blockers: list[str] = []
+    for key in ("hardBlockers", "hardBlocker", "blockers", "blocker"):
+        value = cfg.get(key)
+        if isinstance(value, list):
+            blockers.extend(str(item) for item in value if item not in (None, "", False))
+        elif value not in (None, "", False):
+            blockers.append(str(value))
+    if cfg.get("testbedOnly") is True:
+        blockers.append("testbedOnly")
+    if cfg.get("missingPrice") is True or cfg.get("priceMissing") is True:
+        blockers.append("missing-price")
+    for key in ("hourlyPrice", "pricePerHour", "price"):
+        if key in cfg and cfg[key] is None:
+            blockers.append(f"{key}=null (missing price)")
+    return blockers
+
+
+def check_inference_deploy_ready_gate(snap: RepoSnapshot) -> tuple[str, list[str]]:
     files = [p for p in snap.files() if p.suffix == ".json" and "inference" in p.name.casefold() and p.parts[:1] != ("docs",)]
     if not files:
         return "NOT_APPLICABLE", ["No inference config JSON files in repository"]
@@ -861,12 +934,20 @@ def check_inference_confidence_bound(snap: RepoSnapshot) -> tuple[str, list[str]
             data = json.loads((snap.root / p).read_text(encoding="utf-8"))
         except (OSError, UnicodeError, json.JSONDecodeError):
             continue
-        if isinstance(data, dict):
-            cb = data.get("confidenceBound")
-            if isinstance(cb, (int, float)) and cb < 0.95:
-                findings.append(f"{p.as_posix()}: inference qualification requires 95% confidence lower bound (>=0.95, got {cb})")
-            if data.get("skipSimulationGate") is True:
-                findings.append(f"{p.as_posix()}: skipSimulationGate=true violates 2026-12-05 simulation-first qualification rule")
+        for label, cfg in _inference_config_entries(data):
+            where = f"{p.as_posix()}{label}"
+            if cfg.get("skipSimulationGate") is True:
+                findings.append(f"{where}: skipSimulationGate=true violates simulation-before-hardware rule (owner 2026-12-09)")
+            if not _is_deploy_ready(cfg):
+                continue
+            if not _clears_margin_floor(cfg):
+                findings.append(f"{where}: deploy-ready config must clear the margin floor (full-cycle margin >= marginFloor)")
+            if not _has_benchmark_source(cfg):
+                findings.append(f"{where}: deploy-ready config must cite at least one published benchmark source URL")
+            for blocker in _hard_blockers(cfg):
+                findings.append(f"{where}: deploy-ready config has hard blocker {blocker!r} (testbed-only / missing price / declared blocker)")
+            if (cfg.get("hardwareRun") is True or cfg.get("runOnHardware") is True) and cfg.get("simulationCompleted") is not True:
+                findings.append(f"{where}: hardware run requires completed simulation first (simulationCompleted=true)")
     return ("FINDINGS", findings) if findings else ("PASS", [])
 
 
@@ -935,6 +1016,6 @@ SUBBULLET_PACK2_ENGINES = {
     "workflow-no-implicit-spend": check_workflow_no_implicit_spend_or_grants,
     "workflow-no-runtime-git": check_workflow_no_runtime_git_dep,
     "inference-no-speed-degrade": check_inference_no_speed_degrade_or_fake_savings,
-    "inference-confidence-bound": check_inference_confidence_bound,
+    "inference-deploy-ready-gate": check_inference_deploy_ready_gate,
     "git-no-force-push-main": check_git_no_force_push_main,
 }
