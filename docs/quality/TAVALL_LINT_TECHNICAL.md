@@ -120,3 +120,22 @@ Strict-mode exit contract:
 Shadow mode (`--mode shadow`) coexists for migration and exits `0` on findings while still returning `2` when the rule pack, baseline, or source identity cannot be loaded. Advisory results remain visible in strict reports without changing the strict exit status. Existing legacy `.tavallai/tavallai.json` is baselined explicitly as `DEBT` under `AGENT_ARCHITECTURE.md §6` until provenance-owner migration.
 
 The [Notion category lookup](https://app.notion.com/p/42e38458ddfd81ed85b9e3ff4d67cb9c) links the ten-pass intake, explains source gaps, and maps overlapping topics. `rules --category` returns `MAPPED`, `UNMAPPED`, or `UNVERIFIED_GAP` (for 55–56) with the lookup link. Hosted Docs quality and local verification share `scripts/ci/verify`, which runs all validator self-tests, Docs build/integration checks, and the strict gate (`TAVALL_LINT_MODE=strict` default; `shadow` selectable) and writes `lint-<mode>.json` beside the existing Docs evidence.
+
+## Duplication family (dup.*)
+
+Owner direction 2026-12-09: check for and clear up duplications of every kind. The `dup.*` family in `scripts/ci/tavall_lint/rules_duplication.py` reports each duplicate group with the canonical location to keep (first by path order) and the duplicates to remove. Safe deterministic fixes run only through `check --fix`; heuristic rules report only.
+
+- `dup.code-clone-blocks` — identical normalized Java/JS/TS/Python blocks (comments stripped, identifiers and literals replaced) of at least 80 tokens or 12 lines in two or more production locations. Report only; extract one shared implementation. Tests, generated output, `build/`, `node_modules/`, `upstream/` and `third_party/` trees are excluded.
+- `dup.java-type-name-across-modules` — the same top-level production type name declared in two or more Gradle modules. Report only; keep one declaration and depend on it.
+- `dup.http-route-mapping` — the same HTTP method and literal path mapped twice, combining class-level and method-level Spring mappings. Report only.
+- `dup.config-keys` — duplicate keys in `.properties`, JSON objects, and TOML tables (YAML remains covered by `config.yamllint-syntax`). Autofix `.properties` only: Spring keeps the last value, so earlier lines are removed.
+- `dup.gradle-dependency-and-include` — identical duplicate dependency declarations in one Gradle build file and duplicate `include(...)` entries in settings files. Autofix removes the exact duplicate lines or arguments.
+- `dup.ci-source-pins` — the same repository listed twice in `.tavallci/ci.yaml` source pins. Autofix only when the pin lines are byte-identical.
+- `dup.java-imports` — duplicate import lines in one Java file. Autofix removes repeats.
+- `dup.doc-headings-and-paragraphs` — duplicate headings at the same level within one Markdown or HTML document, and identical paragraphs of at least 200 normalized characters across `docs/`. Report only.
+- `dup.plugin-skill-agent-ids` — duplicate skill `name:` values in `SKILL.md` frontmatter and duplicate agent ids in `registry.yaml` or `agents/*/AGENT.md` files. Report only.
+- `dup.workflow-manifest-ids` — duplicate workflow ids across `workflow.json` and `tavall-workflow.json` manifests. Report only.
+- `dup.test-bodies` — JUnit test methods with identical normalized bodies and duplicate `@Test` method names in one class (delete redundant tests). Report only.
+- `dup.lint-inventory` — `tavall-lint-rules.json` itself: duplicate rule ids, identical titles, or two rules sharing one engine and scope. Report only.
+- `dup.binary-assets` — byte-identical (SHA-256) binary asset files of at least 4 KiB at different paths. Report only.
+- `dup.ignore-file-lines` — duplicate non-comment lines in `.gitignore`, `.dockerignore`, or `.npmignore`. Autofix drops repeats.
