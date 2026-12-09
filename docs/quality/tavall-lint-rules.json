@@ -8066,8 +8066,8 @@
         "section": "2. Six Independent Identity Axes",
         "startLine": 25,
         "endLine": 49,
-        "revision": "b9c9681f6103b6505810425c0d3c0894c9bac9ca",
-        "documentSha256": "93c226d735b7cb8668d7c25aad31f9d8eab7de7c5b4b848c8b5636f503dbd503",
+        "revision": "ca89fe812ee5f72b31a4d3b2ac83b08b39aaa067",
+        "documentSha256": "f1d7ab8be4a0a97b5a97d978d9e6d816246241e98fbfb998ba41054ac9b59a01",
         "sectionSha256": "a1a0506ffddcf6005d2aa3d168bf6b096e5a8c9908037e0efc0fd57a0c391e6c"
       },
       "remediation": "Create the missing module README or add `Primary Module Type: <actual type>` and `Runtime owner: Self|<module>|None` at its top. Derive type and owner from the module's code and build dependencies.",
@@ -8092,8 +8092,8 @@
         "section": "2. Six Independent Identity Axes",
         "startLine": 25,
         "endLine": 49,
-        "revision": "b9c9681f6103b6505810425c0d3c0894c9bac9ca",
-        "documentSha256": "93c226d735b7cb8668d7c25aad31f9d8eab7de7c5b4b848c8b5636f503dbd503",
+        "revision": "ca89fe812ee5f72b31a4d3b2ac83b08b39aaa067",
+        "documentSha256": "f1d7ab8be4a0a97b5a97d978d9e6d816246241e98fbfb998ba41054ac9b59a01",
         "sectionSha256": "a1a0506ffddcf6005d2aa3d168bf6b096e5a8c9908037e0efc0fd57a0c391e6c"
       },
       "remediation": "Add `<module>/.tavallci/ci.yaml` with checks for that module, or add the exact module path to the root `.tavallci/ci.yaml` declaration.",
@@ -8118,8 +8118,8 @@
         "section": "3. Contracts and Dependency Direction",
         "startLine": 50,
         "endLine": 62,
-        "revision": "b9c9681f6103b6505810425c0d3c0894c9bac9ca",
-        "documentSha256": "93c226d735b7cb8668d7c25aad31f9d8eab7de7c5b4b848c8b5636f503dbd503",
+        "revision": "ca89fe812ee5f72b31a4d3b2ac83b08b39aaa067",
+        "documentSha256": "f1d7ab8be4a0a97b5a97d978d9e6d816246241e98fbfb998ba41054ac9b59a01",
         "sectionSha256": "d3f9e3f48e9e759e11a25063bb6ae8e6986857f59e45a2ef62bb94933fe0312f"
       },
       "remediation": "Remove the Gradle project dependency that closes the cycle; have both modules depend on a shared lower-level API if they need common types.",
@@ -8144,8 +8144,8 @@
         "section": "3. Contracts and Dependency Direction",
         "startLine": 50,
         "endLine": 62,
-        "revision": "b9c9681f6103b6505810425c0d3c0894c9bac9ca",
-        "documentSha256": "93c226d735b7cb8668d7c25aad31f9d8eab7de7c5b4b848c8b5636f503dbd503",
+        "revision": "ca89fe812ee5f72b31a4d3b2ac83b08b39aaa067",
+        "documentSha256": "f1d7ab8be4a0a97b5a97d978d9e6d816246241e98fbfb998ba41054ac9b59a01",
         "sectionSha256": "d3f9e3f48e9e759e11a25063bb6ae8e6986857f59e45a2ef62bb94933fe0312f"
       },
       "remediation": "Remove the forbidden project dependency. Move shared contracts into the API module; remove test-suite dependencies from production modules; remove Redis/database dependencies from filesystem modules.",
@@ -8170,8 +8170,8 @@
         "section": "4. SYSTEM, FEATURE, and Runtime Lifecycle",
         "startLine": 63,
         "endLine": 72,
-        "revision": "b9c9681f6103b6505810425c0d3c0894c9bac9ca",
-        "documentSha256": "93c226d735b7cb8668d7c25aad31f9d8eab7de7c5b4b848c8b5636f503dbd503",
+        "revision": "ca89fe812ee5f72b31a4d3b2ac83b08b39aaa067",
+        "documentSha256": "f1d7ab8be4a0a97b5a97d978d9e6d816246241e98fbfb998ba41054ac9b59a01",
         "sectionSha256": "e927a30d17c5d34ade4f2e08443b3261a1aa8c4184a1bb737869ecdf0f18e871"
       },
       "remediation": "Delete the hand-maintained per-system map and use tavall-di/tavall-registry lifecycle registration and lookup at the owning module boundary.",
@@ -8194,10 +8194,10 @@
         "path": "docs/quality/code-architecture/MODULE_SEPARATION.md",
         "section": "8. Product Web Frontend Repository Consolidation (Tavall Web)",
         "startLine": 222,
-        "endLine": 341,
-        "revision": "b9c9681f6103b6505810425c0d3c0894c9bac9ca",
-        "documentSha256": "93c226d735b7cb8668d7c25aad31f9d8eab7de7c5b4b848c8b5636f503dbd503",
-        "sectionSha256": "8475dc48ed04173a39c220e28ce9848be0ebb5ba8ed3da6010f07dcd2b4d0dd8"
+        "endLine": 342,
+        "revision": "ca89fe812ee5f72b31a4d3b2ac83b08b39aaa067",
+        "documentSha256": "f1d7ab8be4a0a97b5a97d978d9e6d816246241e98fbfb998ba41054ac9b59a01",
+        "sectionSha256": "f6465d234f9d9ede14079a4faac252b12ca5d40f9c057b5ebbc3cf59dd0bc7a6"
       },
       "remediation": "Move auth/MFA, MCP transport, and payment integrations to their owning modules; keep the consolidated web frontend on presentation and delegation. Reuse central Forge primitives instead of copying them.",
       "evidence": "Deterministic Tavall Lint engine 'module-web-frontend-boundary'"
@@ -8244,10 +8244,10 @@
       "authority": {
         "path": "docs/quality/code-architecture/THIRD_PARTY_TOOL_BOUNDARIES.md",
         "section": "Consumer Rule",
-        "startLine": 45,
-        "endLine": 58,
-        "revision": "26f2b49c05b7ebe0f14f05cb62537c875d81534a",
-        "documentSha256": "1328ff2a6ed87197211d00ac199a0fdf5d559598d3bd5e0cf9a198c250f2566d",
+        "startLine": 47,
+        "endLine": 60,
+        "revision": "ca89fe812ee5f72b31a4d3b2ac83b08b39aaa067",
+        "documentSha256": "ae779cb1b5fbc9295c120bea3658758f0b628f47a5de21e50db208728e600075",
         "sectionSha256": "a0905d4ee784379fe0e98698e249e9f3ea78497a4f6625945b4a1d3a49c80f74"
       },
       "remediation": "Replace each direct third-party process call with a method on its canonical `tavall-<tool>` wrapper, and route callers through that method.",
@@ -8269,10 +8269,10 @@
       "authority": {
         "path": "docs/quality/code-architecture/THIRD_PARTY_TOOL_BOUNDARIES.md",
         "section": "Consumer Rule",
-        "startLine": 45,
-        "endLine": 58,
-        "revision": "26f2b49c05b7ebe0f14f05cb62537c875d81534a",
-        "documentSha256": "1328ff2a6ed87197211d00ac199a0fdf5d559598d3bd5e0cf9a198c250f2566d",
+        "startLine": 47,
+        "endLine": 60,
+        "revision": "ca89fe812ee5f72b31a4d3b2ac83b08b39aaa067",
+        "documentSha256": "ae779cb1b5fbc9295c120bea3658758f0b628f47a5de21e50db208728e600075",
         "sectionSha256": "a0905d4ee784379fe0e98698e249e9f3ea78497a4f6625945b4a1d3a49c80f74"
       },
       "remediation": "Move vendor-specific environment reads into the owning `tavall-<tool>` wrapper and pass validated values to consumers through the wrapper API.",

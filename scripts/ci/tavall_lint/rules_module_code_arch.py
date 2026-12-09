@@ -21,10 +21,10 @@ GRADLE_INCLUDE_RE = re.compile(r"""include\s*\(\s*["']:([a-z0-9][a-z0-9._:-]*)["
 GRADLE_PROJECT_DEP_RE = re.compile(r"""project\s*\(\s*["']:([a-z0-9][a-z0-9._:-]*)["']\s*\)""")
 
 THIRD_PARTY_CLI_CALL_RE = re.compile(
-    r"""(?:ProcessBuilder\s*\([^;\n]*|Runtime\.getRuntime\(\)\.exec\s*\([^;\n]*|subprocess\.(?:run|Popen|check_output|check_call|call)\s*\([^;\n]*|child_process\.(?:exec|execFile|spawn|execSync|spawnSync)\s*\([^;\n]*)["'](?:gh|ffmpeg|ffprobe|playwright|chromium|remotion|hyperframes|oxlint|ast-grep|ruff|shellcheck|yamllint|markdownlint-cli2|jdeps)["']"""
+    r"""(?:ProcessBuilder\s*\([^;\n]*|Runtime\.getRuntime\(\)\.exec\s*\([^;\n]*|subprocess\.(?:run|Popen|check_output|check_call|call)\s*\([^;\n]*|child_process\.(?:exec|execFile|spawn|execSync|spawnSync)\s*\([^;\n]*)["'](?:gh|ffmpeg|ffprobe|playwright|chromium|remotion|hyperframes|oxlint|ast-grep|ruff|shellcheck|yamllint|markdownlint-cli2|jdeps|node|npm|npx|pnpm|bun|t3code|t3)["']"""
 )
 VENDOR_ENV_VAR_RE = re.compile(
-    r"""(?:System\.getenv|os\.environ(?:\.get)?|os\.getenv|process\.env)\s*(?:\[|\(|\.)\s*["']?(GH_TOKEN|GH_CONFIG_DIR|PLAYWRIGHT_BROWSERS_PATH|FFMPEG_PATH|FFPROBE_PATH|CHROMIUM_PATH|OPENCV_LIB_PATH)\b"""
+    r"""(?:System\.getenv|os\.environ(?:\.get)?|os\.getenv|process\.env)\s*(?:\[|\(|\.)\s*["']?(GH_TOKEN|GH_CONFIG_DIR|PLAYWRIGHT_BROWSERS_PATH|FFMPEG_PATH|FFPROBE_PATH|CHROMIUM_PATH|OPENCV_LIB_PATH|NODE_OPTIONS|NODE_PATH|NPM_CONFIG_PREFIX|T3CODE_[A-Z0-9_]+|T3_[A-Z0-9_]+)\b"""
 )
 LEGACY_GITHUB_OP_RE = re.compile(r"(?:/usr/local/bin/tavall-cloud-github-operation|tavall-cloud-github-runner-all\.jar)")
 
@@ -35,7 +35,7 @@ PER_SYSTEM_LIFECYCLE_MAP_RE = re.compile(
     r"(?:ConcurrentHashMap|HashMap)\s*<\s*String\s*,\s*[A-Za-z0-9_]*(?:Feature|Module|System)\s*>"
 )
 WEB_FRONTEND_FORBIDDEN_RE = re.compile(
-    r"(?:POST\s+/mcp/|/mcp/\{service\}|com\.stripe\.|com\.paypal\.|package\s+org\.tavall\.web\.frontend\.forge\b|SessionAuthenticationStrategy|MfaVerificationService)"
+    r"(?:POST\s+/mcp/|/mcp/\{service\}|com\.stripe\.|com\.paypal\.|package\s+org\.tavall\.web\.frontend\.forge\b|SessionAuthenticationStrategy|MfaVerificationService|ProcessBuilder|Runtime\.getRuntime\(\)\.exec)"
 )
 DAO_EVASION_TYPE_RE = re.compile(r"^[A-Z][A-Za-z0-9_]*(?:Dao|DAO|DataAccessObject|RepositoryImpl|RepositoryAdapter|RepositoryStore)$")
 MANAGED_COLLABORATOR_TYPE_RE = re.compile(
@@ -114,6 +114,7 @@ def _is_wrapper_path(posix: str) -> bool:
         "tavall-hyperframes/", "tavall-remotion/", "tavall-animotion/",
         "tavall-oxlint/", "tavall-ast-grep/", "tavall-ruff/", "tavall-shellcheck/",
         "tavall-yamllint/", "tavall-jdeps/", "tavall-markdownlint/",
+        "tavall-t3/", "tavall-node/",
     )):
         return True
     parts = Path(posix).parts

@@ -22,6 +22,8 @@ Examples:
 | Remotion | `tavall-remotion` |
 | Animotion MCP | `tavall-animotion` |
 
+- Node and T3 Code (`t3code`) are wrapped tools: `tavall-t3` owns the upstream pin, Node path, process construction, env, ports, readiness, and restart.
+
 The wrapper may live in an umbrella repository, but the module/artifact is still independently named and owned. Do not hide reusable vendor integrations inside a generic `tools`, `common`, `util`, product, or application module.
 
 ## What The Wrapper Owns

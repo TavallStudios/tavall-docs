@@ -763,6 +763,76 @@ class TavallLintTest(unittest.TestCase):
             self.assertEqual("FINDINGS", status, eng)
             self.assertTrue(findings, eng)
 
+    def test_13_node_t3_cli_and_env_outside_wrapper_are_findings(self) -> None:
+        app = self.root / "app/src/main/java/org/tavall/app"
+        app.mkdir(parents=True)
+        (app / "NodeLauncher.java").write_text(
+            "package org.tavall.app;\n"
+            "class NodeLauncher {\n"
+            "  void run() {\n"
+            '    new ProcessBuilder(List.of("node", "server.js"));\n'
+            '    new ProcessBuilder(new String[]{"t3code", "serve"});\n'
+            '    Runtime.getRuntime().exec(new String[]{"npm", "run", "dev"});\n'
+            "  }\n}\n",
+            encoding="utf-8",
+        )
+        web = self.root / "app/web"
+        web.mkdir(parents=True)
+        (web / "app.js").write_text(
+            "const port = process.env.T3CODE_PORT;\nconst opts = process.env.NODE_OPTIONS;\n",
+            encoding="utf-8",
+        )
+        self.git("add", "app")
+
+        status, findings = evaluate(self.root, self.rule | {"engine": "thirdparty-all-tools-wrapped"})
+        self.assertEqual("FINDINGS", status)
+        self.assertTrue(any(f.startswith("app/src/main/java/org/tavall/app/NodeLauncher.java:4:") for f in findings), findings)
+        self.assertTrue(any(f.startswith("app/src/main/java/org/tavall/app/NodeLauncher.java:5:") for f in findings), findings)
+        self.assertTrue(any(f.startswith("app/src/main/java/org/tavall/app/NodeLauncher.java:6:") for f in findings), findings)
+
+        status, findings = evaluate(self.root, self.rule | {"engine": "thirdparty-no-vendor-env-vars"})
+        self.assertEqual("FINDINGS", status)
+        self.assertTrue(any(f.startswith("app/web/app.js:1:") and "T3CODE_PORT" in f for f in findings), findings)
+        self.assertTrue(any(f.startswith("app/web/app.js:2:") and "NODE_OPTIONS" in f for f in findings), findings)
+
+    def test_14_node_t3_wrapper_path_exempt_and_web_frontend_process_construction_finding(self) -> None:
+        wrapper = self.root / "tavall-t3/src/main/java/org/tavall/t3"
+        wrapper.mkdir(parents=True)
+        (wrapper / "T3Launcher.java").write_text(
+            "package org.tavall.t3;\n"
+            "class T3Launcher {\n"
+            "  void run() {\n"
+            '    new ProcessBuilder(List.of("node", "server.js"));\n'
+            '    System.getenv("T3CODE_PORT");\n'
+            "  }\n}\n",
+            encoding="utf-8",
+        )
+        self.git("add", "tavall-t3")
+        for eng in ("thirdparty-all-tools-wrapped", "thirdparty-no-vendor-env-vars"):
+            self.assertEqual("NOT_APPLICABLE", evaluate(self.root, self.rule | {"engine": eng})[0], eng)
+
+        front = self.root / "prod-web-frontend/src/main/java/org/tavall/prod"
+        front.mkdir(parents=True)
+        (front / "CleanFront.java").write_text(
+            "package org.tavall.prod;\nclass CleanFront {}\n", encoding="utf-8")
+        self.git("add", "prod-web-frontend")
+        self.assertEqual("PASS", evaluate(self.root, self.rule | {"engine": "module-web-frontend-boundary"})[0])
+
+        (front / "ProcFront.java").write_text(
+            "package org.tavall.prod;\n"
+            "class ProcFront {\n"
+            "  void run() {\n"
+            '    new ProcessBuilder("node", "server.js");\n'
+            '    Runtime.getRuntime().exec("npm run dev");\n'
+            "  }\n}\n",
+            encoding="utf-8",
+        )
+        self.git("add", "prod-web-frontend")
+        status, findings = evaluate(self.root, self.rule | {"engine": "module-web-frontend-boundary"})
+        self.assertEqual("FINDINGS", status)
+        self.assertTrue(any(f.startswith("prod-web-frontend/src/main/java/org/tavall/prod/ProcFront.java:4:") for f in findings), findings)
+        self.assertTrue(any(f.startswith("prod-web-frontend/src/main/java/org/tavall/prod/ProcFront.java:5:") for f in findings), findings)
+
 
 if __name__ == "__main__":
     unittest.main()
