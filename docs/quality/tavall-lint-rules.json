@@ -4021,10 +4021,10 @@
       "authority": {
         "path": "docs/quality/CI_CD.md",
         "section": "GitHub boundary",
-        "startLine": 294,
-        "endLine": 322,
-        "revision": "beb0d07ba6ffed973436ca5fafcef8d33a9c8244",
-        "documentSha256": "b89274db03b7c1ed0aa54e9531777e9ef501b08ff5b896890a997ccb55d9a07e",
+        "startLine": 303,
+        "endLine": 331,
+        "revision": "df38f4bc479236e00f0fce40433a60b6eafa3bc7",
+        "documentSha256": "3ed7737626e6c9f0b380a9d9887aed5319b616764cc5dff259c61e40e5f2b782",
         "sectionSha256": "c8987757addcbc3edde0105d3eee893d45ed921bdc6d99f263cd67b9c1e2cc89"
       },
       "evidence": "Deterministic Tavall Lint engine 'github-actions-boundary' (relaxed 2026-12-07 per owner direction to allow GitHub Actions CI alongside Tavall CI)"
@@ -4048,10 +4048,10 @@
       "authority": {
         "path": "docs/quality/CI_CD.md",
         "section": "`.tavallci`",
-        "startLine": 201,
-        "endLine": 223,
-        "revision": "beb0d07ba6ffed973436ca5fafcef8d33a9c8244",
-        "documentSha256": "b89274db03b7c1ed0aa54e9531777e9ef501b08ff5b896890a997ccb55d9a07e",
+        "startLine": 210,
+        "endLine": 232,
+        "revision": "df38f4bc479236e00f0fce40433a60b6eafa3bc7",
+        "documentSha256": "3ed7737626e6c9f0b380a9d9887aed5319b616764cc5dff259c61e40e5f2b782",
         "sectionSha256": "f6fb615980fdadb8d4563199a5003e4067fd4339021791fe968e13cd6c7141e6"
       },
       "evidence": "Advisory implementation pending source reconciliation or approval of the concrete enforcement threshold."
@@ -4073,10 +4073,10 @@
       "authority": {
         "path": "docs/quality/CI_CD.md",
         "section": "Exact source and cross-repository candidates",
-        "startLine": 280,
-        "endLine": 293,
-        "revision": "beb0d07ba6ffed973436ca5fafcef8d33a9c8244",
-        "documentSha256": "b89274db03b7c1ed0aa54e9531777e9ef501b08ff5b896890a997ccb55d9a07e",
+        "startLine": 289,
+        "endLine": 302,
+        "revision": "df38f4bc479236e00f0fce40433a60b6eafa3bc7",
+        "documentSha256": "3ed7737626e6c9f0b380a9d9887aed5319b616764cc5dff259c61e40e5f2b782",
         "sectionSha256": "3a744351c1cb16172ab1b6f872ef4aced1978c2f254bcd38249036369faa69ef"
       },
       "evidence": "Deterministic Tavall Lint engine 'exact-source-entrypoint'"
@@ -4101,9 +4101,9 @@
         "section": "Verification ladder: traditional CI is the last resort",
         "startLine": 105,
         "endLine": 132,
-        "revision": "beb0d07ba6ffed973436ca5fafcef8d33a9c8244",
-        "documentSha256": "b89274db03b7c1ed0aa54e9531777e9ef501b08ff5b896890a997ccb55d9a07e",
-        "sectionSha256": "532dda7135811840318ed909d5d831454fe859bf7fe4fa2b1dda8cf4408dbe51"
+        "revision": "df38f4bc479236e00f0fce40433a60b6eafa3bc7",
+        "documentSha256": "3ed7737626e6c9f0b380a9d9887aed5319b616764cc5dff259c61e40e5f2b782",
+        "sectionSha256": "666c10d20802a69e6f425f4465618d24debd686245c4a10af4d806202e184e8b"
       },
       "evidence": "Advisory implementation pending source reconciliation or approval of the concrete enforcement threshold."
     },
@@ -4776,9 +4776,9 @@
         "section": "Verification ladder: traditional CI is the last resort",
         "startLine": 105,
         "endLine": 132,
-        "revision": "beb0d07ba6ffed973436ca5fafcef8d33a9c8244",
-        "documentSha256": "b89274db03b7c1ed0aa54e9531777e9ef501b08ff5b896890a997ccb55d9a07e",
-        "sectionSha256": "532dda7135811840318ed909d5d831454fe859bf7fe4fa2b1dda8cf4408dbe51"
+        "revision": "df38f4bc479236e00f0fce40433a60b6eafa3bc7",
+        "documentSha256": "3ed7737626e6c9f0b380a9d9887aed5319b616764cc5dff259c61e40e5f2b782",
+        "sectionSha256": "666c10d20802a69e6f425f4465618d24debd686245c4a10af4d806202e184e8b"
       },
       "evidence": "Deterministic Tavall Lint engine 'java-test-hygiene'"
     },
@@ -5408,10 +5408,10 @@
       "authority": {
         "path": "docs/quality/CI_CD.md",
         "section": "Exact source and cross-repository candidates",
-        "startLine": 280,
-        "endLine": 293,
-        "revision": "beb0d07ba6ffed973436ca5fafcef8d33a9c8244",
-        "documentSha256": "b89274db03b7c1ed0aa54e9531777e9ef501b08ff5b896890a997ccb55d9a07e",
+        "startLine": 289,
+        "endLine": 302,
+        "revision": "df38f4bc479236e00f0fce40433a60b6eafa3bc7",
+        "documentSha256": "3ed7737626e6c9f0b380a9d9887aed5319b616764cc5dff259c61e40e5f2b782",
         "sectionSha256": "3a744351c1cb16172ab1b6f872ef4aced1978c2f254bcd38249036369faa69ef"
       },
       "evidence": "Deterministic Tavall Lint engine 'org-no-hand-copied-jars'"
@@ -5509,9 +5509,9 @@
         "section": "Verification ladder: traditional CI is the last resort",
         "startLine": 105,
         "endLine": 132,
-        "revision": "beb0d07ba6ffed973436ca5fafcef8d33a9c8244",
-        "documentSha256": "b89274db03b7c1ed0aa54e9531777e9ef501b08ff5b896890a997ccb55d9a07e",
-        "sectionSha256": "532dda7135811840318ed909d5d831454fe859bf7fe4fa2b1dda8cf4408dbe51"
+        "revision": "df38f4bc479236e00f0fce40433a60b6eafa3bc7",
+        "documentSha256": "3ed7737626e6c9f0b380a9d9887aed5319b616764cc5dff259c61e40e5f2b782",
+        "sectionSha256": "666c10d20802a69e6f425f4465618d24debd686245c4a10af4d806202e184e8b"
       },
       "evidence": "Retired 2026-12-07 per owner autonomous Factory/Git direction: no arbitrary per-class test-count ceiling; Factory/Git selects targeted checks by risk."
     },
@@ -5771,10 +5771,10 @@
       "authority": {
         "path": "docs/quality/CI_CD.md",
         "section": "Exact source and cross-repository candidates",
-        "startLine": 280,
-        "endLine": 293,
-        "revision": "beb0d07ba6ffed973436ca5fafcef8d33a9c8244",
-        "documentSha256": "b89274db03b7c1ed0aa54e9531777e9ef501b08ff5b896890a997ccb55d9a07e",
+        "startLine": 289,
+        "endLine": 302,
+        "revision": "df38f4bc479236e00f0fce40433a60b6eafa3bc7",
+        "documentSha256": "3ed7737626e6c9f0b380a9d9887aed5319b616764cc5dff259c61e40e5f2b782",
         "sectionSha256": "3a744351c1cb16172ab1b6f872ef4aced1978c2f254bcd38249036369faa69ef"
       },
       "evidence": "Factory/AST Tavall Lint engine 'yamllint'"
@@ -5796,10 +5796,10 @@
       "authority": {
         "path": "docs/quality/CI_CD.md",
         "section": "Exact source and cross-repository candidates",
-        "startLine": 280,
-        "endLine": 293,
-        "revision": "beb0d07ba6ffed973436ca5fafcef8d33a9c8244",
-        "documentSha256": "b89274db03b7c1ed0aa54e9531777e9ef501b08ff5b896890a997ccb55d9a07e",
+        "startLine": 289,
+        "endLine": 302,
+        "revision": "df38f4bc479236e00f0fce40433a60b6eafa3bc7",
+        "documentSha256": "3ed7737626e6c9f0b380a9d9887aed5319b616764cc5dff259c61e40e5f2b782",
         "sectionSha256": "3a744351c1cb16172ab1b6f872ef4aced1978c2f254bcd38249036369faa69ef"
       },
       "evidence": "Factory/AST Tavall Lint engine 'jdeps-jars'"
@@ -5847,10 +5847,10 @@
       "authority": {
         "path": "docs/quality/CI_CD.md",
         "section": "Exact source and cross-repository candidates",
-        "startLine": 280,
-        "endLine": 293,
-        "revision": "beb0d07ba6ffed973436ca5fafcef8d33a9c8244",
-        "documentSha256": "b89274db03b7c1ed0aa54e9531777e9ef501b08ff5b896890a997ccb55d9a07e",
+        "startLine": 289,
+        "endLine": 302,
+        "revision": "df38f4bc479236e00f0fce40433a60b6eafa3bc7",
+        "documentSha256": "3ed7737626e6c9f0b380a9d9887aed5319b616764cc5dff259c61e40e5f2b782",
         "sectionSha256": "3a744351c1cb16172ab1b6f872ef4aced1978c2f254bcd38249036369faa69ef"
       },
       "evidence": "Factory/AST Tavall Lint engine 'ci-verification-receipts'"
@@ -6387,9 +6387,9 @@
         "section": "Verification ladder: traditional CI is the last resort",
         "startLine": 105,
         "endLine": 132,
-        "revision": "beb0d07ba6ffed973436ca5fafcef8d33a9c8244",
-        "documentSha256": "b89274db03b7c1ed0aa54e9531777e9ef501b08ff5b896890a997ccb55d9a07e",
-        "sectionSha256": "532dda7135811840318ed909d5d831454fe859bf7fe4fa2b1dda8cf4408dbe51"
+        "revision": "df38f4bc479236e00f0fce40433a60b6eafa3bc7",
+        "documentSha256": "3ed7737626e6c9f0b380a9d9887aed5319b616764cc5dff259c61e40e5f2b782",
+        "sectionSha256": "666c10d20802a69e6f425f4465618d24debd686245c4a10af4d806202e184e8b"
       },
       "evidence": "Retired 2026-12-07 per owner autonomous Factory/Git direction: blanket test-style naming/mock heuristics removed in favor of Factory/Git risk-selected verification."
     },
@@ -6721,10 +6721,10 @@
       "authority": {
         "path": "docs/quality/CI_CD.md",
         "section": "Exact source and cross-repository candidates",
-        "startLine": 280,
-        "endLine": 293,
-        "revision": "beb0d07ba6ffed973436ca5fafcef8d33a9c8244",
-        "documentSha256": "b89274db03b7c1ed0aa54e9531777e9ef501b08ff5b896890a997ccb55d9a07e",
+        "startLine": 289,
+        "endLine": 302,
+        "revision": "df38f4bc479236e00f0fce40433a60b6eafa3bc7",
+        "documentSha256": "3ed7737626e6c9f0b380a9d9887aed5319b616764cc5dff259c61e40e5f2b782",
         "sectionSha256": "3a744351c1cb16172ab1b6f872ef4aced1978c2f254bcd38249036369faa69ef"
       },
       "evidence": "Factory/AST Tavall Lint engine 'ci-no-global-git-config'"
@@ -8337,9 +8337,9 @@
         "section": "Core rules",
         "startLine": 48,
         "endLine": 60,
-        "revision": "beb0d07ba6ffed973436ca5fafcef8d33a9c8244",
-        "documentSha256": "b89274db03b7c1ed0aa54e9531777e9ef501b08ff5b896890a997ccb55d9a07e",
-        "sectionSha256": "d80f774fd2ab8127630485412819e5bb4e515103d963e767d172e861eaad5760"
+        "revision": "df38f4bc479236e00f0fce40433a60b6eafa3bc7",
+        "documentSha256": "3ed7737626e6c9f0b380a9d9887aed5319b616764cc5dff259c61e40e5f2b782",
+        "sectionSha256": "8f6f22e846aaa07207ab978e34d2a14d9a644287729389eb499230c1858e8e86"
       },
       "remediation": "Remove references to the retired runner and invoke GitHub operations through Tavall CI's wrapped `tavall-gh` CLI.",
       "evidence": "Deterministic Tavall Lint engine 'ci-wrapped-gh-no-legacy-op'"
@@ -8667,9 +8667,9 @@
         "section": "Verification ladder: traditional CI is the last resort",
         "startLine": 105,
         "endLine": 132,
-        "revision": "beb0d07ba6ffed973436ca5fafcef8d33a9c8244",
-        "documentSha256": "b89274db03b7c1ed0aa54e9531777e9ef501b08ff5b896890a997ccb55d9a07e",
-        "sectionSha256": "532dda7135811840318ed909d5d831454fe859bf7fe4fa2b1dda8cf4408dbe51"
+        "revision": "df38f4bc479236e00f0fce40433a60b6eafa3bc7",
+        "documentSha256": "3ed7737626e6c9f0b380a9d9887aed5319b616764cc5dff259c61e40e5f2b782",
+        "sectionSha256": "666c10d20802a69e6f425f4465618d24debd686245c4a10af4d806202e184e8b"
       },
       "evidence": "Retired 2026-12-07 per owner autonomous Factory/Git direction: universal behavior-test mandate replaced by Factory/Git change-impact selection.",
       "blocker": "Behavioral execution owned by each repository CI profile"
