@@ -196,7 +196,7 @@ The shared system owns cross-repository composition and resolution evidence. Eac
 
 Internal development dependencies use exact source or an explicitly selected immutable Tavall artifact. Do not use Maven Local, arbitrary sibling directories, floating mutable snapshots, or a host user's accidental Gradle state as dependency authority.
 
-Each Gradle project keeps its own build cache and configuration cache keyed by project identity; the former unified shared cache is retired. Immutable dependency downloads (the pinned Maven mirror) may be shared read-only. Source workspaces, outputs that require isolation, and run-specific evidence remain attributable to the CI run.
+Each Gradle module keeps a persistent cache entry keyed by repository + module + toolchain/build-policy identity; the former unified shared cache is retired. Every request still gets a private `GRADLE_USER_HOME` for journals and mutable state: CI seeds it from the module's cache entry with hard links to immutable files and promotes new immutable files back under a per-entry lock, so simultaneous builds never share writable state. Entries expire 24–48 hours after last use through the Cloud storage retention class `CI_MODULE_GRADLE_CACHES`, which shrinks the TTL toward 24 hours under build volume and disk pressure. Immutable dependency downloads (the pinned Maven mirror) may be shared read-only. Source workspaces, outputs that require isolation, and run-specific evidence remain attributable to the CI run.
 
 ## `.tavallci`
 
@@ -379,7 +379,7 @@ Service/Environment ownership and deployment topology are governed by Cloud/NLEW
 - Factory/Git owns risk-mapped acceptance and durable exact-source receipts; routine exact-head merge and promotion are covered by standing owner authorization.
 - Production promotion uses typed Tavall CD with registered actor, backup/readiness/health checks and safe rollback; no per-release approval click is required.
 - Verify with the cheapest sufficient rung (L0 compile, L1 `tavall ca`, L2 module tests, L3 `tavall module reload`); traditional CI is the last resort and runs on the affected-module graph only.
-- Per-project Gradle caches; no unified shared build cache.
+- Per-module persistent Gradle caches with request-private writable overlays; no single mutable shared Gradle home.
 
 ## Documentation Update State
 
