@@ -156,7 +156,21 @@
           "java.no-var-for-local-variables",
           "java.third-party-ownership",
           "provenance.tavallai-format",
-          "security.no-hardcoded-secrets"
+          "security.no-hardcoded-secrets",
+          "dup.code-clone-blocks",
+          "dup.java-type-name-across-modules",
+          "dup.http-route-mapping",
+          "dup.config-keys",
+          "dup.gradle-dependency-and-include",
+          "dup.ci-source-pins",
+          "dup.java-imports",
+          "dup.doc-headings-and-paragraphs",
+          "dup.plugin-skill-agent-ids",
+          "dup.workflow-manifest-ids",
+          "dup.test-bodies",
+          "dup.lint-inventory",
+          "dup.binary-assets",
+          "dup.ignore-file-lines"
         ]
       },
       {
@@ -9217,6 +9231,356 @@
         "sectionSha256": "3940146f86d861e396fda001dfda437f5aa69a6781e8bb51a184dcacaeab603a"
       },
       "evidence": "External owner: tavall-ai execution-evidence gate (agents/tavall-orchestrator/tools/execution-evidence/check.py) validates factoryGoal, owningIssue, docChain and choices in the execution record"
+    },
+    {
+      "id": "dup.code-clone-blocks",
+      "title": "Production code contains no duplicated normalized clone blocks",
+      "owner": "tavall-docs",
+      "policyStatus": "proposed",
+      "lifecycle": "shadow",
+      "severity": "WARNING",
+      "engine": "dup-code-clone-blocks",
+      "scope": "Java, JS, TS, and Python production sources (tests, generated output, build/, node_modules/, upstream/, and third_party/ excluded)",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        1
+      ],
+      "authority": {
+        "path": "docs/quality/TAVALL_LINT_TECHNICAL.md",
+        "section": "Duplication family (dup.*)",
+        "startLine": 124,
+        "endLine": 141,
+        "revision": "78dd7724ec639cc1319a6f1f6f37504add99b5a2",
+        "documentSha256": "1861e2e08b81933e78ad909734eb775f6ca52390276b44b806599d70a1e16292",
+        "sectionSha256": "1d57d2b17fbd46510edeeff7a428ca57a7e9f834075b590e1482b4f9efc37e33"
+      },
+      "remediation": "Extract the duplicated block into one shared method or module, keep the canonical copy, and delete the clones.",
+      "evidence": "Advisory shadow implementation; threshold pending proof on legacy corpora (Docs #199)."
+    },
+    {
+      "id": "dup.java-type-name-across-modules",
+      "title": "One top-level Java type name is declared in only one Gradle module",
+      "owner": "tavall-docs",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "dup-java-type-name-across-modules",
+      "scope": "Gradle modules declaring top-level production Java types",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        1
+      ],
+      "authority": {
+        "path": "docs/quality/TAVALL_LINT_TECHNICAL.md",
+        "section": "Duplication family (dup.*)",
+        "startLine": 124,
+        "endLine": 141,
+        "revision": "78dd7724ec639cc1319a6f1f6f37504add99b5a2",
+        "documentSha256": "1861e2e08b81933e78ad909734eb775f6ca52390276b44b806599d70a1e16292",
+        "sectionSha256": "1d57d2b17fbd46510edeeff7a428ca57a7e9f834075b590e1482b4f9efc37e33"
+      },
+      "remediation": "Keep one declaration of the type in its owning module and depend on it from the other modules.",
+      "evidence": "Deterministic Tavall Lint engine 'dup-java-type-name-across-modules'"
+    },
+    {
+      "id": "dup.http-route-mapping",
+      "title": "Each HTTP method and literal path is mapped only once",
+      "owner": "tavall-docs",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "dup-http-route-mapping",
+      "scope": "Spring HTTP handler mappings in production Java sources",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        1
+      ],
+      "authority": {
+        "path": "docs/quality/TAVALL_LINT_TECHNICAL.md",
+        "section": "Duplication family (dup.*)",
+        "startLine": 124,
+        "endLine": 141,
+        "revision": "78dd7724ec639cc1319a6f1f6f37504add99b5a2",
+        "documentSha256": "1861e2e08b81933e78ad909734eb775f6ca52390276b44b806599d70a1e16292",
+        "sectionSha256": "1d57d2b17fbd46510edeeff7a428ca57a7e9f834075b590e1482b4f9efc37e33"
+      },
+      "remediation": "Keep the first handler mapping and remove or remap the duplicate route.",
+      "evidence": "Deterministic Tavall Lint engine 'dup-http-route-mapping'"
+    },
+    {
+      "id": "dup.config-keys",
+      "title": "Configuration files declare each key only once per scope",
+      "owner": "tavall-docs",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "dup-config-keys",
+      "scope": ".properties files, JSON objects, and TOML tables (YAML duplicate keys remain covered by config.yamllint-syntax)",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        1
+      ],
+      "authority": {
+        "path": "docs/quality/TAVALL_LINT_TECHNICAL.md",
+        "section": "Duplication family (dup.*)",
+        "startLine": 124,
+        "endLine": 141,
+        "revision": "78dd7724ec639cc1319a6f1f6f37504add99b5a2",
+        "documentSha256": "1861e2e08b81933e78ad909734eb775f6ca52390276b44b806599d70a1e16292",
+        "sectionSha256": "1d57d2b17fbd46510edeeff7a428ca57a7e9f834075b590e1482b4f9efc37e33"
+      },
+      "remediation": "Delete the duplicate key lines; for .properties keep the last value and remove earlier lines.",
+      "evidence": "Deterministic Tavall Lint engine 'dup-config-keys'"
+    },
+    {
+      "id": "dup.gradle-dependency-and-include",
+      "title": "Gradle builds declare each dependency and module include only once",
+      "owner": "tavall-docs",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "dup-gradle-dependency-and-include",
+      "scope": "build.gradle(.kts) dependency blocks and settings.gradle(.kts) include entries",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        1
+      ],
+      "authority": {
+        "path": "docs/quality/TAVALL_LINT_TECHNICAL.md",
+        "section": "Duplication family (dup.*)",
+        "startLine": 124,
+        "endLine": 141,
+        "revision": "78dd7724ec639cc1319a6f1f6f37504add99b5a2",
+        "documentSha256": "1861e2e08b81933e78ad909734eb775f6ca52390276b44b806599d70a1e16292",
+        "sectionSha256": "1d57d2b17fbd46510edeeff7a428ca57a7e9f834075b590e1482b4f9efc37e33"
+      },
+      "remediation": "Delete the repeated dependency declaration or include entry and keep the first declaration.",
+      "evidence": "Deterministic Tavall Lint engine 'dup-gradle-dependency-and-include'"
+    },
+    {
+      "id": "dup.ci-source-pins",
+      "title": "CI source pins list each repository only once",
+      "owner": "tavall-docs",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "dup-ci-source-pins",
+      "scope": ".tavallci/ci.yaml source pins",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        1
+      ],
+      "authority": {
+        "path": "docs/quality/TAVALL_LINT_TECHNICAL.md",
+        "section": "Duplication family (dup.*)",
+        "startLine": 124,
+        "endLine": 141,
+        "revision": "78dd7724ec639cc1319a6f1f6f37504add99b5a2",
+        "documentSha256": "1861e2e08b81933e78ad909734eb775f6ca52390276b44b806599d70a1e16292",
+        "sectionSha256": "1d57d2b17fbd46510edeeff7a428ca57a7e9f834075b590e1482b4f9efc37e33"
+      },
+      "remediation": "Remove the repeated source pin and keep the first listing.",
+      "evidence": "Deterministic Tavall Lint engine 'dup-ci-source-pins'"
+    },
+    {
+      "id": "dup.java-imports",
+      "title": "Java files repeat no import line",
+      "owner": "tavall-docs",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "dup-java-imports",
+      "scope": "Production Java source files",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        1
+      ],
+      "authority": {
+        "path": "docs/quality/TAVALL_LINT_TECHNICAL.md",
+        "section": "Duplication family (dup.*)",
+        "startLine": 124,
+        "endLine": 141,
+        "revision": "78dd7724ec639cc1319a6f1f6f37504add99b5a2",
+        "documentSha256": "1861e2e08b81933e78ad909734eb775f6ca52390276b44b806599d70a1e16292",
+        "sectionSha256": "1d57d2b17fbd46510edeeff7a428ca57a7e9f834075b590e1482b4f9efc37e33"
+      },
+      "remediation": "Delete the repeated import line.",
+      "evidence": "Deterministic Tavall Lint engine 'dup-java-imports'"
+    },
+    {
+      "id": "dup.doc-headings-and-paragraphs",
+      "title": "Documents repeat no heading or long paragraph",
+      "owner": "tavall-docs",
+      "policyStatus": "proposed",
+      "lifecycle": "shadow",
+      "severity": "ERROR",
+      "engine": "dup-doc-headings-and-paragraphs",
+      "scope": "Markdown and HTML documents; paragraphs across docs/",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        1
+      ],
+      "authority": {
+        "path": "docs/quality/TAVALL_LINT_TECHNICAL.md",
+        "section": "Duplication family (dup.*)",
+        "startLine": 124,
+        "endLine": 141,
+        "revision": "78dd7724ec639cc1319a6f1f6f37504add99b5a2",
+        "documentSha256": "1861e2e08b81933e78ad909734eb775f6ca52390276b44b806599d70a1e16292",
+        "sectionSha256": "1d57d2b17fbd46510edeeff7a428ca57a7e9f834075b590e1482b4f9efc37e33"
+      },
+      "remediation": "Delete the duplicate heading or paragraph and link to the canonical copy instead.",
+      "evidence": "Advisory shadow implementation; threshold pending proof on legacy corpora (Docs #199)."
+    },
+    {
+      "id": "dup.plugin-skill-agent-ids",
+      "title": "Plugin skill names and agent ids are unique",
+      "owner": "tavall-docs",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "dup-plugin-skill-agent-ids",
+      "scope": "SKILL.md frontmatter names, registry.yaml entries, and agents/*/AGENT.md ids",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        1
+      ],
+      "authority": {
+        "path": "docs/quality/TAVALL_LINT_TECHNICAL.md",
+        "section": "Duplication family (dup.*)",
+        "startLine": 124,
+        "endLine": 141,
+        "revision": "78dd7724ec639cc1319a6f1f6f37504add99b5a2",
+        "documentSha256": "1861e2e08b81933e78ad909734eb775f6ca52390276b44b806599d70a1e16292",
+        "sectionSha256": "1d57d2b17fbd46510edeeff7a428ca57a7e9f834075b590e1482b4f9efc37e33"
+      },
+      "remediation": "Rename or remove the duplicate skill or agent and keep one canonical declaration.",
+      "evidence": "Deterministic Tavall Lint engine 'dup-plugin-skill-agent-ids'"
+    },
+    {
+      "id": "dup.workflow-manifest-ids",
+      "title": "Workflow manifests declare each workflow id only once",
+      "owner": "tavall-docs",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "dup-workflow-manifest-ids",
+      "scope": "workflow.json and tavall-workflow.json manifests",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        1
+      ],
+      "authority": {
+        "path": "docs/quality/TAVALL_LINT_TECHNICAL.md",
+        "section": "Duplication family (dup.*)",
+        "startLine": 124,
+        "endLine": 141,
+        "revision": "78dd7724ec639cc1319a6f1f6f37504add99b5a2",
+        "documentSha256": "1861e2e08b81933e78ad909734eb775f6ca52390276b44b806599d70a1e16292",
+        "sectionSha256": "1d57d2b17fbd46510edeeff7a428ca57a7e9f834075b590e1482b4f9efc37e33"
+      },
+      "remediation": "Rename or remove the duplicate workflow id and keep one canonical manifest entry.",
+      "evidence": "Deterministic Tavall Lint engine 'dup-workflow-manifest-ids'"
+    },
+    {
+      "id": "dup.test-bodies",
+      "title": "JUnit tests contain no redundant test methods or identical bodies",
+      "owner": "tavall-docs",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "dup-test-bodies",
+      "scope": "JUnit test Java sources",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        1
+      ],
+      "authority": {
+        "path": "docs/quality/TAVALL_LINT_TECHNICAL.md",
+        "section": "Duplication family (dup.*)",
+        "startLine": 124,
+        "endLine": 141,
+        "revision": "78dd7724ec639cc1319a6f1f6f37504add99b5a2",
+        "documentSha256": "1861e2e08b81933e78ad909734eb775f6ca52390276b44b806599d70a1e16292",
+        "sectionSha256": "1d57d2b17fbd46510edeeff7a428ca57a7e9f834075b590e1482b4f9efc37e33"
+      },
+      "remediation": "Delete the redundant test method; keep one canonical test for the behavior.",
+      "evidence": "Deterministic Tavall Lint engine 'dup-test-bodies'"
+    },
+    {
+      "id": "dup.lint-inventory",
+      "title": "The lint rule inventory contains no duplicate ids, titles, or engine scopes",
+      "owner": "tavall-docs",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "dup-lint-inventory",
+      "scope": "docs/quality/tavall-lint-rules.json",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        1
+      ],
+      "authority": {
+        "path": "docs/quality/TAVALL_LINT_TECHNICAL.md",
+        "section": "Duplication family (dup.*)",
+        "startLine": 124,
+        "endLine": 141,
+        "revision": "78dd7724ec639cc1319a6f1f6f37504add99b5a2",
+        "documentSha256": "1861e2e08b81933e78ad909734eb775f6ca52390276b44b806599d70a1e16292",
+        "sectionSha256": "1d57d2b17fbd46510edeeff7a428ca57a7e9f834075b590e1482b4f9efc37e33"
+      },
+      "remediation": "Merge or remove the duplicate inventory entry so ids, titles, and engine scopes stay unique.",
+      "evidence": "Deterministic Tavall Lint engine 'dup-lint-inventory'"
+    },
+    {
+      "id": "dup.binary-assets",
+      "title": "Repositories contain no byte-identical duplicate binary assets",
+      "owner": "tavall-docs",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "dup-binary-assets",
+      "scope": "Binary asset files of at least 4 KiB (png, jpg, gif, webp, svg, woff, woff2, ttf, pdf, jar)",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        1
+      ],
+      "authority": {
+        "path": "docs/quality/TAVALL_LINT_TECHNICAL.md",
+        "section": "Duplication family (dup.*)",
+        "startLine": 124,
+        "endLine": 141,
+        "revision": "78dd7724ec639cc1319a6f1f6f37504add99b5a2",
+        "documentSha256": "1861e2e08b81933e78ad909734eb775f6ca52390276b44b806599d70a1e16292",
+        "sectionSha256": "1d57d2b17fbd46510edeeff7a428ca57a7e9f834075b590e1482b4f9efc37e33"
+      },
+      "remediation": "Keep one canonical asset file, reference it everywhere, and delete the identical copies.",
+      "evidence": "Deterministic Tavall Lint engine 'dup-binary-assets'"
+    },
+    {
+      "id": "dup.ignore-file-lines",
+      "title": "Ignore files repeat no line",
+      "owner": "tavall-docs",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "dup-ignore-file-lines",
+      "scope": ".gitignore, .dockerignore, and .npmignore files",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        1
+      ],
+      "authority": {
+        "path": "docs/quality/TAVALL_LINT_TECHNICAL.md",
+        "section": "Duplication family (dup.*)",
+        "startLine": 124,
+        "endLine": 141,
+        "revision": "78dd7724ec639cc1319a6f1f6f37504add99b5a2",
+        "documentSha256": "1861e2e08b81933e78ad909734eb775f6ca52390276b44b806599d70a1e16292",
+        "sectionSha256": "1d57d2b17fbd46510edeeff7a428ca57a7e9f834075b590e1482b4f9efc37e33"
+      },
+      "remediation": "Delete the repeated ignore lines and keep the first occurrence.",
+      "evidence": "Deterministic Tavall Lint engine 'dup-ignore-file-lines'"
     }
   ],
   "policyRevision": "f12895cdc9b90eda0bacce991e05367c1207a8b0"

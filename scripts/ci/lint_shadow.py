@@ -15,6 +15,7 @@ import time
 from check_commit_format import validate_subject, validate_typed_block
 from tavall_lint.ast_helpers import RepoSnapshot
 from tavall_lint.rules_docs_git_ci import CRLF_TEXT_SUFFIXES, DOCS_GIT_CI_ENGINES, check_commit_range, git_text
+from tavall_lint.rules_duplication import DUPLICATION_ENGINES, apply_duplication_fixes
 from tavall_lint.rules_extended_coverage import EXTENDED_COVERAGE_ENGINES
 from tavall_lint.rules_factory_tools import FACTORY_TOOL_ENGINES
 from tavall_lint.rules_java_ast import JAVA_AST_ENGINES
@@ -40,6 +41,7 @@ SNAPSHOT_ENGINES = {
     **SUBBULLET_PACK2_ENGINES,
     **MODULE_CODE_ARCH_ENGINES,
     **FACTORY_TOOL_ENGINES,
+    **DUPLICATION_ENGINES,
 }
 SUPPORTED = frozenset({"commit-format", "commit-range", *SNAPSHOT_ENGINES.keys()})
 
@@ -231,6 +233,7 @@ def apply_safe_fixes(root: Path, files: list[Path]) -> list[str]:
         res = RUFF.fix_unused_imports(root, py_files)
         if res.available and "Fixed" in res.stdout:
             applied.append("Removed unused Python imports via tavall-ruff (--fix --select F401)")
+    applied.extend(apply_duplication_fixes(root, files))
     return applied
 
 
@@ -587,7 +590,7 @@ def run(argv: list[str] | None = None) -> int:
                 "durationMs": round((time.monotonic() - r0) * 1000, 2),
                 "findings": findings,
             }
-            if rule["engine"] in MODULE_CODE_ARCH_ENGINES and status == "FINDINGS":
+            if rule["engine"] in {**MODULE_CODE_ARCH_ENGINES, **DUPLICATION_ENGINES} and status == "FINDINGS":
                 item["remediation"] = rule["remediation"]
             raw_results.append(item)
 
