@@ -262,6 +262,7 @@ Some browser-facing capabilities must **not** be pushed into an arbitrary produc
 Rules that follow from the exceptions:
 
 - A product frontend module must not take ownership of sessions, login, MFA, authorization policy, MCP transport, documentation source, or payment provider logic.
+- A `*-web-frontend` module must never spawn processes (no `ProcessBuilder` or `Runtime.exec`); delegate process construction and lifecycle to the owning `tavall-<tool>` wrapper (Node/T3: `tavall-t3`).
 - Web-host/identity tooling and genuinely reusable independently versioned tools are audited as exceptions; every other `tavall-web-*` repository is audited individually against this section before any move, because a similar name is not evidence that the repository is only frontend.
 - Deprecating compatibility source is handled by its own migration gates, not by relocating it into a product owner.
 
