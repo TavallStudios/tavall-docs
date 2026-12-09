@@ -13,7 +13,7 @@ All rollout stages for Tavall Lint have been implemented on `working/tavall-lint
 
 | Dimension | Verified State | Evidence |
 | --- | --- | --- |
-| Rule pack coverage | `170` binding-ready checks, `44` advisory (shadow) checks, `6` external evidence records, and `4` retired records (`224` total rule records, `214` executable). The inventory includes `129` individual mappings, `85` grouped positions and `2` unverified gaps (`55–56`). On 2026-12-08 five orchestration-governance rules were added (`ai.claude-budget-pacing-thresholds`, `ai.discovery-worker-context-caps`, `org.deepai-worker-runtime-mode-contract`, `ai.worker-checkin-cadence-contract`, `ai.worker-attribution-fields`) pinned to `AGENT_ARCHITECTURE.md` §9 items 14–18. On 2026-12-08 three Default Consumer Pattern rules were added (`java.consumer-no-static-managed-lookup`, `java.consumer-no-raw-registry-cache-access`, `java.consumer-no-persistence-bypass`) pinned to `DEPENDENCY_INJECTION_AND_ORCHESTRATION.md` "Default Consumer Pattern". Later on 2026-12-09 six gap-fill rules were added (`java.di-no-access-local-capture`, `java.concurrency-no-direct-thread-factory`, `java.package-no-vague-segments`, `java.util-class-no-platform-imports`, `java.no-hidden-side-effect-accessor`, `java.no-raw-string-keys`) pinned to the DI access, thread-ownership, package, utility, and anti-pattern chapters. | `docs/quality/tavall-lint-rules.json` validated by `test_10` |
+| Rule pack coverage | `182` binding-ready checks, `46` advisory (shadow) checks, `7` external evidence records, and `5` retired records (`240` total rule records, `228` executable). The inventory includes `129` individual mappings, `85` grouped positions and `2` unverified gaps (`55–56`). On 2026-12-08 five orchestration-governance rules were added (`ai.claude-budget-pacing-thresholds`, `ai.discovery-worker-context-caps`, `org.deepai-worker-runtime-mode-contract`, `ai.worker-checkin-cadence-contract`, `ai.worker-attribution-fields`) pinned to `AGENT_ARCHITECTURE.md` §9 items 14–18. On 2026-12-08 three Default Consumer Pattern rules were added (`java.consumer-no-static-managed-lookup`, `java.consumer-no-raw-registry-cache-access`, `java.consumer-no-persistence-bypass`) pinned to `DEPENDENCY_INJECTION_AND_ORCHESTRATION.md` "Default Consumer Pattern". Later on 2026-12-09 six gap-fill rules were added (`java.di-no-access-local-capture`, `java.concurrency-no-direct-thread-factory`, `java.package-no-vague-segments`, `java.util-class-no-platform-imports`, `java.no-hidden-side-effect-accessor`, `java.no-raw-string-keys`) pinned to the DI access, thread-ownership, package, utility, and anti-pattern chapters. | `docs/quality/tavall-lint-rules.json` validated by `test_10` |
 | Wrapped third-party tools | All `8` third-party tools wrapped behind canonical `tavall-<tool>` wrappers (`tavall-oxlint`, `tavall-ast-grep`, `tavall-markdownlint`, `tavall-ruff`, `tavall-yamllint`, `tavall-shellcheck`, `tavall-jdeps`, `tavall-tree-sitter`) | `scripts/ci/tavall_lint/wrappers/`, `test_05`, `test_10` |
 | Module & Code Architecture | Dedicated rules covering `MODULE_TYPES.md`, `MODULE_SEPARATION.md`, `THIRD_PARTY_TOOL_BOUNDARIES.md`, `DEPENDENCY_INJECTION_AND_ORCHESTRATION.md`, `BUILDERS.md`, `ROUTERS_AND_DELEGATION.md`, `REQUESTS_RESULTS_RESOLVERS_AND_FORMATTERS.md`, `UTILITIES.md`, `CLI_FRAMEWORK.md`, `METHODS.md`, `ENTITY_PERSISTENCE.md`, and `TESTING_AND_GIT.md` | `scripts/ci/tavall_lint/rules_module_code_arch.py`, `test_07` |
 | Strict & shadow gates | Selectable `strict` (`0/1/2/64`) and `shadow` (`0/2/64`) modes with evidenced baseline ratchet (`3` debt entries in `tavall-lint-baseline.json`) | `scripts/ci/lint_shadow.py`, `test_08` |
@@ -64,6 +64,27 @@ Executed on 2026-12-06 via `tavall-lint check --mode strict --target <repo_root>
   - `tavall-di`: `DependencyArchitecturePolicyTest.java`
   - `tavall-hytale-resource-game`: 6 `*DependencyPolicyTest.java` suites
 
+## Duplication Family (dup.*)
+
+Owner direction 2026-12-09: check for and clear up duplications of every kind (Docs #199). Fourteen `dup.*` rules land in `scripts/ci/tavall_lint/rules_duplication.py`, registered in `tavall-lint-rules.json` pinned to `TAVALL_LINT_TECHNICAL.md` §Duplication family (dup.*):
+
+- `dup.code-clone-blocks` — normalized Java/JS/TS/Python clone blocks ≥80 tokens or ≥12 lines; report only.
+- `dup.java-type-name-across-modules` — same top-level type name in ≥2 Gradle modules; report only.
+- `dup.http-route-mapping` — same HTTP method + literal path mapped twice; report only.
+- `dup.config-keys` — duplicate `.properties`/JSON/TOML keys; autofix `.properties` keep-last only.
+- `dup.gradle-dependency-and-include` — duplicate Gradle dependency lines and `include(...)` entries; autofix removes exact duplicates.
+- `dup.ci-source-pins` — duplicate repository pins in `.tavallci/ci.yaml`; autofix only byte-identical lines.
+- `dup.java-imports` — duplicate Java import lines; autofix removes repeats.
+- `dup.doc-headings-and-paragraphs` — duplicate same-level headings in one doc; identical ≥200-char paragraphs across `docs/`; report only.
+- `dup.plugin-skill-agent-ids` — duplicate `SKILL.md` names and agent ids (`registry.yaml`, `AGENT.md`); report only.
+- `dup.workflow-manifest-ids` — duplicate ids in workflow manifests; report only.
+- `dup.test-bodies` — identical normalized JUnit bodies and duplicate `@Test` names; report only.
+- `dup.lint-inventory` — duplicate ids/titles/engine+scope in `tavall-lint-rules.json`; report only.
+- `dup.binary-assets` — byte-identical (SHA-256) assets ≥4 KiB at different paths; report only.
+- `dup.ignore-file-lines` — duplicate ignore-file lines; autofix drops repeats.
+
+Every finding names the canonical location to keep (first by path order; last-wins for `.properties`) and the duplicates to remove. Rule counts move to `182` binding-ready and `46` advisory (`240` records, `228` executable); the two heuristic rules (`dup.code-clone-blocks`, `dup.doc-headings-and-paragraphs`) land as shadow/proposed until their thresholds are proven on legacy corpora.
+
 ## Open Gaps & Follow-On Alignment
 
 - **Adoption:** The local benchmark shows candidate behavior. Per-repository rollout requires source-matched CI evidence and proof that any replaced test assertions still run at their original entry points.
@@ -98,5 +119,7 @@ Executed on 2026-12-06 via `tavall-lint check --mode strict --target <repo_root>
 | 2026-12-06 | GitHub | `CREATED` | `docs/quality/TAVALL_LINT_PROGRESSION.md` | None | Docs #186 / PR #187 | Recorded 180-rule engine, CLI wrapper, 10-repo benchmark, and redundancy removals |
 | 2026-12-06 | GitHub | `UPDATED` | `docs/quality/TAVALL_LINT_PROGRESSION.md` | Same path | Docs #186 / PR #187 | Corrected Tavall CI architecture (wrapped `tavall-gh`, active `tavall-cloud-agent` + shared Executors, `ci-gate`/`java-gate` ladder), added `202` rules with Module & Code Architecture pack, and wrapped all `8` third-party tools behind `tavall-<tool>` wrappers |
 | 2026-12-08 | GitHub | `UPDATED` | `docs/quality/TAVALL_LINT_PROGRESSION.md`, `docs/quality/AGENT_ARCHITECTURE.md`, `docs/quality/tavall-lint-rules.json` | Same paths | `working/lint-rules-20261208` | Added five binding-ready orchestration-governance rules (#198–#204 directives) and codified AGENT_ARCHITECTURE §9 items 14–18; refreshed authority pins |
+| 2026-12-09 | GitHub | `UPDATED` | `docs/quality/TAVALL_LINT_DESIGN.md`, `docs/quality/TAVALL_LINT_TECHNICAL.md`, `docs/quality/TAVALL_LINT_PROGRESSION.md` | Same paths | Docs #199 | Added the `dup.*` duplication family section; engine, rule registration, and tests land with the family implementation |
+| 2026-12-09 | GitHub | `UPDATED` | `docs/quality/TAVALL_LINT_PROGRESSION.md` | Same path | Docs #199 | Corrected dup counts: 12 exact rules binding-ready/approved, 2 heuristic rules shadow/proposed (`182`/`46`, `240` records, `228` executable) |
 
 </details>
