@@ -3475,6 +3475,7 @@
         "rules": [
           "inference.margin-and-benchmark-contract",
           "inference.no-deploy-below-95-confidence",
+          "inference.deploy-ready-margin-benchmark-gate",
           "inference.economics-and-benchmarks"
         ]
       },
@@ -4006,8 +4007,8 @@
         "section": "GitHub boundary",
         "startLine": 294,
         "endLine": 322,
-        "revision": "e50fafddbae73074e63a989d8ff5768b27ec4b51",
-        "documentSha256": "13f96d3489b4ed17a55003ede75dbc2219daef1930f8b63f2e8ab769129fd965",
+        "revision": "beb0d07ba6ffed973436ca5fafcef8d33a9c8244",
+        "documentSha256": "b89274db03b7c1ed0aa54e9531777e9ef501b08ff5b896890a997ccb55d9a07e",
         "sectionSha256": "c8987757addcbc3edde0105d3eee893d45ed921bdc6d99f263cd67b9c1e2cc89"
       },
       "evidence": "Deterministic Tavall Lint engine 'github-actions-boundary' (relaxed 2026-12-07 per owner direction to allow GitHub Actions CI alongside Tavall CI)"
@@ -4033,8 +4034,8 @@
         "section": "`.tavallci`",
         "startLine": 201,
         "endLine": 223,
-        "revision": "e50fafddbae73074e63a989d8ff5768b27ec4b51",
-        "documentSha256": "13f96d3489b4ed17a55003ede75dbc2219daef1930f8b63f2e8ab769129fd965",
+        "revision": "beb0d07ba6ffed973436ca5fafcef8d33a9c8244",
+        "documentSha256": "b89274db03b7c1ed0aa54e9531777e9ef501b08ff5b896890a997ccb55d9a07e",
         "sectionSha256": "f6fb615980fdadb8d4563199a5003e4067fd4339021791fe968e13cd6c7141e6"
       },
       "evidence": "Advisory implementation pending source reconciliation or approval of the concrete enforcement threshold."
@@ -4058,8 +4059,8 @@
         "section": "Exact source and cross-repository candidates",
         "startLine": 280,
         "endLine": 293,
-        "revision": "e50fafddbae73074e63a989d8ff5768b27ec4b51",
-        "documentSha256": "13f96d3489b4ed17a55003ede75dbc2219daef1930f8b63f2e8ab769129fd965",
+        "revision": "beb0d07ba6ffed973436ca5fafcef8d33a9c8244",
+        "documentSha256": "b89274db03b7c1ed0aa54e9531777e9ef501b08ff5b896890a997ccb55d9a07e",
         "sectionSha256": "3a744351c1cb16172ab1b6f872ef4aced1978c2f254bcd38249036369faa69ef"
       },
       "evidence": "Deterministic Tavall Lint engine 'exact-source-entrypoint'"
@@ -4084,8 +4085,8 @@
         "section": "Verification ladder: traditional CI is the last resort",
         "startLine": 105,
         "endLine": 132,
-        "revision": "e50fafddbae73074e63a989d8ff5768b27ec4b51",
-        "documentSha256": "13f96d3489b4ed17a55003ede75dbc2219daef1930f8b63f2e8ab769129fd965",
+        "revision": "beb0d07ba6ffed973436ca5fafcef8d33a9c8244",
+        "documentSha256": "b89274db03b7c1ed0aa54e9531777e9ef501b08ff5b896890a997ccb55d9a07e",
         "sectionSha256": "532dda7135811840318ed909d5d831454fe859bf7fe4fa2b1dda8cf4408dbe51"
       },
       "evidence": "Advisory implementation pending source reconciliation or approval of the concrete enforcement threshold."
@@ -4759,8 +4760,8 @@
         "section": "Verification ladder: traditional CI is the last resort",
         "startLine": 105,
         "endLine": 132,
-        "revision": "e50fafddbae73074e63a989d8ff5768b27ec4b51",
-        "documentSha256": "13f96d3489b4ed17a55003ede75dbc2219daef1930f8b63f2e8ab769129fd965",
+        "revision": "beb0d07ba6ffed973436ca5fafcef8d33a9c8244",
+        "documentSha256": "b89274db03b7c1ed0aa54e9531777e9ef501b08ff5b896890a997ccb55d9a07e",
         "sectionSha256": "532dda7135811840318ed909d5d831454fe859bf7fe4fa2b1dda8cf4408dbe51"
       },
       "evidence": "Deterministic Tavall Lint engine 'java-test-hygiene'"
@@ -4882,10 +4883,10 @@
         "path": "docs/quality/PRODUCT_DESIGN_STANDARDS.md",
         "section": "3. Fairness, Trust, and Revenue Boundaries",
         "startLine": 69,
-        "endLine": 75,
-        "revision": "ce1f539de463dcc5a9d1d88ee312fa2173130c37",
-        "documentSha256": "a72134ce30408694c1d08a3133f98b09f357a2c16e4fe48bf8bf513333fe979d",
-        "sectionSha256": "b86300a7a3302d310586b061faa6ce7d1875e1fa2a0d85d9b099bc82d34a0a6e"
+        "endLine": 77,
+        "revision": "06eae9f0d7c3a9d3ea74cb2bf38f399461fadf08",
+        "documentSha256": "eea30972bfa78aa6c9c26753e13c9bf1a34cf049889a3a6da0dad010c66946ec",
+        "sectionSha256": "7df4bf65f25d8e591b93dfe3095065b08fc16ff5eeaa1535c134b731b2dcf928"
       },
       "evidence": "Deterministic Tavall Lint engine 'web-preview-honesty'"
     },
@@ -5318,10 +5319,10 @@
         "path": "docs/quality/PRODUCT_DESIGN_STANDARDS.md",
         "section": "3. Fairness, Trust, and Revenue Boundaries",
         "startLine": 69,
-        "endLine": 75,
-        "revision": "ce1f539de463dcc5a9d1d88ee312fa2173130c37",
-        "documentSha256": "a72134ce30408694c1d08a3133f98b09f357a2c16e4fe48bf8bf513333fe979d",
-        "sectionSha256": "b86300a7a3302d310586b061faa6ce7d1875e1fa2a0d85d9b099bc82d34a0a6e"
+        "endLine": 77,
+        "revision": "06eae9f0d7c3a9d3ea74cb2bf38f399461fadf08",
+        "documentSha256": "eea30972bfa78aa6c9c26753e13c9bf1a34cf049889a3a6da0dad010c66946ec",
+        "sectionSha256": "7df4bf65f25d8e591b93dfe3095065b08fc16ff5eeaa1535c134b731b2dcf928"
       },
       "evidence": "Deterministic Tavall Lint engine 'org-no-modal-runpod-tests'"
     },
@@ -5393,8 +5394,8 @@
         "section": "Exact source and cross-repository candidates",
         "startLine": 280,
         "endLine": 293,
-        "revision": "e50fafddbae73074e63a989d8ff5768b27ec4b51",
-        "documentSha256": "13f96d3489b4ed17a55003ede75dbc2219daef1930f8b63f2e8ab769129fd965",
+        "revision": "beb0d07ba6ffed973436ca5fafcef8d33a9c8244",
+        "documentSha256": "b89274db03b7c1ed0aa54e9531777e9ef501b08ff5b896890a997ccb55d9a07e",
         "sectionSha256": "3a744351c1cb16172ab1b6f872ef4aced1978c2f254bcd38249036369faa69ef"
       },
       "evidence": "Deterministic Tavall Lint engine 'org-no-hand-copied-jars'"
@@ -5492,8 +5493,8 @@
         "section": "Verification ladder: traditional CI is the last resort",
         "startLine": 105,
         "endLine": 132,
-        "revision": "e50fafddbae73074e63a989d8ff5768b27ec4b51",
-        "documentSha256": "13f96d3489b4ed17a55003ede75dbc2219daef1930f8b63f2e8ab769129fd965",
+        "revision": "beb0d07ba6ffed973436ca5fafcef8d33a9c8244",
+        "documentSha256": "b89274db03b7c1ed0aa54e9531777e9ef501b08ff5b896890a997ccb55d9a07e",
         "sectionSha256": "532dda7135811840318ed909d5d831454fe859bf7fe4fa2b1dda8cf4408dbe51"
       },
       "evidence": "Retired 2026-12-07 per owner autonomous Factory/Git direction: no arbitrary per-class test-count ceiling; Factory/Git selects targeted checks by risk."
@@ -5601,10 +5602,10 @@
         "path": "docs/quality/PRODUCT_DESIGN_STANDARDS.md",
         "section": "3. Fairness, Trust, and Revenue Boundaries",
         "startLine": 69,
-        "endLine": 75,
-        "revision": "ce1f539de463dcc5a9d1d88ee312fa2173130c37",
-        "documentSha256": "a72134ce30408694c1d08a3133f98b09f357a2c16e4fe48bf8bf513333fe979d",
-        "sectionSha256": "b86300a7a3302d310586b061faa6ce7d1875e1fa2a0d85d9b099bc82d34a0a6e"
+        "endLine": 77,
+        "revision": "06eae9f0d7c3a9d3ea74cb2bf38f399461fadf08",
+        "documentSha256": "eea30972bfa78aa6c9c26753e13c9bf1a34cf049889a3a6da0dad010c66946ec",
+        "sectionSha256": "7df4bf65f25d8e591b93dfe3095065b08fc16ff5eeaa1535c134b731b2dcf928"
       },
       "evidence": "Advisory implementation pending source reconciliation or approval of the concrete enforcement threshold."
     },
@@ -5653,10 +5654,10 @@
         "path": "docs/quality/PRODUCT_DESIGN_STANDARDS.md",
         "section": "3. Fairness, Trust, and Revenue Boundaries",
         "startLine": 69,
-        "endLine": 75,
-        "revision": "ce1f539de463dcc5a9d1d88ee312fa2173130c37",
-        "documentSha256": "a72134ce30408694c1d08a3133f98b09f357a2c16e4fe48bf8bf513333fe979d",
-        "sectionSha256": "b86300a7a3302d310586b061faa6ce7d1875e1fa2a0d85d9b099bc82d34a0a6e"
+        "endLine": 77,
+        "revision": "06eae9f0d7c3a9d3ea74cb2bf38f399461fadf08",
+        "documentSha256": "eea30972bfa78aa6c9c26753e13c9bf1a34cf049889a3a6da0dad010c66946ec",
+        "sectionSha256": "7df4bf65f25d8e591b93dfe3095065b08fc16ff5eeaa1535c134b731b2dcf928"
       },
       "evidence": "Deterministic Tavall Lint engine 'product-no-dark-patterns'"
     },
@@ -5756,8 +5757,8 @@
         "section": "Exact source and cross-repository candidates",
         "startLine": 280,
         "endLine": 293,
-        "revision": "e50fafddbae73074e63a989d8ff5768b27ec4b51",
-        "documentSha256": "13f96d3489b4ed17a55003ede75dbc2219daef1930f8b63f2e8ab769129fd965",
+        "revision": "beb0d07ba6ffed973436ca5fafcef8d33a9c8244",
+        "documentSha256": "b89274db03b7c1ed0aa54e9531777e9ef501b08ff5b896890a997ccb55d9a07e",
         "sectionSha256": "3a744351c1cb16172ab1b6f872ef4aced1978c2f254bcd38249036369faa69ef"
       },
       "evidence": "Factory/AST Tavall Lint engine 'yamllint'"
@@ -5781,8 +5782,8 @@
         "section": "Exact source and cross-repository candidates",
         "startLine": 280,
         "endLine": 293,
-        "revision": "e50fafddbae73074e63a989d8ff5768b27ec4b51",
-        "documentSha256": "13f96d3489b4ed17a55003ede75dbc2219daef1930f8b63f2e8ab769129fd965",
+        "revision": "beb0d07ba6ffed973436ca5fafcef8d33a9c8244",
+        "documentSha256": "b89274db03b7c1ed0aa54e9531777e9ef501b08ff5b896890a997ccb55d9a07e",
         "sectionSha256": "3a744351c1cb16172ab1b6f872ef4aced1978c2f254bcd38249036369faa69ef"
       },
       "evidence": "Factory/AST Tavall Lint engine 'jdeps-jars'"
@@ -5832,8 +5833,8 @@
         "section": "Exact source and cross-repository candidates",
         "startLine": 280,
         "endLine": 293,
-        "revision": "e50fafddbae73074e63a989d8ff5768b27ec4b51",
-        "documentSha256": "13f96d3489b4ed17a55003ede75dbc2219daef1930f8b63f2e8ab769129fd965",
+        "revision": "beb0d07ba6ffed973436ca5fafcef8d33a9c8244",
+        "documentSha256": "b89274db03b7c1ed0aa54e9531777e9ef501b08ff5b896890a997ccb55d9a07e",
         "sectionSha256": "3a744351c1cb16172ab1b6f872ef4aced1978c2f254bcd38249036369faa69ef"
       },
       "evidence": "Factory/AST Tavall Lint engine 'ci-verification-receipts'"
@@ -6370,8 +6371,8 @@
         "section": "Verification ladder: traditional CI is the last resort",
         "startLine": 105,
         "endLine": 132,
-        "revision": "e50fafddbae73074e63a989d8ff5768b27ec4b51",
-        "documentSha256": "13f96d3489b4ed17a55003ede75dbc2219daef1930f8b63f2e8ab769129fd965",
+        "revision": "beb0d07ba6ffed973436ca5fafcef8d33a9c8244",
+        "documentSha256": "b89274db03b7c1ed0aa54e9531777e9ef501b08ff5b896890a997ccb55d9a07e",
         "sectionSha256": "532dda7135811840318ed909d5d831454fe859bf7fe4fa2b1dda8cf4408dbe51"
       },
       "evidence": "Retired 2026-12-07 per owner autonomous Factory/Git direction: blanket test-style naming/mock heuristics removed in favor of Factory/Git risk-selected verification."
@@ -6706,8 +6707,8 @@
         "section": "Exact source and cross-repository candidates",
         "startLine": 280,
         "endLine": 293,
-        "revision": "e50fafddbae73074e63a989d8ff5768b27ec4b51",
-        "documentSha256": "13f96d3489b4ed17a55003ede75dbc2219daef1930f8b63f2e8ab769129fd965",
+        "revision": "beb0d07ba6ffed973436ca5fafcef8d33a9c8244",
+        "documentSha256": "b89274db03b7c1ed0aa54e9531777e9ef501b08ff5b896890a997ccb55d9a07e",
         "sectionSha256": "3a744351c1cb16172ab1b6f872ef4aced1978c2f254bcd38249036369faa69ef"
       },
       "evidence": "Factory/AST Tavall Lint engine 'ci-no-global-git-config'"
@@ -7740,10 +7741,10 @@
         "path": "docs/quality/PRODUCT_DESIGN_STANDARDS.md",
         "section": "3. Fairness, Trust, and Revenue Boundaries",
         "startLine": 69,
-        "endLine": 75,
-        "revision": "ce1f539de463dcc5a9d1d88ee312fa2173130c37",
-        "documentSha256": "a72134ce30408694c1d08a3133f98b09f357a2c16e4fe48bf8bf513333fe979d",
-        "sectionSha256": "b86300a7a3302d310586b061faa6ce7d1875e1fa2a0d85d9b099bc82d34a0a6e"
+        "endLine": 77,
+        "revision": "06eae9f0d7c3a9d3ea74cb2bf38f399461fadf08",
+        "documentSha256": "eea30972bfa78aa6c9c26753e13c9bf1a34cf049889a3a6da0dad010c66946ec",
+        "sectionSha256": "7df4bf65f25d8e591b93dfe3095065b08fc16ff5eeaa1535c134b731b2dcf928"
       },
       "evidence": "Tavall Lint sub-bullet engine 'commerce-webhook-integrity'"
     },
@@ -7939,10 +7940,10 @@
         "path": "docs/quality/PRODUCT_DESIGN_STANDARDS.md",
         "section": "3. Fairness, Trust, and Revenue Boundaries",
         "startLine": 69,
-        "endLine": 75,
-        "revision": "ce1f539de463dcc5a9d1d88ee312fa2173130c37",
-        "documentSha256": "a72134ce30408694c1d08a3133f98b09f357a2c16e4fe48bf8bf513333fe979d",
-        "sectionSha256": "b86300a7a3302d310586b061faa6ce7d1875e1fa2a0d85d9b099bc82d34a0a6e"
+        "endLine": 77,
+        "revision": "06eae9f0d7c3a9d3ea74cb2bf38f399461fadf08",
+        "documentSha256": "eea30972bfa78aa6c9c26753e13c9bf1a34cf049889a3a6da0dad010c66946ec",
+        "sectionSha256": "7df4bf65f25d8e591b93dfe3095065b08fc16ff5eeaa1535c134b731b2dcf928"
       },
       "evidence": "Tavall Lint sub-bullet engine 'inference-no-speed-degrade'"
     },
@@ -7950,8 +7951,8 @@
       "id": "inference.no-deploy-below-95-confidence",
       "title": "Inference qualification configs enforce >=0.95 confidence bound and simulation gate",
       "owner": "Tavall Architecture",
-      "policyStatus": "approved",
-      "lifecycle": "binding-ready",
+      "policyStatus": "retired",
+      "lifecycle": "retired",
       "severity": "CRITICAL",
       "engine": "inference-confidence-bound",
       "scope": "All applicable repositories",
@@ -7963,12 +7964,37 @@
         "path": "docs/quality/PRODUCT_DESIGN_STANDARDS.md",
         "section": "3. Fairness, Trust, and Revenue Boundaries",
         "startLine": 69,
-        "endLine": 75,
-        "revision": "ce1f539de463dcc5a9d1d88ee312fa2173130c37",
-        "documentSha256": "a72134ce30408694c1d08a3133f98b09f357a2c16e4fe48bf8bf513333fe979d",
-        "sectionSha256": "b86300a7a3302d310586b061faa6ce7d1875e1fa2a0d85d9b099bc82d34a0a6e"
+        "endLine": 77,
+        "revision": "06eae9f0d7c3a9d3ea74cb2bf38f399461fadf08",
+        "documentSha256": "eea30972bfa78aa6c9c26753e13c9bf1a34cf049889a3a6da0dad010c66946ec",
+        "sectionSha256": "7df4bf65f25d8e591b93dfe3095065b08fc16ff5eeaa1535c134b731b2dcf928"
       },
-      "evidence": "Tavall Lint sub-bullet engine 'inference-confidence-bound'"
+      "evidence": "Retired 2026-12-09 per owner decision in workflow-tavall-software-factory rules ('the 95% lower-bound gate is cleared'): replaced by inference.deploy-ready-margin-benchmark-gate under the cloud-cluster multi-replica architecture."
+    },
+    {
+      "id": "inference.deploy-ready-margin-benchmark-gate",
+      "title": "Inference deploy-ready configs clear the margin floor, cite a published benchmark, and have no hard blocker",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "CRITICAL",
+      "engine": "inference-deploy-ready-gate",
+      "scope": "All applicable repositories",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        212
+      ],
+      "authority": {
+        "path": "docs/quality/PRODUCT_DESIGN_STANDARDS.md",
+        "section": "3. Fairness, Trust, and Revenue Boundaries",
+        "startLine": 69,
+        "endLine": 77,
+        "revision": "06eae9f0d7c3a9d3ea74cb2bf38f399461fadf08",
+        "documentSha256": "eea30972bfa78aa6c9c26753e13c9bf1a34cf049889a3a6da0dad010c66946ec",
+        "sectionSha256": "7df4bf65f25d8e591b93dfe3095065b08fc16ff5eeaa1535c134b731b2dcf928"
+      },
+      "remediation": "Mark a config deploy-ready only when its full-cycle margin clears the margin floor, it cites at least one published benchmark source URL, and no hard blocker remains (testbed-only, missing price); complete simulation before any hardware run.",
+      "evidence": "Deterministic Tavall Lint engine 'inference-deploy-ready-gate'"
     },
     {
       "id": "git.no-force-push-to-main-in-scripts",
@@ -8270,8 +8296,8 @@
         "section": "Core rules",
         "startLine": 48,
         "endLine": 60,
-        "revision": "e50fafddbae73074e63a989d8ff5768b27ec4b51",
-        "documentSha256": "13f96d3489b4ed17a55003ede75dbc2219daef1930f8b63f2e8ab769129fd965",
+        "revision": "beb0d07ba6ffed973436ca5fafcef8d33a9c8244",
+        "documentSha256": "b89274db03b7c1ed0aa54e9531777e9ef501b08ff5b896890a997ccb55d9a07e",
         "sectionSha256": "d80f774fd2ab8127630485412819e5bb4e515103d963e767d172e861eaad5760"
       },
       "remediation": "Remove references to the retired runner and invoke GitHub operations through Tavall CI's wrapped `tavall-gh` CLI.",
@@ -8600,8 +8626,8 @@
         "section": "Verification ladder: traditional CI is the last resort",
         "startLine": 105,
         "endLine": 132,
-        "revision": "e50fafddbae73074e63a989d8ff5768b27ec4b51",
-        "documentSha256": "13f96d3489b4ed17a55003ede75dbc2219daef1930f8b63f2e8ab769129fd965",
+        "revision": "beb0d07ba6ffed973436ca5fafcef8d33a9c8244",
+        "documentSha256": "b89274db03b7c1ed0aa54e9531777e9ef501b08ff5b896890a997ccb55d9a07e",
         "sectionSha256": "532dda7135811840318ed909d5d831454fe859bf7fe4fa2b1dda8cf4408dbe51"
       },
       "evidence": "Retired 2026-12-07 per owner autonomous Factory/Git direction: universal behavior-test mandate replaced by Factory/Git change-impact selection.",
@@ -8773,10 +8799,10 @@
         "path": "docs/quality/PRODUCT_DESIGN_STANDARDS.md",
         "section": "3. Fairness, Trust, and Revenue Boundaries",
         "startLine": 69,
-        "endLine": 75,
-        "revision": "ce1f539de463dcc5a9d1d88ee312fa2173130c37",
-        "documentSha256": "a72134ce30408694c1d08a3133f98b09f357a2c16e4fe48bf8bf513333fe979d",
-        "sectionSha256": "b86300a7a3302d310586b061faa6ce7d1875e1fa2a0d85d9b099bc82d34a0a6e"
+        "endLine": 77,
+        "revision": "06eae9f0d7c3a9d3ea74cb2bf38f399461fadf08",
+        "documentSha256": "eea30972bfa78aa6c9c26753e13c9bf1a34cf049889a3a6da0dad010c66946ec",
+        "sectionSha256": "7df4bf65f25d8e591b93dfe3095065b08fc16ff5eeaa1535c134b731b2dcf928"
       },
       "evidence": "External owner: workflow-inference-management Atlas calculator and live admission gates",
       "blocker": "Runtime financial/margin admission and benchmark simulation belong to Inference Management"
