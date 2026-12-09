@@ -8066,7 +8066,7 @@
         "section": "2. Six Independent Identity Axes",
         "startLine": 25,
         "endLine": 49,
-        "revision": "b9c9681f6103b6505810425c0d3c0894c9bac9ca",
+        "revision": "ca89fe812ee5f72b31a4d3b2ac83b08b39aaa067",
         "documentSha256": "f1d7ab8be4a0a97b5a97d978d9e6d816246241e98fbfb998ba41054ac9b59a01",
         "sectionSha256": "a1a0506ffddcf6005d2aa3d168bf6b096e5a8c9908037e0efc0fd57a0c391e6c"
       },
@@ -8092,7 +8092,7 @@
         "section": "2. Six Independent Identity Axes",
         "startLine": 25,
         "endLine": 49,
-        "revision": "b9c9681f6103b6505810425c0d3c0894c9bac9ca",
+        "revision": "ca89fe812ee5f72b31a4d3b2ac83b08b39aaa067",
         "documentSha256": "f1d7ab8be4a0a97b5a97d978d9e6d816246241e98fbfb998ba41054ac9b59a01",
         "sectionSha256": "a1a0506ffddcf6005d2aa3d168bf6b096e5a8c9908037e0efc0fd57a0c391e6c"
       },
@@ -8118,7 +8118,7 @@
         "section": "3. Contracts and Dependency Direction",
         "startLine": 50,
         "endLine": 62,
-        "revision": "b9c9681f6103b6505810425c0d3c0894c9bac9ca",
+        "revision": "ca89fe812ee5f72b31a4d3b2ac83b08b39aaa067",
         "documentSha256": "f1d7ab8be4a0a97b5a97d978d9e6d816246241e98fbfb998ba41054ac9b59a01",
         "sectionSha256": "d3f9e3f48e9e759e11a25063bb6ae8e6986857f59e45a2ef62bb94933fe0312f"
       },
@@ -8144,7 +8144,7 @@
         "section": "3. Contracts and Dependency Direction",
         "startLine": 50,
         "endLine": 62,
-        "revision": "b9c9681f6103b6505810425c0d3c0894c9bac9ca",
+        "revision": "ca89fe812ee5f72b31a4d3b2ac83b08b39aaa067",
         "documentSha256": "f1d7ab8be4a0a97b5a97d978d9e6d816246241e98fbfb998ba41054ac9b59a01",
         "sectionSha256": "d3f9e3f48e9e759e11a25063bb6ae8e6986857f59e45a2ef62bb94933fe0312f"
       },
@@ -8170,7 +8170,7 @@
         "section": "4. SYSTEM, FEATURE, and Runtime Lifecycle",
         "startLine": 63,
         "endLine": 72,
-        "revision": "b9c9681f6103b6505810425c0d3c0894c9bac9ca",
+        "revision": "ca89fe812ee5f72b31a4d3b2ac83b08b39aaa067",
         "documentSha256": "f1d7ab8be4a0a97b5a97d978d9e6d816246241e98fbfb998ba41054ac9b59a01",
         "sectionSha256": "e927a30d17c5d34ade4f2e08443b3261a1aa8c4184a1bb737869ecdf0f18e871"
       },
@@ -8195,7 +8195,7 @@
         "section": "8. Product Web Frontend Repository Consolidation (Tavall Web)",
         "startLine": 222,
         "endLine": 342,
-        "revision": "b9c9681f6103b6505810425c0d3c0894c9bac9ca",
+        "revision": "ca89fe812ee5f72b31a4d3b2ac83b08b39aaa067",
         "documentSha256": "f1d7ab8be4a0a97b5a97d978d9e6d816246241e98fbfb998ba41054ac9b59a01",
         "sectionSha256": "f6465d234f9d9ede14079a4faac252b12ca5d40f9c057b5ebbc3cf59dd0bc7a6"
       },
@@ -8246,7 +8246,7 @@
         "section": "Consumer Rule",
         "startLine": 47,
         "endLine": 60,
-        "revision": "26f2b49c05b7ebe0f14f05cb62537c875d81534a",
+        "revision": "ca89fe812ee5f72b31a4d3b2ac83b08b39aaa067",
         "documentSha256": "ae779cb1b5fbc9295c120bea3658758f0b628f47a5de21e50db208728e600075",
         "sectionSha256": "a0905d4ee784379fe0e98698e249e9f3ea78497a4f6625945b4a1d3a49c80f74"
       },
@@ -8271,7 +8271,7 @@
         "section": "Consumer Rule",
         "startLine": 47,
         "endLine": 60,
-        "revision": "26f2b49c05b7ebe0f14f05cb62537c875d81534a",
+        "revision": "ca89fe812ee5f72b31a4d3b2ac83b08b39aaa067",
         "documentSha256": "ae779cb1b5fbc9295c120bea3658758f0b628f47a5de21e50db208728e600075",
         "sectionSha256": "a0905d4ee784379fe0e98698e249e9f3ea78497a4f6625945b4a1d3a49c80f74"
       },
