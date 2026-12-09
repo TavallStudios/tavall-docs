@@ -2035,6 +2035,7 @@
         "rules": [
           "build.gradle-versioning-and-pins",
           "module.dependency-direction-api-and-test-suite",
+          "module.max-files-per-module",
           "module.no-cyclic-gradle-dependencies",
           "module.six-identity-axes-readme",
           "module.subproject-has-tavallci"
@@ -8241,6 +8242,31 @@
       },
       "remediation": "Move reusable vendor imports, SDK calls, and dependencies into a dedicated `tavall-<tool>` wrapper module; expose only its stable Tavall API to generic modules.",
       "evidence": "Deterministic Tavall Lint engine 'module-no-vendor-dumping-ground'"
+    },
+    {
+      "id": "module.max-files-per-module",
+      "title": "No Gradle module exceeds the main-source file-count ceiling",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "WARNING",
+      "engine": "module-max-files-per-module",
+      "scope": "Gradle modules (build.gradle(.kts) with tracked src/main files) in the target repository; --module scoping applies",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        98
+      ],
+      "authority": {
+        "path": "docs/quality/code-architecture/MODULE_SEPARATION.md",
+        "section": "1. Boundary Selection: Package Before Module",
+        "startLine": 10,
+        "endLine": 23,
+        "revision": "d3a73f99201f551486f5ef204bdb05e859c9a637",
+        "documentSha256": "f1d7ab8be4a0a97b5a97d978d9e6d816246241e98fbfb998ba41054ac9b59a01",
+        "sectionSha256": "f6c0033f051b99eefe0a898b120c18608ea1af3484454789bcc52c667d9ed254"
+      },
+      "remediation": "Split the module by its largest package clusters into focused modules with one responsibility each, keeping shared contracts in an API module.",
+      "evidence": "Measured 2026-12-09 over 165 Gradle modules under /srv/dev-storage/workspaces/*/repo_root (144 excluding nested worktree copies): src/main files p50=12, p90=65, p95=106, p97=301, p99=990, max=1012. WARN ceiling 60 main files (approx p90 rounded down); FINDING ceiling 300 (approx p97 rounded). Approved by owner direction 2026-12-09: modules over a certain file count are likely not following the module rules; Docs #201."
     },
     {
       "id": "thirdparty.all-external-tools-wrapped",

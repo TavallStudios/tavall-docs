@@ -38,6 +38,7 @@ export TAVALL_CI_EVIDENCE_DIRECTORY="${evidence_directory}"
 
 python3 scripts/ci/test_lint_shadow.py
 python3 scripts/ci/test_lint_duplication.py
+python3 scripts/ci/test_lint_module_size.py
 
 if [[ "${profile}" == "build" ]]; then
     python3 scripts/ci/verify_docs.py --mode build

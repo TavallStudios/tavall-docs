@@ -20,6 +20,7 @@ from tavall_lint.rules_extended_coverage import EXTENDED_COVERAGE_ENGINES
 from tavall_lint.rules_factory_tools import FACTORY_TOOL_ENGINES
 from tavall_lint.rules_java_ast import JAVA_AST_ENGINES
 from tavall_lint.rules_module_code_arch import MODULE_CODE_ARCH_ENGINES
+from tavall_lint.rules_module_size import MODULE_SIZE_ENGINES
 from tavall_lint.rules_org_ai_chat import ORG_AI_CHAT_ENGINES
 from tavall_lint.rules_subbullets import SUBBULLET_ENGINES
 from tavall_lint.rules_subbullets_pack2 import SUBBULLET_PACK2_ENGINES
@@ -40,6 +41,7 @@ SNAPSHOT_ENGINES = {
     **SUBBULLET_ENGINES,
     **SUBBULLET_PACK2_ENGINES,
     **MODULE_CODE_ARCH_ENGINES,
+    **MODULE_SIZE_ENGINES,
     **FACTORY_TOOL_ENGINES,
     **DUPLICATION_ENGINES,
 }
@@ -590,7 +592,7 @@ def run(argv: list[str] | None = None) -> int:
                 "durationMs": round((time.monotonic() - r0) * 1000, 2),
                 "findings": findings,
             }
-            if rule["engine"] in {**MODULE_CODE_ARCH_ENGINES, **DUPLICATION_ENGINES} and status == "FINDINGS":
+            if rule["engine"] in {**MODULE_CODE_ARCH_ENGINES, **DUPLICATION_ENGINES, **MODULE_SIZE_ENGINES} and status == "FINDINGS":
                 item["remediation"] = rule["remediation"]
             raw_results.append(item)
 
