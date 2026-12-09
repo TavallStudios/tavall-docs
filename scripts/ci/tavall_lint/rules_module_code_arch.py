@@ -55,9 +55,37 @@ BACKING_MAP_MEMBER_RE = re.compile(r"(?i)(?:backing|raw|underlying|internal|dele
 CONSUMER_PERSISTENCE_BYPASS_RE = re.compile(
     r"\b(?:EntityManager|EntityManagerFactory|EntityTransaction|JdbcTemplate|EntityListeners)\b"
     r"|@(?:PersistenceContext|PrePersist|PostPersist|PreUpdate|PostUpdate|PreRemove|PostRemove|PostLoad)\b"
+    r"|\bIPostgresJpaContext\b|\bdatabase\.jpa\(\)\s*\.\s*(?:read|write)\b"
     r"|^\s*import\s+(?:jakarta|javax)\.persistence\.|^\s*import\s+java\.sql\."
 )
 CONSUMER_COMPOSITION_OWNER_PATHS = ("tavall-di", "/dependency/", "bootstrap", "composition", "runtimebuilder")
+VAGUE_PACKAGE_SEGMENTS = frozenset({"manager", "misc", "common", "util", "utils"})
+PACKAGE_DECL_RE = re.compile(r"^\s*package\s+([A-Za-z_$][A-Za-z0-9_$.]*)\s*;", re.MULTILINE)
+PLATFORM_UTIL_IMPORT_RE = re.compile(
+    r"^\s*import\s+(?:org\.bukkit|org\.spigotmc|net\.md_5|com\.velocitypowered|net\.minecraft|io\.papermc"
+    r"|org\.springframework|net\.dv8tion|com\.discord|org\.javacord|org\.telegram"
+    r"|org\.tavall\.(?:minecraft|discord|paper|velocity|bukkit|hytale))\b"
+)
+PLATFORM_UTIL_NAME_PREFIXES = (
+    "Bukkit", "Paper", "Velocity", "Minecraft", "Mc", "Spring", "Discord", "Slack",
+    "Nukkit", "Sponge", "Fabric", "Forge", "NeoForge", "Purpur", "JDA", "Telegram", "Hytale",
+)
+DIRECT_THREAD_FACTORY_RE = re.compile(
+    r"\b(?:Thread\.startVirtualThread|Thread\.ofVirtual|Thread\.ofPlatform"
+    r"|Executors\.newVirtualThreadPerTaskExecutor|Executors\.newWorkStealingPool)\s*\("
+)
+HIDDEN_MUTATION_METHOD_RE = re.compile(
+    r"\.\s*(?:put|save|saveAll|delete|deleteById|update|persist|merge|refresh|invalidate"
+    r"|clear|remove|evict|notify|publish|dispatch|sendMessage|schedule|executeAtomic"
+    r"|beginTransaction)\s*\("
+)
+ACCESSOR_METHOD_RE = re.compile(r"^(?:get|is|has|find|load|read)(?:[A-Z]|$)")
+RAW_KEY_RECEIVER_RE = re.compile(r"(?i)(?:permission|message|i18n|locale|lang|translat|config|propert|descriptor|metadata|resolver|lookup)")
+RAW_KEY_METHOD_NAMES = frozenset(
+    {"has", "get", "resolve", "lookup", "checkPermission", "requirePermission",
+     "hasPermission", "getString", "getMessage", "getTranslation", "translate", "permission", "message"}
+)
+DOTTED_KEY_LITERAL_RE = re.compile(r'^"[a-z][a-z0-9_]*(?:\.[a-z0-9_]+)+"$')
 
 
 def _gradle_subproject_declarations(snap: RepoSnapshot) -> list[tuple[str, str, int]]:
@@ -751,6 +779,153 @@ def check_java_consumer_no_persistence_bypass(snap: RepoSnapshot) -> tuple[str, 
     return ("FINDINGS", findings) if findings else ("PASS", [])
 
 
+def check_java_no_di_access_local_capture(snap: RepoSnapshot) -> tuple[str, list[str]]:
+    java_files = [
+        p for p in snap.java_files(main_only=True)
+        if not any(k in p.as_posix().casefold() for k in CONSUMER_COMPOSITION_OWNER_PATHS)
+    ]
+    if not java_files:
+        return "NOT_APPLICABLE", ["No consumer Java files outside DI/bootstrap infrastructure"]
+    findings: list[str] = []
+    for p in java_files:
+        pf = snap.parse(p, "java")
+        if not pf or pf.tree is None:
+            continue
+        for node in walk_nodes(pf.tree.root_node):
+            if node.type != "method_invocation":
+                continue
+            name, receiver = _method_invocation_name_and_receiver(node, pf)
+            receiver_head = receiver.rsplit(".", 1)[-1].strip()
+            if (
+                name == "getInstance"
+                and receiver_head not in JCA_FACTORY_RECEIVERS
+                and node.parent is not None
+                and node.parent.type == "variable_declarator"
+            ):
+                findings.append(
+                    f"{pf.posix}:{node_line(node)}: do not assign getInstance() to a local or field variable; call getInstance().namedCapability() directly or use a named private dependency getter"
+                )
+    return ("FINDINGS", findings) if findings else ("PASS", [])
+
+
+def check_java_concurrency_no_direct_thread_factory(snap: RepoSnapshot) -> tuple[str, list[str]]:
+    java_files = [
+        p for p in snap.java_files(main_only=True)
+        if not any(k in p.as_posix() for k in ("tavall-concurrency", "/concurrent/", "/concurrency/"))
+        and p.stem != "AsyncTask"
+    ]
+    if not java_files:
+        return "NOT_APPLICABLE", ["No production Java files outside Tavall concurrency infrastructure"]
+    findings: list[str] = []
+    for p in java_files:
+        pf = snap.parse(p)
+        if not pf:
+            continue
+        for lineno, line in enumerate(pf.text.splitlines(), 1):
+            code = line.split("//", 1)[0]
+            if DIRECT_THREAD_FACTORY_RE.search(code):
+                findings.append(
+                    f"{pf.posix}:{lineno}: direct thread factory creation bypasses Tavall concurrency ownership; submit work through the canonical concurrency/AsyncTask abstraction"
+                )
+    return ("FINDINGS", findings) if findings else ("PASS", [])
+
+
+def check_java_package_no_vague_segments(snap: RepoSnapshot) -> tuple[str, list[str]]:
+    files = snap.java_files(main_only=True)
+    if not files:
+        return "NOT_APPLICABLE", ["No production Java files in repository"]
+    findings: list[str] = []
+    for p in files:
+        pf = snap.parse(p)
+        if not pf:
+            continue
+        m = PACKAGE_DECL_RE.search(pf.text)
+        if not m:
+            continue
+        segments = set(m.group(1).split("."))
+        vague = sorted(segments & VAGUE_PACKAGE_SEGMENTS)
+        if vague:
+            findings.append(
+                f"{pf.posix}:1: package '{m.group(1)}' uses prohibited vague segment(s) {', '.join(vague)}; name packages by owning domain and purpose"
+            )
+    return ("FINDINGS", findings) if findings else ("PASS", [])
+
+
+def check_java_util_class_no_platform_imports(snap: RepoSnapshot) -> tuple[str, list[str]]:
+    java_files = [
+        p for p in snap.java_files(main_only=True)
+        if p.stem.endswith(("Util", "Utils")) and not p.stem.startswith(PLATFORM_UTIL_NAME_PREFIXES)
+    ]
+    if not java_files:
+        return "NOT_APPLICABLE", ["No pure *Util/*Utils Java classes in repository"]
+    findings: list[str] = []
+    for p in java_files:
+        pf = snap.parse(p)
+        if not pf:
+            continue
+        for lineno, line in enumerate(pf.text.splitlines(), 1):
+            if line.lstrip().startswith("import ") and PLATFORM_UTIL_IMPORT_RE.search(line):
+                findings.append(
+                    f"{pf.posix}:{lineno}: pure utility class imports a platform API; keep platform adaptation in a clearly platform-named type or move the behavior to the owning platform module"
+                )
+    return ("FINDINGS", findings) if findings else ("PASS", [])
+
+
+def check_java_no_hidden_side_effect_read_methods(snap: RepoSnapshot) -> tuple[str, list[str]]:
+    files = snap.java_files(main_only=True)
+    if not files:
+        return "NOT_APPLICABLE", ["No production Java files in repository"]
+    findings: list[str] = []
+    for p in files:
+        pf = snap.parse(p, "java")
+        if not pf or pf.tree is None:
+            continue
+        for node in walk_nodes(pf.tree.root_node):
+            if node.type != "method_declaration":
+                continue
+            name_node = node.child_by_field_name("name")
+            if name_node is None:
+                continue
+            mname = node_text(name_node, pf.raw)
+            if not ACCESSOR_METHOD_RE.match(mname):
+                continue
+            body = node.child_by_field_name("body")
+            if body is None:
+                continue
+            if HIDDEN_MUTATION_METHOD_RE.search(node_text(body, pf.raw)):
+                findings.append(
+                    f"{pf.posix}:{node_line(node)}: accessor-style method '{mname}' performs collaborator mutation; give the side effect an explicit action name and owner"
+                )
+    return ("FINDINGS", findings) if findings else ("PASS", [])
+
+
+def check_java_no_raw_string_keys(snap: RepoSnapshot) -> tuple[str, list[str]]:
+    files = snap.java_files(main_only=True)
+    if not files:
+        return "NOT_APPLICABLE", ["No production Java files in repository"]
+    findings: list[str] = []
+    for p in files:
+        pf = snap.parse(p, "java")
+        if not pf or pf.tree is None:
+            continue
+        for node in walk_nodes(pf.tree.root_node):
+            if node.type != "method_invocation":
+                continue
+            name, receiver = _method_invocation_name_and_receiver(node, pf)
+            if not RAW_KEY_RECEIVER_RE.search(receiver) or name not in RAW_KEY_METHOD_NAMES:
+                continue
+            args = next((ch for ch in node.children if ch.type == "argument_list"), None)
+            if args is None:
+                continue
+            for arg in args.children:
+                if arg.type == "string_literal" and DOTTED_KEY_LITERAL_RE.match(node_text(arg, pf.raw).strip()):
+                    findings.append(
+                        f"{pf.posix}:{node_line(node)}: raw string key literal passed to '{receiver + '.' if receiver else ''}{name}()'; use a typed key/enum constant so the compiler rejects category mistakes"
+                    )
+                    break
+    return ("FINDINGS", findings) if findings else ("PASS", [])
+
+
 MODULE_CODE_ARCH_ENGINES = {
     "module-canonical-primary-type": check_module_canonical_primary_type,
     "module-six-identity-axes": check_module_six_identity_axes_readme,
@@ -776,4 +951,10 @@ MODULE_CODE_ARCH_ENGINES = {
     "java-consumer-no-static-lookup": check_java_consumer_no_static_managed_lookup,
     "java-consumer-no-raw-registry-cache": check_java_consumer_no_raw_registry_cache_access,
     "java-consumer-no-persistence-bypass": check_java_consumer_no_persistence_bypass,
+    "java-di-no-access-local-capture": check_java_no_di_access_local_capture,
+    "java-concurrency-no-thread-factory": check_java_concurrency_no_direct_thread_factory,
+    "java-package-no-vague-segments": check_java_package_no_vague_segments,
+    "java-util-no-platform-imports": check_java_util_class_no_platform_imports,
+    "java-no-hidden-side-effect-accessor": check_java_no_hidden_side_effect_read_methods,
+    "java-no-raw-string-keys": check_java_no_raw_string_keys,
 }

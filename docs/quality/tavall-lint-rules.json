@@ -2037,7 +2037,8 @@
           "java.di-no-direct-dependency-map",
           "java.no-managed-constructor-injection",
           "java.tidi-provided-dependency-contract",
-          "java.jdt-tidi-lowering"
+          "java.jdt-tidi-lowering",
+          "java.di-no-access-local-capture"
         ]
       },
       {
@@ -2055,7 +2056,8 @@
           "java.no-static-service-locator",
           "java.tidi-provided-dependency-contract",
           "java.jdt-tidi-lowering",
-          "java.consumer-no-static-managed-lookup"
+          "java.consumer-no-static-managed-lookup",
+          "java.di-no-access-local-capture"
         ]
       },
       {
@@ -2072,7 +2074,8 @@
           "java.tidi-provided-dependency-contract",
           "module.no-per-system-handmade-lifecycle-map",
           "java.jdt-tidi-lowering",
-          "java.consumer-no-static-managed-lookup"
+          "java.consumer-no-static-managed-lookup",
+          "java.di-no-access-local-capture"
         ]
       },
       {
@@ -2091,7 +2094,8 @@
           "java.no-raw-unparameterized-collections",
           "java.no-thread-sleep-in-production",
           "java.no-var-for-local-variables",
-          "java.no-wildcard-star-imports"
+          "java.no-wildcard-star-imports",
+          "java.package-no-vague-segments"
         ]
       },
       {
@@ -2153,7 +2157,9 @@
           "java.no-hidden-init-in-getters",
           "java.no-swallowed-exceptions",
           "java.no-too-many-method-params",
-          "java.no-vague-method-names"
+          "java.no-vague-method-names",
+          "java.no-hidden-side-effect-accessor",
+          "java.no-raw-string-keys"
         ]
       },
       {
@@ -2180,7 +2186,9 @@
           "java.no-empty-marker-interfaces",
           "java.no-generic-core-or-utils-package",
           "java.no-localhost-ipc-bypass",
-          "module.taxonomy-and-boundaries"
+          "module.taxonomy-and-boundaries",
+          "java.package-no-vague-segments",
+          "java.util-class-no-platform-imports"
         ]
       },
       {
@@ -2199,7 +2207,8 @@
           "java.request-result-immutable",
           "java.router-no-persistence-or-state",
           "java.consumer-no-raw-registry-cache-access",
-          "java.consumer-no-persistence-bypass"
+          "java.consumer-no-persistence-bypass",
+          "java.no-hidden-side-effect-accessor"
         ]
       },
       {
@@ -2229,7 +2238,8 @@
           "module.no-generic-vendor-dumping-ground",
           "thirdparty.all-external-tools-wrapped",
           "thirdparty.no-vendor-env-vars-outside-wrapper",
-          "module.taxonomy-and-boundaries"
+          "module.taxonomy-and-boundaries",
+          "java.util-class-no-platform-imports"
         ]
       },
       {
@@ -2724,7 +2734,8 @@
           "java.platform-neutral-no-bukkit-imports",
           "java.utility-class-pure-and-final",
           "module.no-generic-vendor-dumping-ground",
-          "java.consumer-no-static-managed-lookup"
+          "java.consumer-no-static-managed-lookup",
+          "java.util-class-no-platform-imports"
         ]
       },
       {
@@ -3228,7 +3239,8 @@
           "java.no-magic-timeout-numbers",
           "java.no-silent-async-swallow",
           "java.no-thread-sleep-in-production",
-          "runtime.cloud-networking-and-storage"
+          "runtime.cloud-networking-and-storage",
+          "java.concurrency-no-direct-thread-factory"
         ]
       },
       {
@@ -3240,7 +3252,8 @@
         "rules": [
           "java.concurrency-boundaries",
           "java.eventbus-no-second-dispatcher",
-          "runtime.cloud-networking-and-storage"
+          "runtime.cloud-networking-and-storage",
+          "java.concurrency-no-direct-thread-factory"
         ]
       },
       {
@@ -8996,6 +9009,163 @@
       },
       "remediation": "Move EntityManager, JPA lifecycle callback, and JDBC access into the owning Tavall Database persistence type; consumers call the typed entity and repository contract instead.",
       "evidence": "Deterministic Tavall Lint engine 'java-consumer-no-persistence-bypass'"
+    },
+    {
+      "id": "java.di-no-access-local-capture",
+      "title": "Consumers never bind getInstance() generated access to local or field variables",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "java-di-no-access-local-capture",
+      "scope": "All applicable repositories",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        99,
+        100,
+        101
+      ],
+      "authority": {
+        "path": "docs/quality/code-architecture/DEPENDENCY_INJECTION_AND_ORCHESTRATION.md",
+        "section": "Single-Dependency Direct Access",
+        "startLine": 178,
+        "endLine": 212,
+        "revision": "d48bc9f0b8dc6089b7bfb44e82ed6b59254e7a4c",
+        "documentSha256": "338e44fae49f3cd14f956a259132538370f0a35bfc3aba8adba873de62dfdea3",
+        "sectionSha256": "a0ab6273bc954a9cb7b124da02eaff10e3f6854cb87f4e100b858aa6f56c1592"
+      },
+      "remediation": "Call getInstance().namedCapability() inline or route repeated access through a named private dependency getter; never bind the generated access object to a local or field variable.",
+      "evidence": "Deterministic Tavall Lint engine 'java-di-no-access-local-capture'"
+    },
+    {
+      "id": "java.concurrency-no-direct-thread-factory",
+      "title": "Production code does not create threads through Thread.startVirtualThread/ofVirtual/ofPlatform or feature-local executors",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "java-concurrency-no-thread-factory",
+      "scope": "All applicable repositories",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        193,
+        194
+      ],
+      "authority": {
+        "path": "docs/quality/code-architecture/VALIDATION_FALLBACKS_AND_ANTI_PATTERNS.md",
+        "section": "Direct Thread Ownership Pattern",
+        "startLine": 148,
+        "endLine": 192,
+        "revision": "32d940c6cf3b304ba03fc7c45032d109ecf0444f",
+        "documentSha256": "580e314b59a8afea7951fdffcc292dd862b2102e3f6ccd7b4047ff0208b5612c",
+        "sectionSha256": "f42f13e6d1e84a35c018aaf1cbe9aa00e11103b9794ff7203fe00f6b6ff729ed"
+      },
+      "remediation": "Submit work through the canonical Tavall concurrency/AsyncTask abstraction instead of direct thread factories; direct Thread use requires an explicit JVM/platform reason and lifecycle owner.",
+      "evidence": "Deterministic Tavall Lint engine 'java-concurrency-no-thread-factory'"
+    },
+    {
+      "id": "java.package-no-vague-segments",
+      "title": "Java packages avoid vague manager/misc/common/util segments",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "java-package-no-vague-segments",
+      "scope": "All applicable repositories",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        102,
+        109
+      ],
+      "authority": {
+        "path": "docs/quality/code-architecture/NAMESPACES_VARIABLES_AND_OOP.md",
+        "section": "Package Rules",
+        "startLine": 11,
+        "endLine": 30,
+        "revision": "32d940c6cf3b304ba03fc7c45032d109ecf0444f",
+        "documentSha256": "bc4770667de4c11f064ed440d2582975d4f6122e54a7cb8f1bd2e2ed05d18e10",
+        "sectionSha256": "4e1d9ffa44f67150cfd0b24b893cd9f5533254fd9c303e429d4a4b7bbab02fef"
+      },
+      "remediation": "Rename the package to the owning domain and purpose; remove vague manager, misc, common, util, or utils segments.",
+      "evidence": "Deterministic Tavall Lint engine 'java-package-no-vague-segments'"
+    },
+    {
+      "id": "java.util-class-no-platform-imports",
+      "title": "Pure *Util/*Utils classes do not import platform APIs",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "java-util-no-platform-imports",
+      "scope": "All applicable repositories",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        109,
+        112,
+        152
+      ],
+      "authority": {
+        "path": "docs/quality/code-architecture/UTILITIES.md",
+        "section": "Java and Platform Separation",
+        "startLine": 187,
+        "endLine": 235,
+        "revision": "15765ac73db00a80a4dce4ad6a538395819a854f",
+        "documentSha256": "b65adee3af9cdca53690a839ee5f815de819974784fef3b1ec8e48a4599d2fa3",
+        "sectionSha256": "6b798f754115493e708fa5165beebd3e442a71477203154f13e1dd54d778150c"
+      },
+      "remediation": "Move platform-facing behavior into a clearly platform-named type or the owning platform module; keep *Util/*Utils classes pure Java.",
+      "evidence": "Deterministic Tavall Lint engine 'java-util-no-platform-imports'"
+    },
+    {
+      "id": "java.no-hidden-side-effect-accessor",
+      "title": "Accessor-style methods do not hide collaborator mutation behind get/is/has/find/load/read names",
+      "owner": "Tavall Architecture",
+      "policyStatus": "proposed",
+      "lifecycle": "shadow",
+      "severity": "ERROR",
+      "engine": "java-no-hidden-side-effect-accessor",
+      "scope": "All applicable repositories",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        107,
+        110
+      ],
+      "authority": {
+        "path": "docs/quality/code-architecture/VALIDATION_FALLBACKS_AND_ANTI_PATTERNS.md",
+        "section": "Hidden Side Effect Pattern",
+        "startLine": 211,
+        "endLine": 231,
+        "revision": "32d940c6cf3b304ba03fc7c45032d109ecf0444f",
+        "documentSha256": "580e314b59a8afea7951fdffcc292dd862b2102e3f6ccd7b4047ff0208b5612c",
+        "sectionSha256": "dbd5865d1efc44598f5ce17b88eb3ca747d71ba9bd8139746cf9a11204de2e97"
+      },
+      "remediation": "Rename the accessor-style method to describe its mutation explicitly and give the side effect a single owning collaborator.",
+      "evidence": "Advisory implementation pending source reconciliation or approval of the concrete enforcement threshold."
+    },
+    {
+      "id": "java.no-raw-string-keys",
+      "title": "Permission, message, and config key lookups use typed keys instead of raw dotted string literals",
+      "owner": "Tavall Architecture",
+      "policyStatus": "proposed",
+      "lifecycle": "shadow",
+      "severity": "ERROR",
+      "engine": "java-no-raw-string-keys",
+      "scope": "All applicable repositories",
+      "exceptions": "Non-applicable repositories return NOT_APPLICABLE",
+      "categories": [
+        107
+      ],
+      "authority": {
+        "path": "docs/quality/code-architecture/VALIDATION_FALLBACKS_AND_ANTI_PATTERNS.md",
+        "section": "Raw String Pattern",
+        "startLine": 193,
+        "endLine": 210,
+        "revision": "32d940c6cf3b304ba03fc7c45032d109ecf0444f",
+        "documentSha256": "580e314b59a8afea7951fdffcc292dd862b2102e3f6ccd7b4047ff0208b5612c",
+        "sectionSha256": "0bd88d38491121be6132398c5e29f2d977de70040fa4d7d741da32531867b316"
+      },
+      "remediation": "Replace the dotted string literal with a typed key, enum constant, or permission node so category mistakes fail at compile time.",
+      "evidence": "Advisory implementation pending source reconciliation or approval of the concrete enforcement threshold."
     }
   ],
   "policyRevision": "f12895cdc9b90eda0bacce991e05367c1207a8b0"
