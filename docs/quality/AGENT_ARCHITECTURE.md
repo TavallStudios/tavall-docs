@@ -306,3 +306,11 @@ Before Tavall handoff, the execution evidence gate rejects an absent/unreasoned 
 - If the goal or issue has no owning typed doc, create one per [DOCUMENTATION_STANDARDS](DOCUMENTATION_STANDARDS.md) and [DOCUMENT_TYPES](DOCUMENT_TYPES.md) in Notion first (Notion is sole authority) and record its pointer before mutating.
 - Record the reads in the execution-evidence record (`factoryGoal`, `owningIssue`, `docChain`, `choices`) with read times and linked-doc pointers; `NOT_APPLICABLE` requires a reason and is only for non-Tavall work.
 - Enforced by lint rule `agent.factory-issue-docs-chain` (ERROR) and the `tavall-orchestrator` execution-evidence gate (`check.py`).
+
+## 11. SYSTEM Account Production Verification
+
+- Every prompt or run that changes or verifies user-facing production behaviour MUST observe the result as a public user would: signed in with the SYSTEM verification account on prod (AGENT-kind Tavall Account, display name `System`), through a real browser or an equivalent public-ingress request carrying its session. Anonymous-only checks never verify signed-in behaviour.
+- The SYSTEM credential lives only at the restricted reference `/srv/dev-storage/application-data/tavall-ai/system-account/credential.env` on CONTROL (mode `0600`). Never print the token or copy it into records, issues, or chat; refer to it by path. Browser verification uses a disposable session created for the check and deleted immediately after, so the standing credential never enters a transcript; the standing credential is used only inside shell commands on CONTROL.
+- Record the outcome in the execution-evidence record as `systemAccountVerification`: `{status: VERIFIED, accountRef, surface, observedView, evidence}` stating what was actually seen at which host/path, or `{status: NOT_APPLICABLE, reason}` only when the run touches no user-facing production surface.
+- The SYSTEM account mirrors an ordinary SSO public user. Never grant it staff or superuser authority except a temporary audited operator grant (for example a serving-slot switch) revoked in the same run; verification views are taken without staff grants unless the surface under test is itself staff-only.
+- Enforced by lint rule `agent.system-account-prod-verification` (ERROR) and the `tavall-orchestrator` execution-evidence gate (`check.py`).

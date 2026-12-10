@@ -9318,6 +9318,30 @@
       "evidence": "External owner: tavall-ai execution-evidence gate (agents/tavall-orchestrator/tools/execution-evidence/check.py) validates factoryGoal, owningIssue, docChain and choices in the execution record"
     },
     {
+      "id": "agent.system-account-prod-verification",
+      "title": "Verify user-facing production behaviour signed in as the SYSTEM account, as a public user would see it",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "binding-external",
+      "severity": "ERROR",
+      "engine": "agent-system-account",
+      "scope": "All AI agent executions that change or verify user-facing production behaviour, every provider",
+      "exceptions": "Runs touching no user-facing production surface record NOT_APPLICABLE with a reason in the execution-evidence record",
+      "categories": [
+        118
+      ],
+      "authority": {
+        "path": "docs/quality/AGENT_ARCHITECTURE.md",
+        "section": "11. SYSTEM Account Production Verification",
+        "startLine": 310,
+        "endLine": 316,
+        "revision": "9a3e4b32b60bfe77a3d6c27539932712d78a9ba8",
+        "documentSha256": "d4e4a1e6212e1eabf2f0ffddc6d9dbff14531a64d6cbbb17eb8dd71bf247b56b",
+        "sectionSha256": "a284635d513010b87ea65027b62cddf23c548cb57bbfaa868c17eb2204d12720"
+      },
+      "evidence": "External owner: tavall-ai execution-evidence gate (agents/tavall-orchestrator/tools/execution-evidence/check.py) validates systemAccountVerification (accountRef, surface, observedView) in the execution record; the SYSTEM verification account credential reference is /srv/dev-storage/application-data/tavall-ai/system-account/credential.env on CONTROL"
+    },
+    {
       "id": "dup.code-clone-blocks",
       "title": "Production code contains no duplicated normalized clone blocks",
       "owner": "tavall-docs",
