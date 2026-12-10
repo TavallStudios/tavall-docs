@@ -1952,7 +1952,8 @@
           "browser.no-shared-profile-directory",
           "security.no-hardcoded-jwt-or-hmac-secret",
           "security.no-hardcoded-secrets",
-          "security.secrets-encrypted-credentials-only"
+          "security.secrets-encrypted-credentials-only",
+          "security.prod-service-linux-user-isolation"
         ]
       },
       {
@@ -2271,7 +2272,8 @@
           "java.test-naming-and-no-self-mock",
           "java.test-no-tautological-mock-suite",
           "org.test-file-bloat-guard",
-          "java.behavior-testing-first"
+          "java.behavior-testing-first",
+          "ci.no-regression-invariants"
         ]
       },
       {
@@ -2370,7 +2372,8 @@
         "rules": [
           "ops.firewall-and-loopback-defaults",
           "org.no-prod-deploy-to-dev-storage",
-          "runtime.cloud-networking-and-storage"
+          "runtime.cloud-networking-and-storage",
+          "security.prod-service-linux-user-isolation"
         ]
       },
       {
@@ -2441,7 +2444,8 @@
           "ops.no-restart-loop-without-backoff",
           "org.no-hand-copied-jar-or-direct-deploy-scripts",
           "org.no-prod-deploy-to-dev-storage",
-          "runtime.cloud-networking-and-storage"
+          "runtime.cloud-networking-and-storage",
+          "deployment.version-drift-current-main"
         ]
       },
       {
@@ -2991,7 +2995,9 @@
           "deployment.lineage-and-db-manifests",
           "docs.machine-json-utc-timestamps",
           "org.no-hand-copied-jar-or-direct-deploy-scripts",
-          "git.review-evidence"
+          "git.review-evidence",
+          "evidence.user-visible-change-media",
+          "ci.no-regression-invariants"
         ]
       },
       {
@@ -3186,7 +3192,8 @@
         "rules": [
           "product.no-dark-patterns-or-fake-scarcity",
           "web.preview-honesty-and-no-operator-leaks",
-          "git.review-evidence"
+          "git.review-evidence",
+          "evidence.user-visible-change-media"
         ]
       },
       {
@@ -9659,6 +9666,105 @@
       },
       "remediation": "Delete the repeated ignore lines and keep the first occurrence.",
       "evidence": "Deterministic Tavall Lint engine 'dup-ignore-file-lines'"
+    },
+    {
+      "id": "security.prod-service-linux-user-isolation",
+      "title": "Prod services run as their own non-root Linux user with NoNewPrivileges/ProtectSystem/ProtectHome/PrivateTmp; never as the tavall-cloud CONTROL identity; no sudo",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "shadow",
+      "severity": "CRITICAL",
+      "engine": "ops-prod-linux-user-isolation",
+      "scope": "All applicable repositories",
+      "exceptions": "Dev-host units (tavall:dev-host marker or dev path) keep operator sudo; lint:allow-shared-service-user; repos without units return NOT_APPLICABLE",
+      "categories": [
+        90,
+        121
+      ],
+      "authority": {
+        "path": "docs/quality/NLEW_AND_SERVICE_OWNERSHIP.md",
+        "section": "Linux-user permission roles",
+        "startLine": 103,
+        "endLine": 123,
+        "revision": "67e38403d72fefc99f045f5fba4e803203f12b08",
+        "documentSha256": "c307950a5801169fe2f7eeca1bdd9099c23df8c626e84fcdfb1def60f77159fd",
+        "sectionSha256": "854d3906e49f7485f0adcddad39ad57a3cc5301318a14c0b5358b452a2c7f1ec"
+      },
+      "evidence": "Owner direction 2026-12-10: user-based Linux isolation for prod services only, keep sudo on dev servers; NLEW_AND_SERVICE_OWNERSHIP.md Linux-user permission roles; engine 'ops-prod-linux-user-isolation'"
+    },
+    {
+      "id": "evidence.user-visible-change-media",
+      "title": "Delivered user-visible changes carry screenshot or video evidence (docs, run records, PRs and chat handoff)",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "shadow",
+      "severity": "ERROR",
+      "engine": "evidence-user-visible-media",
+      "scope": "All applicable repositories",
+      "exceptions": "lint:allow-no-media for non-visual sections; repos without PROGRESSION/DEPLOYMENT docs or run records return NOT_APPLICABLE",
+      "categories": [
+        171,
+        188
+      ],
+      "authority": {
+        "path": "docs/quality/GIT_WORKFLOW.md",
+        "section": "4.3.1 Review evidence and media proof",
+        "startLine": 423,
+        "endLine": 450,
+        "revision": "67e38403d72fefc99f045f5fba4e803203f12b08",
+        "documentSha256": "047391f8474e7074c92d900c60c07b2c7bd1da0a99446b68c2630f1296ca4622",
+        "sectionSha256": "b60df65e8ffd0b4b385246d26d311923e0dfb16b04b8a87612340bf7ce88bac3"
+      },
+      "evidence": "Owner direction 2026-12-10: everything needs a video or picture for verification, shown in chat output; engine 'evidence-user-visible-media'"
+    },
+    {
+      "id": "ci.no-regression-invariants",
+      "title": "CI never forces full reruns, unscoped test sets or repeated build/test steps (changed modules only)",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "shadow",
+      "severity": "ERROR",
+      "engine": "ci-no-regression",
+      "scope": "All applicable repositories",
+      "exceptions": "lint:allow-full-ci on an owner-approved line; repos without CI definitions return NOT_APPLICABLE",
+      "categories": [
+        113,
+        171
+      ],
+      "authority": {
+        "path": "docs/quality/CI_CD.md",
+        "section": "Core rules",
+        "startLine": 48,
+        "endLine": 60,
+        "revision": "67e38403d72fefc99f045f5fba4e803203f12b08",
+        "documentSha256": "3ed7737626e6c9f0b380a9d9887aed5319b616764cc5dff259c61e40e5f2b782",
+        "sectionSha256": "8f6f22e846aaa07207ab978e34d2a14d9a644287729389eb499230c1858e8e86"
+      },
+      "evidence": "Owner direction 2026-12-10: CI speed is P0, never retest unchanged modules, do not let CI regress; engine 'ci-no-regression'"
+    },
+    {
+      "id": "deployment.version-drift-current-main",
+      "title": "ACTIVE runtime lineage stays within 20 commits and 48h of main; the Factory redeploys drift",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "shadow",
+      "severity": "ERROR",
+      "engine": "deploy-version-drift",
+      "scope": "All applicable repositories",
+      "exceptions": "Repos without .tavallcd runtime lineage return NOT_APPLICABLE",
+      "categories": [
+        126
+      ],
+      "authority": {
+        "path": "docs/quality/CI_CD.md",
+        "section": "CD boundary",
+        "startLine": 349,
+        "endLine": 372,
+        "revision": "67e38403d72fefc99f045f5fba4e803203f12b08",
+        "documentSha256": "3ed7737626e6c9f0b380a9d9887aed5319b616764cc5dff259c61e40e5f2b782",
+        "sectionSha256": "16caf456e93412c159e12d56586f39e6d955b5de2b1d15664cf6d144296cfc6d"
+      },
+      "evidence": "Owner direction 2026-12-10: no Nov-26 builds on Dec 10; versions match across nodes and agents; engine 'deploy-version-drift'"
     }
   ],
   "policyRevision": "f12895cdc9b90eda0bacce991e05367c1207a8b0"

@@ -553,7 +553,7 @@ class TavallLintTest(unittest.TestCase):
             "java.behavior-testing-first",
             "inference.no-deploy-below-95-confidence",
         }, retired_ids)
-        self.assertEqual(231, len(exec_rules))
+        self.assertEqual(235, len(exec_rules))
         self.assertEqual(SUPPORTED, {r["engine"] for r in exec_rules})
         wrappers = wrapper_inventory()
         self.assertEqual(8, len(wrappers))
@@ -763,6 +763,33 @@ class TavallLintTest(unittest.TestCase):
             status, findings = evaluate(self.root, self.rule | {"engine": eng})
             self.assertEqual("FINDINGS", status, eng)
             self.assertTrue(findings, eng)
+
+    def test_owner_invariants_linux_isolation_media_ci_and_drift(self) -> None:
+        engines = ("ops-prod-linux-user-isolation", "evidence-user-visible-media", "ci-no-regression", "deploy-version-drift")
+        for eng in engines:
+            self.assertEqual("NOT_APPLICABLE", evaluate(self.root, self.rule | {"engine": eng})[0], eng)
+        (self.root / "deploy").mkdir()
+        (self.root / "deploy/web.service").write_text("[Service]\nUser=tavall-cloud\nExecStart=/opt/web\n", encoding="utf-8")
+        (self.root / "deploy/web-dev.service").write_text("[Service]\nUser=root\nExecStart=/opt/web\n", encoding="utf-8")
+        (self.root / "docs").mkdir(exist_ok=True)
+        (self.root / "docs/WEB_PROGRESSION.md").write_text("# Web\n\n## Staff strip dropdown\n\nStatus: DEPLOYED to prod.\n", encoding="utf-8")
+        (self.root / ".tavallci").mkdir()
+        (self.root / ".tavallci/ci.yaml").write_text("steps:\n  - run: ./gradlew build --rerun-tasks\n  - run: ./gradlew test\n  - run: ./gradlew test\n", encoding="utf-8")
+        self.git("add", "deploy", "docs/WEB_PROGRESSION.md", ".tavallci")
+        self.git("commit", "-qm", "Added: fixtures")
+        base = subprocess.run(["git", "-C", str(self.root), "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
+        (self.root / ".tavallcd").mkdir(exist_ok=True)
+        (self.root / ".tavallcd/web.json").write_text(json.dumps({"serviceRuntime": {"traffic": "ACTIVE"}, "source": {"revision": "f" * 40}}), encoding="utf-8")
+        self.git("add", ".tavallcd/web.json")
+        for eng in engines:
+            self.assertEqual("FINDINGS", evaluate(self.root, self.rule | {"engine": eng})[0], eng)
+        (self.root / "deploy/web.service").write_text(
+            "[Service]\nUser=tavall-web\nNoNewPrivileges=yes\nProtectSystem=strict\nProtectHome=yes\nPrivateTmp=yes\nExecStart=/opt/web\n", encoding="utf-8")
+        (self.root / "docs/WEB_PROGRESSION.md").write_text("# Web\n\n## Staff strip dropdown\n\nStatus: DEPLOYED. Evidence: ![strip](evidence/strip.png)\n", encoding="utf-8")
+        (self.root / ".tavallci/ci.yaml").write_text("steps:\n  - run: ./gradlew build\n  - run: ./gradlew :web:test\n", encoding="utf-8")
+        (self.root / ".tavallcd/web.json").write_text(json.dumps({"serviceRuntime": {"traffic": "ACTIVE"}, "source": {"revision": base}}), encoding="utf-8")
+        for eng in engines:
+            self.assertEqual("PASS", evaluate(self.root, self.rule | {"engine": eng})[0], eng)
 
     def test_13_node_t3_cli_and_env_outside_wrapper_are_findings(self) -> None:
         app = self.root / "app/src/main/java/org/tavall/app"
