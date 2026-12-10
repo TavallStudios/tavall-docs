@@ -162,14 +162,14 @@ When a shared document changes, update both surfaces in the same coherent docume
 
 GENERAL remains the human-readable rendezvous point in Notion. It may link to shared Design, Technical, Progression, and Deployment documents, but it must not be committed to GitHub merely to make the surfaces symmetrical. Symmetry is useful. Pointless duplication is how humans manufacture chores for future humans.
 
-### HTML documents and the unified Atlas — December 7, 2026
+### HTML documents and the unified Atlas — December 7, 2026; starting point updated December 10, 2026
 
 Owner direction supersedes Markdown-first and dual-authority wording for new or materially updated authored documentation:
 
 - Author new or substantially updated documents as self-contained .html files. Attach each file to its owning Notion page and render it with Notion's supported embed attachment form. Notion remains the canonical owner, type, access and lifecycle surface; the attached HTML supplies the document body.
 - Store a GitHub backup as .html only when its visibility is permitted. Include the owning Notion URL and content hash in the backup record. Never place private Notion or private-repository content in a public repository.
 - Keep existing documents in place and migrate them to HTML when materially updated. Do not bulk-convert pages or create parallel replacement documents.
-- Maintain one active Tavall Atlas: the Notion page Tavall Unified Atlas — Code, Products & Workflows. Its typed graph spans organizations, repositories, modules, code, products, workflows, documents, issues, builds, artifacts, environments, deployments and runtime services.
+- Maintain one active Tavall Atlas: the Notion page Tavall Unified Atlas — Code, Products & Workflows at https://app.notion.com/p/Tavall-Atlas-42f38458ddfd81008f59dd8f5cf7c9cb (owner-confirmed starting point, 2026-12-10). Its typed graph spans organizations, repositories, modules, code, products, workflows, documents, issues, builds, artifacts, environments, deployments and runtime services. Living coverage inventory and the authorized HTML backup live in `TavallStudios/tavall-docs-private` under `docs/atlas/`; this public repository holds generic pointers only, never private Notion content. Keep stable graph IDs and zero orphaned charts; a fetched payload is not a read document.
 - Use source-linked, typed relationships and label each one verified, inferred or unknown. The Atlas routes to the owners; it does not replace code, product contracts, workflow policy or runtime evidence.
 - Existing Idea and Architecture Atlas pages remain historical provenance. Do not delete or reactivate them, and do not create another active Atlas.
 
