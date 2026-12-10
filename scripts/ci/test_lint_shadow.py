@@ -277,9 +277,10 @@ class TavallLintTest(unittest.TestCase):
         (self.root / "pr-metadata.json").write_text("{}\n", encoding="utf-8")
         (self.root / "support-policy.json").write_text('{"aiAnswerMarksResolved":true}\n', encoding="utf-8")
         (self.root / "a2a-contract.json").write_text("{}\n", encoding="utf-8")
-        self.git("add", "web-demo", "docs", "bad.yaml", "scripts/ci/bad_sc.sh", "leak.txt", ".tavallcd", "init.sql", "app.service", "release-manifest.json", "package.json", "api.schema.json", "bad.receipt.json", "decision-1.json", "pr-metadata.json", "support-policy.json", "a2a-contract.json")
+        (self.root / "web.service").write_text("[Service]\nEnvironment=TAVALL_WEB_OPS_CONTROL_SECRET=live-value-123\nEnvironment=TAVALL_API_TOKEN=${TOKEN}\n", encoding="utf-8")
+        self.git("add", "web.service", "web-demo", "docs", "bad.yaml", "scripts/ci/bad_sc.sh", "leak.txt", ".tavallcd", "init.sql", "app.service", "release-manifest.json", "package.json", "api.schema.json", "bad.receipt.json", "decision-1.json", "pr-metadata.json", "support-policy.json", "a2a-contract.json")
 
-        for eng in ("oxlint", "ast-grep-polyglot", "ruff-python", "shellcheck", "yamllint", "markdownlint-docs", "web-html-a11y", "web-forge-composition", "web-preview-honesty", "web-no-private-ips", "web-no-external-font-cdn", "web-css-a11y", "docs-svg-stable-ids", "deployment-db-manifests", "db-env-naming", "ops-firewall-loopback", "ops-backup-manifest", "secret-literals", "plaintext-tavall-urls", "weak-crypto", "oauth-tls-guards", "shell-injection-eval", "privacy-no-secret-logs", "release-manifest-signing", "dependency-licensing", "api-schema-contract", "ci-verification-receipts", "docs-decisions-choices", "ai-provider-account-quota", "git-pr-metadata", "support-policy-contract", "a2a-contract-auth", "ci-no-global-git-config", "security-no-creds-in-urls"):
+        for eng in ("oxlint", "ast-grep-polyglot", "ruff-python", "shellcheck", "yamllint", "markdownlint-docs", "web-html-a11y", "web-forge-composition", "web-preview-honesty", "web-no-private-ips", "web-no-external-font-cdn", "web-css-a11y", "docs-svg-stable-ids", "deployment-db-manifests", "db-env-naming", "ops-firewall-loopback", "ops-backup-manifest", "secret-literals", "secret-env-plaintext", "plaintext-tavall-urls", "weak-crypto", "oauth-tls-guards", "shell-injection-eval", "privacy-no-secret-logs", "release-manifest-signing", "dependency-licensing", "api-schema-contract", "ci-verification-receipts", "docs-decisions-choices", "ai-provider-account-quota", "git-pr-metadata", "support-policy-contract", "a2a-contract-auth", "ci-no-global-git-config", "security-no-creds-in-urls"):
             self.assertEqual("FINDINGS", evaluate(self.root, self.rule | {"engine": eng})[0], eng)
         self.assertEqual("NOT_APPLICABLE", evaluate(self.root, self.rule | {"engine": "jdeps-jars"})[0])
         with patch("tavall_lint.wrappers.base.resolve_tool_binary", return_value=None):
@@ -552,7 +553,7 @@ class TavallLintTest(unittest.TestCase):
             "java.behavior-testing-first",
             "inference.no-deploy-below-95-confidence",
         }, retired_ids)
-        self.assertEqual(229, len(exec_rules))
+        self.assertEqual(230, len(exec_rules))
         self.assertEqual(SUPPORTED, {r["engine"] for r in exec_rules})
         wrappers = wrapper_inventory()
         self.assertEqual(8, len(wrappers))
