@@ -553,7 +553,8 @@ class TavallLintTest(unittest.TestCase):
             "java.behavior-testing-first",
             "inference.no-deploy-below-95-confidence",
         }, retired_ids)
-        self.assertEqual(235, len(exec_rules))
+        self.assertEqual(236, len(exec_rules))
+        self.assertIn("agent.vpc-operations-evidence", {r["id"] for r in exec_rules})
         self.assertEqual(SUPPORTED, {r["engine"] for r in exec_rules})
         wrappers = wrapper_inventory()
         self.assertEqual(8, len(wrappers))
