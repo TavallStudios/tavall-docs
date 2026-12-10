@@ -290,7 +290,7 @@ class TavallLintTest(unittest.TestCase):
         (self.root / "qa_task_board.py").write_text("print('no cli')\n", encoding="utf-8")
         (self.root / "cfg.json").write_text('{"account":"8190e181-0000","provider":"deepai","runtimeMode":"approval-required"}\n', encoding="utf-8")
         (self.root / "scripts/ci").mkdir(parents=True)
-        (self.root / "scripts/ci/bad.sh").write_text("#!/bin/sh\nset -eu\nmodal run app.py\nscp a.jar host:/opt/\nwhile true; do sleep 5; done\n", encoding="utf-8")
+        (self.root / "scripts/ci/bad.sh").write_text("#!/bin/sh\nset -eu\nmodal run app.py\nscp a.jar host:/opt/\nwhile true; do sleep 5; done\ntimeout 3000 ./gradlew test\n", encoding="utf-8")
         (self.root / "infra.yaml").write_text("endpoint: https://api.ovh.com/v1\n", encoding="utf-8")
         (self.root / "docs/NOTE.md").write_text("Follow the Architecture Atlas for all design.\n", encoding="utf-8")
         (self.root / ".tavallcd").mkdir()
@@ -306,7 +306,7 @@ class TavallLintTest(unittest.TestCase):
         (self.root / "landing.html").write_text("<p>Join our fake waitlist!</p>\n", encoding="utf-8")
         self.git("add", "qa_task_board.py", "cfg.json", "scripts/ci/bad.sh", "infra.yaml", "docs/NOTE.md", ".tavallcd/deploy.json", "src/test", "worker-session.json", "SKILL.md", "mcp.json", "inference-benchmarks.json", "worker-checkpoint.json", "landing.html")
 
-        for eng in ("delegated-ai-qa", "org-no-old-account", "org-no-modal-runpod-tests", "org-no-ovh-provider", "org-no-atlas-canon", "org-no-hand-copied-jars", "org-no-approval-deepai", "org-no-polling-loops", "org-no-prod-on-dev-storage", "org-worker-session-naming", "workflow-skill-manifest", "workflow-no-dup-mcp", "inference-margin-benchmarks", "qa-task-checkpoint", "product-no-dark-patterns"):
+        for eng in ("delegated-ai-qa", "org-no-old-account", "org-no-modal-runpod-tests", "org-no-ovh-provider", "org-no-atlas-canon", "org-no-hand-copied-jars", "org-no-approval-deepai", "org-no-polling-loops", "org-ci-checkin-5min", "org-no-prod-on-dev-storage", "org-worker-session-naming", "workflow-skill-manifest", "workflow-no-dup-mcp", "inference-margin-benchmarks", "qa-task-checkpoint", "product-no-dark-patterns"):
             self.assertEqual("FINDINGS", evaluate(self.root, self.rule | {"engine": eng})[0], eng)
 
     def test_07_pack2_notion_backup_and_50_subbullet_rules_positive_and_negative(self):
@@ -553,7 +553,7 @@ class TavallLintTest(unittest.TestCase):
             "java.behavior-testing-first",
             "inference.no-deploy-below-95-confidence",
         }, retired_ids)
-        self.assertEqual(230, len(exec_rules))
+        self.assertEqual(231, len(exec_rules))
         self.assertEqual(SUPPORTED, {r["engine"] for r in exec_rules})
         wrappers = wrapper_inventory()
         self.assertEqual(8, len(wrappers))
