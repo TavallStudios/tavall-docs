@@ -438,6 +438,55 @@ def check_shell_scripts_safety(snap: RepoSnapshot) -> tuple[str, list[str]]:
     return ("FINDINGS", findings) if findings else ("PASS", [])
 
 
+SECRET_ENV_KEY = re.compile(
+    r"^(?:export\s+)?(?:Environment\s*=\s*\"?)?([A-Z][A-Z0-9_]*(?:SECRET|PASSWORD|PASSWD|TOKEN|API_KEY|APIKEY|PRIVATE_KEY|ACCESS_KEY))\s*=\s*(.*)$"
+)
+SECRET_ENV_PLACEHOLDER = re.compile(r"^[\"']?(?:|/[^\s\"']*|<[^>]*>|\$\{[^}]*\}|\$[A-Z_][A-Z0-9_]*|\*+|x+|changeme|redacted|REDACTED|example[-_a-z]*|placeholder[-_a-z]*|dummy[-_a-z]*|unset|none|null)[\"']?\s*(?:#.*)?$", re.IGNORECASE)
+SECRET_ENV_FILE_SUFFIXES = (".env", ".service", ".conf", ".socket", ".target")
+
+
+def _secret_env_candidate(relative) -> bool:
+    name = relative.name
+    posix = relative.as_posix()
+    if "src/test/" in posix or "/fixtures/" in posix or name.startswith("test_"):
+        return False
+    return (
+        name.endswith(SECRET_ENV_FILE_SUFFIXES)
+        or ".env." in name
+        or name == ".env"
+        or ".service.d/" in posix
+        or posix.startswith(".tavallcd/")
+    )
+
+
+def check_secret_env_plaintext(snap: RepoSnapshot) -> tuple[str, list[str]]:
+    """Secrets reach services only as systemd encrypted credentials (owner 2026-12-10).
+
+    A tracked env file, systemd unit/drop-in or CD manifest that assigns a literal value to a
+    secret-named key ships a plaintext secret. Placeholders, ${VAR} references and absolute paths to
+    secret files are allowed.
+    """
+    files = [p for p in snap.files() if _secret_env_candidate(p)]
+    if not files:
+        return "NOT_APPLICABLE", ["No tracked env files, systemd units or CD manifests"]
+    findings: list[str] = []
+    for relative in files:
+        pf = snap.parse(relative)
+        if not pf:
+            continue
+        for lineno, line in enumerate(pf.text.splitlines(), 1):
+            stripped = line.strip()
+            if not stripped or stripped.startswith("#") or "lint:allow-secret-fixture" in line:
+                continue
+            match = SECRET_ENV_KEY.match(stripped)
+            if match and not SECRET_ENV_PLACEHOLDER.match(match.group(2).strip()):
+                findings.append(
+                    f"{pf.posix}:{lineno}: {match.group(1)} is a plaintext secret; seal it with systemd-creds and "
+                    "load it with LoadCredentialEncrypted="
+                )
+    return ("FINDINGS", findings) if findings else ("PASS", [])
+
+
 WEB_DB_SEC_OPS_ENGINES = {
     "web-html-a11y": check_web_html_accessibility,
     "web-forge-composition": check_web_forge_composition,
@@ -447,6 +496,7 @@ WEB_DB_SEC_OPS_ENGINES = {
     "ops-firewall-loopback": check_ops_firewall_loopback,
     "ops-backup-manifest": check_ops_backup_manifest,
     "secret-literals": check_secret_literals,
+    "secret-env-plaintext": check_secret_env_plaintext,
     "plaintext-tavall-urls": check_plaintext_tavall_urls,
     "weak-crypto": check_weak_crypto,
     "oauth-tls-guards": check_oauth_and_tls_guards,

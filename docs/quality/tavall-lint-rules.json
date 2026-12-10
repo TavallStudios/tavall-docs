@@ -1951,7 +1951,8 @@
         "rules": [
           "browser.no-shared-profile-directory",
           "security.no-hardcoded-jwt-or-hmac-secret",
-          "security.no-hardcoded-secrets"
+          "security.no-hardcoded-secrets",
+          "security.secrets-encrypted-credentials-only"
         ]
       },
       {
@@ -5035,6 +5036,30 @@
         "sectionSha256": "3f795518113920599577df41a387e955d1830c60cba9b7ac2f7f3bbc73c38877"
       },
       "evidence": "Advisory implementation pending source reconciliation or approval of the concrete enforcement threshold."
+    },
+    {
+      "id": "security.secrets-encrypted-credentials-only",
+      "title": "Secrets reach services only as systemd encrypted credentials, never plaintext env values",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "shadow",
+      "severity": "CRITICAL",
+      "engine": "secret-env-plaintext",
+      "scope": "All applicable repositories",
+      "exceptions": "Placeholders, ${VAR} references and lines marked lint:allow-secret-fixture; repositories without env files, units or CD manifests return NOT_APPLICABLE",
+      "categories": [
+        90
+      ],
+      "authority": {
+        "path": "docs/quality/GIT_WORKFLOW.md",
+        "section": "5. Git hygiene",
+        "startLine": 729,
+        "endLine": 843,
+        "revision": "e50fafddbae73074e63a989d8ff5768b27ec4b51",
+        "documentSha256": "047391f8474e7074c92d900c60c07b2c7bd1da0a99446b68c2630f1296ca4622",
+        "sectionSha256": "3f795518113920599577df41a387e955d1830c60cba9b7ac2f7f3bbc73c38877"
+      },
+      "evidence": "Owner direction 2026-12-10: env vars and API keys are encrypted (systemd-creds AES-256-GCM, LoadCredentialEncrypted=); Deterministic Tavall Lint engine 'secret-env-plaintext'"
     },
     {
       "id": "security.no-plaintext-tavall-urls",
