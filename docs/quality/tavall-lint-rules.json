@@ -2851,7 +2851,8 @@
           "ai.governance-and-qa-validators",
           "ai.no-unbounded-claude-parallel-orchestrators",
           "org.no-second-heartbeat-or-polling-loop",
-          "ai.claude-budget-pacing-thresholds"
+          "ai.claude-budget-pacing-thresholds",
+          "org.ci-checkin-within-five-minutes"
         ]
       },
       {
@@ -2882,7 +2883,8 @@
           "org.no-second-heartbeat-or-polling-loop",
           "org.worker-session-naming-contract",
           "org.deepai-worker-runtime-mode-contract",
-          "ai.worker-checkin-cadence-contract"
+          "ai.worker-checkin-cadence-contract",
+          "org.ci-checkin-within-five-minutes"
         ]
       },
       {
@@ -5490,6 +5492,31 @@
         "sectionSha256": "9e525ff1ad90eb00e58335f68f2b41a3ca7cb4b3dea47ca79418577b8615e8f6"
       },
       "evidence": "Deterministic Tavall Lint engine 'org-no-polling-loops'"
+    },
+    {
+      "id": "org.ci-checkin-within-five-minutes",
+      "title": "CI, test and build waits check in at least every 5 minutes (no single wait above 300s)",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "shadow",
+      "severity": "ERROR",
+      "engine": "org-ci-checkin-5min",
+      "scope": "All applicable repositories",
+      "exceptions": "Lines marked lint:allow-long-ci-wait; repositories without scripts or agent instructions return NOT_APPLICABLE",
+      "categories": [
+        160,
+        162
+      ],
+      "authority": {
+        "path": "docs/quality/AGENT_ARCHITECTURE.md",
+        "section": "9. Orchestration Model, Concurrency, Escalation, and Review Authority",
+        "startLine": 257,
+        "endLine": 292,
+        "revision": "0c21199e3871bce021a8f650ef5572028f2089af",
+        "documentSha256": "a7bce1bb75a7a1d2439d4d009efffe6b7fa925c95fd30ac0d413a1c4f94919a1",
+        "sectionSha256": "9e525ff1ad90eb00e58335f68f2b41a3ca7cb4b3dea47ca79418577b8615e8f6"
+      },
+      "evidence": "Owner direction 2026-12-10: never let CI jobs run more than 4-5 minutes without checking on them; Deterministic Tavall Lint engine 'org-ci-checkin-5min'"
     },
     {
       "id": "org.no-prod-deploy-to-dev-storage",
