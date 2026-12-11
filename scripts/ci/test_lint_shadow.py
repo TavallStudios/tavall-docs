@@ -571,7 +571,7 @@ class TavallLintTest(unittest.TestCase):
             "java.behavior-testing-first",
             "inference.no-deploy-below-95-confidence",
         }, retired_ids)
-        self.assertEqual(240, len(exec_rules))
+        self.assertEqual(255, len(exec_rules))
         self.assertEqual(SUPPORTED, {r["engine"] for r in exec_rules})
         wrappers = wrapper_inventory()
         self.assertEqual(8, len(wrappers))
@@ -921,6 +921,81 @@ class TavallLintTest(unittest.TestCase):
         for eng in engines:
             status, findings = evaluate(self.root, self.rule | {"engine": eng})
             self.assertEqual("PASS", status, f"{eng}: {findings}")
+
+    def test_wave2_skills_to_lint_engines(self) -> None:
+        engines = (
+            "java-test-no-self-mock",
+            "ci-no-gha-cd-bypass",
+            "ops-nlew-no-conflation",
+            "ops-no-prod-to-dev-fallback",
+            "db-no-app-schema-owner-role",
+            "db-expand-contract-migrations",
+            "db-pre-mutation-backup-guard",
+            "db-redis-fenced-lease-boundary",
+            "security-mcp-account-owner-check",
+            "mc-platform-layer-isolation",
+            "mc-no-blocking-io-main-thread",
+            "agent-plugin-schema-contract",
+            "thirdparty-plugin-provenance",
+            "security-no-disabled-auth-bypass",
+            "web-no-standalone-product-jar",
+        )
+        for eng in engines:
+            self.assertEqual("NOT_APPLICABLE", evaluate(self.root, self.rule | {"engine": eng})[0], eng)
+
+        def write(rel: str, text: str) -> None:
+            p = self.root / rel
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(text, encoding="utf-8")
+
+        # Violating fixtures for every Wave 2 engine
+        write("app/src/test/java/org/tavall/OrderServiceTest.java", "class OrderServiceTest { void t() { var m = Mockito.mock(OrderService.class); } }\n")
+        write(".github/workflows/cd.yml", "name: cd\njobs:\n  d:\n    steps:\n      - run: tavall service deploy apply prod\n")
+        write(".tavallcd/nlew-env.yaml", "volume: /srv/dev-storage/data\nparentLaneId: lane-1\n")
+        write("deploy/service-router-prod.yaml", "environment: PRODUCTION\nfallbackEnvironment: DEVELOPMENT\n")
+        write("app/src/main/resources/application-prod.properties", "spring.datasource.username=tavall_web_production_owner\n")
+        write("db/migration/V12__drop_old.sql", "ALTER TABLE orders DROP COLUMN legacy_code;\n")
+        write("scripts/mutate-prod.sh", "#!/bin/sh\npsql -d tavall_web_production -c 'ALTER TABLE t ADD COLUMN x int;'\n")
+        write("tavall-filesystem/src/main/java/org/tavall/Fs.java", "import redis.clients.jedis.Jedis;\nclass Fs {}\n")
+        write("mcp/src/main/java/org/tavall/CodeHelpMcpHandler.java", 'class CodeHelpMcpHandler { void h(Req request) { var a = request.get("accountId"); Path.of("/r").resolve(sourceHint); } }\n')
+        write("tavall-mc-velocity/src/main/java/org/tavall/Proxy.java", "import org.bukkit.Bukkit;\nclass Proxy {}\n")
+        write("tavall-mc-paper/src/main/java/org/tavall/Listener.java", "import org.bukkit.event.EventHandler;\nclass Listener { @EventHandler void onJoin() { Thread.sleep(100); } }\n")
+        write("agents/tavall-demo/agent.json", json.dumps({"id": "wrong-id"}))
+        write("agents/tavall-demo/skills/bad/SKILL.md", "# Missing frontmatter\n")
+        write("agents/third-party-demo/package/skills/tavall-misplaced/SKILL.md", "---\nname: tavall-misplaced\ndescription: Misplaced\n---\n")
+        write("app/src/main/java/org/tavall/SecurityCfg.java", 'class SecurityCfg { void c(Http h) { h.requestMatchers("/api/staff/**").permitAll(); } }\n')
+        write("tavall-qa-web-frontend/build.gradle.kts", 'plugins { id("org.springframework.boot") }\n')
+        self.git("add", ".")
+
+        for eng in engines:
+            status, findings = evaluate(self.root, self.rule | {"engine": eng})
+            self.assertEqual("FINDINGS", status, f"Expected FINDINGS for {eng}, got {status}: {findings}")
+            self.assertTrue(findings, eng)
+
+        # Clean compliant fixtures for every Wave 2 engine
+        write("app/src/test/java/org/tavall/OrderServiceTest.java", "class OrderServiceTest { void t() { var s = new OrderService(); } }\n")
+        write(".github/workflows/cd.yml", "name: ci\njobs:\n  t:\n    steps:\n      - run: ./gradlew test\n")
+        write(".tavallcd/nlew-env.yaml", "volume: data-storage:/var/data/tavall\nlaneRef: lane-1\n")
+        write("deploy/service-router-prod.yaml", "environment: PRODUCTION\nfallbackEnvironment: STAGING\n")
+        write("app/src/main/resources/application-prod.properties", "spring.datasource.username=tavall_web_production\n")
+        write("db/migration/V12__drop_old.sql", "ALTER TABLE orders ADD COLUMN new_code text NULL;\n")
+        write("scripts/mutate-prod.sh", "#!/bin/sh\npg_dump -Fc tavall_web_production > /tmp/pre.dump\npsql -d tavall_web_production -c 'ALTER TABLE t ADD COLUMN x int;'\n")
+        write("tavall-filesystem/src/main/java/org/tavall/Fs.java", "class Fs {}\n")
+        write("mcp/src/main/java/org/tavall/CodeHelpMcpHandler.java", 'class CodeHelpMcpHandler { void h(Principal p, Path root, String sourceHint) { var resolved = root.resolve(sourceHint).normalize(); if (!resolved.startsWith(root)) throw new SecurityException(); } }\n')
+        write("tavall-mc-velocity/src/main/java/org/tavall/Proxy.java", "import com.velocitypowered.api.proxy.ProxyServer;\nclass Proxy {}\n")
+        write("tavall-mc-paper/src/main/java/org/tavall/Listener.java", "import org.bukkit.event.EventHandler;\nclass Listener { @EventHandler void onJoin() { scheduleAsync(); } }\n")
+        write("agents/tavall-demo/agent.json", json.dumps({"id": "tavall-demo"}))
+        write("agents/tavall-demo/skills/bad/SKILL.md", "---\nname: demo\ndescription: Clean skill\n---\n# Demo\n")
+        (self.root / "agents/third-party-demo/package/skills/tavall-misplaced/SKILL.md").unlink()
+        write("agents/third-party-demo/package/package.json", json.dumps({"name": "demo", "version": "1.0.0", "repository": "https://example.invalid/demo"}))
+        write("agents/third-party-demo/package/skills/vendor-ok/SKILL.md", "---\nname: vendor-ok\ndescription: Upstream skill\n---\n")
+        write("app/src/main/java/org/tavall/SecurityCfg.java", 'class SecurityCfg { void c(Http h) { h.requestMatchers("/api/staff/**").authenticated(); } }\n')
+        write("tavall-qa-web-frontend/build.gradle.kts", 'plugins { id("java-library") }\n')
+        self.git("add", "-A")
+
+        for eng in engines:
+            status, findings = evaluate(self.root, self.rule | {"engine": eng})
+            self.assertEqual("PASS", status, f"Expected PASS for {eng}, got {status}: {findings}")
 
 
 if __name__ == "__main__":
