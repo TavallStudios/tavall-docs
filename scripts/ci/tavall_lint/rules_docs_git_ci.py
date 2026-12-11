@@ -257,6 +257,42 @@ def check_agents_md_policy(snap: RepoSnapshot) -> tuple[str, list[str]]:
     return ("FINDINGS", findings) if findings else ("PASS", [])
 
 
+ATLAS_STORAGE_MARKERS = (
+    "43238458ddfd817bab11f0948874b6e3",
+    "42f38458ddfd81008f59dd8f5cf7c9cb",
+    "Tavall Atlas",
+)
+ATLAS_CHART_ID = re.compile(r"chart-[a-z0-9][a-z0-9-]*")
+
+
+def check_atlas_storage(snap: RepoSnapshot) -> tuple[str, list[str]]:
+    durable: list[Path] = []
+    for relative in snap.files():
+        if relative.suffix.casefold() != ".md" or relative.name.casefold() == "readme.md":
+            continue
+        if len(relative.parts) < 2 or relative.parts[0] != "docs":
+            continue
+        if relative.parts[1] in {"quality", "atlas"}:
+            continue
+        durable.append(relative)
+    if not durable:
+        return "NOT_APPLICABLE", ["No durable docs/**/*.md files outside docs/quality and docs/atlas"]
+    findings: list[str] = []
+    for relative in durable:
+        try:
+            text = (snap.root / relative).read_text(encoding="utf-8")
+        except OSError:
+            findings.append(f"{relative.as_posix()}: unreadable durable documentation")
+            continue
+        if any(marker in text for marker in ATLAS_STORAGE_MARKERS) or ATLAS_CHART_ID.search(text):
+            continue
+        findings.append(
+            f"{relative.as_posix()}: durable documentation must be stored in Tavall Atlas first "
+            "and link the Atlas page or a stable chart ID (atlas.storage-first)"
+        )
+    return ("FINDINGS", findings) if findings else ("PASS", [])
+
+
 def check_docs_uppercase_filenames(snap: RepoSnapshot) -> tuple[str, list[str]]:
     md_docs = [p for p in snap.files() if p.parts[:1] == ("docs",) and p.suffix.casefold() == ".md" and p.name != "README.md"]
     if not md_docs:
@@ -754,6 +790,7 @@ DOCS_GIT_CI_ENGINES = {
     "readme-links": check_readme_routing_links,
     "readme-module-completeness": check_readme_module_completeness,
     "agents-md-policy": check_agents_md_policy,
+    "atlas-storage": check_atlas_storage,
     "docs-uppercase-filenames": check_docs_uppercase_filenames,
     "svg-diagram": check_svg_diagrams,
     "todo-projection": check_todo_projection,

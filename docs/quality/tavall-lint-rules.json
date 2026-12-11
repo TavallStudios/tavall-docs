@@ -10,12 +10,12 @@
   "baselinePath": "docs/quality/tavall-lint-baseline.json",
   "inventory": {
     "status": "classified-with-gaps",
-    "referencedPasses": 10,
+    "referencedPasses": 11,
     "lookup": "https://app.notion.com/p/42e38458ddfd81ed85b9e3ff4d67cb9c",
-    "categoryCount": 216,
+    "categoryCount": 217,
     "counts": {
-      "total": 216,
-      "individualEntries": 129,
+      "total": 217,
+      "individualEntries": 130,
       "groupedPositions": 85,
       "unverifiedGaps": 2,
       "unverifiedGapPositions": [
@@ -3551,6 +3551,16 @@
         "rules": [
           "ci.architecture-test-suspension",
           "ci.tavallci-contract"
+        ]
+      },
+      {
+        "category": 217,
+        "pass": 11,
+        "recovery": "recovered-individual",
+        "policyStatus": "approved",
+        "title": "Atlas-first storage",
+        "rules": [
+          "atlas.storage-first"
         ]
       }
     ]
@@ -9794,6 +9804,29 @@
         "sectionSha256": "16caf456e93412c159e12d56586f39e6d955b5de2b1d15664cf6d144296cfc6d"
       },
       "evidence": "Owner direction 2026-12-10: no Nov-26 builds on Dec 10; versions match across nodes and agents; engine 'deploy-version-drift'"
+    },
+    {
+      "id": "atlas.storage-first",
+      "title": "Durable documentation is stored in Tavall Atlas first and links its page or stable chart ID",
+      "owner": "Tavall Factory",
+      "policyStatus": "approved",
+      "lifecycle": "shadow",
+      "severity": "ERROR",
+      "engine": "atlas-storage",
+      "scope": "All applicable repositories",
+      "exceptions": "docs/quality/** machinery, docs/atlas/** build output, and README.md indexes are exempt",
+      "categories": [
+        217
+      ],
+      "authority": {
+        "path": "docs/quality/ATLAS_STORAGE.md",
+        "section": "Atlas-First Storage Rule",
+        "startLine": 3,
+        "endLine": 37,
+        "revision": "dd219010a3827e07f4836d9b4e8d74de24bce808",
+        "documentSha256": "9c70f6f22500caf5fab6fdf62fc6de15cadca71b96be7a7ca1bde3902387d73f",
+        "sectionSha256": "aa6c4dfb62e61eb88cd9325a0b59e691e817db9d46b7e044dbacc9904a8843e5"
+      }
     },
     {
       "id": "agent.no-doc-section-skill-adapters",

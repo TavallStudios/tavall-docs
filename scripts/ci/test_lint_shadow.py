@@ -165,6 +165,24 @@ class TavallLintTest(unittest.TestCase):
         for eng in ("readme-documentation", "readme-links", "readme-module-completeness", "agents-md-policy", "docs-uppercase-filenames", "svg-diagram", "todo-projection", "descriptor-integrity", "docs-design-structure", "docs-progression-structure", "docs-deployment-structure", "docs-general-article-marketing", "docs-no-retired-infra"):
             self.assertEqual("FINDINGS", evaluate(self.root, self.rule | {"engine": eng})[0], eng)
 
+    def test_atlas_storage_first_requires_marker_on_durable_docs(self):
+        design = self.root / "docs/PRODUCT_DESIGN.md"
+        design.parent.mkdir(parents=True, exist_ok=True)
+        design.write_text("# Product\n\nDesign detail without any Atlas reference.\n", encoding="utf-8")
+        (self.root / "docs/README.md").write_text("# Index\n", encoding="utf-8")
+        (self.root / "docs/quality").mkdir(parents=True, exist_ok=True)
+        (self.root / "docs/quality/INTERNAL.md").write_text("# Internal\n", encoding="utf-8")
+        self.git("add", "docs")
+        status, findings = evaluate(self.root, self.rule | {"engine": "atlas-storage"})
+        self.assertEqual("FINDINGS", status)
+        self.assertTrue(any("PRODUCT_DESIGN" in finding for finding in findings))
+        design.write_text(
+            "# Product\n\nRecorded in Tavall Atlas as 43238458ddfd817bab11f0948874b6e3, chart-product-example.\n",
+            encoding="utf-8",
+        )
+        self.git("add", "docs")
+        self.assertEqual(("PASS", []), evaluate(self.root, self.rule | {"engine": "atlas-storage"}))
+
     def test_03_ci_tavallci_exact_source_arch_suspension_tavallai_and_gradle(self):
         (self.root / ".tavallci/scripts").mkdir(parents=True)
         (self.root / ".tavallci/scripts/ok.sh").write_text("#!/bin/sh\nset -eu\nexit 0\n", encoding="utf-8")
@@ -530,7 +548,7 @@ class TavallLintTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "approved policy"):
             load_pack(self.root)
 
-    def test_10_live_202_rule_pack_wrappers_and_baseline_reconcile_all_216_positions(self):
+    def test_10_live_202_rule_pack_wrappers_and_baseline_reconcile_all_217_positions(self):
         from tavall_lint.wrappers import wrapper_inventory
 
         live_root = repository_root()
@@ -538,12 +556,12 @@ class TavallLintTest(unittest.TestCase):
         _bl, bl_entries, _bl_sha = load_baseline(live_root / pack["baselinePath"])
         self.assertEqual(3, len(bl_entries))
         inv = pack["inventory"]
-        self.assertEqual(216, inv["categoryCount"])
+        self.assertEqual(217, inv["categoryCount"])
         cats = inv["categories"]
-        self.assertEqual(list(range(1, 217)), [c["category"] for c in cats])
+        self.assertEqual(list(range(1, 218)), [c["category"] for c in cats])
         self.assertEqual([55, 56], [c["category"] for c in cats if c["recovery"] == "unverified-gap"])
         self.assertEqual(85, sum(1 for c in cats if c["recovery"] == "grouped-recovered"))
-        self.assertEqual(129, sum(1 for c in cats if c["recovery"] in {"recovered-individual", "individual-source"}))
+        self.assertEqual(130, sum(1 for c in cats if c["recovery"] in {"recovered-individual", "individual-source"}))
         exec_rules = [r for r in rules if r["lifecycle"] in EXECUTABLE_LIFECYCLES]
         retired_ids = {r["id"] for r in rules if r["lifecycle"] == "retired"}
         self.assertEqual({
@@ -553,7 +571,7 @@ class TavallLintTest(unittest.TestCase):
             "java.behavior-testing-first",
             "inference.no-deploy-below-95-confidence",
         }, retired_ids)
-        self.assertEqual(239, len(exec_rules))
+        self.assertEqual(240, len(exec_rules))
         self.assertEqual(SUPPORTED, {r["engine"] for r in exec_rules})
         wrappers = wrapper_inventory()
         self.assertEqual(8, len(wrappers))
