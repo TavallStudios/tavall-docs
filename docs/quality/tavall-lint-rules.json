@@ -8164,7 +8164,7 @@
     },
     {
       "id": "module.subproject-has-tavallci",
-      "title": "Every Gradle subproject module has module-local .tavallci/ci.yaml or root CI declaration",
+      "title": "Every real Gradle source/build subproject has its own module-local .tavallci/ci.yaml",
       "owner": "Tavall Architecture",
       "policyStatus": "approved",
       "lifecycle": "binding-ready",
@@ -8185,7 +8185,7 @@
         "documentSha256": "f1d7ab8be4a0a97b5a97d978d9e6d816246241e98fbfb998ba41054ac9b59a01",
         "sectionSha256": "a1a0506ffddcf6005d2aa3d168bf6b096e5a8c9908037e0efc0fd57a0c391e6c"
       },
-      "remediation": "Add `<module>/.tavallci/ci.yaml` with checks for that module, or add the exact module path to the root `.tavallci/ci.yaml` declaration.",
+      "remediation": "Add `<module>/.tavallci/ci.yaml` with checks for that module. Root CI may aggregate, but cannot replace the module-local definition.",
       "evidence": "Deterministic Tavall Lint engine 'module-subproject-tavallci'"
     },
     {

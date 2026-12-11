@@ -473,6 +473,23 @@ class TavallLintTest(unittest.TestCase):
             self.assertTrue(any(f.startswith("app/src/main/java/org/tavall/app/BadConsumer.java:") for f in consumer_findings), eng)
             self.assertFalse(any(f.startswith("app/src/main/java/org/tavall/app/GoodConsumer.java:") for f in consumer_findings), eng)
 
+    def test_module_local_ci_cannot_be_replaced_by_root_aggregation(self):
+        module = self.root / "sample-module"
+        module.mkdir()
+        (self.root / "settings.gradle.kts").write_text('include(":sample-module")\n', encoding="utf-8")
+        (module / "build.gradle.kts").write_text("plugins {}\n", encoding="utf-8")
+        (self.root / ".tavallci").mkdir()
+        (self.root / ".tavallci/ci.yaml").write_text("modules:\n  - sample-module\n", encoding="utf-8")
+        self.git("add", ".")
+        rule = self.rule | {"engine": "module-subproject-tavallci"}
+        status, findings = evaluate(self.root, rule)
+        self.assertEqual("FINDINGS", status)
+        self.assertTrue(any("sample-module/.tavallci/ci.yaml" in finding for finding in findings))
+        (module / ".tavallci").mkdir()
+        (module / ".tavallci/ci.yaml").write_text("version: 2\n", encoding="utf-8")
+        self.git("add", ".")
+        self.assertEqual(("PASS", []), evaluate(self.root, rule))
+
     def test_08_baseline_debt_ratchet_and_strict_vs_shadow_exit_contracts(self):
         finding = "sample violation"
         entries = [{

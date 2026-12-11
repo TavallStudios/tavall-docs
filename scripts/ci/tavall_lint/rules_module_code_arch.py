@@ -198,17 +198,13 @@ def check_module_subproject_tavallci_and_progression(snap: RepoSnapshot) -> tupl
     if not subprojects:
         return "NOT_APPLICABLE", ["No Gradle subprojects declared in settings.gradle(.kts)"]
     tracked = {p.as_posix() for p in snap.files()}
-    root_ci = ".tavallci/ci.yaml" in tracked
-    root_ci_text = (snap.parse(Path(".tavallci/ci.yaml")).text if root_ci and snap.parse(Path(".tavallci/ci.yaml")) else "")
     findings: list[str] = []
     for mod, settings_path, include_line in subprojects:
         if f"{mod}/build.gradle.kts" not in tracked and f"{mod}/build.gradle" not in tracked:
             continue
         has_local_ci = f"{mod}/.tavallci/ci.yaml" in tracked
-        mod_leaf = mod.split("/")[-1]
-        in_root_ci = root_ci and (mod in root_ci_text or mod_leaf in root_ci_text)
-        if not has_local_ci and not in_root_ci:
-            findings.append(f"{settings_path}:{include_line}: module '{mod}' has no Tavall CI declaration; add `{mod}/.tavallci/ci.yaml` or declare this module in root `.tavallci/ci.yaml`")
+        if not has_local_ci:
+            findings.append(f"{settings_path}:{include_line}: module '{mod}' is missing its local `{mod}/.tavallci/ci.yaml`; root CI may aggregate but cannot replace the module-local definition")
     return ("FINDINGS", findings) if findings else ("PASS", [])
 
 
