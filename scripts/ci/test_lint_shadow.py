@@ -553,7 +553,7 @@ class TavallLintTest(unittest.TestCase):
             "java.behavior-testing-first",
             "inference.no-deploy-below-95-confidence",
         }, retired_ids)
-        self.assertEqual(235, len(exec_rules))
+        self.assertEqual(239, len(exec_rules))
         self.assertEqual(SUPPORTED, {r["engine"] for r in exec_rules})
         wrappers = wrapper_inventory()
         self.assertEqual(8, len(wrappers))
@@ -860,6 +860,49 @@ class TavallLintTest(unittest.TestCase):
         self.assertEqual("FINDINGS", status)
         self.assertTrue(any(f.startswith("prod-web-frontend/src/main/java/org/tavall/prod/ProcFront.java:4:") for f in findings), findings)
         self.assertTrue(any(f.startswith("prod-web-frontend/src/main/java/org/tavall/prod/ProcFront.java:5:") for f in findings), findings)
+
+
+
+    def test_wave1_skills_to_lint_engines(self) -> None:
+        engines = (
+            "agent-no-doc-section-skills",
+            "agent-registry-projections",
+            "readme-no-private-infra-leak",
+            "git-no-human-review-gate",
+        )
+        for eng in engines:
+            self.assertEqual("NOT_APPLICABLE", evaluate(self.root, self.rule | {"engine": eng})[0], eng)
+
+        bad_skill = self.root / "agents/tavall-docs-agent/skills/sample/SKILL.md"
+        bad_skill.parent.mkdir(parents=True)
+        bad_skill.write_text(
+            "---\nname: sample\ndocument: docs/quality/CI_CD.md\n"
+            "description: Apply Canonical model from docs/quality/CI_CD.md. Refresh the exact section projection when canonical authority changes.\n---\n",
+            encoding="utf-8",
+        )
+        orch_reg = self.root / "agents/tavall-orchestrator/skills/tavall-skill-orchestrator/registry.yaml"
+        orch_reg.parent.mkdir(parents=True)
+        (self.root / "registry.yaml").write_text("version: 1\n", encoding="utf-8")
+        orch_reg.write_text("version: 2\n", encoding="utf-8")
+        (self.root / "README.md").write_text("# Demo\nPath: /srv/dev-storage/workspaces/demo\n", encoding="utf-8")
+        (self.root / ".github").mkdir(exist_ok=True)
+        (self.root / ".github/settings.yml").write_text("required_approving_review_count: 1\n", encoding="utf-8")
+        self.git("add", "agents", "registry.yaml", "README.md", ".github")
+        for eng in engines:
+            status, findings = evaluate(self.root, self.rule | {"engine": eng})
+            self.assertEqual("FINDINGS", status, eng)
+            self.assertTrue(findings, eng)
+
+        bad_skill.write_text(
+            "---\nname: sample\ndescription: Run deterministic repo check CLI tool.\n---\n# Sample\n",
+            encoding="utf-8",
+        )
+        orch_reg.write_text("version: 1\n", encoding="utf-8")
+        (self.root / "README.md").write_text("# Demo\nPublic orientation overview.\n", encoding="utf-8")
+        (self.root / ".github/settings.yml").write_text("required_approving_review_count: 0\n", encoding="utf-8")
+        for eng in engines:
+            status, findings = evaluate(self.root, self.rule | {"engine": eng})
+            self.assertEqual("PASS", status, f"{eng}: {findings}")
 
 
 if __name__ == "__main__":
