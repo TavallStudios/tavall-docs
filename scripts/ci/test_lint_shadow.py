@@ -538,6 +538,37 @@ class TavallLintTest(unittest.TestCase):
         self.assertGreaterEqual(len(fix_payload["fixesApplied"]), 1)
         self.assertIn("totalDurationMs", fix_payload)
 
+    def test_document_first_advisory_and_svg_source_contracts(self):
+        java = self.root / "ManyDependencies.java"
+        java.write_text("class ManyDependencies implements DependencyAccess<A, B, C, D, E> {}\n", encoding="utf-8")
+        self.git("add", "ManyDependencies.java")
+        output = StringIO()
+        with redirect_stdout(output):
+            self.assertEqual(0, run([
+                "check", "--mode", "strict", "--target", str(self.root), "--no-baseline",
+                "--rule", "java.di-max-four-managed-dependencies",
+            ]))
+        report = json.loads(output.getvalue())
+        self.assertEqual("ADVISORY_ONLY", report["status"])
+        self.assertEqual("FINDINGS", report["results"][0]["status"])
+        self.assertEqual(0, report["summary"]["verdictByStatus"]["FINDINGS"])
+
+        graph = self.root / "docs/graph.svg"
+        graph.write_text('<svg xmlns="http://www.w3.org/2000/svg"><defs><marker id="flow"/></defs></svg>', encoding="utf-8")
+        self.git("add", "docs/graph.svg")
+        rule = self.rule | {"engine": "docs-svg-stable-ids"}
+        self.assertEqual(("PASS", []), evaluate(self.root, rule))
+        for source in (
+            '<svg><marker id="flow"/><linearGradient id="flow"/></svg>',
+            '<svg><style>@import "remote.css";</style></svg>',
+            '<svg><link href="local.css"/></svg>',
+            '<svg><marker>',
+        ):
+            graph.write_text(source, encoding="utf-8")
+            self.assertEqual("FINDINGS", evaluate(self.root, rule)[0], source)
+        graph.unlink()
+        self.assertEqual("INCOMPLETE", evaluate(self.root, rule)[0])
+
     def test_09_pack_validation_rejects_duplicate_ids_and_unapproved_blocking(self):
         path = self.doc.parent / "tavall-lint-rules.json"
         path.write_text(json.dumps({"schema": "tavall.lint.rule-pack/1", "mode": "dual", "inventory": {"categoryCount": 1, "categories": []}, "rules": [self.rule, self.rule]}), encoding="utf-8")
