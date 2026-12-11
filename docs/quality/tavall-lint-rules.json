@@ -2123,7 +2123,8 @@
         "title": "Tunnel explicit pairing/scope/revoke, local-only no cloud compute/storage, no silent hosted fallback, pass-through explicit secure, canonical MCP/OpenAPI",
         "rules": [
           "browser.no-retired-chatgpt-bridge",
-          "security.oauth-and-tls-guards"
+          "security.oauth-and-tls-guards",
+          "security.mcp-server-side-account-owner-check"
         ]
       },
       {
@@ -2256,7 +2257,8 @@
           "thirdparty.all-external-tools-wrapped",
           "thirdparty.no-vendor-env-vars-outside-wrapper",
           "module.taxonomy-and-boundaries",
-          "java.util-class-no-platform-imports"
+          "java.util-class-no-platform-imports",
+          "thirdparty.plugin-package-provenance"
         ]
       },
       {
@@ -2273,7 +2275,8 @@
           "java.test-no-tautological-mock-suite",
           "org.test-file-bloat-guard",
           "java.behavior-testing-first",
-          "ci.no-regression-invariants"
+          "ci.no-regression-invariants",
+          "java.test-no-self-mock-subject"
         ]
       },
       {
@@ -2374,7 +2377,8 @@
           "ops.firewall-and-loopback-defaults",
           "org.no-prod-deploy-to-dev-storage",
           "runtime.cloud-networking-and-storage",
-          "security.prod-service-linux-user-isolation"
+          "security.prod-service-linux-user-isolation",
+          "ops.no-prod-to-dev-fallback"
         ]
       },
       {
@@ -2581,7 +2585,8 @@
           "workflow.manifest-and-skill-contract",
           "ai.platform-and-workflow-runtime-governance",
           "agent.no-doc-section-skill-adapters",
-          "agent.registry-projections-identical"
+          "agent.registry-projections-identical",
+          "agent.plugin-agent-schema-contract"
         ]
       },
       {
@@ -2675,7 +2680,8 @@
         "title": "Redis key-family contracts",
         "rules": [
           "java.redis-and-filesystem-boundaries",
-          "runtime.cloud-networking-and-storage"
+          "runtime.cloud-networking-and-storage",
+          "db.redis-fenced-lease-and-api-boundary"
         ]
       },
       {
@@ -2687,7 +2693,8 @@
         "rules": [
           "db.environment-naming-and-isolation",
           "deployment.lineage-and-db-manifests",
-          "ops.no-private-key-world-readable"
+          "ops.no-private-key-world-readable",
+          "db.no-app-runtime-schema-owner-role"
         ]
       },
       {
@@ -2699,7 +2706,9 @@
         "rules": [
           "db.environment-naming-and-isolation",
           "deployment.lineage-and-db-manifests",
-          "ops.no-startup-auto-migration"
+          "ops.no-startup-auto-migration",
+          "db.expand-contract-blue-green-migrations",
+          "db.pre-mutation-backup-guard"
         ]
       },
       {
@@ -2761,7 +2770,8 @@
           "java.utility-class-pure-and-final",
           "module.no-generic-vendor-dumping-ground",
           "java.consumer-no-static-managed-lookup",
-          "java.util-class-no-platform-imports"
+          "java.util-class-no-platform-imports",
+          "mc.platform-layer-isolation"
         ]
       },
       {
@@ -2790,7 +2800,9 @@
           "module.six-identity-axes-readme",
           "module.suffix-matches-primary-type",
           "module.web-frontend-consolidation-boundary",
-          "module.taxonomy-and-boundaries"
+          "module.taxonomy-and-boundaries",
+          "ops.nlew-no-conflation-or-host-path",
+          "web.no-standalone-product-web-jar"
         ]
       },
       {
@@ -3271,7 +3283,8 @@
           "java.no-silent-async-swallow",
           "java.no-thread-sleep-in-production",
           "runtime.cloud-networking-and-storage",
-          "java.concurrency-no-direct-thread-factory"
+          "java.concurrency-no-direct-thread-factory",
+          "mc.no-blocking-io-on-main-thread"
         ]
       },
       {
@@ -3298,7 +3311,8 @@
           "security.no-auth-by-email-claim",
           "security.no-dynamic-client-registration",
           "security.oauth-and-tls-guards",
-          "ai.platform-and-workflow-runtime-governance"
+          "ai.platform-and-workflow-runtime-governance",
+          "security.no-disabled-auth-bypass"
         ]
       },
       {
@@ -3363,7 +3377,8 @@
           "ci.wrapped-gh-cli-no-legacy-github-operation",
           "config.yamllint-syntax",
           "module.subproject-has-tavallci",
-          "ops.no-docker-latest-tag"
+          "ops.no-docker-latest-tag",
+          "ci.no-gha-cd-deploy-or-check-bypass"
         ]
       },
       {
@@ -9923,6 +9938,366 @@
         "sectionSha256": "b7d0b0e88528d2f461ff515438679df2e20b58bf78df167e94f5fcb91d37c70b"
       },
       "evidence": "GIT_WORKFLOW.md \u00a74.7: extracted from removed accountable-review doc adapter; review is continuous and advisory; engine 'git-no-human-review-gate'"
+    },
+    {
+      "id": "java.test-no-self-mock-subject",
+      "title": "Java *Test classes instantiate the real production subject and never mock the class under test",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "shadow",
+      "severity": "ERROR",
+      "engine": "java-test-no-self-mock",
+      "scope": "All Java repositories with src/test/*Test.java files",
+      "exceptions": "Repos without src/test/*Test.java return NOT_APPLICABLE; narrow opt-out lint:allow-self-mock",
+      "categories": [
+        113
+      ],
+      "authority": {
+        "path": "docs/quality/code-architecture/TESTING_AND_GIT.md",
+        "section": "Real Behavior First",
+        "startLine": 84,
+        "endLine": 102,
+        "revision": "a2c5fec9748cf1fb663efa57e53e160a2139c379",
+        "documentSha256": "31da6b22cf2a3afb9332845cd0693e4cb03670bb90d0937a959b55516bc4383a",
+        "sectionSha256": "caaf1a98deee9d97247b79467f0f2f85b3928ea989e0a5d23caf7a1d1d5fe61a"
+      },
+      "evidence": "Wave 2 skills-to-lint (testing skill): real subject without self-mocking; engine 'java-test-no-self-mock'"
+    },
+    {
+      "id": "ci.no-gha-cd-deploy-or-check-bypass",
+      "title": "GitHub Actions workflows do not invoke Tavall CD deploy, mutate prod systemd services, or synthesize CI Check runs",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "shadow",
+      "severity": "ERROR",
+      "engine": "ci-no-gha-cd-bypass",
+      "scope": "All repositories with .github/workflows/*.yml|yaml",
+      "exceptions": "Repos without .github/workflows/ return NOT_APPLICABLE",
+      "categories": [
+        200
+      ],
+      "authority": {
+        "path": "docs/quality/CI_CD.md",
+        "section": "GitHub boundary",
+        "startLine": 303,
+        "endLine": 330,
+        "revision": "a2c5fec9748cf1fb663efa57e53e160a2139c379",
+        "documentSha256": "3ed7737626e6c9f0b380a9d9887aed5319b616764cc5dff259c61e40e5f2b782",
+        "sectionSha256": "5c3f8c941bc2570e00996c843d89c5d5b548e0e7c2fcf5d75d5b8945bbf0b443"
+      },
+      "evidence": "Wave 2 skills-to-lint (tavall-ci-control-plane, tavall-ci-github-integration): GHA stays extra compute only; engine 'ci-no-gha-cd-bypass'"
+    },
+    {
+      "id": "ops.nlew-no-conflation-or-host-path",
+      "title": "NLEW environment definitions and .tavallcd manifests do not embed /srv host paths or model Lane as Environment parent",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "shadow",
+      "severity": "ERROR",
+      "engine": "ops-nlew-no-conflation",
+      "scope": "All repositories with NLEW/environment definitions or .tavallcd manifests",
+      "exceptions": "Repos without NLEW/.tavallcd manifests return NOT_APPLICABLE; opt-out lint:allow-nlew-host-path",
+      "categories": [
+        154
+      ],
+      "authority": {
+        "path": "docs/quality/NLEW_AND_SERVICE_OWNERSHIP.md",
+        "section": "Prohibited Anti-Patterns",
+        "startLine": 221,
+        "endLine": 237,
+        "revision": "a2c5fec9748cf1fb663efa57e53e160a2139c379",
+        "documentSha256": "c307950a5801169fe2f7eeca1bdd9099c23df8c626e84fcdfb1def60f77159fd",
+        "sectionSha256": "f2e4d210a64a406b4ec25daeb07fc39e6ecf412f49e133828503cdcaa8b83191"
+      },
+      "evidence": "Wave 2 skills-to-lint (tavall-cloud-topology): NLEW_AND_SERVICE_OWNERSHIP.md Prohibited Anti-Patterns; engine 'ops-nlew-no-conflation'"
+    },
+    {
+      "id": "ops.no-prod-to-dev-fallback",
+      "title": "PRODUCTION deployment and Service Router configs never configure DEVELOPMENT as a fallback target",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "shadow",
+      "severity": "ERROR",
+      "engine": "ops-no-prod-to-dev-fallback",
+      "scope": "All repositories with deployment, router, or fallback configs",
+      "exceptions": "Repos without deployment/router manifests return NOT_APPLICABLE; non-user-facing dev opt-out lint:allow-dev-fallback",
+      "categories": [
+        121
+      ],
+      "authority": {
+        "path": "docs/quality/DATABASE_AND_PERSISTENCE_SEPARATION_DESIGN.md",
+        "section": "3.2 Prohibited Anti-Patterns",
+        "startLine": 76,
+        "endLine": 81,
+        "revision": "a2c5fec9748cf1fb663efa57e53e160a2139c379",
+        "documentSha256": "5de6909dd5ea30a2675c811ce5791c4b55e0980bb9fd9501a5effb8ffecec58a",
+        "sectionSha256": "043c90945724c6d73a86f389ab98b48762dee56cea1604ab582922b049f723eb"
+      },
+      "evidence": "Wave 2 skills-to-lint (tavall-service-router, tavall-production-guardrails): forbid PRODUCTION->DEVELOPMENT fallback; engine 'ops-no-prod-to-dev-fallback'"
+    },
+    {
+      "id": "db.no-app-runtime-schema-owner-role",
+      "title": "Application runtime configs use least-privilege runtime DB roles rather than schema-owner/migration/postgres roles",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "shadow",
+      "severity": "ERROR",
+      "engine": "db-no-app-schema-owner-role",
+      "scope": "All repositories with application runtime database configuration files",
+      "exceptions": "Migration scripts/configs and opt-out lint:allow-migration-role excluded; repos without runtime configs return NOT_APPLICABLE",
+      "categories": [
+        146
+      ],
+      "authority": {
+        "path": "docs/quality/DATABASE_AND_PERSISTENCE_SEPARATION_DESIGN.md",
+        "section": "4.2 Role Naming & Separation of Privilege",
+        "startLine": 125,
+        "endLine": 144,
+        "revision": "a2c5fec9748cf1fb663efa57e53e160a2139c379",
+        "documentSha256": "5de6909dd5ea30a2675c811ce5791c4b55e0980bb9fd9501a5effb8ffecec58a",
+        "sectionSha256": "da95e63ee2d851481cfdd1eaac9d56711744fd7ed216c3d2c46af8bb1debfc45"
+      },
+      "evidence": "Wave 2 skills-to-lint (tavall-data, tavall-postgres): enforce separation of schema-owner vs app runtime roles; engine 'db-no-app-schema-owner-role'"
+    },
+    {
+      "id": "db.expand-contract-blue-green-migrations",
+      "title": "SQL migrations preserve blue/green expand-contract compatibility without unguarded breaking DDL",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "shadow",
+      "severity": "ERROR",
+      "engine": "db-expand-contract-migrations",
+      "scope": "All repositories with SQL migration files (migrations/*.sql, db/migration/*.sql, V*__*.sql)",
+      "exceptions": "Drain-phase contract migrations marked `-- lint:allow-contract-phase`; repos without SQL migrations return NOT_APPLICABLE",
+      "categories": [
+        147
+      ],
+      "authority": {
+        "path": "docs/quality/DATABASE_AND_PERSISTENCE_SEPARATION_DESIGN.md",
+        "section": "6.2 Backward Compatibility Window (Expand / Contract)",
+        "startLine": 182,
+        "endLine": 188,
+        "revision": "a2c5fec9748cf1fb663efa57e53e160a2139c379",
+        "documentSha256": "5de6909dd5ea30a2675c811ce5791c4b55e0980bb9fd9501a5effb8ffecec58a",
+        "sectionSha256": "cb6ba1cb6f07ca6bc91f2ccde2ad340fc12ca19454a8c1a022fd4542d6ef9c8f"
+      },
+      "evidence": "Wave 2 skills-to-lint (tavall-data-migrations): expand/promote/contract DDL check; engine 'db-expand-contract-migrations'"
+    },
+    {
+      "id": "db.pre-mutation-backup-guard",
+      "title": "Shell scripts mutating production PostgreSQL databases invoke a pre-mutation pg_dump backup guard",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "shadow",
+      "severity": "ERROR",
+      "engine": "db-pre-mutation-backup-guard",
+      "scope": "All repositories with shell scripts targeting production databases",
+      "exceptions": "Read-only or upstream-backed scripts marked lint:allow-read-only-db / lint:backup-verified-upstream; repos without .sh return NOT_APPLICABLE",
+      "categories": [
+        147
+      ],
+      "authority": {
+        "path": "docs/quality/DATABASE_AND_PERSISTENCE_SEPARATION_DESIGN.md",
+        "section": "7.1 Pre-Mutation Backup Rule",
+        "startLine": 192,
+        "endLine": 197,
+        "revision": "a2c5fec9748cf1fb663efa57e53e160a2139c379",
+        "documentSha256": "5de6909dd5ea30a2675c811ce5791c4b55e0980bb9fd9501a5effb8ffecec58a",
+        "sectionSha256": "3df887f7a4baa2381908b4b9172bef3daf3b161c3fe902401604b42c500d4ff0"
+      },
+      "evidence": "Wave 2 skills-to-lint (tavall-postgres): require pre-mutation backup before prod DB mutations; engine 'db-pre-mutation-backup-guard'"
+    },
+    {
+      "id": "db.redis-fenced-lease-and-api-boundary",
+      "title": "Redis stays behind tavall-database-redis-api, tavall-filesystem never depends on Redis, and lease configs set noeviction",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "shadow",
+      "severity": "ERROR",
+      "engine": "db-redis-fenced-lease-boundary",
+      "scope": "All Java, Gradle, and Redis config files",
+      "exceptions": "tavall-database-redis implementation module may import Jedis; repos without Java/Gradle/redis conf return NOT_APPLICABLE",
+      "categories": [
+        145
+      ],
+      "authority": {
+        "path": "docs/quality/code-architecture/REGISTRIES_CACHES_AND_REPOSITORIES.md",
+        "section": "Redis and Distributed State",
+        "startLine": 205,
+        "endLine": 211,
+        "revision": "a2c5fec9748cf1fb663efa57e53e160a2139c379",
+        "documentSha256": "e5c745f16d76a52ebc8b88b71b096b65916a4507d926c84edbca0404719ed9fe",
+        "sectionSha256": "fe085c6c3f91fdb3bd5e2231d898cfbeaccc6343609c0fe7e5ae0cabab911daa"
+      },
+      "evidence": "Wave 2 skills-to-lint (tavall-redis): enforce API isolation, filesystem non-dependence, and lease noeviction; engine 'db-redis-fenced-lease-boundary'"
+    },
+    {
+      "id": "security.mcp-server-side-account-owner-check",
+      "title": "MCP tool handlers derive Account identity server-side and guard repository paths against traversal",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "shadow",
+      "severity": "ERROR",
+      "engine": "security-mcp-account-owner-check",
+      "scope": "All repositories with MCP handler/tool source files",
+      "exceptions": "Repos without MCP handler source files return NOT_APPLICABLE; opt-out lint:allow-mcp-param",
+      "categories": [
+        103
+      ],
+      "authority": {
+        "path": "docs/quality/WEB_ARCHITECTURE.md",
+        "section": "Security Consumers",
+        "startLine": 204,
+        "endLine": 222,
+        "revision": "a2c5fec9748cf1fb663efa57e53e160a2139c379",
+        "documentSha256": "d228df970941bcb48b233c397523a4f4edfc5868febcbafb84145e8745118ca5",
+        "sectionSha256": "01f0ca7e871aae92dea39754576dac45e17d50f5a74e8208bcd77f0b9ee7cbda"
+      },
+      "evidence": "Wave 2 skills-to-lint (java-code-help-contract): server-side Account check and path traversal guard; engine 'security-mcp-account-owner-check'"
+    },
+    {
+      "id": "mc.platform-layer-isolation",
+      "title": "Paper, Velocity, and shared Minecraft API/framework modules maintain strict platform import isolation",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "shadow",
+      "severity": "ERROR",
+      "engine": "mc-platform-layer-isolation",
+      "scope": "All Minecraft Paper, Velocity, and shared Minecraft API/framework Java modules",
+      "exceptions": "Repos without Minecraft platform-layered Java modules return NOT_APPLICABLE",
+      "categories": [
+        152
+      ],
+      "authority": {
+        "path": "docs/quality/code-architecture/MODULE_SEPARATION.md",
+        "section": "3. Contracts and Dependency Direction",
+        "startLine": 50,
+        "endLine": 61,
+        "revision": "a2c5fec9748cf1fb663efa57e53e160a2139c379",
+        "documentSha256": "f1d7ab8be4a0a97b5a97d978d9e6d816246241e98fbfb998ba41054ac9b59a01",
+        "sectionSha256": "9b665281c8a0d0c7bca86ad914c1e84409825d291e52ece8f1819760b1dd30c6"
+      },
+      "evidence": "Wave 2 skills-to-lint (tavall-minecraft-platform): isolate Paper, Velocity, and shared framework imports; engine 'mc-platform-layer-isolation'"
+    },
+    {
+      "id": "mc.no-blocking-io-on-main-thread",
+      "title": "Paper/Bukkit main-thread callbacks (@EventHandler, onEnable/onDisable, runTask) do not perform blocking JDBC/HTTP/sleep I/O",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "shadow",
+      "severity": "ERROR",
+      "engine": "mc-no-blocking-io-main-thread",
+      "scope": "All Java sources importing org.bukkit, io.papermc, or net.minecraft",
+      "exceptions": "Repos without Bukkit/Paper imports return NOT_APPLICABLE; narrow opt-out lint:allow-main-thread-io",
+      "categories": [
+        193
+      ],
+      "authority": {
+        "path": "docs/quality/code-architecture/VALIDATION_FALLBACKS_AND_ANTI_PATTERNS.md",
+        "section": "Direct Thread Ownership Pattern",
+        "startLine": 148,
+        "endLine": 191,
+        "revision": "a2c5fec9748cf1fb663efa57e53e160a2139c379",
+        "documentSha256": "580e314b59a8afea7951fdffcc292dd862b2102e3f6ccd7b4047ff0208b5612c",
+        "sectionSha256": "39c24f157bab6989fa97ca8bbf86a56a89d4e6ddeafefdc35335560cb6524fd9"
+      },
+      "evidence": "Wave 2 skills-to-lint (tavall-minecraft-runtime): prevent blocking I/O on Paper/Bukkit main thread; engine 'mc-no-blocking-io-main-thread'"
+    },
+    {
+      "id": "agent.plugin-agent-schema-contract",
+      "title": "Tavall plugin agents/*/agent.json ids match directory names and SKILL.md files carry valid YAML frontmatter",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "shadow",
+      "severity": "ERROR",
+      "engine": "agent-plugin-schema-contract",
+      "scope": "All Tavall AI plugin repositories and installations",
+      "exceptions": "Repos without agents/*/agent.json or SKILL.md return NOT_APPLICABLE",
+      "categories": [
+        137
+      ],
+      "authority": {
+        "path": "docs/quality/AGENT_ARCHITECTURE.md",
+        "section": "7. Plugin-Native Skill Surface Architecture",
+        "startLine": 192,
+        "endLine": 233,
+        "revision": "a2c5fec9748cf1fb663efa57e53e160a2139c379",
+        "documentSha256": "d4e4a1e6212e1eabf2f0ffddc6d9dbff14531a64d6cbbb17eb8dd71bf247b56b",
+        "sectionSha256": "5472f86f2fcc142bc074d6986497f975f8fc437f60a12f938f04f063000d30e4"
+      },
+      "evidence": "Wave 2 skills-to-lint (tavall-agent-skill-packaging, tavall-plugin-schema): validate agent.json id and SKILL.md frontmatter; engine 'agent-plugin-schema-contract'"
+    },
+    {
+      "id": "thirdparty.plugin-package-provenance",
+      "title": "Third-party plugin packages declare vendor/source/version provenance and never host Tavall-owned tavall-* skills",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "shadow",
+      "severity": "ERROR",
+      "engine": "thirdparty-plugin-provenance",
+      "scope": "All Tavall AI plugin repositories with agents/third-party-* units",
+      "exceptions": "Repos without agents/third-party-* packages return NOT_APPLICABLE",
+      "categories": [
+        112
+      ],
+      "authority": {
+        "path": "docs/quality/code-architecture/THIRD_PARTY_TOOL_BOUNDARIES.md",
+        "section": "Canonical Wrapper Rule",
+        "startLine": 9,
+        "endLine": 27,
+        "revision": "a2c5fec9748cf1fb663efa57e53e160a2139c379",
+        "documentSha256": "ae779cb1b5fbc9295c120bea3658758f0b628f47a5de21e50db208728e600075",
+        "sectionSha256": "c3c9ddef59be0b299daaf08fc6893d7b63274007a59215d2122b30ecfa365326"
+      },
+      "evidence": "Wave 2 skills-to-lint (tavall-third-party-capabilities): enforce third-party provenance and forbid misplaced tavall-* skills; engine 'thirdparty-plugin-provenance'"
+    },
+    {
+      "id": "security.no-disabled-auth-bypass",
+      "title": "Production code and configs never set DISABLE_AUTH/SKIP_AUTH flags or permitAll() on staff/admin routes",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "shadow",
+      "severity": "ERROR",
+      "engine": "security-no-disabled-auth-bypass",
+      "scope": "All production source and config files",
+      "exceptions": "src/test/ excluded; explicit opt-out lint:allow-test-auth-bypass",
+      "categories": [
+        195
+      ],
+      "authority": {
+        "path": "docs/quality/WEB_ARCHITECTURE.md",
+        "section": "Security Consumers",
+        "startLine": 204,
+        "endLine": 222,
+        "revision": "a2c5fec9748cf1fb663efa57e53e160a2139c379",
+        "documentSha256": "d228df970941bcb48b233c397523a4f4edfc5868febcbafb84145e8745118ca5",
+        "sectionSha256": "01f0ca7e871aae92dea39754576dac45e17d50f5a74e8208bcd77f0b9ee7cbda"
+      },
+      "evidence": "Wave 2 skills-to-lint (tavall-identity-auth, tavall-security): block auth bypass flags and staff/admin permitAll; engine 'security-no-disabled-auth-bypass'"
+    },
+    {
+      "id": "web.no-standalone-product-web-jar",
+      "title": "Product Web frontend Gradle modules do not package standalone executable Web JARs outside tavall-web-app",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "shadow",
+      "severity": "ERROR",
+      "engine": "web-no-standalone-product-jar",
+      "scope": "All *-web-frontend and tavall-web-* product Gradle modules",
+      "exceptions": "tavall-web-app and tavall-web-runtime are exempt; opt-out lint:allow-standalone-web-jar; repos without product web Gradle modules return NOT_APPLICABLE",
+      "categories": [
+        154
+      ],
+      "authority": {
+        "path": "docs/quality/code-architecture/MODULE_SEPARATION.md",
+        "section": "8.4 Operational consolidation contract",
+        "startLine": 269,
+        "endLine": 312,
+        "revision": "a2c5fec9748cf1fb663efa57e53e160a2139c379",
+        "documentSha256": "f1d7ab8be4a0a97b5a97d978d9e6d816246241e98fbfb998ba41054ac9b59a01",
+        "sectionSha256": "410a181db9d3f41c1bb0287710315bc2201e0881323e361b67b6b9f834d7b3e8"
+      },
+      "evidence": "Wave 2 skills-to-lint (shared-web-runtime, forge-consumer, qa-board-consumer): keep product surfaces inside shared tavall-web-app; engine 'web-no-standalone-product-jar'"
     }
   ],
   "policyRevision": "f12895cdc9b90eda0bacce991e05367c1207a8b0"
