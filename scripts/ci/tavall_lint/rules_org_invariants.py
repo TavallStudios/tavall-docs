@@ -199,9 +199,135 @@ def check_version_drift(snap: RepoSnapshot) -> tuple[str, list[str]]:
     return ("FINDINGS", findings) if findings else ("PASS", [])
 
 
+
+
+# --- agent.no-doc-section-skill-adapters -----------------------------------------------------
+
+DOC_ADAPTER_REFRESH = re.compile(r"Refresh the exact section projection when canonical authority changes")
+DOC_ADAPTER_APPLY = re.compile(r"(?m)^description:\s*['\"]?Apply\s+.+?\s+from\s+docs/")
+DOC_INDEX_DESC = re.compile(r"(?m)^description:\s*['\"]?Canonical entry and section index for\s+")
+
+
+def check_no_doc_section_skill_adapters(snap: RepoSnapshot) -> tuple[str, list[str]]:
+    """AGENT_ARCHITECTURE.md §6 + owner 2026-12-11: do not produce per-heading doc-section skills.
+
+    The docs agent reads exact sections JIT; always-loaded per-heading skill adapters and
+    section-index wrapper skills waste prompt budget and drift from canonical docs.
+    """
+    skills = [p for p in snap.files() if p.name == "SKILL.md" and "agents" in p.parts]
+    if not skills:
+        return "NOT_APPLICABLE", ["No agent SKILL.md files in repository"]
+    findings: list[str] = []
+    for relative in skills:
+        pf = snap.parse(relative)
+        if not pf or "lint:allow-doc-section-skill" in pf.text:
+            continue
+        if (
+            DOC_ADAPTER_REFRESH.search(pf.text)
+            or DOC_INDEX_DESC.search(pf.text)
+            or (DOC_ADAPTER_APPLY.search(pf.text) and re.search(r"(?m)^document:\s*docs/", pf.text))
+        ):
+            findings.append(
+                f"{pf.posix}: per-heading doc-section or section-index skill adapter; "
+                "remove it, read the section JIT via tavall-docs-agent, and enforce invariants via lint rules"
+            )
+    return ("FINDINGS", findings) if findings else ("PASS", [])
+
+
+# --- agent.registry-projections-identical ----------------------------------------------------
+
+ROOT_REGISTRY = "registry.yaml"
+ORCH_REGISTRY = "agents/tavall-orchestrator/skills/tavall-skill-orchestrator/registry.yaml"
+
+
+def check_registry_projections_identical(snap: RepoSnapshot) -> tuple[str, list[str]]:
+    """AGENT_ARCHITECTURE.md §7: plugin registry projections must stay byte-identical."""
+    files = {p.as_posix(): p for p in snap.files()}
+    has_root = ROOT_REGISTRY in files
+    has_orch = ORCH_REGISTRY in files
+    if not has_root and not has_orch:
+        return "NOT_APPLICABLE", ["No Tavall plugin registry.yaml projections in repository"]
+    if not has_root or not has_orch:
+        missing = ORCH_REGISTRY if has_root else ROOT_REGISTRY
+        return "FINDINGS", [f"{missing}: missing paired registry projection; keep both registry.yaml files byte-identical"]
+    root_bytes = (snap.root / ROOT_REGISTRY).read_bytes()
+    orch_bytes = (snap.root / ORCH_REGISTRY).read_bytes()
+    if root_bytes != orch_bytes:
+        return "FINDINGS", [
+            f"{ROOT_REGISTRY} and {ORCH_REGISTRY} differ; regenerate projections so both files are byte-identical"
+        ]
+    return "PASS", []
+
+
+# --- docs.readme-no-private-infra-leak -------------------------------------------------------
+
+PRIVATE_README_LEAK = re.compile(
+    r"(/srv/dev-storage/|/home/ubuntu/|\b(?:10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[0-1])\.\d{1,3}\.\d{1,3})\b|https?://app\.notion\.com/p/)"
+)
+
+
+def check_readme_no_private_infra_leak(snap: RepoSnapshot) -> tuple[str, list[str]]:
+    """README_STANDARDS.md Public README Rule: READMEs must not leak private host paths, RFC1918 IPs, or private Notion links."""
+    readmes = [p for p in snap.files() if p.name == "README.md"]
+    if not readmes:
+        return "NOT_APPLICABLE", ["No README.md files in repository"]
+    findings: list[str] = []
+    for relative in readmes:
+        pf = snap.parse(relative)
+        if not pf or "lint:allow-private-readme" in pf.text:
+            continue
+        for lineno, line in enumerate(pf.text.splitlines(), 1):
+            if "lint:allow-private-readme" in line:
+                continue
+            m = PRIVATE_README_LEAK.search(line)
+            if m:
+                findings.append(
+                    f"{pf.posix}:{lineno}: README contains private infrastructure reference '{m.group(1)}'; "
+                    "curate public orientation and move private operational details to private docs"
+                )
+    return ("FINDINGS", findings) if findings else ("PASS", [])
+
+
+# --- git.no-human-review-gate-block ----------------------------------------------------------
+
+HUMAN_REVIEW_GATE = re.compile(
+    r"(?i)(required_approving_review_count\s*:\s*[1-9]|review_gate\s*:\s*['\"]?required['\"]?|wait_for_human_review\s*:\s*true)"
+)
+
+
+def check_git_no_human_review_gate(snap: RepoSnapshot) -> tuple[str, list[str]]:
+    """GIT_WORKFLOW.md §4.7: review is advisory and continuous; CI/workflow configs must not block merge on human review gates."""
+    configs = [
+        p for p in snap.files()
+        if (".tavallci" in p.parts and p.suffix in {".yaml", ".yml", ".json"})
+        or (".github" in p.parts and p.suffix in {".yaml", ".yml"})
+    ]
+    if not configs:
+        return "NOT_APPLICABLE", ["No .tavallci or .github workflow/settings manifests in repository"]
+    findings: list[str] = []
+    for relative in configs:
+        pf = snap.parse(relative)
+        if not pf or "lint:allow-human-review-gate" in pf.text:
+            continue
+        for lineno, line in enumerate(pf.text.splitlines(), 1):
+            if "lint:allow-human-review-gate" in line:
+                continue
+            m = HUMAN_REVIEW_GATE.search(line)
+            if m:
+                findings.append(
+                    f"{pf.posix}:{lineno}: blocking human review gate '{m.group(1)}' violates GIT_WORKFLOW.md §4.7; "
+                    "exact-head CI PASS governs merge readiness while review remains advisory"
+                )
+    return ("FINDINGS", findings) if findings else ("PASS", [])
+
+
 ORG_INVARIANT_ENGINES = {
     "ops-prod-linux-user-isolation": check_prod_service_linux_isolation,
     "evidence-user-visible-media": check_user_visible_change_media,
     "ci-no-regression": check_ci_no_regression,
     "deploy-version-drift": check_version_drift,
+    "agent-no-doc-section-skills": check_no_doc_section_skill_adapters,
+    "agent-registry-projections": check_registry_projections_identical,
+    "readme-no-private-infra-leak": check_readme_no_private_infra_leak,
+    "git-no-human-review-gate": check_git_no_human_review_gate,
 }
