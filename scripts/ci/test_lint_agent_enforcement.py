@@ -1,0 +1,91 @@
+"""Real-repository checks for agent.tavall-mcp-every-prompt and rules.lint-backed."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from tavall_lint.ast_helpers import RepoSnapshot  # noqa: E402
+from tavall_lint.rules_agent_enforcement import (  # noqa: E402
+    check_agent_tavall_mcp_every_prompt,
+    check_rules_lint_backed,
+    rule_key,
+)
+
+POINTER = ("Every prompt: call `tavall_workflows_resolve_hooks`. If the MCP is unreachable, read the hook "
+           "entries from each enabled Workflow's local checkout (`tavall-workflow.json`).\n")
+
+
+def git_repo(files: dict[str, str]) -> Path:
+    root = Path(tempfile.mkdtemp(prefix="lint-agent-"))
+    for name, text in files.items():
+        path = root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+    subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+    subprocess.run(["git", "add", "-A"], cwd=root, check=True)
+    return root
+
+
+class ProviderPointerTest(unittest.TestCase):
+    def test_adapter_files_must_name_resolver_and_fallback(self):
+        root = git_repo({"adapters/claude/CLAUDE.md": "# Tavall provider entry\nRead INSTRUCTIONS.md.\n",
+                         "adapters/codex/AGENTS.md": "# Tavall provider entry\n" + POINTER})
+        status, findings = check_agent_tavall_mcp_every_prompt(RepoSnapshot(root))
+        self.assertEqual(status, "FINDINGS")
+        self.assertEqual(len(findings), 2)
+        self.assertTrue(all("adapters/claude/CLAUDE.md" in f for f in findings))
+
+    def test_repository_without_adapters_is_not_applicable(self):
+        root = git_repo({"README.md": "# x\n"})
+        self.assertEqual(check_agent_tavall_mcp_every_prompt(RepoSnapshot(root))[0], "NOT_APPLICABLE")
+
+
+class RulesLintBackedTest(unittest.TestCase):
+    RULES = "# Rules\n\n- **Always** run CI before merge.\n- Visual proof with every change.\n\n```\n- not a rule\n```\n"
+
+    def package(self, mapping: dict | None) -> Path:
+        files = {"tavall-workflow.json": "{}", "rules.md": self.RULES, "rules/topic.md": "- Ask A–D.\n"}
+        if mapping is not None:
+            files["lint-map.json"] = json.dumps({"schema": "tavall.rules.lint-map/1", "rules": mapping})
+        return git_repo(files)
+
+    def test_missing_map_is_a_finding(self):
+        status, findings = check_rules_lint_backed(RepoSnapshot(self.package(None)))
+        self.assertEqual(status, "FINDINGS")
+        self.assertIn("map each of 3 owner rules", findings[0])
+
+    def test_every_bullet_mapped_to_known_ids_or_unchecked_passes(self):
+        mapping = {
+            rule_key("rules.md", "**Always** run CI before merge."): {"lint": ["ci.no-regression-invariants"]},
+            rule_key("rules.md", "Visual proof with every change."): {"lint": ["pr.visual-evidence-required", "dup.*"]},
+            rule_key("rules/topic.md", "Ask A–D."): {"unchecked": "owner-interaction rule; no mechanical check yet"},
+        }
+        self.assertEqual(check_rules_lint_backed(RepoSnapshot(self.package(mapping))), ("PASS", []))
+
+    def test_unknown_ids_unmapped_and_stale_entries_are_findings(self):
+        mapping = {
+            rule_key("rules.md", "**Always** run CI before merge."): {"lint": ["nope.not-a-rule"]},
+            rule_key("rules/topic.md", "Ask A–D."): {},
+            "rules.md#gone": {"lint": ["ci.no-regression-invariants"]},
+        }
+        status, findings = check_rules_lint_backed(RepoSnapshot(self.package(mapping)))
+        self.assertEqual(status, "FINDINGS")
+        text = "\n".join(findings)
+        self.assertIn("unknown lint rule id `nope.not-a-rule`", text)
+        self.assertIn("owner rule has no lint mapping", text)
+        self.assertIn("neither lint ids nor an `unchecked` reason", text)
+        self.assertIn("stale mapping `rules.md#gone`", text)
+
+    def test_non_workflow_repository_is_not_applicable(self):
+        self.assertEqual(check_rules_lint_backed(RepoSnapshot(git_repo({"rules.md": "- x\n"})))[0], "NOT_APPLICABLE")
+
+
+if __name__ == "__main__":
+    unittest.main()
