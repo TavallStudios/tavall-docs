@@ -1,0 +1,133 @@
+"""Agent enforcement engines (owner direction 2026-12-12).
+
+- agent.tavall-mcp-every-prompt: provider instruction files point every prompt at the Tavall MCP
+  Dynamic Hook Resolver and name the local fallback (AGENT_ARCHITECTURE.md section 12).
+- rules.lint-backed: every owner rule bullet in a Workflow rules package maps to Tavall Lint rule ids
+  through the package's lint-map.json (AGENT_ARCHITECTURE.md section 13).
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+from tavall_lint.ast_helpers import RepoSnapshot
+
+RESOLVER = "tavall_workflows_resolve_hooks"
+PROVIDER_FILES = frozenset({"AGENTS.md", "CLAUDE.md", "GEMINI.md", "CODEBUDDY.md"})
+FALLBACK = re.compile(r"\b(?:local|fallback)\b[^\n]{0,160}\b(?:checkout|fallback|tavall-workflow\.json|resolve_hooks_sim)", re.I)
+RULE_PACK = Path(__file__).resolve().parents[3] / "docs/quality/tavall-lint-rules.json"
+MAP_FILE = "lint-map.json"
+MAP_SCHEMA = "tavall.rules.lint-map/1"
+
+
+# --- agent.tavall-mcp-every-prompt ----------------------------------------------------------
+
+def provider_pointer_problems(label: str, text: str) -> list[str]:
+    """Findings for one provider instruction file; empty when it points at the resolver and fallback."""
+    if "lint:allow-no-mcp-pointer" in text:
+        return []
+    problems = []
+    if RESOLVER not in text:
+        problems.append(f"{label}: provider instruction file does not name the Tavall MCP resolver `{RESOLVER}`")
+    if not FALLBACK.search(text):
+        problems.append(f"{label}: provider instruction file does not name the local Workflow checkout fallback")
+    return problems
+
+
+def check_agent_tavall_mcp_every_prompt(snap: RepoSnapshot) -> tuple[str, list[str]]:
+    """Provider adapter files (adapters/**/AGENTS.md, CLAUDE.md, GEMINI.md, CODEBUDDY.md) are thin MCP pointers."""
+    candidates = [p for p in snap.files() if p.name in PROVIDER_FILES and "adapters" in p.parts]
+    if not candidates:
+        return "NOT_APPLICABLE", ["No provider adapter instruction files under adapters/"]
+    findings: list[str] = []
+    for relative in candidates:
+        pf = snap.parse(relative)
+        if pf:
+            findings += provider_pointer_problems(pf.posix, pf.text)
+    return ("FINDINGS", findings) if findings else ("PASS", [])
+
+
+# --- rules.lint-backed -----------------------------------------------------------------------
+
+def rule_key(relative: str, bullet: str) -> str:
+    text = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", bullet)
+    words = re.findall(r"[a-z0-9]+", text.casefold())
+    return relative + "#" + "-".join(words[:8])
+
+
+def rule_bullets(root: Path, files: list[Path]) -> list[tuple[str, int, str]]:
+    """Top-level `- ` bullets of rules.md and rules/*.md, outside code fences."""
+    out = []
+    for relative in files:
+        posix = relative.as_posix()
+        if not (posix == "rules.md" or (len(relative.parts) == 2 and relative.parts[0] == "rules" and relative.suffix == ".md")):
+            continue
+        fenced = False
+        for lineno, line in enumerate((root / relative).read_text(encoding="utf-8").splitlines(), 1):
+            if line.lstrip().startswith("```"):
+                fenced = not fenced
+            elif not fenced and line.startswith("- "):
+                out.append((posix, lineno, line[2:].strip()))
+    return out
+
+
+def known_rule_ids() -> set[str]:
+    return {rule["id"] for rule in json.loads(RULE_PACK.read_text(encoding="utf-8"))["rules"]}
+
+
+def lint_ref_problem(ref: str, known: set[str]) -> str | None:
+    if ref.endswith(".*"):
+        return None if any(i.startswith(ref[:-1]) for i in known) else f"unknown lint family `{ref}`"
+    return None if ref in known else f"unknown lint rule id `{ref}`"
+
+
+def evaluate_lint_map(bullets: list[tuple[str, int, str]], mapping: dict, known: set[str]) -> tuple[list[str], list[str]]:
+    """Return (findings, unchecked) for the rule bullets against a lint-map."""
+    entries = mapping.get("rules", {}) if mapping.get("schema") == MAP_SCHEMA else None
+    if entries is None:
+        return [f"{MAP_FILE}: schema must be {MAP_SCHEMA!r} with a `rules` object"], []
+    findings, unchecked, seen = [], [], set()
+    for path, lineno, text in bullets:
+        key = rule_key(path, text)
+        seen.add(key)
+        entry = entries.get(key)
+        if entry is None:
+            findings.append(f"{path}:{lineno}: owner rule has no lint mapping (add `{key}` to {MAP_FILE})")
+            continue
+        lint = entry.get("lint") or []
+        if lint:
+            findings += [f"{path}:{lineno}: {p}" for p in (lint_ref_problem(r, known) for r in lint) if p]
+        elif str(entry.get("unchecked", "")).strip():
+            unchecked.append(f"{path}:{lineno}: {key} — {entry['unchecked']}")
+        else:
+            findings.append(f"{path}:{lineno}: `{key}` maps to neither lint ids nor an `unchecked` reason")
+    findings += [f"{MAP_FILE}: stale mapping `{k}` matches no owner rule" for k in sorted(set(entries) - seen)]
+    return findings, unchecked
+
+
+def lint_backed_report(root: Path, files: list[Path]) -> tuple[str, list[str], list[str]]:
+    names = {p.as_posix() for p in files}
+    if not {"tavall-workflow.json", "rules.md"} <= names:
+        return "NOT_APPLICABLE", ["No Workflow rules package (tavall-workflow.json + rules.md)"], []
+    bullets = rule_bullets(root, files)
+    if MAP_FILE not in names:
+        return "FINDINGS", [f"{MAP_FILE}: missing; map each of {len(bullets)} owner rules to Tavall Lint rule ids"], []
+    try:
+        mapping = json.loads((root / MAP_FILE).read_text(encoding="utf-8"))
+    except ValueError as error:
+        return "FINDINGS", [f"{MAP_FILE}: invalid JSON ({error})"], []
+    findings, unchecked = evaluate_lint_map(bullets, mapping, known_rule_ids())
+    return ("FINDINGS" if findings else "PASS"), findings, unchecked
+
+
+def check_rules_lint_backed(snap: RepoSnapshot) -> tuple[str, list[str]]:
+    status, findings, _ = lint_backed_report(snap.root, snap.files())
+    return status, findings
+
+
+AGENT_ENFORCEMENT_ENGINES = {
+    "agent-tavall-mcp-every-prompt": check_agent_tavall_mcp_every_prompt,
+    "rules-lint-backed": check_rules_lint_backed,
+}

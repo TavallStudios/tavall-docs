@@ -13,6 +13,7 @@ import sys
 import time
 
 from check_commit_format import validate_subject, validate_typed_block
+from tavall_lint.rules_agent_enforcement import AGENT_ENFORCEMENT_ENGINES
 from tavall_lint.ast_helpers import RepoSnapshot
 from tavall_lint.rules_docs_git_ci import CRLF_TEXT_SUFFIXES, DOCS_GIT_CI_ENGINES, check_commit_range, git_text
 from tavall_lint.rules_duplication import DUPLICATION_ENGINES, apply_duplication_fixes
@@ -41,6 +42,7 @@ SNAPSHOT_ENGINES = {
     **ORG_AI_CHAT_ENGINES,
     **ORG_INVARIANT_ENGINES,
     **SKILLS_WAVE2_ENGINES,
+    **AGENT_ENFORCEMENT_ENGINES,
     **EXTENDED_COVERAGE_ENGINES,
     **SUBBULLET_ENGINES,
     **SUBBULLET_PACK2_ENGINES,
