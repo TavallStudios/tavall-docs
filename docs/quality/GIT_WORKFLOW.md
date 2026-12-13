@@ -478,6 +478,16 @@ Screenshots are evidence only after someone has checked them. Saving or printing
 - **Any defect blocks merge:** a non-zero geometry count or a `FAIL` inspection blocks the PR. Fix the layout, capture again and verify again. Never re-label a defect as known or passing.
 - A `media-exempt: <reason>` line is valid only for a UI-path change with no visible impact.
 
+#### 4.3.4 Portable Workflow visual output
+
+- `output.html-visual-first-class` requires self-contained, responsive dark HTML with accessible labels. Embed assets locally. Remove broken links, raw paths and placeholders before preview or publication.
+- `output.atlas-before-after-required` requires labeled Before and After graph panels whenever a run changes `TAVALL_UNIFIED_ATLAS.html` or `atlas-data.json`.
+- `output.image-html-carousel-required` groups two or more screenshots into a captioned carousel with accessible previous and next buttons, arrow keys, a live counter, thumbnails and zoom.
+- `output.workflow-output-point-contract` checks optional `output_points` arrays. Give each point a unique `id`, a `kind`, a `title`, a renderer `template` (use `html` for visual output), and nonempty `hooks`, `lintRules` and `requiredSections` arrays. Reference hook IDs in the same release. Match the slot with `data-tavall-output-point`.
+- Run `scripts/ci/render_visual_output.py --title Review --image one.png --image two.png --atlas-before old.svg --atlas-after new.svg --metrics 12 16 --output-point review -o report.html`. Supply static markup without scripts or remote references.
+- Run `scripts/ci/check_html_output.py report.html --manifest tavall-workflow.json --output-point review --changed atlas-data.json`. Repeat `--changed` per path. For shadow lint, supply `TAVALL_HTML_OUTPUT` and newline-separated `TAVALL_CHANGED_FILES`. Verify the rendered geometry and inline photos under §4.3.3.
+
+
 ### 4.4 Pull requests are working branches
 
 Treat pull requests as durable branches with review metadata attached, not as paperwork created only after implementation is complete.
