@@ -3618,8 +3618,8 @@
         "section": "5. Git hygiene",
         "startLine": 769,
         "endLine": 883,
-        "revision": "aa59e087e2e934a0e1fd6519f2d29d7d5f8e9918",
-        "documentSha256": "fc9d84c03b160b0e24e3d68de6ae7ce5ab41f5c91a7e9c08bad3cb8353fbe554",
+        "revision": "f3ad6bc07bb366a1ec03eaed1524d6f14b536dbc",
+        "documentSha256": "e2a9c152e96a56ef285d95cd359834d06e1d9a0a7012b8c1f24c8dae7b9a7995",
         "sectionSha256": "3f795518113920599577df41a387e955d1830c60cba9b7ac2f7f3bbc73c38877"
       },
       "evidence": "Deterministic Tavall Lint engine 'commit-format'"
@@ -3643,8 +3643,8 @@
         "section": "5. Git hygiene",
         "startLine": 769,
         "endLine": 883,
-        "revision": "aa59e087e2e934a0e1fd6519f2d29d7d5f8e9918",
-        "documentSha256": "fc9d84c03b160b0e24e3d68de6ae7ce5ab41f5c91a7e9c08bad3cb8353fbe554",
+        "revision": "f3ad6bc07bb366a1ec03eaed1524d6f14b536dbc",
+        "documentSha256": "e2a9c152e96a56ef285d95cd359834d06e1d9a0a7012b8c1f24c8dae7b9a7995",
         "sectionSha256": "3f795518113920599577df41a387e955d1830c60cba9b7ac2f7f3bbc73c38877"
       },
       "evidence": "Deterministic Tavall Lint engine 'commit-range'"
@@ -3667,8 +3667,8 @@
         "section": "5. Git hygiene",
         "startLine": 769,
         "endLine": 883,
-        "revision": "aa59e087e2e934a0e1fd6519f2d29d7d5f8e9918",
-        "documentSha256": "fc9d84c03b160b0e24e3d68de6ae7ce5ab41f5c91a7e9c08bad3cb8353fbe554",
+        "revision": "f3ad6bc07bb366a1ec03eaed1524d6f14b536dbc",
+        "documentSha256": "e2a9c152e96a56ef285d95cd359834d06e1d9a0a7012b8c1f24c8dae7b9a7995",
         "sectionSha256": "3f795518113920599577df41a387e955d1830c60cba9b7ac2f7f3bbc73c38877"
       },
       "evidence": "Deterministic Tavall Lint engine 'working-tree-hygiene'"
@@ -5089,8 +5089,8 @@
         "section": "5. Git hygiene",
         "startLine": 769,
         "endLine": 883,
-        "revision": "aa59e087e2e934a0e1fd6519f2d29d7d5f8e9918",
-        "documentSha256": "fc9d84c03b160b0e24e3d68de6ae7ce5ab41f5c91a7e9c08bad3cb8353fbe554",
+        "revision": "f3ad6bc07bb366a1ec03eaed1524d6f14b536dbc",
+        "documentSha256": "e2a9c152e96a56ef285d95cd359834d06e1d9a0a7012b8c1f24c8dae7b9a7995",
         "sectionSha256": "3f795518113920599577df41a387e955d1830c60cba9b7ac2f7f3bbc73c38877"
       },
       "evidence": "Advisory implementation pending source reconciliation or approval of the concrete enforcement threshold."
@@ -5113,8 +5113,8 @@
         "section": "5. Git hygiene",
         "startLine": 769,
         "endLine": 883,
-        "revision": "aa59e087e2e934a0e1fd6519f2d29d7d5f8e9918",
-        "documentSha256": "fc9d84c03b160b0e24e3d68de6ae7ce5ab41f5c91a7e9c08bad3cb8353fbe554",
+        "revision": "f3ad6bc07bb366a1ec03eaed1524d6f14b536dbc",
+        "documentSha256": "e2a9c152e96a56ef285d95cd359834d06e1d9a0a7012b8c1f24c8dae7b9a7995",
         "sectionSha256": "3f795518113920599577df41a387e955d1830c60cba9b7ac2f7f3bbc73c38877"
       },
       "evidence": "Owner direction 2026-12-10: env vars and API keys are encrypted (systemd-creds AES-256-GCM, LoadCredentialEncrypted=); Deterministic Tavall Lint engine 'secret-env-plaintext'"
@@ -6129,9 +6129,9 @@
         "section": "4. Code review and pull-request flow",
         "startLine": 336,
         "endLine": 768,
-        "revision": "aa59e087e2e934a0e1fd6519f2d29d7d5f8e9918",
-        "documentSha256": "fc9d84c03b160b0e24e3d68de6ae7ce5ab41f5c91a7e9c08bad3cb8353fbe554",
-        "sectionSha256": "2a199c118775e8bb1691b0e2377369bfab49b76dd6f46a9dba23b317a64ccadc"
+        "revision": "f3ad6bc07bb366a1ec03eaed1524d6f14b536dbc",
+        "documentSha256": "e2a9c152e96a56ef285d95cd359834d06e1d9a0a7012b8c1f24c8dae7b9a7995",
+        "sectionSha256": "e2f2cf16ad055708fab5d3a30049ed82131bad09536b061a375adc8de8516584"
       },
       "evidence": "Factory/AST Tavall Lint engine 'git-pr-metadata'"
     },
@@ -6855,8 +6855,8 @@
         "section": "5. Git hygiene",
         "startLine": 769,
         "endLine": 883,
-        "revision": "aa59e087e2e934a0e1fd6519f2d29d7d5f8e9918",
-        "documentSha256": "fc9d84c03b160b0e24e3d68de6ae7ce5ab41f5c91a7e9c08bad3cb8353fbe554",
+        "revision": "f3ad6bc07bb366a1ec03eaed1524d6f14b536dbc",
+        "documentSha256": "e2a9c152e96a56ef285d95cd359834d06e1d9a0a7012b8c1f24c8dae7b9a7995",
         "sectionSha256": "3f795518113920599577df41a387e955d1830c60cba9b7ac2f7f3bbc73c38877"
       },
       "evidence": "Advisory implementation pending source reconciliation or approval of the concrete enforcement threshold."
@@ -7694,8 +7694,8 @@
         "section": "5. Git hygiene",
         "startLine": 769,
         "endLine": 883,
-        "revision": "aa59e087e2e934a0e1fd6519f2d29d7d5f8e9918",
-        "documentSha256": "fc9d84c03b160b0e24e3d68de6ae7ce5ab41f5c91a7e9c08bad3cb8353fbe554",
+        "revision": "f3ad6bc07bb366a1ec03eaed1524d6f14b536dbc",
+        "documentSha256": "e2a9c152e96a56ef285d95cd359834d06e1d9a0a7012b8c1f24c8dae7b9a7995",
         "sectionSha256": "3f795518113920599577df41a387e955d1830c60cba9b7ac2f7f3bbc73c38877"
       },
       "evidence": "Advisory implementation pending source reconciliation or approval of the concrete enforcement threshold."
@@ -8139,8 +8139,8 @@
         "section": "5. Git hygiene",
         "startLine": 769,
         "endLine": 883,
-        "revision": "aa59e087e2e934a0e1fd6519f2d29d7d5f8e9918",
-        "documentSha256": "fc9d84c03b160b0e24e3d68de6ae7ce5ab41f5c91a7e9c08bad3cb8353fbe554",
+        "revision": "f3ad6bc07bb366a1ec03eaed1524d6f14b536dbc",
+        "documentSha256": "e2a9c152e96a56ef285d95cd359834d06e1d9a0a7012b8c1f24c8dae7b9a7995",
         "sectionSha256": "3f795518113920599577df41a387e955d1830c60cba9b7ac2f7f3bbc73c38877"
       },
       "evidence": "Tavall Lint sub-bullet engine 'git-no-force-push-main'"
@@ -8805,9 +8805,9 @@
         "section": "4. Code review and pull-request flow",
         "startLine": 336,
         "endLine": 768,
-        "revision": "aa59e087e2e934a0e1fd6519f2d29d7d5f8e9918",
-        "documentSha256": "fc9d84c03b160b0e24e3d68de6ae7ce5ab41f5c91a7e9c08bad3cb8353fbe554",
-        "sectionSha256": "2a199c118775e8bb1691b0e2377369bfab49b76dd6f46a9dba23b317a64ccadc"
+        "revision": "f3ad6bc07bb366a1ec03eaed1524d6f14b536dbc",
+        "documentSha256": "e2a9c152e96a56ef285d95cd359834d06e1d9a0a7012b8c1f24c8dae7b9a7995",
+        "sectionSha256": "e2f2cf16ad055708fab5d3a30049ed82131bad09536b061a375adc8de8516584"
       },
       "evidence": "External owner: GIT_WORKFLOW §4.3.1 review-evidence workflow and QA Task Board",
       "blocker": "Requires PR-surface and browser/E2E artifact verification at PR review stage"
@@ -9784,8 +9784,8 @@
         "section": "4.3.1 Review evidence and media proof",
         "startLine": 423,
         "endLine": 450,
-        "revision": "aa59e087e2e934a0e1fd6519f2d29d7d5f8e9918",
-        "documentSha256": "fc9d84c03b160b0e24e3d68de6ae7ce5ab41f5c91a7e9c08bad3cb8353fbe554",
+        "revision": "f3ad6bc07bb366a1ec03eaed1524d6f14b536dbc",
+        "documentSha256": "e2a9c152e96a56ef285d95cd359834d06e1d9a0a7012b8c1f24c8dae7b9a7995",
         "sectionSha256": "b60df65e8ffd0b4b385246d26d311923e0dfb16b04b8a87612340bf7ce88bac3"
       },
       "evidence": "Owner direction 2026-12-10: everything needs a video or picture for verification, shown in chat output; engine 'evidence-user-visible-media'"
@@ -9952,8 +9952,8 @@
         "section": "4.7 Accountable review and continuous feedback",
         "startLine": 639,
         "endLine": 687,
-        "revision": "aa59e087e2e934a0e1fd6519f2d29d7d5f8e9918",
-        "documentSha256": "fc9d84c03b160b0e24e3d68de6ae7ce5ab41f5c91a7e9c08bad3cb8353fbe554",
+        "revision": "f3ad6bc07bb366a1ec03eaed1524d6f14b536dbc",
+        "documentSha256": "e2a9c152e96a56ef285d95cd359834d06e1d9a0a7012b8c1f24c8dae7b9a7995",
         "sectionSha256": "d796c7fb8e5a1f6595b7113ca51349d63922a105ddbc74f6509664f345e60c7a"
       },
       "evidence": "GIT_WORKFLOW.md §4.7: extracted from removed accountable-review doc adapter; review is continuous and advisory; engine 'git-no-human-review-gate'"
@@ -10388,8 +10388,8 @@
         "section": "4.3.1 Review evidence and media proof",
         "startLine": 423,
         "endLine": 450,
-        "revision": "aa59e087e2e934a0e1fd6519f2d29d7d5f8e9918",
-        "documentSha256": "fc9d84c03b160b0e24e3d68de6ae7ce5ab41f5c91a7e9c08bad3cb8353fbe554",
+        "revision": "f3ad6bc07bb366a1ec03eaed1524d6f14b536dbc",
+        "documentSha256": "e2a9c152e96a56ef285d95cd359834d06e1d9a0a7012b8c1f24c8dae7b9a7995",
         "sectionSha256": "b60df65e8ffd0b4b385246d26d311923e0dfb16b04b8a87612340bf7ce88bac3"
       },
       "remediation": "Capture the changed surfaces with review-evidence live_capture/capture (desktop + mobile), publish with review_evidence.py publish --expected-head <head>, then rerun the check.",
@@ -10414,8 +10414,8 @@
         "section": "4.3.2 PR output schema per output type",
         "startLine": 451,
         "endLine": 469,
-        "revision": "aa59e087e2e934a0e1fd6519f2d29d7d5f8e9918",
-        "documentSha256": "fc9d84c03b160b0e24e3d68de6ae7ce5ab41f5c91a7e9c08bad3cb8353fbe554",
+        "revision": "f3ad6bc07bb366a1ec03eaed1524d6f14b536dbc",
+        "documentSha256": "e2a9c152e96a56ef285d95cd359834d06e1d9a0a7012b8c1f24c8dae7b9a7995",
         "sectionSha256": "a34ae3f13bcb86e6463281fe49dd3ec47d467e3d4fc8d8b6a6d41ad5dc1995ca"
       },
       "remediation": "Add a `PR-Output-Type: <type>` line, the type's `##` sections and `- key: value` evidence lines with real values; tested-head is the exact 40-character evidence commit.",
@@ -10440,9 +10440,9 @@
         "section": "4.3.3 Visual verification of PR photos",
         "startLine": 470,
         "endLine": 480,
-        "revision": "aa59e087e2e934a0e1fd6519f2d29d7d5f8e9918",
-        "documentSha256": "fc9d84c03b160b0e24e3d68de6ae7ce5ab41f5c91a7e9c08bad3cb8353fbe554",
-        "sectionSha256": "81af813463c30f737bd5f1461ce02d107039fa281b032cf8170621ee3152cbd2"
+        "revision": "f3ad6bc07bb366a1ec03eaed1524d6f14b536dbc",
+        "documentSha256": "e2a9c152e96a56ef285d95cd359834d06e1d9a0a7012b8c1f24c8dae7b9a7995",
+        "sectionSha256": "f9cdd9c847aad6415c027f4af1f84edf53031fa310057fa50dae7da4e520df7e"
       },
       "remediation": "Embed each screenshot with ![alt](url) (desktop 1440x900 and mobile 390x844), measure the captured pages and record `- layout-geometry: overflow=0 overlap=0`, open every photo and record `- vision-inspection: PASS <photo file names>`; fix and recapture on any defect.",
       "evidence": "Owner direction 2026-12-13 after Workspace tools overlapping-card text and a horizontal scrollbar shipped with unverified screenshots; deterministic Tavall Lint engine 'pr-inline-photo-visual-verification'"
@@ -10515,10 +10515,10 @@
         "section": "4.3.4 Portable Workflow visual output",
         "startLine": 481,
         "endLine": 490,
-        "documentSha256": "fc9d84c03b160b0e24e3d68de6ae7ce5ab41f5c91a7e9c08bad3cb8353fbe554",
+        "documentSha256": "e2a9c152e96a56ef285d95cd359834d06e1d9a0a7012b8c1f24c8dae7b9a7995",
         "sectionSha256": "95766e1f9a91c247a544d7db94b8523cb8d423f302f25679d8d7b39632e78f5c",
         "path": "docs/quality/GIT_WORKFLOW.md",
-        "revision": "aa59e087e2e934a0e1fd6519f2d29d7d5f8e9918"
+        "revision": "f3ad6bc07bb366a1ec03eaed1524d6f14b536dbc"
       },
       "remediation": "Render accessible, responsive offline HTML per Git workflow §4.3.4.",
       "evidence": "Portable output contract 2026-12-13"
@@ -10541,10 +10541,10 @@
         "section": "4.3.4 Portable Workflow visual output",
         "startLine": 481,
         "endLine": 490,
-        "documentSha256": "fc9d84c03b160b0e24e3d68de6ae7ce5ab41f5c91a7e9c08bad3cb8353fbe554",
+        "documentSha256": "e2a9c152e96a56ef285d95cd359834d06e1d9a0a7012b8c1f24c8dae7b9a7995",
         "sectionSha256": "95766e1f9a91c247a544d7db94b8523cb8d423f302f25679d8d7b39632e78f5c",
         "path": "docs/quality/GIT_WORKFLOW.md",
-        "revision": "aa59e087e2e934a0e1fd6519f2d29d7d5f8e9918"
+        "revision": "f3ad6bc07bb366a1ec03eaed1524d6f14b536dbc"
       },
       "remediation": "Compare Atlas graphs before and after changes per Git workflow §4.3.4.",
       "evidence": "Portable output contract 2026-12-13"
@@ -10567,10 +10567,10 @@
         "section": "4.3.4 Portable Workflow visual output",
         "startLine": 481,
         "endLine": 490,
-        "documentSha256": "fc9d84c03b160b0e24e3d68de6ae7ce5ab41f5c91a7e9c08bad3cb8353fbe554",
+        "documentSha256": "e2a9c152e96a56ef285d95cd359834d06e1d9a0a7012b8c1f24c8dae7b9a7995",
         "sectionSha256": "95766e1f9a91c247a544d7db94b8523cb8d423f302f25679d8d7b39632e78f5c",
         "path": "docs/quality/GIT_WORKFLOW.md",
-        "revision": "aa59e087e2e934a0e1fd6519f2d29d7d5f8e9918"
+        "revision": "f3ad6bc07bb366a1ec03eaed1524d6f14b536dbc"
       },
       "remediation": "Present screenshots in an interactive carousel per Git workflow §4.3.4.",
       "evidence": "Portable output contract 2026-12-13"
@@ -10593,10 +10593,10 @@
         "section": "4.3.4 Portable Workflow visual output",
         "startLine": 481,
         "endLine": 490,
-        "documentSha256": "fc9d84c03b160b0e24e3d68de6ae7ce5ab41f5c91a7e9c08bad3cb8353fbe554",
+        "documentSha256": "e2a9c152e96a56ef285d95cd359834d06e1d9a0a7012b8c1f24c8dae7b9a7995",
         "sectionSha256": "95766e1f9a91c247a544d7db94b8523cb8d423f302f25679d8d7b39632e78f5c",
         "path": "docs/quality/GIT_WORKFLOW.md",
-        "revision": "aa59e087e2e934a0e1fd6519f2d29d7d5f8e9918"
+        "revision": "f3ad6bc07bb366a1ec03eaed1524d6f14b536dbc"
       },
       "remediation": "Bind typed output points to declared hooks per Git workflow §4.3.4.",
       "evidence": "Portable output contract 2026-12-13"
