@@ -574,7 +574,7 @@ class TavallLintTest(unittest.TestCase):
         self.assertEqual(265, len(exec_rules))
         self.assertEqual(SUPPORTED, {r["engine"] for r in exec_rules})
         wrappers = wrapper_inventory()
-        self.assertEqual(8, len(wrappers))
+        self.assertEqual(9, len(wrappers))
         self.assertTrue(all(k.startswith("tavall-") for k in wrappers))
         for rule in rules:
             self.assertIsNone(source_problem(live_root, rule), f"authority drift in {rule['id']}")

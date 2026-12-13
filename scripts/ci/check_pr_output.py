@@ -13,11 +13,11 @@ import argparse
 import json
 from pathlib import Path
 import re
-import subprocess
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from tavall_lint.wrappers import GITHUB
 from tavall_lint.rules_pr_output import (  # noqa: E402
     inline_photo_problems,
     output_schema_problems,
@@ -33,9 +33,7 @@ def fetch_pr(ref: str) -> tuple[str, list[str], list[str]]:
     if not match:
         raise ValueError("--pr must look like owner/repo#number")
     repo, number = match.groups()
-    out = subprocess.run(["gh", "pr", "view", number, "-R", repo, "--json", "body,files,comments"],
-                         capture_output=True, text=True, check=True).stdout
-    data = json.loads(out)
+    data = GITHUB.pull_request(repo, number)
     return (data.get("body") or "", [f["path"] for f in data.get("files") or []],
             [c.get("body") or "" for c in data.get("comments") or []])
 
@@ -68,7 +66,7 @@ def main(argv: list[str] | None = None) -> int:
             comments = [Path(p).read_text(encoding="utf-8") for p in args.comment_file]
         else:
             parser.error("give --pr or --body-file")
-    except (OSError, ValueError, subprocess.CalledProcessError) as error:
+    except (OSError, ValueError) as error:
         print(f"check_pr_output: {error}", file=sys.stderr)
         return 2
     report = evaluate(body, changed, comments)
