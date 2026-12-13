@@ -229,6 +229,25 @@ validate
 
 Any different order documents authority, idempotency, durable commit boundary, retry ownership, partial-failure visibility, restoration, reconciliation, audit, and rollback.
 
+## Database Outage Resistance
+
+Owner direction 2026-11-26 (Offline Durability GENERAL) and 2026-12-13 (P0 Resilience). Contracts live in [`tavall-database-resilience-api`](https://github.com/TavallStudios/tavall-database/tree/main/tavall-database-resilience-api); the file-backed implementation in `tavall-database-resilience`.
+
+- **Classify every durable mutation.** Each one declares a `DataOperationClass`: `LOCALLY_AUTHORITATIVE`, `APPEND_ONLY`, `OPTIMISTICALLY_MERGEABLE` or `GLOBALLY_AUTHORITY_REQUIRED`. There is no default.
+- **Fail closed for authority.** Authorization, financial settlement, ownership changes, unique claims and distributed leases are `GLOBALLY_AUTHORITY_REQUIRED`. They commit online or fail closed while the authority is unreachable, and are never journaled.
+- **Acknowledge only what is durable.** An offline-acceptable mutation is acknowledged only after the local journal fsyncs it through Tavall Filesystem atomics. A rejected append (capacity, free-disk floor, I/O) acknowledges nothing.
+- **One authority.** The journal is an outage buffer, not a second source of truth. Reconciliation writes through the domain's idempotent writer, in journal order, then updates projections per [Cross-Storage Mutation](#cross-storage-mutation).
+- **Deterministic conflicts.** Domain resolvers decide from revisions, fencing epochs, payloads and mutation ids only. No wall clock, randomness or node-local state.
+- **Caches stay disposable.** A journal entry or dirty snapshot is never stored in a cache tier and never expires.
+- **Outages degrade, never restart.** Liveness never calls a database. Readiness and degraded status report it (backlog, conflicts, reconciliation progress, durability guarantee).
+- **Not here:** Cloud runtime coordination and other deliberately database-independent systems stay PostgreSQL-free.
+
+Enforcement: Tavall Lint `data.operation-classification-fail-closed` and `runtime.db-outage-non-restarting-health`.
+
+##### Why
+
+A database outage must cost availability of authority-required operations only. Restarting a working service because its database is down turns a partial outage into a full one. Accepting authority-required writes offline would let partitioned replicas diverge on money, ownership or uniqueness.
+
 ## Testing
 
 Cover:
