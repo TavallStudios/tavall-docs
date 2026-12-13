@@ -2452,7 +2452,8 @@
           "org.no-hand-copied-jar-or-direct-deploy-scripts",
           "org.no-prod-deploy-to-dev-storage",
           "runtime.cloud-networking-and-storage",
-          "deployment.version-drift-current-main"
+          "deployment.version-drift-current-main",
+          "runtime.db-outage-non-restarting-health"
         ]
       },
       {
@@ -2634,7 +2635,8 @@
         "title": "File-backed durable state",
         "rules": [
           "java.file-backed-state-atomicity",
-          "runtime.cloud-networking-and-storage"
+          "runtime.cloud-networking-and-storage",
+          "data.operation-classification-fail-closed"
         ]
       },
       {
@@ -2671,7 +2673,8 @@
         "title": "PostgreSQL redundancy and cross-storage mutation",
         "rules": [
           "java.db-postcommit-ordering",
-          "runtime.cloud-networking-and-storage"
+          "runtime.cloud-networking-and-storage",
+          "data.operation-classification-fail-closed"
         ]
       },
       {
@@ -10129,11 +10132,62 @@
         "section": "Redis and Distributed State",
         "startLine": 205,
         "endLine": 211,
-        "revision": "a2c5fec9748cf1fb663efa57e53e160a2139c379",
-        "documentSha256": "e5c745f16d76a52ebc8b88b71b096b65916a4507d926c84edbca0404719ed9fe",
+        "revision": "60141483fa753bb0bf0888b578d5d45583723112",
+        "documentSha256": "823716da70bd7c2be30c074fed6e993d363be3f060104c56e1b485173d12be88",
         "sectionSha256": "fe085c6c3f91fdb3bd5e2231d898cfbeaccc6343609c0fe7e5ae0cabab911daa"
       },
       "evidence": "Wave 2 skills-to-lint (tavall-redis): enforce API isolation, filesystem non-dependence, and lease noeviction; engine 'db-redis-fenced-lease-boundary'"
+    },
+    {
+      "id": "data.operation-classification-fail-closed",
+      "title": "Authority-critical code never declares an offline-acceptable DataOperationClass and every MutationRecord states its classification",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "shadow",
+      "severity": "ERROR",
+      "engine": "data-operation-classification",
+      "scope": "Java sources using tavall-database-resilience contracts",
+      "exceptions": "tavall-database-resilience modules define the contracts; `lint:allow-offline-classification` with a reviewed reason; repos without DataOperationClass or MutationRecord usage return NOT_APPLICABLE",
+      "categories": [
+        141,
+        144
+      ],
+      "authority": {
+        "path": "docs/quality/code-architecture/REGISTRIES_CACHES_AND_REPOSITORIES.md",
+        "section": "Database Outage Resistance",
+        "startLine": 232,
+        "endLine": 249,
+        "revision": "60141483fa753bb0bf0888b578d5d45583723112",
+        "documentSha256": "823716da70bd7c2be30c074fed6e993d363be3f060104c56e1b485173d12be88",
+        "sectionSha256": "0c5fa8702758992d0e987a1a16a597883bb518aae83da9f7adba6a3392f3befd"
+      },
+      "remediation": "Classify settlement, ownership, credential, permission, lease and unique-claim mutations as GLOBALLY_AUTHORITY_REQUIRED so they fail closed offline; add .operationClass(...) to every MutationRecord.builder() chain.",
+      "evidence": "Owner direction 2026-11-26 Offline Durability GENERAL and 2026-12-13 P0 Resilience; deterministic Tavall Lint engine 'data-operation-classification'"
+    },
+    {
+      "id": "runtime.db-outage-non-restarting-health",
+      "title": "Liveness checks never depend on a database, so database outages degrade services instead of restarting them",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "shadow",
+      "severity": "ERROR",
+      "engine": "db-outage-non-restarting-health",
+      "scope": "Java liveness checks and Spring application configuration",
+      "exceptions": "`lint:allow-db-liveness` for a process whose only job is the database itself; repos without liveness checks return NOT_APPLICABLE",
+      "categories": [
+        126
+      ],
+      "authority": {
+        "path": "docs/quality/code-architecture/REGISTRIES_CACHES_AND_REPOSITORIES.md",
+        "section": "Database Outage Resistance",
+        "startLine": 232,
+        "endLine": 249,
+        "revision": "60141483fa753bb0bf0888b578d5d45583723112",
+        "documentSha256": "823716da70bd7c2be30c074fed6e993d363be3f060104c56e1b485173d12be88",
+        "sectionSha256": "0c5fa8702758992d0e987a1a16a597883bb518aae83da9f7adba6a3392f3befd"
+      },
+      "remediation": "Remove database calls and database health indicators from liveness; report outages through readiness and ResilienceHealthSnapshot degraded status.",
+      "evidence": "Owner direction 2026-12-13 P0 Resilience; deterministic Tavall Lint engine 'db-outage-non-restarting-health'"
     },
     {
       "id": "security.mcp-server-side-account-owner-check",
