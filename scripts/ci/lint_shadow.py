@@ -25,6 +25,7 @@ from tavall_lint.rules_module_code_arch import MODULE_CODE_ARCH_ENGINES
 from tavall_lint.rules_module_size import MODULE_SIZE_ENGINES
 from tavall_lint.rules_org_ai_chat import ORG_AI_CHAT_ENGINES
 from tavall_lint.rules_org_invariants import ORG_INVARIANT_ENGINES
+from tavall_lint.rules_pr_output import PR_OUTPUT_ENGINES
 from tavall_lint.rules_skills_wave2 import SKILLS_WAVE2_ENGINES
 from tavall_lint.rules_subbullets import SUBBULLET_ENGINES
 from tavall_lint.rules_subbullets_pack2 import SUBBULLET_PACK2_ENGINES
@@ -44,6 +45,7 @@ SNAPSHOT_ENGINES = {
     **ORG_INVARIANT_ENGINES,
     **SKILLS_WAVE2_ENGINES,
     **AGENT_ENFORCEMENT_ENGINES,
+    **PR_OUTPUT_ENGINES,
     **DATA_RESILIENCE_ENGINES,
     **EXTENDED_COVERAGE_ENGINES,
     **SUBBULLET_ENGINES,

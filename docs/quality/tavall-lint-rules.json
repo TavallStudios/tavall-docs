@@ -3020,7 +3020,9 @@
           "git.review-evidence",
           "evidence.user-visible-change-media",
           "ci.no-regression-invariants",
-          "pr.visual-evidence-required"
+          "pr.visual-evidence-required",
+          "pr.output-schema-by-type",
+          "pr.inline-photo-visual-verification"
         ]
       },
       {
@@ -3217,7 +3219,9 @@
           "web.preview-honesty-and-no-operator-leaks",
           "git.review-evidence",
           "evidence.user-visible-change-media",
-          "pr.visual-evidence-required"
+          "pr.visual-evidence-required",
+          "pr.output-schema-by-type",
+          "pr.inline-photo-visual-verification"
         ]
       },
       {
@@ -3604,10 +3608,10 @@
       "authority": {
         "path": "docs/quality/GIT_WORKFLOW.md",
         "section": "5. Git hygiene",
-        "startLine": 729,
-        "endLine": 843,
-        "revision": "e50fafddbae73074e63a989d8ff5768b27ec4b51",
-        "documentSha256": "047391f8474e7074c92d900c60c07b2c7bd1da0a99446b68c2630f1296ca4622",
+        "startLine": 759,
+        "endLine": 873,
+        "revision": "2535ea4f256c4e9089426c97f3b515b5e368ff9f",
+        "documentSha256": "2a5abc89636687e3d514a6951037fd3fd096c7acde23d72d937f0f897200bb23",
         "sectionSha256": "3f795518113920599577df41a387e955d1830c60cba9b7ac2f7f3bbc73c38877"
       },
       "evidence": "Deterministic Tavall Lint engine 'commit-format'"
@@ -3629,10 +3633,10 @@
       "authority": {
         "path": "docs/quality/GIT_WORKFLOW.md",
         "section": "5. Git hygiene",
-        "startLine": 729,
-        "endLine": 843,
-        "revision": "e50fafddbae73074e63a989d8ff5768b27ec4b51",
-        "documentSha256": "047391f8474e7074c92d900c60c07b2c7bd1da0a99446b68c2630f1296ca4622",
+        "startLine": 759,
+        "endLine": 873,
+        "revision": "2535ea4f256c4e9089426c97f3b515b5e368ff9f",
+        "documentSha256": "2a5abc89636687e3d514a6951037fd3fd096c7acde23d72d937f0f897200bb23",
         "sectionSha256": "3f795518113920599577df41a387e955d1830c60cba9b7ac2f7f3bbc73c38877"
       },
       "evidence": "Deterministic Tavall Lint engine 'commit-range'"
@@ -3653,10 +3657,10 @@
       "authority": {
         "path": "docs/quality/GIT_WORKFLOW.md",
         "section": "5. Git hygiene",
-        "startLine": 729,
-        "endLine": 843,
-        "revision": "e50fafddbae73074e63a989d8ff5768b27ec4b51",
-        "documentSha256": "047391f8474e7074c92d900c60c07b2c7bd1da0a99446b68c2630f1296ca4622",
+        "startLine": 759,
+        "endLine": 873,
+        "revision": "2535ea4f256c4e9089426c97f3b515b5e368ff9f",
+        "documentSha256": "2a5abc89636687e3d514a6951037fd3fd096c7acde23d72d937f0f897200bb23",
         "sectionSha256": "3f795518113920599577df41a387e955d1830c60cba9b7ac2f7f3bbc73c38877"
       },
       "evidence": "Deterministic Tavall Lint engine 'working-tree-hygiene'"
@@ -5075,10 +5079,10 @@
       "authority": {
         "path": "docs/quality/GIT_WORKFLOW.md",
         "section": "5. Git hygiene",
-        "startLine": 729,
-        "endLine": 843,
-        "revision": "e50fafddbae73074e63a989d8ff5768b27ec4b51",
-        "documentSha256": "047391f8474e7074c92d900c60c07b2c7bd1da0a99446b68c2630f1296ca4622",
+        "startLine": 759,
+        "endLine": 873,
+        "revision": "2535ea4f256c4e9089426c97f3b515b5e368ff9f",
+        "documentSha256": "2a5abc89636687e3d514a6951037fd3fd096c7acde23d72d937f0f897200bb23",
         "sectionSha256": "3f795518113920599577df41a387e955d1830c60cba9b7ac2f7f3bbc73c38877"
       },
       "evidence": "Advisory implementation pending source reconciliation or approval of the concrete enforcement threshold."
@@ -5099,10 +5103,10 @@
       "authority": {
         "path": "docs/quality/GIT_WORKFLOW.md",
         "section": "5. Git hygiene",
-        "startLine": 729,
-        "endLine": 843,
-        "revision": "e50fafddbae73074e63a989d8ff5768b27ec4b51",
-        "documentSha256": "047391f8474e7074c92d900c60c07b2c7bd1da0a99446b68c2630f1296ca4622",
+        "startLine": 759,
+        "endLine": 873,
+        "revision": "2535ea4f256c4e9089426c97f3b515b5e368ff9f",
+        "documentSha256": "2a5abc89636687e3d514a6951037fd3fd096c7acde23d72d937f0f897200bb23",
         "sectionSha256": "3f795518113920599577df41a387e955d1830c60cba9b7ac2f7f3bbc73c38877"
       },
       "evidence": "Owner direction 2026-12-10: env vars and API keys are encrypted (systemd-creds AES-256-GCM, LoadCredentialEncrypted=); Deterministic Tavall Lint engine 'secret-env-plaintext'"
@@ -6116,10 +6120,10 @@
         "path": "docs/quality/GIT_WORKFLOW.md",
         "section": "4. Code review and pull-request flow",
         "startLine": 336,
-        "endLine": 728,
-        "revision": "e50fafddbae73074e63a989d8ff5768b27ec4b51",
-        "documentSha256": "047391f8474e7074c92d900c60c07b2c7bd1da0a99446b68c2630f1296ca4622",
-        "sectionSha256": "46a5be7c6c62fce25da718621097afab1e38868344258e24b56209f19cda32a7"
+        "endLine": 758,
+        "revision": "2535ea4f256c4e9089426c97f3b515b5e368ff9f",
+        "documentSha256": "2a5abc89636687e3d514a6951037fd3fd096c7acde23d72d937f0f897200bb23",
+        "sectionSha256": "2c7bb09be284226fcef130e2eb2b3fe5c252d3df6ec417b339648712c560b53d"
       },
       "evidence": "Factory/AST Tavall Lint engine 'git-pr-metadata'"
     },
@@ -6841,10 +6845,10 @@
       "authority": {
         "path": "docs/quality/GIT_WORKFLOW.md",
         "section": "5. Git hygiene",
-        "startLine": 729,
-        "endLine": 843,
-        "revision": "e50fafddbae73074e63a989d8ff5768b27ec4b51",
-        "documentSha256": "047391f8474e7074c92d900c60c07b2c7bd1da0a99446b68c2630f1296ca4622",
+        "startLine": 759,
+        "endLine": 873,
+        "revision": "2535ea4f256c4e9089426c97f3b515b5e368ff9f",
+        "documentSha256": "2a5abc89636687e3d514a6951037fd3fd096c7acde23d72d937f0f897200bb23",
         "sectionSha256": "3f795518113920599577df41a387e955d1830c60cba9b7ac2f7f3bbc73c38877"
       },
       "evidence": "Advisory implementation pending source reconciliation or approval of the concrete enforcement threshold."
@@ -7680,10 +7684,10 @@
       "authority": {
         "path": "docs/quality/GIT_WORKFLOW.md",
         "section": "5. Git hygiene",
-        "startLine": 729,
-        "endLine": 843,
-        "revision": "e50fafddbae73074e63a989d8ff5768b27ec4b51",
-        "documentSha256": "047391f8474e7074c92d900c60c07b2c7bd1da0a99446b68c2630f1296ca4622",
+        "startLine": 759,
+        "endLine": 873,
+        "revision": "2535ea4f256c4e9089426c97f3b515b5e368ff9f",
+        "documentSha256": "2a5abc89636687e3d514a6951037fd3fd096c7acde23d72d937f0f897200bb23",
         "sectionSha256": "3f795518113920599577df41a387e955d1830c60cba9b7ac2f7f3bbc73c38877"
       },
       "evidence": "Advisory implementation pending source reconciliation or approval of the concrete enforcement threshold."
@@ -8125,10 +8129,10 @@
       "authority": {
         "path": "docs/quality/GIT_WORKFLOW.md",
         "section": "5. Git hygiene",
-        "startLine": 729,
-        "endLine": 843,
-        "revision": "e50fafddbae73074e63a989d8ff5768b27ec4b51",
-        "documentSha256": "047391f8474e7074c92d900c60c07b2c7bd1da0a99446b68c2630f1296ca4622",
+        "startLine": 759,
+        "endLine": 873,
+        "revision": "2535ea4f256c4e9089426c97f3b515b5e368ff9f",
+        "documentSha256": "2a5abc89636687e3d514a6951037fd3fd096c7acde23d72d937f0f897200bb23",
         "sectionSha256": "3f795518113920599577df41a387e955d1830c60cba9b7ac2f7f3bbc73c38877"
       },
       "evidence": "Tavall Lint sub-bullet engine 'git-no-force-push-main'"
@@ -8792,10 +8796,10 @@
         "path": "docs/quality/GIT_WORKFLOW.md",
         "section": "4. Code review and pull-request flow",
         "startLine": 336,
-        "endLine": 728,
-        "revision": "e50fafddbae73074e63a989d8ff5768b27ec4b51",
-        "documentSha256": "047391f8474e7074c92d900c60c07b2c7bd1da0a99446b68c2630f1296ca4622",
-        "sectionSha256": "46a5be7c6c62fce25da718621097afab1e38868344258e24b56209f19cda32a7"
+        "endLine": 758,
+        "revision": "2535ea4f256c4e9089426c97f3b515b5e368ff9f",
+        "documentSha256": "2a5abc89636687e3d514a6951037fd3fd096c7acde23d72d937f0f897200bb23",
+        "sectionSha256": "2c7bb09be284226fcef130e2eb2b3fe5c252d3df6ec417b339648712c560b53d"
       },
       "evidence": "External owner: GIT_WORKFLOW \u00a74.3.1 review-evidence workflow and QA Task Board",
       "blocker": "Requires PR-surface and browser/E2E artifact verification at PR review stage"
@@ -9772,8 +9776,8 @@
         "section": "4.3.1 Review evidence and media proof",
         "startLine": 423,
         "endLine": 450,
-        "revision": "67e38403d72fefc99f045f5fba4e803203f12b08",
-        "documentSha256": "047391f8474e7074c92d900c60c07b2c7bd1da0a99446b68c2630f1296ca4622",
+        "revision": "2535ea4f256c4e9089426c97f3b515b5e368ff9f",
+        "documentSha256": "2a5abc89636687e3d514a6951037fd3fd096c7acde23d72d937f0f897200bb23",
         "sectionSha256": "b60df65e8ffd0b4b385246d26d311923e0dfb16b04b8a87612340bf7ce88bac3"
       },
       "evidence": "Owner direction 2026-12-10: everything needs a video or picture for verification, shown in chat output; engine 'evidence-user-visible-media'"
@@ -9938,10 +9942,10 @@
       "authority": {
         "path": "docs/quality/GIT_WORKFLOW.md",
         "section": "4.7 Accountable review and continuous feedback",
-        "startLine": 599,
-        "endLine": 646,
-        "revision": "f8ee43d28230c94b23090a7eb15248d9c3712b59",
-        "documentSha256": "047391f8474e7074c92d900c60c07b2c7bd1da0a99446b68c2630f1296ca4622",
+        "startLine": 629,
+        "endLine": 676,
+        "revision": "2535ea4f256c4e9089426c97f3b515b5e368ff9f",
+        "documentSha256": "2a5abc89636687e3d514a6951037fd3fd096c7acde23d72d937f0f897200bb23",
         "sectionSha256": "b7d0b0e88528d2f461ff515438679df2e20b58bf78df167e94f5fcb91d37c70b"
       },
       "evidence": "GIT_WORKFLOW.md \u00a74.7: extracted from removed accountable-review doc adapter; review is continuous and advisory; engine 'git-no-human-review-gate'"
@@ -10376,12 +10380,64 @@
         "section": "4.3.1 Review evidence and media proof",
         "startLine": 423,
         "endLine": 450,
-        "revision": "67e38403d72fefc99f045f5fba4e803203f12b08",
-        "documentSha256": "047391f8474e7074c92d900c60c07b2c7bd1da0a99446b68c2630f1296ca4622",
+        "revision": "2535ea4f256c4e9089426c97f3b515b5e368ff9f",
+        "documentSha256": "2a5abc89636687e3d514a6951037fd3fd096c7acde23d72d937f0f897200bb23",
         "sectionSha256": "b60df65e8ffd0b4b385246d26d311923e0dfb16b04b8a87612340bf7ce88bac3"
       },
       "remediation": "Capture the changed surfaces with review-evidence live_capture/capture (desktop + mobile), publish with review_evidence.py publish --expected-head <head>, then rerun the check.",
       "evidence": "Owner direction 2026-12-12 (images of everything on every PR). External owner: tavall-orchestrator merge-ready tool (agents/tavall-orchestrator/tools/merge-ready/merge_ready.py --check-media=<repo>#<n>); the --merge sweep never merges a NEEDS-MEDIA PR"
+    },
+    {
+      "id": "pr.output-schema-by-type",
+      "title": "Every PR body declares a PR-Output-Type and carries that type's required sections and evidence keys",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "shadow",
+      "severity": "ERROR",
+      "engine": "pr-output-schema-by-type",
+      "scope": "All TavallStudios pull requests (PR context from TAVALL_PR_BODY_FILE / GITHUB_EVENT_PATH under lint_shadow, or scripts/ci/check_pr_output.py --pr owner/repo#n)",
+      "exceptions": "Runs without a pull-request context return NOT_APPLICABLE; a UI-path diff is also checked as ui-frontend unless the body carries media-exempt: <reason>",
+      "categories": [
+        171,
+        188
+      ],
+      "authority": {
+        "path": "docs/quality/GIT_WORKFLOW.md",
+        "section": "4.3.2 PR output schema per output type",
+        "startLine": 451,
+        "endLine": 469,
+        "revision": "2535ea4f256c4e9089426c97f3b515b5e368ff9f",
+        "documentSha256": "2a5abc89636687e3d514a6951037fd3fd096c7acde23d72d937f0f897200bb23",
+        "sectionSha256": "a34ae3f13bcb86e6463281fe49dd3ec47d467e3d4fc8d8b6a6d41ad5dc1995ca"
+      },
+      "remediation": "Add a `PR-Output-Type: <type>` line, the type's `##` sections and `- key: value` evidence lines with real values; tested-head is the exact 40-character evidence commit.",
+      "evidence": "Owner direction 2026-12-13 (PR output schema to lint per PR type); deterministic Tavall Lint engine 'pr-output-schema-by-type'"
+    },
+    {
+      "id": "pr.inline-photo-visual-verification",
+      "title": "UI PRs embed desktop and mobile photos inline with verified layout geometry and a vision inspection naming every photo",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "shadow",
+      "severity": "ERROR",
+      "engine": "pr-inline-photo-visual-verification",
+      "scope": "Pull requests with PR-Output-Type ui-frontend or a diff touching a UI path",
+      "exceptions": "`media-exempt: <reason>` for a UI-path change with no visible impact; non-UI PRs and runs without a pull-request context return NOT_APPLICABLE",
+      "categories": [
+        171,
+        188
+      ],
+      "authority": {
+        "path": "docs/quality/GIT_WORKFLOW.md",
+        "section": "4.3.3 Visual verification of PR photos",
+        "startLine": 470,
+        "endLine": 480,
+        "revision": "2535ea4f256c4e9089426c97f3b515b5e368ff9f",
+        "documentSha256": "2a5abc89636687e3d514a6951037fd3fd096c7acde23d72d937f0f897200bb23",
+        "sectionSha256": "81af813463c30f737bd5f1461ce02d107039fa281b032cf8170621ee3152cbd2"
+      },
+      "remediation": "Embed each screenshot with ![alt](url) (desktop 1440x900 and mobile 390x844), measure the captured pages and record `- layout-geometry: overflow=0 overlap=0`, open every photo and record `- vision-inspection: PASS <photo file names>`; fix and recapture on any defect.",
+      "evidence": "Owner direction 2026-12-13 after Workspace tools overlapping-card text and a horizontal scrollbar shipped with unverified screenshots; deterministic Tavall Lint engine 'pr-inline-photo-visual-verification'"
     },
     {
       "id": "agent.tavall-mcp-every-prompt",
