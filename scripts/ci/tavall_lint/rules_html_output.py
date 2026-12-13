@@ -1,5 +1,7 @@
 """Structural checks for portable visual reports and Workflow declarations."""
 from html.parser import HTMLParser
+import base64
+import binascii
 import json
 import os
 from pathlib import Path
@@ -88,7 +90,10 @@ def check(source, changed=(), manifest=None, point=None):
     if re.search(r'@import|url\(\s*["\x27]?(?!data:|#)', css) or re.search(r'\{\{|@[A-Z]+@|\$\{|file://|/(?:home|tmp|srv)/', body):
         bad.append('external CSS, raw local path or unresolved placeholder')
     images = []
+    linked_images = 0
     for t,a,parents in tags:
+        if t == 'a' and re.search(r'\.(png|jpg|jpeg|webp)(?:[?#]|$)', a.get('href') or '', re.I):
+            linked_images += 1
         if t == 'img' and not any('data-thumb' in x for _,x in parents):
             images.append(parents)
             if not a.get('alt'):
@@ -102,8 +107,20 @@ def check(source, changed=(), manifest=None, point=None):
             if url.startswith('#') and url[1:] in ids:
                 continue
             if t == 'img' and key == 'src' and re.fullmatch('data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/]+=*', url):
+                try:
+                    raw = base64.b64decode(url.split(',', 1)[1], validate=True)
+                    if not raw.startswith((b'\x89PNG\r\n\x1a\n', b'\xff\xd8\xff', b'RIFF')):
+                        bad.append('invalid image signature')
+                except binascii.Error:
+                    bad.append('invalid image data')
                 continue
             if t == 'iframe' and a.get('sandbox') in (None,'') and 'sandbox' in a and url.startswith('data:text/html;base64,'):
+                try:
+                    graph = base64.b64decode(url.split(',', 1)[1], validate=True).decode()
+                    if re.search(r'<(?:script|iframe|object|link|embed)\b|@import|url\s*\(|(?:src|href)\s*=', graph, re.I):
+                        bad.append('embedded graph has active or external content')
+                except (binascii.Error, UnicodeError):
+                    bad.append('invalid embedded graph')
                 continue
             bad.append(f'broken or external {t} {key}')
     slots = [a['data-tavall-output-point'] for _,a,_ in tags if 'data-tavall-output-point' in a]
@@ -116,7 +133,13 @@ def check(source, changed=(), manifest=None, point=None):
                 if key not in points:
                     result[POINT].append('undeclared output slot')
                 else:
-                    required.update(points[key]['requiredSections'])
+                    sections = set(points[key]['requiredSections'])
+                    named = {a.get('data-section') for _,a,_ in tags} | ids
+                    for section in sections - {'atlas', 'carousel', 'title', 'summary'} - named:
+                        result[POINT].append(f'missing required section {section}')
+                    if 'title' in sections and not re.search(r'<h1[^>]*>\s*[^<\s]', source):
+                        result[POINT].append('missing title')
+                    required.update(sections)
                     required.update(points[key]['lintRules'])
     if isinstance(manifest, dict) and manifest.get('output_points') and not slots:
         result[POINT].append('missing output slot')
@@ -128,13 +151,17 @@ def check(source, changed=(), manifest=None, point=None):
         return [(t,a) for t,a,parents in tags if any(attr in x for _,x in parents)]
     panels = inside('data-tavall-atlas-diff')
     if panels or ATLAS in required or 'atlas' in required or any(Path(p).name in ATLAS_FILES for p in changed):
-        if not ({'before','after'} <= {a.get('data-panel') for _,a in panels}
-                and sum(t in ('svg','iframe','canvas','img') for t,_ in panels) >= 2):
+        graph_panels = {a.get('data-panel') for t,_,parents in tags
+                        if t in ('svg','iframe','canvas','img')
+                        and any('data-tavall-atlas-diff' in x for _,x in parents)
+                        for _,a in parents}
+        if not {'before','after'} <= graph_panels:
             result[ATLAS].append('include Before and After graph panels')
     slides = inside('data-tavall-carousel')
-    if len(images) >= 2 or slides or CAROUSEL in required or 'carousel' in required or len(re.findall(r'\.(?:png|jpg|jpeg|webp)\b', body, re.I)) >= 2:
+    if len(images) + linked_images >= 2 or slides or CAROUSEL in required or 'carousel' in required or len(re.findall(r'\.(?:png|jpg|jpeg|webp)\b', body, re.I)) >= 2:
         controls = {key for t,a in slides if t == 'button' and a.get('aria-label') for key in a}
-        if not (images and all(any('data-tavall-carousel' in a for _,a in parents) for parents in images)
+        minimum = 2 if required.intersection({CAROUSEL, 'carousel'}) else 1
+        if not (len(images) >= minimum and all(any('data-tavall-carousel' in a for _,a in parents) for parents in images)
                 and {'data-prev','data-next','data-thumb'} <= controls
                 and sum('data-thumb' in a for _,a in slides) >= len(images)
                 and sum(t == 'figcaption' for t,_ in slides) >= len(images)

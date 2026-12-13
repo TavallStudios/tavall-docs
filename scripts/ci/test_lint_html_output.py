@@ -76,6 +76,18 @@ class OutputTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             render('X','','report',[self.path])
 
+    def test_contract_cannot_pass_with_one_image_or_missing_custom_section(self):
+        self.assertTrue(check(render('X','','photos',[self.path]),manifest=MANIFEST)[CAROUSEL])
+        custom = MANIFEST | dict(output_points=[CONTRACT | dict(requiredSections=['changes'])])
+        self.assertTrue(check(self.page,manifest=custom)[POINT])
+        self.assertFalse(check(self.page+'<section id="changes">Diff</section>',manifest=custom)[POINT])
+
+    def test_broken_data_and_external_graph(self):
+        self.assertTrue(check(self.page.replace('iVBOR','invalid'))[HTML])
+        payload = base64.b64encode(b'<img src="//remote">').decode()
+        self.assertTrue(check(f'<iframe sandbox src="data:text/html;base64,{payload}"></iframe>'+self.page)[HTML])
+        self.assertTrue(check('<a href="a.png">a</a><a href="b.png">b</a>')[CAROUSEL])
+
     def test_cli_exit_status(self):
         path = self.path.with_suffix('.html')
         for source,code in [(self.page,0),('<p>bad</p>',1)]:
