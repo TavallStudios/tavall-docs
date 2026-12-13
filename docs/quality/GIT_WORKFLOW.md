@@ -448,6 +448,36 @@ Use supported native GitHub media attachments when the available authenticated t
 
 The Agent-owned review-evidence tool validates manifests, prepares the review section and publishes/updates a bounded PR or issue comment through existing GitHub tools/CLI. Retries update the same evidence block instead of adding duplicate comments. Cross-repository PRs may refer to shared evidence in its owning repository, naming the consumer scope and tested source graph. Captured media does not replace required architecture, persistence, regression, CI, product authorization or promotion checks.
 
+#### 4.3.2 PR output schema per output type
+
+Every PR body declares one PR output type and carries that type's sections and evidence keys (owner direction 2026-12-13). Tavall Lint rule `pr.output-schema-by-type` enforces it. The output type says what evidence the change needs. It is separate from the graph **PR Type** (`FEATURE`, `STAGING`, and so on) in Section 3.2.
+
+- Declare the output type on its own line: `PR-Output-Type: <type>`.
+- Sections are `##` headings; evidence keys are `- key: value` lines with real values, not `TODO`, `TBD`, `n/a` or `<...>` placeholders.
+- `tested-head` is the exact 40-character commit that the evidence covers.
+
+| PR output type | Required sections | Required evidence keys |
+|---|---|---|
+| `ui-frontend` | Summary, Changes, Tests, Visual verification | `tested-head`, `preview-url`, `layout-geometry`, `vision-inspection` |
+| `backend-service` | Summary, Changes, Tests | `tested-head`, `test-command`, `test-result`, `regression-baseline` |
+| `infrastructure-deploy` | Summary, Changes, Deployment, Rollback | `tested-head`, `target-environment`, `health-check`, `rollback-plan` |
+| `docs-rules` | Summary, Changes, Validation | `tested-head`, `validation-command`, `validation-result` |
+| `carrier-promotion` | Summary, Carried PRs, Integration | `tested-head`, `carried-prs`, `source-tree`, `integration-result` |
+
+- A PR whose diff touches a UI path is checked as `ui-frontend` as well, whatever its declared output type. UI paths extend the `pr-media-lint` classification: markup and style files anywhere, scripts under `src/main` or a frontend folder, `*Page*` classes and templates.
+- Mixed PRs declare the output type of their riskiest change; split them when the schemas conflict.
+
+#### 4.3.3 Visual verification of PR photos
+
+Screenshots are evidence only after someone has checked them. Saving or printing them is not enough (owner direction 2026-12-13, after an overlapping-card and horizontal-scrollbar defect shipped with screenshots attached). Tavall Lint rule `pr.inline-photo-visual-verification` enforces it for every UI PR.
+
+- **Inline photos:** embed each screenshot in the PR body or evidence comment with Markdown `![alt](url)` or `<img>`. A link-only list does not count. Do not use local paths such as `/home/`, `/tmp/` or `file://`.
+- **Viewports:** cover desktop (≥ 1280 px wide, default 1440×900) and mobile (≤ 480 px wide, default 390×844). Name the viewport in the alt text or file name.
+- **Layout geometry:** measure each captured page in the browser and record `- layout-geometry: overflow=0 overlap=0`. `overflow` counts the page or card containers that scroll horizontally (`scrollWidth > clientWidth`). `overlap` counts text boxes whose bounding rectangles intersect.
+- **Vision inspection:** a reviewer, either an agent with an image-reading tool or a human, opens every inline photo and records `- vision-inspection: PASS <photo file names>`. The line names every embedded photo. The reviewer looks for overlapping text, clipping, scrollbars, missing content and broken layout.
+- **Any defect blocks merge:** a non-zero geometry count or a `FAIL` inspection blocks the PR. Fix the layout, capture again and verify again. Never re-label a defect as known or passing.
+- A `media-exempt: <reason>` line is valid only for a UI-path change with no visible impact.
+
 ### 4.4 Pull requests are working branches
 
 Treat pull requests as durable branches with review metadata attached, not as paperwork created only after implementation is complete.
@@ -907,6 +937,7 @@ Record rejected approaches, link implementation work, and close issues only when
 - [ ] `tjXJNOOBIE` and every materially authoring bot or automation are attributed in the pull-request body; real commit-level co-authorship is recorded when available.
 - [ ] Exact-head `REQUIRED_ALL` PASS is achieved and documented.
 - [ ] PR Type, PR State, Parent PR, Staging PR, and QA Task Board task link are recorded in the PR body; no PR waits on a human review gate before merging once checks pass.
+- [ ] The PR body follows its `PR-Output-Type` schema; a UI PR embeds verified desktop and mobile photos inline, with `layout-geometry: overflow=0 overlap=0` and a `vision-inspection: PASS` line naming every photo (Sections 4.3.2–4.3.3).
 - [ ] Tavall PR Review Agent ROLE pass is recorded and meaningful findings are addressed or explained.
 - [ ] Local exact-source checks and current-head Tavall CI/GitHub Bot checks are recorded. List any unrun gate explicitly and continue its repair while authorized work remains.
 
