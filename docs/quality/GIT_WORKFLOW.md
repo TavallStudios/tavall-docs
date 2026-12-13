@@ -471,12 +471,22 @@ Every PR body declares one PR output type and carries that type's sections and e
 
 Screenshots are evidence only after someone has checked them. Saving or printing them is not enough (owner direction 2026-12-13, after an overlapping-card and horizontal-scrollbar defect shipped with screenshots attached). Tavall Lint rule `pr.inline-photo-visual-verification` enforces it for every UI PR.
 
-- **Inline photos:** embed each screenshot in the PR body or evidence comment with Markdown `![alt](url)` or `<img>`. A link-only list does not count. Do not use local paths such as `/home/`, `/tmp/` or `file://`.
+- **Inline photos:** embed each screenshot in the PR body or evidence comment with Markdown `![Desktop 1440x900](https://example.org/desktop.png)` or `<img>`. A link-only list does not count. Do not use local paths such as `/home/`, `/tmp/` or `file://`.
 - **Viewports:** cover desktop (≥ 1280 px wide, default 1440×900) and mobile (≤ 480 px wide, default 390×844). Name the viewport in the alt text or file name.
 - **Layout geometry:** measure each captured page in the browser and record `- layout-geometry: overflow=0 overlap=0`. `overflow` counts the page or card containers that scroll horizontally (`scrollWidth > clientWidth`). `overlap` counts text boxes whose bounding rectangles intersect.
 - **Vision inspection:** a reviewer, either an agent with an image-reading tool or a human, opens every inline photo and records `- vision-inspection: PASS <photo file names>`. The line names every embedded photo. The reviewer looks for overlapping text, clipping, scrollbars, missing content and broken layout.
 - **Any defect blocks merge:** a non-zero geometry count or a `FAIL` inspection blocks the PR. Fix the layout, capture again and verify again. Never re-label a defect as known or passing.
 - A `media-exempt: <reason>` line is valid only for a UI-path change with no visible impact.
+
+#### 4.3.4 Portable Workflow visual output
+
+- `output.html-visual-first-class` requires self-contained, responsive dark HTML with accessible labels. Embed assets locally. Remove broken links, raw paths and placeholders before preview or publication.
+- `output.atlas-before-after-required` requires labeled Before and After graph panels whenever a run changes `TAVALL_UNIFIED_ATLAS.html` or `atlas-data.json`.
+- `output.image-html-carousel-required` groups two or more screenshots into a captioned carousel with accessible previous and next buttons, arrow keys, a live counter, thumbnails and zoom.
+- `output.workflow-output-point-contract` checks optional `output_points` arrays. Give each point a unique `id`, a `kind`, a `title`, a renderer `template` (use `html` for visual output), and nonempty `hooks`, `lintRules` and `requiredSections` arrays. Reference hook IDs in the same release. Match the slot with `data-tavall-output-point`.
+- Run `scripts/ci/render_visual_output.py --title Review --image one.png --image two.png --atlas-before old.svg --atlas-after new.svg --metrics 12 16 --output-point review -o report.html`. Supply static markup without scripts or remote references.
+- Run `scripts/ci/check_html_output.py report.html --manifest tavall-workflow.json --output-point review --changed atlas-data.json`. Repeat `--changed` per path. For shadow lint, supply `TAVALL_HTML_OUTPUT` and newline-separated `TAVALL_CHANGED_FILES`. Verify the rendered geometry and inline photos under §4.3.3.
+
 
 ### 4.4 Pull requests are working branches
 

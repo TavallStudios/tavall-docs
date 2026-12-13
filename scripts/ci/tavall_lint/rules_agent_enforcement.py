@@ -15,7 +15,7 @@ from pathlib import Path
 from tavall_lint.ast_helpers import RepoSnapshot
 
 RESOLVER = "tavall_workflows_resolve_hooks"
-PROVIDER_FILES = frozenset({"AGENTS.md", "CLAUDE.md", "GEMINI.md", "CODEBUDDY.md"})
+PROVIDER_FILES = frozenset({"AGENTS.md", "CLAUDE.md", "GEMINI.md", "CODEBUDDY.md", "INSTRUCTIONS.md", "T3.md", "ANTIGRAVITY.md"})
 FALLBACK = re.compile(r"\b(?:local|fallback)\b[^\n]{0,160}\b(?:checkout|fallback|tavall-workflow\.json|resolve_hooks_sim)", re.I)
 RULE_PACK = Path(__file__).resolve().parents[3] / "docs/quality/tavall-lint-rules.json"
 MAP_FILE = "lint-map.json"
@@ -26,21 +26,29 @@ MAP_SCHEMA = "tavall.rules.lint-map/1"
 
 def provider_pointer_problems(label: str, text: str) -> list[str]:
     """Findings for one provider instruction file; empty when it points at the resolver and fallback."""
-    if "lint:allow-no-mcp-pointer" in text:
-        return []
     problems = []
     if RESOLVER not in text:
         problems.append(f"{label}: provider instruction file does not name the Tavall MCP resolver `{RESOLVER}`")
     if not FALLBACK.search(text):
         problems.append(f"{label}: provider instruction file does not name the local Workflow checkout fallback")
+    policy = text.casefold()
+    if RESOLVER in policy and (not all(term in policy for term in (
+            'tavall_get_account_context', 'tools', 'skills', 'machines', 'inference', 'memory',
+            'output points', 'follow-ups', 'continuations', 'non-initial', 'tavall-workflow.json'))
+            or not re.search(r'every (single )?prompt/call.{0,100}must call tavall mcp', policy)
+            or not re.search(r'only (when|if) (unreachable or unauthenticated).{0,200}log.{0,50}fallback', policy)
+            or re.search(r'(?:skip|optional|except) (?:the )?(?:mcp|follow-ups|continuations)', policy)):
+        problems.append(f"{label}: require every call, full MCP discovery and explicit outage-only fallback logging")
     return problems
 
 
 def check_agent_tavall_mcp_every_prompt(snap: RepoSnapshot) -> tuple[str, list[str]]:
     """Provider adapter files (adapters/**/AGENTS.md, CLAUDE.md, GEMINI.md, CODEBUDDY.md) are thin MCP pointers."""
-    candidates = [p for p in snap.files() if p.name in PROVIDER_FILES and "adapters" in p.parts]
+    candidates = [p for p in snap.files() if p.name in PROVIDER_FILES
+                  or (p.name == "settings.json" and "adapters" in p.parts)
+                  or (p.name == "hooks.json" and "tavall-ai" in p.parts)]
     if not candidates:
-        return "NOT_APPLICABLE", ["No provider adapter instruction files under adapters/"]
+        return "NOT_APPLICABLE", ["No provider entry files"]
     findings: list[str] = []
     for relative in candidates:
         pf = snap.parse(relative)

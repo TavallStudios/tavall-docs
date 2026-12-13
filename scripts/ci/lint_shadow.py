@@ -25,6 +25,7 @@ from tavall_lint.rules_module_code_arch import MODULE_CODE_ARCH_ENGINES
 from tavall_lint.rules_module_size import MODULE_SIZE_ENGINES
 from tavall_lint.rules_org_ai_chat import ORG_AI_CHAT_ENGINES
 from tavall_lint.rules_org_invariants import ORG_INVARIANT_ENGINES
+from tavall_lint.rules_html_output import OUTPUT_ENGINES
 from tavall_lint.rules_pr_output import PR_OUTPUT_ENGINES
 from tavall_lint.rules_skills_wave2 import SKILLS_WAVE2_ENGINES
 from tavall_lint.rules_subbullets import SUBBULLET_ENGINES
@@ -46,6 +47,7 @@ SNAPSHOT_ENGINES = {
     **SKILLS_WAVE2_ENGINES,
     **AGENT_ENFORCEMENT_ENGINES,
     **PR_OUTPUT_ENGINES,
+    **OUTPUT_ENGINES,
     **DATA_RESILIENCE_ENGINES,
     **EXTENDED_COVERAGE_ENGINES,
     **SUBBULLET_ENGINES,
@@ -562,6 +564,9 @@ def run(argv: list[str] | None = None) -> int:
             report["fixesApplied"] = apply_safe_fixes(target_root, scoped_files)
             base_snap = RepoSnapshot(target_root)
         snap: RepoSnapshot = ScopedSnapshot(target_root, scoped_files) if (args.module or args.changed) else base_snap
+
+        if args.changed:
+            snap.output_changes = tuple(ch)
 
         baseline_entries: list[dict] = []
         if not args.no_baseline and not args.changed and not args.module:

@@ -317,6 +317,9 @@ Before Tavall handoff, the execution evidence gate rejects an absent/unreasoned 
 
 ## 12. Tavall MCP on Every Prompt, Every Provider
 
+Every single prompt/call, including follow-ups, continuations and non-initial turns, must call Tavall MCP before acting. Call tavall_get_account_context and tavall_workflows_resolve_hooks with the current message (https://mcp.tavall.org/mcp/tavall). Discover tools, skills, machines, inference, memory and workflow output points through MCP. Follow every matched Workflow in order, fetch incomplete entries and apply its lint rules. Only when unreachable or unauthenticated, read each enabled Workflow local checkout (tavall-workflow.json hooks and output_points) and explicitly log that the fallback ran.
+
+
 - Every prompt on every provider (Claude Code, Codex, Gemini/agy, OpenCode, Kilo, CodeBuddy, DeepAI, Muse, Devin, T3 and hosted connectors) calls the Tavall MCP Dynamic Hook Resolver `tavall_workflows_resolve_hooks` with the user message and follows every returned Workflow in order. There is no provider-specific rule copy.
 - The resolver is the existing dynamic hook architecture (`EVERY_MESSAGE`, `INTENT` and `EVENT` hooks in each enabled Workflow's `tavall-workflow.json`). Providers do not add a second hook system.
 - Remote option: the hosted Tavall MCP (`https://mcp.tavall.org/mcp/tavall`, signed-in Account). Local option: when the MCP is unreachable or unauthenticated, read the hook entries from the enabled Workflows' local checkouts (the `resolve_hooks_sim.py` mirror resolves them the same way) and say that the fallback ran.
