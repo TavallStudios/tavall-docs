@@ -18,9 +18,7 @@ from tavall_lint.rules_agent_enforcement import (  # noqa: E402
     rule_key,
 )
 
-POINTER = ("Every prompt: call `tavall_workflows_resolve_hooks`. If the MCP is unreachable, read the hook "
-           "entries from each enabled Workflow's local checkout (`tavall-workflow.json`).\n")
-
+POINTER = 'Every single prompt/call, including follow-ups, continuations and non-initial turns, must call Tavall MCP before acting. Call tavall_get_account_context and tavall_workflows_resolve_hooks with the current message (https://mcp.tavall.org/mcp/tavall). Discover tools, skills, machines, inference, memory and workflow output points through MCP. Follow every matched Workflow in order, fetch incomplete entries and apply its lint rules. Only when unreachable or unauthenticated, read each enabled Workflow local checkout (tavall-workflow.json hooks and output_points) and explicitly log that the fallback ran.'
 
 def git_repo(files: dict[str, str]) -> Path:
     root = Path(tempfile.mkdtemp(prefix="lint-agent-"))

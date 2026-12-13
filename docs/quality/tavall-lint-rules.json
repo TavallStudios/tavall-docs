@@ -2001,7 +2001,7 @@
         "pass": 5,
         "recovery": "recovered-individual",
         "policyStatus": "approved",
-        "title": "Org discovery rename/archive, releases/tags/meta/manifests/assets bidirectional sync, verified authorized import/export, conflict/idempotence/resume/receipt/drift, no private\u2192public, no auto promotion/cascade deletion",
+        "title": "Org discovery rename/archive, releases/tags/meta/manifests/assets bidirectional sync, verified authorized import/export, conflict/idempotence/resume/receipt/drift, no private→public, no auto promotion/cascade deletion",
         "rules": [
           "security.release-manifest-signing"
         ]
@@ -2521,7 +2521,7 @@
         "pass": 7,
         "recovery": "individual-source",
         "policyStatus": "approved",
-        "title": "\u00b7 docs.readme-duplicate-index checks the repository-root README for duplicate Documentation and Documentation Index headings. The clean candidate passed and a duplicate heading fixture produced a finding. Module discovery, README structure and ownership remain separate requirements. Governing authority is the Repository and Module README Policy in Tavall Documentation Standards.",
+        "title": "· docs.readme-duplicate-index checks the repository-root README for duplicate Documentation and Documentation Index headings. The clean candidate passed and a duplicate heading fixture produced a finding. Module discovery, README structure and ownership remain separate requirements. Governing authority is the Repository and Module README Policy in Tavall Documentation Standards.",
         "rules": [
           "docs.markdownlint-hygiene",
           "docs.readme-duplicate-index",
@@ -3022,7 +3022,11 @@
           "ci.no-regression-invariants",
           "pr.visual-evidence-required",
           "pr.output-schema-by-type",
-          "pr.inline-photo-visual-verification"
+          "pr.inline-photo-visual-verification",
+          "output.html-visual-first-class",
+          "output.atlas-before-after-required",
+          "output.image-html-carousel-required",
+          "output.workflow-output-point-contract"
         ]
       },
       {
@@ -3221,7 +3225,11 @@
           "evidence.user-visible-change-media",
           "pr.visual-evidence-required",
           "pr.output-schema-by-type",
-          "pr.inline-photo-visual-verification"
+          "pr.inline-photo-visual-verification",
+          "output.html-visual-first-class",
+          "output.atlas-before-after-required",
+          "output.image-html-carousel-required",
+          "output.workflow-output-point-contract"
         ]
       },
       {
@@ -8801,7 +8809,7 @@
         "documentSha256": "2a5abc89636687e3d514a6951037fd3fd096c7acde23d72d937f0f897200bb23",
         "sectionSha256": "2c7bb09be284226fcef130e2eb2b3fe5c252d3df6ec417b339648712c560b53d"
       },
-      "evidence": "External owner: GIT_WORKFLOW \u00a74.3.1 review-evidence workflow and QA Task Board",
+      "evidence": "External owner: GIT_WORKFLOW §4.3.1 review-evidence workflow and QA Task Board",
       "blocker": "Requires PR-surface and browser/E2E artifact verification at PR review stage"
     },
     {
@@ -9876,7 +9884,7 @@
         "documentSha256": "28adcaa103560929dca22b70ccc8625be2e42f675d0cf6256dd1e698bcb166c6",
         "sectionSha256": "e5a95666ff9436dfe4790d3115166bfc7cd9baaddb4bb7478df653d1f7e1fec0"
       },
-      "evidence": "Owner direction 2026-12-11 + AGENT_ARCHITECTURE.md \u00a76: read doc sections JIT via tavall-docs-agent and enforce invariants via lint rules; engine 'agent-no-doc-section-skills'"
+      "evidence": "Owner direction 2026-12-11 + AGENT_ARCHITECTURE.md §6: read doc sections JIT via tavall-docs-agent and enforce invariants via lint rules; engine 'agent-no-doc-section-skills'"
     },
     {
       "id": "agent.registry-projections-identical",
@@ -9900,7 +9908,7 @@
         "documentSha256": "28adcaa103560929dca22b70ccc8625be2e42f675d0cf6256dd1e698bcb166c6",
         "sectionSha256": "5472f86f2fcc142bc074d6986497f975f8fc437f60a12f938f04f063000d30e4"
       },
-      "evidence": "AGENT_ARCHITECTURE.md \u00a77 anti-drift rule: keep plugin registry projections byte-identical; engine 'agent-registry-projections'"
+      "evidence": "AGENT_ARCHITECTURE.md §7 anti-drift rule: keep plugin registry projections byte-identical; engine 'agent-registry-projections'"
     },
     {
       "id": "docs.readme-no-private-infra-leak",
@@ -9948,7 +9956,7 @@
         "documentSha256": "2a5abc89636687e3d514a6951037fd3fd096c7acde23d72d937f0f897200bb23",
         "sectionSha256": "b7d0b0e88528d2f461ff515438679df2e20b58bf78df167e94f5fcb91d37c70b"
       },
-      "evidence": "GIT_WORKFLOW.md \u00a74.7: extracted from removed accountable-review doc adapter; review is continuous and advisory; engine 'git-no-human-review-gate'"
+      "evidence": "GIT_WORKFLOW.md §4.7: extracted from removed accountable-review doc adapter; review is continuous and advisory; engine 'git-no-human-review-gate'"
     },
     {
       "id": "java.test-no-self-mock-subject",
@@ -10441,27 +10449,27 @@
     },
     {
       "id": "agent.tavall-mcp-every-prompt",
-      "title": "Provider instruction files point every prompt at the Tavall MCP hook resolver with the local fallback",
+      "title": "Call Tavall MCP on every prompt and call across harnesses",
       "owner": "Tavall Architecture",
       "policyStatus": "approved",
       "lifecycle": "shadow",
       "severity": "ERROR",
       "engine": "agent-tavall-mcp-every-prompt",
-      "scope": "Provider adapter files (adapters/**/AGENTS.md, CLAUDE.md, GEMINI.md, CODEBUDDY.md); host files via scripts/ci/check_agent_enforcement.py provider-pointers --host",
-      "exceptions": "lint:allow-no-mcp-pointer in a file that is not a prompt entry; repositories without provider adapters return NOT_APPLICABLE",
+      "scope": "All provider instruction files, hook templates and hosted adapter settings",
+      "exceptions": "Logged local fallback only when unreachable or unauthenticated",
       "categories": [
         118
       ],
       "authority": {
-        "path": "docs/quality/AGENT_ARCHITECTURE.md",
         "section": "12. Tavall MCP on Every Prompt, Every Provider",
         "startLine": 318,
-        "endLine": 324,
-        "revision": "d62267ebb5bce927df7f99c1a8bcc074bbea4b12",
-        "documentSha256": "28adcaa103560929dca22b70ccc8625be2e42f675d0cf6256dd1e698bcb166c6",
-        "sectionSha256": "04d654b210880ee71d0c3598622854b121bc4c9960d7d8caf3d3447bf57a5b12"
+        "endLine": 328,
+        "documentSha256": "e9f71907251a6bcf190d4e1935dfc252b79a79fbac41e2faa153eb090ea435f0",
+        "sectionSha256": "031dc51712cd24dc321ee938a78fd7c9f5b2ce60ab9560de2bdb31929f31ba9d",
+        "path": "docs/quality/AGENT_ARCHITECTURE.md",
+        "revision": "aa59e087e2e934a0e1fd6519f2d29d7d5f8e9918"
       },
-      "remediation": "Add the thin pointer: call tavall_workflows_resolve_hooks every prompt (remote https://mcp.tavall.org/mcp/tavall); local option reads enabled Workflows' tavall-workflow.json hooks and says the fallback ran.",
+      "remediation": "Every single prompt/call, including follow-ups, continuations and non-initial turns, must call Tavall MCP before acting. Call tavall_get_account_context and tavall_workflows_resolve_hooks with the current message (https://mcp.tavall.org/mcp/tavall). Discover tools, skills, machines, inference, memory and workflow output points through MCP. Follow every matched Workflow in order, fetch incomplete entries and apply its lint rules. Only when unreachable or unauthenticated, read each enabled Workflow local checkout (tavall-workflow.json hooks and output_points) and explicitly log that the fallback ran.",
       "evidence": "Owner direction 2026-12-12; deterministic Tavall Lint engine 'agent-tavall-mcp-every-prompt'"
     },
     {
@@ -10488,6 +10496,110 @@
       },
       "remediation": "Add the rule key to lint-map.json with the Tavall Lint ids that enforce it, or `unchecked` with a reason; run scripts/ci/check_agent_enforcement.py rules-map --target <package> --list-unchecked.",
       "evidence": "Owner direction 2026-12-12; deterministic Tavall Lint engine 'rules-lint-backed'"
+    },
+    {
+      "id": "output.html-visual-first-class",
+      "title": "Render accessible, responsive offline HTML",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "shadow",
+      "severity": "ERROR",
+      "engine": "output-html-visual-first-class",
+      "scope": "Visual reports and Workflow manifests",
+      "exceptions": "No applicable output or declaration",
+      "categories": [
+        171,
+        188
+      ],
+      "authority": {
+        "section": "4.3.4 Portable Workflow visual output",
+        "startLine": 481,
+        "endLine": 490,
+        "documentSha256": "fc9d84c03b160b0e24e3d68de6ae7ce5ab41f5c91a7e9c08bad3cb8353fbe554",
+        "sectionSha256": "95766e1f9a91c247a544d7db94b8523cb8d423f302f25679d8d7b39632e78f5c",
+        "path": "docs/quality/GIT_WORKFLOW.md",
+        "revision": "aa59e087e2e934a0e1fd6519f2d29d7d5f8e9918"
+      },
+      "remediation": "Render accessible, responsive offline HTML per Git workflow §4.3.4.",
+      "evidence": "Portable output contract 2026-12-13"
+    },
+    {
+      "id": "output.atlas-before-after-required",
+      "title": "Compare Atlas graphs before and after changes",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "shadow",
+      "severity": "ERROR",
+      "engine": "output-atlas-before-after-required",
+      "scope": "Visual reports and Workflow manifests",
+      "exceptions": "No applicable output or declaration",
+      "categories": [
+        171,
+        188
+      ],
+      "authority": {
+        "section": "4.3.4 Portable Workflow visual output",
+        "startLine": 481,
+        "endLine": 490,
+        "documentSha256": "fc9d84c03b160b0e24e3d68de6ae7ce5ab41f5c91a7e9c08bad3cb8353fbe554",
+        "sectionSha256": "95766e1f9a91c247a544d7db94b8523cb8d423f302f25679d8d7b39632e78f5c",
+        "path": "docs/quality/GIT_WORKFLOW.md",
+        "revision": "aa59e087e2e934a0e1fd6519f2d29d7d5f8e9918"
+      },
+      "remediation": "Compare Atlas graphs before and after changes per Git workflow §4.3.4.",
+      "evidence": "Portable output contract 2026-12-13"
+    },
+    {
+      "id": "output.image-html-carousel-required",
+      "title": "Present screenshots in an interactive carousel",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "shadow",
+      "severity": "ERROR",
+      "engine": "output-image-html-carousel-required",
+      "scope": "Visual reports and Workflow manifests",
+      "exceptions": "No applicable output or declaration",
+      "categories": [
+        171,
+        188
+      ],
+      "authority": {
+        "section": "4.3.4 Portable Workflow visual output",
+        "startLine": 481,
+        "endLine": 490,
+        "documentSha256": "fc9d84c03b160b0e24e3d68de6ae7ce5ab41f5c91a7e9c08bad3cb8353fbe554",
+        "sectionSha256": "95766e1f9a91c247a544d7db94b8523cb8d423f302f25679d8d7b39632e78f5c",
+        "path": "docs/quality/GIT_WORKFLOW.md",
+        "revision": "aa59e087e2e934a0e1fd6519f2d29d7d5f8e9918"
+      },
+      "remediation": "Present screenshots in an interactive carousel per Git workflow §4.3.4.",
+      "evidence": "Portable output contract 2026-12-13"
+    },
+    {
+      "id": "output.workflow-output-point-contract",
+      "title": "Bind typed output points to declared hooks",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "shadow",
+      "severity": "ERROR",
+      "engine": "output-workflow-output-point-contract",
+      "scope": "Visual reports and Workflow manifests",
+      "exceptions": "No applicable output or declaration",
+      "categories": [
+        171,
+        188
+      ],
+      "authority": {
+        "section": "4.3.4 Portable Workflow visual output",
+        "startLine": 481,
+        "endLine": 490,
+        "documentSha256": "fc9d84c03b160b0e24e3d68de6ae7ce5ab41f5c91a7e9c08bad3cb8353fbe554",
+        "sectionSha256": "95766e1f9a91c247a544d7db94b8523cb8d423f302f25679d8d7b39632e78f5c",
+        "path": "docs/quality/GIT_WORKFLOW.md",
+        "revision": "aa59e087e2e934a0e1fd6519f2d29d7d5f8e9918"
+      },
+      "remediation": "Bind typed output points to declared hooks per Git workflow §4.3.4.",
+      "evidence": "Portable output contract 2026-12-13"
     }
   ],
   "policyRevision": "f12895cdc9b90eda0bacce991e05367c1207a8b0"
