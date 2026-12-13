@@ -99,3 +99,7 @@ class OutputTest(unittest.TestCase):
 
     def test_old_pointer_is_insufficient(self):
         self.assertTrue(provider_pointer_problems('T3','tavall_workflows_resolve_hooks local fallback'))
+
+
+if __name__ == '__main__':
+    unittest.main()
