@@ -138,6 +138,12 @@ Production promotion uses typed Tavall CI/CD and the same exact source and artif
 
 The paid Modal/RunPod test prohibition and explicit security, identity, cost and data-safety controls remain in force. See [Autonomous Factory Merge and Production Promotion](TAVALL_AUTONOMOUS_CI_CD_POLICY.html) and the canonical [Tavall Studios CI/CD](https://app.notion.com/p/3e838458ddfd81c9aee9f9240c86b231) page.
 
+## Tavall CD Exact Transport & Default Cross-VPC Ephemeral PQ Transport
+
+- Canonical specification: [TAVALL_CD_AND_EPHEMERAL_PQ_TRANSPORT.md](../architecture/TAVALL_CD_AND_EPHEMERAL_PQ_TRANSPORT.md).
+- Tavall CD artifact delivery and all cross-VPC node-to-node / service-to-service transfers default to **Ephemeral PQ Transport over dynamic randomized non-busy ephemeral ports** (`49152–65535`, `SO_REUSEADDR=false`, single-accept listener, temporary exact-peer `/32` firewall rule with TTL auto-expiry, zero static listening data ports).
+- Reuses existing Tavall transport primitives: Nebula `1.10.3` as classical underlay (*encrypted, not PQ*), fail-closed hybrid TLS 1.3 `X25519MLKEM768` / `ML-KEM-1024` (`tavall-cloud-networking#18`, `tavall-ai#267`), CONTROL-issued single-use `ML-DSA-65` ephemeral transfer tickets bound to `tavall node join-token` identities (`tavall-cloud#742`), RFC 9266 channel binding, zero session resumption/0-RTT, streaming SHA-256 + `ML-DSA` attestation verification, and Tavall Filesystem atomic staging (`ICloudFileDistributionTransferAdapter`).
+
 ## Dependencies resolve before any test runs
 
 Owner direction (2026-12-09): work out every dependency a change needs before tests run. Notion "Tavall Studios CI/CD — TECHNICAL" holds the canonical text.

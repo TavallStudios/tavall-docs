@@ -321,6 +321,42 @@ def check_git_no_human_review_gate(snap: RepoSnapshot) -> tuple[str, list[str]]:
     return ("FINDINGS", findings) if findings else ("PASS", [])
 
 
+# --- arch.single-source-of-truth -------------------------------------------------------------
+
+SSOT_STACKED_RECONCILED = re.compile(
+    r"(?i)(reconciled\s+(cluster|legacy|old|prior)\s+(baselines?|outputs?|tables?)|legacy\s+vs\.?\s+(new|fixed)\s+in\s+same\s+chart)"
+)
+
+
+def check_arch_single_source_of_truth(snap: RepoSnapshot) -> tuple[str, list[str]]:
+    """AGENT_ARCHITECTURE.md §14: calculators, charts and active pages must have one canonical source of truth; replace inferior versions rather than stacking reconciled outputs."""
+    targets = [
+        p for p in snap.files()
+        if p.suffix in {".html", ".js", ".mjs", ".ts", ".tsx", ".py"}
+        and any(part in {"calc", "page", "pages", "charts", "web", "src"} for part in p.parts)
+        and "test" not in p.name.lower()
+        and "evidence" not in p.parts
+        and "archive" not in p.parts
+    ]
+    if not targets:
+        return "NOT_APPLICABLE", ["No active calculator, chart or UI source files in repository"]
+    findings: list[str] = []
+    for relative in targets:
+        pf = snap.parse(relative)
+        if not pf or "lint:allow-ssot-comparison" in pf.text:
+            continue
+        for lineno, line in enumerate(pf.text.splitlines(), 1):
+            if "lint:allow-ssot-comparison" in line:
+                continue
+            m = SSOT_STACKED_RECONCILED.search(line)
+            if m:
+                findings.append(
+                    f"{pf.posix}:{lineno}: stacked reconciled/duplicate output '{m.group(1)}' violates "
+                    "AGENT_ARCHITECTURE.md §14 (Single Source of Truth — Replace, Never Stack); replace the superseded model in-place"
+                )
+    return ("FINDINGS", findings) if findings else ("PASS", [])
+
+
 ORG_INVARIANT_ENGINES = {
     "ops-prod-linux-user-isolation": check_prod_service_linux_isolation,
     "evidence-user-visible-media": check_user_visible_change_media,
@@ -330,4 +366,5 @@ ORG_INVARIANT_ENGINES = {
     "agent-registry-projections": check_registry_projections_identical,
     "readme-no-private-infra-leak": check_readme_no_private_infra_leak,
     "git-no-human-review-gate": check_git_no_human_review_gate,
+    "arch-single-source-of-truth": check_arch_single_source_of_truth,
 }

@@ -2575,7 +2575,8 @@
         "rules": [
           "ci.verification-receipt-contract",
           "git.review-evidence",
-          "git.no-human-review-gate-block"
+          "git.no-human-review-gate-block",
+          "arch.single-source-of-truth"
         ]
       },
       {
@@ -3026,7 +3027,8 @@
           "output.html-visual-first-class",
           "output.atlas-before-after-required",
           "output.image-html-carousel-required",
-          "output.workflow-output-point-contract"
+          "output.workflow-output-point-contract",
+          "output.t3-chat-navigable-html-images"
         ]
       },
       {
@@ -3229,7 +3231,8 @@
           "output.html-visual-first-class",
           "output.atlas-before-after-required",
           "output.image-html-carousel-required",
-          "output.workflow-output-point-contract"
+          "output.workflow-output-point-contract",
+          "output.t3-chat-navigable-html-images"
         ]
       },
       {
@@ -3838,8 +3841,8 @@
         "section": "7. Plugin-Native Skill Surface Architecture",
         "startLine": 192,
         "endLine": 234,
-        "revision": "aa59e087e2e934a0e1fd6519f2d29d7d5f8e9918",
-        "documentSha256": "e9f71907251a6bcf190d4e1935dfc252b79a79fbac41e2faa153eb090ea435f0",
+        "revision": "c17c6aa89e4ac004dc8f299170006c9ebb694f9b",
+        "documentSha256": "2168245f2d63e6beb56fe5749443af6a053a4bfa393fc4047192fa70831f29f5",
         "sectionSha256": "1375ee9545a4bf08ba1226a6d525c49e3d10183466d8babcba66423e1913f8f4"
       },
       "evidence": "Deterministic Tavall Lint engine 'agents-md-policy'"
@@ -4082,9 +4085,9 @@
         "section": "GitHub boundary",
         "startLine": 303,
         "endLine": 331,
-        "revision": "df38f4bc479236e00f0fce40433a60b6eafa3bc7",
-        "documentSha256": "3ed7737626e6c9f0b380a9d9887aed5319b616764cc5dff259c61e40e5f2b782",
-        "sectionSha256": "c8987757addcbc3edde0105d3eee893d45ed921bdc6d99f263cd67b9c1e2cc89"
+        "revision": "c17c6aa89e4ac004dc8f299170006c9ebb694f9b",
+        "documentSha256": "4a192bf0f55f51375ed0a3c51eb68367f7aa2a5198d045c33ace8070214d9612",
+        "sectionSha256": "b6d45ce213460e54b6141ab5e762151e8c3fcb70c3af204a594cf26876d9ebf1"
       },
       "evidence": "Deterministic Tavall Lint engine 'github-actions-boundary' (relaxed 2026-12-07 per owner direction to allow GitHub Actions CI alongside Tavall CI)"
     },
@@ -4109,9 +4112,9 @@
         "section": "`.tavallci`",
         "startLine": 210,
         "endLine": 232,
-        "revision": "df38f4bc479236e00f0fce40433a60b6eafa3bc7",
-        "documentSha256": "3ed7737626e6c9f0b380a9d9887aed5319b616764cc5dff259c61e40e5f2b782",
-        "sectionSha256": "f6fb615980fdadb8d4563199a5003e4067fd4339021791fe968e13cd6c7141e6"
+        "revision": "c17c6aa89e4ac004dc8f299170006c9ebb694f9b",
+        "documentSha256": "4a192bf0f55f51375ed0a3c51eb68367f7aa2a5198d045c33ace8070214d9612",
+        "sectionSha256": "b855a4876e1a20bda216f6bfb2e3aba886b336791ab7906dff2f6eda90f8aaf7"
       },
       "evidence": "Advisory implementation pending source reconciliation or approval of the concrete enforcement threshold."
     },
@@ -4134,9 +4137,9 @@
         "section": "Exact source and cross-repository candidates",
         "startLine": 289,
         "endLine": 302,
-        "revision": "df38f4bc479236e00f0fce40433a60b6eafa3bc7",
-        "documentSha256": "3ed7737626e6c9f0b380a9d9887aed5319b616764cc5dff259c61e40e5f2b782",
-        "sectionSha256": "3a744351c1cb16172ab1b6f872ef4aced1978c2f254bcd38249036369faa69ef"
+        "revision": "c17c6aa89e4ac004dc8f299170006c9ebb694f9b",
+        "documentSha256": "4a192bf0f55f51375ed0a3c51eb68367f7aa2a5198d045c33ace8070214d9612",
+        "sectionSha256": "64f74c2c7f6e145174469f8389ef6017f9d9aa25f9e7d76b1b8951f8d4c40c67"
       },
       "evidence": "Deterministic Tavall Lint engine 'exact-source-entrypoint'"
     },
@@ -4160,8 +4163,8 @@
         "section": "Verification ladder: traditional CI is the last resort",
         "startLine": 105,
         "endLine": 132,
-        "revision": "df38f4bc479236e00f0fce40433a60b6eafa3bc7",
-        "documentSha256": "3ed7737626e6c9f0b380a9d9887aed5319b616764cc5dff259c61e40e5f2b782",
+        "revision": "c17c6aa89e4ac004dc8f299170006c9ebb694f9b",
+        "documentSha256": "4a192bf0f55f51375ed0a3c51eb68367f7aa2a5198d045c33ace8070214d9612",
         "sectionSha256": "666c10d20802a69e6f425f4465618d24debd686245c4a10af4d806202e184e8b"
       },
       "evidence": "Advisory implementation pending source reconciliation or approval of the concrete enforcement threshold."
@@ -4184,8 +4187,8 @@
         "section": "6. Typed Tavall AI Directory Format (`.tavallai`)",
         "startLine": 168,
         "endLine": 191,
-        "revision": "aa59e087e2e934a0e1fd6519f2d29d7d5f8e9918",
-        "documentSha256": "e9f71907251a6bcf190d4e1935dfc252b79a79fbac41e2faa153eb090ea435f0",
+        "revision": "c17c6aa89e4ac004dc8f299170006c9ebb694f9b",
+        "documentSha256": "2168245f2d63e6beb56fe5749443af6a053a4bfa393fc4047192fa70831f29f5",
         "sectionSha256": "eda46cc002ae4b8eebce77f5737af262d7d190130b8c8f42bd360af24c0892e1"
       },
       "evidence": "Deterministic Tavall Lint engine 'tavallai-format'"
@@ -4835,8 +4838,8 @@
         "section": "Verification ladder: traditional CI is the last resort",
         "startLine": 105,
         "endLine": 132,
-        "revision": "df38f4bc479236e00f0fce40433a60b6eafa3bc7",
-        "documentSha256": "3ed7737626e6c9f0b380a9d9887aed5319b616764cc5dff259c61e40e5f2b782",
+        "revision": "c17c6aa89e4ac004dc8f299170006c9ebb694f9b",
+        "documentSha256": "4a192bf0f55f51375ed0a3c51eb68367f7aa2a5198d045c33ace8070214d9612",
         "sectionSha256": "666c10d20802a69e6f425f4465618d24debd686245c4a10af4d806202e184e8b"
       },
       "evidence": "Deterministic Tavall Lint engine 'java-test-hygiene'"
@@ -5370,8 +5373,8 @@
         "section": "9. Orchestration Model, Concurrency, Escalation, and Review Authority",
         "startLine": 257,
         "endLine": 301,
-        "revision": "aa59e087e2e934a0e1fd6519f2d29d7d5f8e9918",
-        "documentSha256": "e9f71907251a6bcf190d4e1935dfc252b79a79fbac41e2faa153eb090ea435f0",
+        "revision": "c17c6aa89e4ac004dc8f299170006c9ebb694f9b",
+        "documentSha256": "2168245f2d63e6beb56fe5749443af6a053a4bfa393fc4047192fa70831f29f5",
         "sectionSha256": "d8f76f679aa03e714491f8308affe0593f9f23d6fa72ce525f1d2b7a574afe8b"
       },
       "evidence": "Deterministic Tavall Lint engine 'delegated-ai-qa'"
@@ -5394,8 +5397,8 @@
         "section": "9. Orchestration Model, Concurrency, Escalation, and Review Authority",
         "startLine": 257,
         "endLine": 301,
-        "revision": "aa59e087e2e934a0e1fd6519f2d29d7d5f8e9918",
-        "documentSha256": "e9f71907251a6bcf190d4e1935dfc252b79a79fbac41e2faa153eb090ea435f0",
+        "revision": "c17c6aa89e4ac004dc8f299170006c9ebb694f9b",
+        "documentSha256": "2168245f2d63e6beb56fe5749443af6a053a4bfa393fc4047192fa70831f29f5",
         "sectionSha256": "d8f76f679aa03e714491f8308affe0593f9f23d6fa72ce525f1d2b7a574afe8b"
       },
       "evidence": "Deterministic Tavall Lint engine 'org-no-old-account'"
@@ -5493,9 +5496,9 @@
         "section": "Exact source and cross-repository candidates",
         "startLine": 289,
         "endLine": 302,
-        "revision": "df38f4bc479236e00f0fce40433a60b6eafa3bc7",
-        "documentSha256": "3ed7737626e6c9f0b380a9d9887aed5319b616764cc5dff259c61e40e5f2b782",
-        "sectionSha256": "3a744351c1cb16172ab1b6f872ef4aced1978c2f254bcd38249036369faa69ef"
+        "revision": "c17c6aa89e4ac004dc8f299170006c9ebb694f9b",
+        "documentSha256": "4a192bf0f55f51375ed0a3c51eb68367f7aa2a5198d045c33ace8070214d9612",
+        "sectionSha256": "64f74c2c7f6e145174469f8389ef6017f9d9aa25f9e7d76b1b8951f8d4c40c67"
       },
       "evidence": "Deterministic Tavall Lint engine 'org-no-hand-copied-jars'"
     },
@@ -5518,8 +5521,8 @@
         "section": "9. Orchestration Model, Concurrency, Escalation, and Review Authority",
         "startLine": 257,
         "endLine": 301,
-        "revision": "aa59e087e2e934a0e1fd6519f2d29d7d5f8e9918",
-        "documentSha256": "e9f71907251a6bcf190d4e1935dfc252b79a79fbac41e2faa153eb090ea435f0",
+        "revision": "c17c6aa89e4ac004dc8f299170006c9ebb694f9b",
+        "documentSha256": "2168245f2d63e6beb56fe5749443af6a053a4bfa393fc4047192fa70831f29f5",
         "sectionSha256": "d8f76f679aa03e714491f8308affe0593f9f23d6fa72ce525f1d2b7a574afe8b"
       },
       "evidence": "Deterministic Tavall Lint engine 'org-no-approval-deepai'"
@@ -5543,8 +5546,8 @@
         "section": "9. Orchestration Model, Concurrency, Escalation, and Review Authority",
         "startLine": 257,
         "endLine": 301,
-        "revision": "aa59e087e2e934a0e1fd6519f2d29d7d5f8e9918",
-        "documentSha256": "e9f71907251a6bcf190d4e1935dfc252b79a79fbac41e2faa153eb090ea435f0",
+        "revision": "c17c6aa89e4ac004dc8f299170006c9ebb694f9b",
+        "documentSha256": "2168245f2d63e6beb56fe5749443af6a053a4bfa393fc4047192fa70831f29f5",
         "sectionSha256": "d8f76f679aa03e714491f8308affe0593f9f23d6fa72ce525f1d2b7a574afe8b"
       },
       "evidence": "Deterministic Tavall Lint engine 'org-no-polling-loops'"
@@ -5568,8 +5571,8 @@
         "section": "9. Orchestration Model, Concurrency, Escalation, and Review Authority",
         "startLine": 257,
         "endLine": 301,
-        "revision": "aa59e087e2e934a0e1fd6519f2d29d7d5f8e9918",
-        "documentSha256": "e9f71907251a6bcf190d4e1935dfc252b79a79fbac41e2faa153eb090ea435f0",
+        "revision": "c17c6aa89e4ac004dc8f299170006c9ebb694f9b",
+        "documentSha256": "2168245f2d63e6beb56fe5749443af6a053a4bfa393fc4047192fa70831f29f5",
         "sectionSha256": "d8f76f679aa03e714491f8308affe0593f9f23d6fa72ce525f1d2b7a574afe8b"
       },
       "evidence": "Owner direction 2026-12-10: never let CI jobs run more than 4-5 minutes without checking on them; Deterministic Tavall Lint engine 'org-ci-checkin-5min'"
@@ -5617,8 +5620,8 @@
         "section": "Verification ladder: traditional CI is the last resort",
         "startLine": 105,
         "endLine": 132,
-        "revision": "df38f4bc479236e00f0fce40433a60b6eafa3bc7",
-        "documentSha256": "3ed7737626e6c9f0b380a9d9887aed5319b616764cc5dff259c61e40e5f2b782",
+        "revision": "c17c6aa89e4ac004dc8f299170006c9ebb694f9b",
+        "documentSha256": "4a192bf0f55f51375ed0a3c51eb68367f7aa2a5198d045c33ace8070214d9612",
         "sectionSha256": "666c10d20802a69e6f425f4465618d24debd686245c4a10af4d806202e184e8b"
       },
       "evidence": "Retired 2026-12-07 per owner autonomous Factory/Git direction: no arbitrary per-class test-count ceiling; Factory/Git selects targeted checks by risk."
@@ -5642,8 +5645,8 @@
         "section": "9. Orchestration Model, Concurrency, Escalation, and Review Authority",
         "startLine": 257,
         "endLine": 301,
-        "revision": "aa59e087e2e934a0e1fd6519f2d29d7d5f8e9918",
-        "documentSha256": "e9f71907251a6bcf190d4e1935dfc252b79a79fbac41e2faa153eb090ea435f0",
+        "revision": "c17c6aa89e4ac004dc8f299170006c9ebb694f9b",
+        "documentSha256": "2168245f2d63e6beb56fe5749443af6a053a4bfa393fc4047192fa70831f29f5",
         "sectionSha256": "d8f76f679aa03e714491f8308affe0593f9f23d6fa72ce525f1d2b7a574afe8b"
       },
       "evidence": "Deterministic Tavall Lint engine 'org-worker-session-naming'"
@@ -5698,8 +5701,8 @@
         "section": "7. Plugin-Native Skill Surface Architecture",
         "startLine": 192,
         "endLine": 234,
-        "revision": "aa59e087e2e934a0e1fd6519f2d29d7d5f8e9918",
-        "documentSha256": "e9f71907251a6bcf190d4e1935dfc252b79a79fbac41e2faa153eb090ea435f0",
+        "revision": "c17c6aa89e4ac004dc8f299170006c9ebb694f9b",
+        "documentSha256": "2168245f2d63e6beb56fe5749443af6a053a4bfa393fc4047192fa70831f29f5",
         "sectionSha256": "1375ee9545a4bf08ba1226a6d525c49e3d10183466d8babcba66423e1913f8f4"
       },
       "evidence": "Deterministic Tavall Lint engine 'workflow-no-dup-mcp'"
@@ -5881,9 +5884,9 @@
         "section": "Exact source and cross-repository candidates",
         "startLine": 289,
         "endLine": 302,
-        "revision": "df38f4bc479236e00f0fce40433a60b6eafa3bc7",
-        "documentSha256": "3ed7737626e6c9f0b380a9d9887aed5319b616764cc5dff259c61e40e5f2b782",
-        "sectionSha256": "3a744351c1cb16172ab1b6f872ef4aced1978c2f254bcd38249036369faa69ef"
+        "revision": "c17c6aa89e4ac004dc8f299170006c9ebb694f9b",
+        "documentSha256": "4a192bf0f55f51375ed0a3c51eb68367f7aa2a5198d045c33ace8070214d9612",
+        "sectionSha256": "64f74c2c7f6e145174469f8389ef6017f9d9aa25f9e7d76b1b8951f8d4c40c67"
       },
       "evidence": "Factory/AST Tavall Lint engine 'yamllint'"
     },
@@ -5906,9 +5909,9 @@
         "section": "Exact source and cross-repository candidates",
         "startLine": 289,
         "endLine": 302,
-        "revision": "df38f4bc479236e00f0fce40433a60b6eafa3bc7",
-        "documentSha256": "3ed7737626e6c9f0b380a9d9887aed5319b616764cc5dff259c61e40e5f2b782",
-        "sectionSha256": "3a744351c1cb16172ab1b6f872ef4aced1978c2f254bcd38249036369faa69ef"
+        "revision": "c17c6aa89e4ac004dc8f299170006c9ebb694f9b",
+        "documentSha256": "4a192bf0f55f51375ed0a3c51eb68367f7aa2a5198d045c33ace8070214d9612",
+        "sectionSha256": "64f74c2c7f6e145174469f8389ef6017f9d9aa25f9e7d76b1b8951f8d4c40c67"
       },
       "evidence": "Factory/AST Tavall Lint engine 'jdeps-jars'"
     },
@@ -5957,9 +5960,9 @@
         "section": "Exact source and cross-repository candidates",
         "startLine": 289,
         "endLine": 302,
-        "revision": "df38f4bc479236e00f0fce40433a60b6eafa3bc7",
-        "documentSha256": "3ed7737626e6c9f0b380a9d9887aed5319b616764cc5dff259c61e40e5f2b782",
-        "sectionSha256": "3a744351c1cb16172ab1b6f872ef4aced1978c2f254bcd38249036369faa69ef"
+        "revision": "c17c6aa89e4ac004dc8f299170006c9ebb694f9b",
+        "documentSha256": "4a192bf0f55f51375ed0a3c51eb68367f7aa2a5198d045c33ace8070214d9612",
+        "sectionSha256": "64f74c2c7f6e145174469f8389ef6017f9d9aa25f9e7d76b1b8951f8d4c40c67"
       },
       "evidence": "Factory/AST Tavall Lint engine 'ci-verification-receipts'"
     },
@@ -6104,8 +6107,8 @@
         "section": "9. Orchestration Model, Concurrency, Escalation, and Review Authority",
         "startLine": 257,
         "endLine": 301,
-        "revision": "aa59e087e2e934a0e1fd6519f2d29d7d5f8e9918",
-        "documentSha256": "e9f71907251a6bcf190d4e1935dfc252b79a79fbac41e2faa153eb090ea435f0",
+        "revision": "c17c6aa89e4ac004dc8f299170006c9ebb694f9b",
+        "documentSha256": "2168245f2d63e6beb56fe5749443af6a053a4bfa393fc4047192fa70831f29f5",
         "sectionSha256": "d8f76f679aa03e714491f8308affe0593f9f23d6fa72ce525f1d2b7a574afe8b"
       },
       "evidence": "Factory/AST Tavall Lint engine 'ai-provider-account-quota'"
@@ -6153,8 +6156,8 @@
         "section": "9. Orchestration Model, Concurrency, Escalation, and Review Authority",
         "startLine": 257,
         "endLine": 301,
-        "revision": "aa59e087e2e934a0e1fd6519f2d29d7d5f8e9918",
-        "documentSha256": "e9f71907251a6bcf190d4e1935dfc252b79a79fbac41e2faa153eb090ea435f0",
+        "revision": "c17c6aa89e4ac004dc8f299170006c9ebb694f9b",
+        "documentSha256": "2168245f2d63e6beb56fe5749443af6a053a4bfa393fc4047192fa70831f29f5",
         "sectionSha256": "d8f76f679aa03e714491f8308affe0593f9f23d6fa72ce525f1d2b7a574afe8b"
       },
       "evidence": "Factory/AST Tavall Lint engine 'support-policy-contract'"
@@ -6177,8 +6180,8 @@
         "section": "9. Orchestration Model, Concurrency, Escalation, and Review Authority",
         "startLine": 257,
         "endLine": 301,
-        "revision": "aa59e087e2e934a0e1fd6519f2d29d7d5f8e9918",
-        "documentSha256": "e9f71907251a6bcf190d4e1935dfc252b79a79fbac41e2faa153eb090ea435f0",
+        "revision": "c17c6aa89e4ac004dc8f299170006c9ebb694f9b",
+        "documentSha256": "2168245f2d63e6beb56fe5749443af6a053a4bfa393fc4047192fa70831f29f5",
         "sectionSha256": "d8f76f679aa03e714491f8308affe0593f9f23d6fa72ce525f1d2b7a574afe8b"
       },
       "evidence": "Factory/AST Tavall Lint engine 'a2a-contract-auth'"
@@ -6495,8 +6498,8 @@
         "section": "Verification ladder: traditional CI is the last resort",
         "startLine": 105,
         "endLine": 132,
-        "revision": "df38f4bc479236e00f0fce40433a60b6eafa3bc7",
-        "documentSha256": "3ed7737626e6c9f0b380a9d9887aed5319b616764cc5dff259c61e40e5f2b782",
+        "revision": "c17c6aa89e4ac004dc8f299170006c9ebb694f9b",
+        "documentSha256": "4a192bf0f55f51375ed0a3c51eb68367f7aa2a5198d045c33ace8070214d9612",
         "sectionSha256": "666c10d20802a69e6f425f4465618d24debd686245c4a10af4d806202e184e8b"
       },
       "evidence": "Retired 2026-12-07 per owner autonomous Factory/Git direction: blanket test-style naming/mock heuristics removed in favor of Factory/Git risk-selected verification."
@@ -6831,9 +6834,9 @@
         "section": "Exact source and cross-repository candidates",
         "startLine": 289,
         "endLine": 302,
-        "revision": "df38f4bc479236e00f0fce40433a60b6eafa3bc7",
-        "documentSha256": "3ed7737626e6c9f0b380a9d9887aed5319b616764cc5dff259c61e40e5f2b782",
-        "sectionSha256": "3a744351c1cb16172ab1b6f872ef4aced1978c2f254bcd38249036369faa69ef"
+        "revision": "c17c6aa89e4ac004dc8f299170006c9ebb694f9b",
+        "documentSha256": "4a192bf0f55f51375ed0a3c51eb68367f7aa2a5198d045c33ace8070214d9612",
+        "sectionSha256": "64f74c2c7f6e145174469f8389ef6017f9d9aa25f9e7d76b1b8951f8d4c40c67"
       },
       "evidence": "Factory/AST Tavall Lint engine 'ci-no-global-git-config'"
     },
@@ -7939,8 +7942,8 @@
         "section": "9. Orchestration Model, Concurrency, Escalation, and Review Authority",
         "startLine": 257,
         "endLine": 301,
-        "revision": "aa59e087e2e934a0e1fd6519f2d29d7d5f8e9918",
-        "documentSha256": "e9f71907251a6bcf190d4e1935dfc252b79a79fbac41e2faa153eb090ea435f0",
+        "revision": "c17c6aa89e4ac004dc8f299170006c9ebb694f9b",
+        "documentSha256": "2168245f2d63e6beb56fe5749443af6a053a4bfa393fc4047192fa70831f29f5",
         "sectionSha256": "d8f76f679aa03e714491f8308affe0593f9f23d6fa72ce525f1d2b7a574afe8b"
       },
       "evidence": "Tavall Lint sub-bullet engine 'ai-attribution-contract'"
@@ -7964,8 +7967,8 @@
         "section": "9. Orchestration Model, Concurrency, Escalation, and Review Authority",
         "startLine": 257,
         "endLine": 301,
-        "revision": "aa59e087e2e934a0e1fd6519f2d29d7d5f8e9918",
-        "documentSha256": "e9f71907251a6bcf190d4e1935dfc252b79a79fbac41e2faa153eb090ea435f0",
+        "revision": "c17c6aa89e4ac004dc8f299170006c9ebb694f9b",
+        "documentSha256": "2168245f2d63e6beb56fe5749443af6a053a4bfa393fc4047192fa70831f29f5",
         "sectionSha256": "d8f76f679aa03e714491f8308affe0593f9f23d6fa72ce525f1d2b7a574afe8b"
       },
       "evidence": "Tavall Lint sub-bullet engine 'ai-orchestrator-bounds'"
@@ -7988,8 +7991,8 @@
         "section": "9. Orchestration Model, Concurrency, Escalation, and Review Authority",
         "startLine": 257,
         "endLine": 301,
-        "revision": "aa59e087e2e934a0e1fd6519f2d29d7d5f8e9918",
-        "documentSha256": "e9f71907251a6bcf190d4e1935dfc252b79a79fbac41e2faa153eb090ea435f0",
+        "revision": "c17c6aa89e4ac004dc8f299170006c9ebb694f9b",
+        "documentSha256": "2168245f2d63e6beb56fe5749443af6a053a4bfa393fc4047192fa70831f29f5",
         "sectionSha256": "d8f76f679aa03e714491f8308affe0593f9f23d6fa72ce525f1d2b7a574afe8b"
       },
       "evidence": "Tavall Lint sub-bullet engine 'ai-worker-timeout-bounds'"
@@ -8445,8 +8448,8 @@
         "section": "Core rules",
         "startLine": 48,
         "endLine": 60,
-        "revision": "df38f4bc479236e00f0fce40433a60b6eafa3bc7",
-        "documentSha256": "3ed7737626e6c9f0b380a9d9887aed5319b616764cc5dff259c61e40e5f2b782",
+        "revision": "c17c6aa89e4ac004dc8f299170006c9ebb694f9b",
+        "documentSha256": "4a192bf0f55f51375ed0a3c51eb68367f7aa2a5198d045c33ace8070214d9612",
         "sectionSha256": "8f6f22e846aaa07207ab978e34d2a14d9a644287729389eb499230c1858e8e86"
       },
       "remediation": "Remove references to the retired runner and invoke GitHub operations through Tavall CI's wrapped `tavall-gh` CLI.",
@@ -8775,8 +8778,8 @@
         "section": "Verification ladder: traditional CI is the last resort",
         "startLine": 105,
         "endLine": 132,
-        "revision": "df38f4bc479236e00f0fce40433a60b6eafa3bc7",
-        "documentSha256": "3ed7737626e6c9f0b380a9d9887aed5319b616764cc5dff259c61e40e5f2b782",
+        "revision": "c17c6aa89e4ac004dc8f299170006c9ebb694f9b",
+        "documentSha256": "4a192bf0f55f51375ed0a3c51eb68367f7aa2a5198d045c33ace8070214d9612",
         "sectionSha256": "666c10d20802a69e6f425f4465618d24debd686245c4a10af4d806202e184e8b"
       },
       "evidence": "Retired 2026-12-07 per owner autonomous Factory/Git direction: universal behavior-test mandate replaced by Factory/Git change-impact selection.",
@@ -9001,8 +9004,8 @@
         "section": "9. Orchestration Model, Concurrency, Escalation, and Review Authority",
         "startLine": 257,
         "endLine": 301,
-        "revision": "aa59e087e2e934a0e1fd6519f2d29d7d5f8e9918",
-        "documentSha256": "e9f71907251a6bcf190d4e1935dfc252b79a79fbac41e2faa153eb090ea435f0",
+        "revision": "c17c6aa89e4ac004dc8f299170006c9ebb694f9b",
+        "documentSha256": "2168245f2d63e6beb56fe5749443af6a053a4bfa393fc4047192fa70831f29f5",
         "sectionSha256": "d8f76f679aa03e714491f8308affe0593f9f23d6fa72ce525f1d2b7a574afe8b"
       },
       "evidence": "Deterministic Tavall Lint engine 'ai-budget-pacing-thresholds'"
@@ -9025,8 +9028,8 @@
         "section": "9. Orchestration Model, Concurrency, Escalation, and Review Authority",
         "startLine": 257,
         "endLine": 301,
-        "revision": "aa59e087e2e934a0e1fd6519f2d29d7d5f8e9918",
-        "documentSha256": "e9f71907251a6bcf190d4e1935dfc252b79a79fbac41e2faa153eb090ea435f0",
+        "revision": "c17c6aa89e4ac004dc8f299170006c9ebb694f9b",
+        "documentSha256": "2168245f2d63e6beb56fe5749443af6a053a4bfa393fc4047192fa70831f29f5",
         "sectionSha256": "d8f76f679aa03e714491f8308affe0593f9f23d6fa72ce525f1d2b7a574afe8b"
       },
       "evidence": "Deterministic Tavall Lint engine 'ai-discovery-worker-caps'"
@@ -9050,8 +9053,8 @@
         "section": "9. Orchestration Model, Concurrency, Escalation, and Review Authority",
         "startLine": 257,
         "endLine": 301,
-        "revision": "aa59e087e2e934a0e1fd6519f2d29d7d5f8e9918",
-        "documentSha256": "e9f71907251a6bcf190d4e1935dfc252b79a79fbac41e2faa153eb090ea435f0",
+        "revision": "c17c6aa89e4ac004dc8f299170006c9ebb694f9b",
+        "documentSha256": "2168245f2d63e6beb56fe5749443af6a053a4bfa393fc4047192fa70831f29f5",
         "sectionSha256": "d8f76f679aa03e714491f8308affe0593f9f23d6fa72ce525f1d2b7a574afe8b"
       },
       "evidence": "Deterministic Tavall Lint engine 'org-deepai-runtime-mode'"
@@ -9074,8 +9077,8 @@
         "section": "9. Orchestration Model, Concurrency, Escalation, and Review Authority",
         "startLine": 257,
         "endLine": 301,
-        "revision": "aa59e087e2e934a0e1fd6519f2d29d7d5f8e9918",
-        "documentSha256": "e9f71907251a6bcf190d4e1935dfc252b79a79fbac41e2faa153eb090ea435f0",
+        "revision": "c17c6aa89e4ac004dc8f299170006c9ebb694f9b",
+        "documentSha256": "2168245f2d63e6beb56fe5749443af6a053a4bfa393fc4047192fa70831f29f5",
         "sectionSha256": "d8f76f679aa03e714491f8308affe0593f9f23d6fa72ce525f1d2b7a574afe8b"
       },
       "evidence": "Deterministic Tavall Lint engine 'ai-worker-checkin-cadence'"
@@ -9098,8 +9101,8 @@
         "section": "9. Orchestration Model, Concurrency, Escalation, and Review Authority",
         "startLine": 257,
         "endLine": 301,
-        "revision": "aa59e087e2e934a0e1fd6519f2d29d7d5f8e9918",
-        "documentSha256": "e9f71907251a6bcf190d4e1935dfc252b79a79fbac41e2faa153eb090ea435f0",
+        "revision": "c17c6aa89e4ac004dc8f299170006c9ebb694f9b",
+        "documentSha256": "2168245f2d63e6beb56fe5749443af6a053a4bfa393fc4047192fa70831f29f5",
         "sectionSha256": "d8f76f679aa03e714491f8308affe0593f9f23d6fa72ce525f1d2b7a574afe8b"
       },
       "evidence": "Deterministic Tavall Lint engine 'ai-worker-attribution-fields'"
@@ -9360,8 +9363,8 @@
         "section": "10. Factory Goal, Owning Issue, and Typed-Doc Read Chain",
         "startLine": 302,
         "endLine": 309,
-        "revision": "aa59e087e2e934a0e1fd6519f2d29d7d5f8e9918",
-        "documentSha256": "e9f71907251a6bcf190d4e1935dfc252b79a79fbac41e2faa153eb090ea435f0",
+        "revision": "c17c6aa89e4ac004dc8f299170006c9ebb694f9b",
+        "documentSha256": "2168245f2d63e6beb56fe5749443af6a053a4bfa393fc4047192fa70831f29f5",
         "sectionSha256": "68954f7e59b09a3884cc6f002c7733c954a012be918375fdaeb08767ae4ddea9"
       },
       "evidence": "External owner: tavall-ai execution-evidence gate (agents/tavall-orchestrator/tools/execution-evidence/check.py) validates factoryGoal, owningIssue, docChain and choices in the execution record"
@@ -9384,8 +9387,8 @@
         "section": "11. SYSTEM Account Production Verification",
         "startLine": 310,
         "endLine": 317,
-        "revision": "aa59e087e2e934a0e1fd6519f2d29d7d5f8e9918",
-        "documentSha256": "e9f71907251a6bcf190d4e1935dfc252b79a79fbac41e2faa153eb090ea435f0",
+        "revision": "c17c6aa89e4ac004dc8f299170006c9ebb694f9b",
+        "documentSha256": "2168245f2d63e6beb56fe5749443af6a053a4bfa393fc4047192fa70831f29f5",
         "sectionSha256": "361a6528ed632f6827eb4b3e13ceab39f074b55b90cf9d1cb6bd5e78a9f8418f"
       },
       "evidence": "External owner: tavall-ai execution-evidence gate (agents/tavall-orchestrator/tools/execution-evidence/check.py) validates systemAccountVerification (accountRef, surface, observedView) in the execution record; the SYSTEM verification account credential reference is /srv/dev-storage/application-data/tavall-ai/system-account/credential.env on CONTROL"
@@ -9809,8 +9812,8 @@
         "section": "Core rules",
         "startLine": 48,
         "endLine": 60,
-        "revision": "67e38403d72fefc99f045f5fba4e803203f12b08",
-        "documentSha256": "3ed7737626e6c9f0b380a9d9887aed5319b616764cc5dff259c61e40e5f2b782",
+        "revision": "c17c6aa89e4ac004dc8f299170006c9ebb694f9b",
+        "documentSha256": "4a192bf0f55f51375ed0a3c51eb68367f7aa2a5198d045c33ace8070214d9612",
         "sectionSha256": "8f6f22e846aaa07207ab978e34d2a14d9a644287729389eb499230c1858e8e86"
       },
       "evidence": "Owner direction 2026-12-10: CI speed is P0, never retest unchanged modules, do not let CI regress; engine 'ci-no-regression'"
@@ -9833,9 +9836,9 @@
         "section": "CD boundary",
         "startLine": 349,
         "endLine": 372,
-        "revision": "67e38403d72fefc99f045f5fba4e803203f12b08",
-        "documentSha256": "3ed7737626e6c9f0b380a9d9887aed5319b616764cc5dff259c61e40e5f2b782",
-        "sectionSha256": "16caf456e93412c159e12d56586f39e6d955b5de2b1d15664cf6d144296cfc6d"
+        "revision": "c17c6aa89e4ac004dc8f299170006c9ebb694f9b",
+        "documentSha256": "4a192bf0f55f51375ed0a3c51eb68367f7aa2a5198d045c33ace8070214d9612",
+        "sectionSha256": "880c63dbc6ad5d56aed6d077893845a1fd75eed7969f74fcf11afd7cb5424067"
       },
       "evidence": "Owner direction 2026-12-10: no Nov-26 builds on Dec 10; versions match across nodes and agents; engine 'deploy-version-drift'"
     },
@@ -9880,8 +9883,8 @@
         "section": "6. Typed Tavall AI Directory Format (`.tavallai`)",
         "startLine": 168,
         "endLine": 191,
-        "revision": "aa59e087e2e934a0e1fd6519f2d29d7d5f8e9918",
-        "documentSha256": "e9f71907251a6bcf190d4e1935dfc252b79a79fbac41e2faa153eb090ea435f0",
+        "revision": "c17c6aa89e4ac004dc8f299170006c9ebb694f9b",
+        "documentSha256": "2168245f2d63e6beb56fe5749443af6a053a4bfa393fc4047192fa70831f29f5",
         "sectionSha256": "eda46cc002ae4b8eebce77f5737af262d7d190130b8c8f42bd360af24c0892e1"
       },
       "evidence": "Owner direction 2026-12-11 + AGENT_ARCHITECTURE.md \u00a76: read doc sections JIT via tavall-docs-agent and enforce invariants via lint rules; engine 'agent-no-doc-section-skills'"
@@ -9904,8 +9907,8 @@
         "section": "7. Plugin-Native Skill Surface Architecture",
         "startLine": 192,
         "endLine": 234,
-        "revision": "aa59e087e2e934a0e1fd6519f2d29d7d5f8e9918",
-        "documentSha256": "e9f71907251a6bcf190d4e1935dfc252b79a79fbac41e2faa153eb090ea435f0",
+        "revision": "c17c6aa89e4ac004dc8f299170006c9ebb694f9b",
+        "documentSha256": "2168245f2d63e6beb56fe5749443af6a053a4bfa393fc4047192fa70831f29f5",
         "sectionSha256": "1375ee9545a4bf08ba1226a6d525c49e3d10183466d8babcba66423e1913f8f4"
       },
       "evidence": "AGENT_ARCHITECTURE.md \u00a77 anti-drift rule: keep plugin registry projections byte-identical; engine 'agent-registry-projections'"
@@ -10000,9 +10003,9 @@
         "section": "GitHub boundary",
         "startLine": 303,
         "endLine": 330,
-        "revision": "a2c5fec9748cf1fb663efa57e53e160a2139c379",
-        "documentSha256": "3ed7737626e6c9f0b380a9d9887aed5319b616764cc5dff259c61e40e5f2b782",
-        "sectionSha256": "5c3f8c941bc2570e00996c843d89c5d5b548e0e7c2fcf5d75d5b8945bbf0b443"
+        "revision": "c17c6aa89e4ac004dc8f299170006c9ebb694f9b",
+        "documentSha256": "4a192bf0f55f51375ed0a3c51eb68367f7aa2a5198d045c33ace8070214d9612",
+        "sectionSha256": "7d44153707566f24dfd4119319e38fd398804a337cde729a15304cd0be9a1ac3"
       },
       "evidence": "Wave 2 skills-to-lint (tavall-ci-control-plane, tavall-ci-github-integration): GHA stays extra compute only; engine 'ci-no-gha-cd-bypass'"
     },
@@ -10291,8 +10294,8 @@
         "section": "7. Plugin-Native Skill Surface Architecture",
         "startLine": 192,
         "endLine": 234,
-        "revision": "aa59e087e2e934a0e1fd6519f2d29d7d5f8e9918",
-        "documentSha256": "e9f71907251a6bcf190d4e1935dfc252b79a79fbac41e2faa153eb090ea435f0",
+        "revision": "c17c6aa89e4ac004dc8f299170006c9ebb694f9b",
+        "documentSha256": "2168245f2d63e6beb56fe5749443af6a053a4bfa393fc4047192fa70831f29f5",
         "sectionSha256": "1375ee9545a4bf08ba1226a6d525c49e3d10183466d8babcba66423e1913f8f4"
       },
       "evidence": "Wave 2 skills-to-lint (tavall-agent-skill-packaging, tavall-plugin-schema): validate agent.json id and SKILL.md frontmatter; engine 'agent-plugin-schema-contract'"
@@ -10464,10 +10467,10 @@
         "section": "12. Tavall MCP on Every Prompt, Every Provider",
         "startLine": 318,
         "endLine": 328,
-        "documentSha256": "e9f71907251a6bcf190d4e1935dfc252b79a79fbac41e2faa153eb090ea435f0",
+        "documentSha256": "2168245f2d63e6beb56fe5749443af6a053a4bfa393fc4047192fa70831f29f5",
         "sectionSha256": "031dc51712cd24dc321ee938a78fd7c9f5b2ce60ab9560de2bdb31929f31ba9d",
         "path": "docs/quality/AGENT_ARCHITECTURE.md",
-        "revision": "aa59e087e2e934a0e1fd6519f2d29d7d5f8e9918"
+        "revision": "c17c6aa89e4ac004dc8f299170006c9ebb694f9b"
       },
       "remediation": "Every single prompt/call, including follow-ups, continuations and non-initial turns, must call Tavall MCP before acting. Call tavall_get_account_context and tavall_workflows_resolve_hooks with the current message (https://mcp.tavall.org/mcp/tavall). Discover tools, skills, machines, inference, memory and workflow output points through MCP. Follow every matched Workflow in order, fetch incomplete entries and apply its lint rules. Only when unreachable or unauthenticated, read each enabled Workflow local checkout (tavall-workflow.json hooks and output_points) and explicitly log that the fallback ran.",
       "evidence": "Owner direction 2026-12-12; deterministic Tavall Lint engine 'agent-tavall-mcp-every-prompt'"
@@ -10490,8 +10493,8 @@
         "section": "13. Lint-Backed Owner Rules",
         "startLine": 329,
         "endLine": 334,
-        "revision": "aa59e087e2e934a0e1fd6519f2d29d7d5f8e9918",
-        "documentSha256": "e9f71907251a6bcf190d4e1935dfc252b79a79fbac41e2faa153eb090ea435f0",
+        "revision": "c17c6aa89e4ac004dc8f299170006c9ebb694f9b",
+        "documentSha256": "2168245f2d63e6beb56fe5749443af6a053a4bfa393fc4047192fa70831f29f5",
         "sectionSha256": "793623c7f146bbc3496830e223aead797511723383dc26628a76efaa544d3b03"
       },
       "remediation": "Add the rule key to lint-map.json with the Tavall Lint ids that enforce it, or `unchecked` with a reason; run scripts/ci/check_agent_enforcement.py rules-map --target <package> --list-unchecked.",
@@ -10626,6 +10629,30 @@
       },
       "remediation": "Render every T3 chat image inside a single navigable html_preview + html_render document per Git workflow \u00a74.3.4.",
       "evidence": "Owner direction 2026-12-13; permanent T3 navigable HTML output workflow"
+    },
+    {
+      "id": "arch.single-source-of-truth",
+      "title": "Calculators, charts, dashboards and specs maintain one canonical source of truth; replace inferior versions instead of stacking reconciled outputs",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "shadow",
+      "severity": "ERROR",
+      "engine": "arch-single-source-of-truth",
+      "scope": "Active calculators, charts, pages and specs across all repositories",
+      "exceptions": "Archived ledgers and explicit lint:allow-ssot-comparison lines",
+      "categories": [
+        136
+      ],
+      "authority": {
+        "path": "docs/quality/AGENT_ARCHITECTURE.md",
+        "section": "14. Single Source of Truth \u2014 Replace, Never Stack",
+        "startLine": 336,
+        "endLine": 342,
+        "revision": "c17c6aa89e4ac004dc8f299170006c9ebb694f9b",
+        "documentSha256": "2168245f2d63e6beb56fe5749443af6a053a4bfa393fc4047192fa70831f29f5",
+        "sectionSha256": "b3295189869b9bd192f7afd70ef286a2e1449b31de94c979021eb97733094037"
+      },
+      "evidence": "AGENT_ARCHITECTURE.md \u00a714 (owner 2026-12-14): engine 'arch-single-source-of-truth'"
     }
   ],
   "policyRevision": "f12895cdc9b90eda0bacce991e05367c1207a8b0"

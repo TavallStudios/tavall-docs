@@ -332,3 +332,11 @@ Every single prompt/call, including follow-ups, continuations and non-initial tu
 - A rule with no mechanical check yet is mapped as `unchecked` with a reason. It is reported on every run as open debt until a check exists; it is never described as enforced.
 - A mapping names only rule ids that exist in the Tavall Lint rule pack (a `family.*` prefix covers a family). A changed rule bullet needs its mapping refreshed in the same change.
 - Enforced by lint rule `rules.lint-backed` (ERROR).
+
+## 14. Single Source of Truth — Replace, Never Stack
+
+- Every calculator, chart, dashboard, specification, page, and runtime model MUST have **one canonical source of truth**.
+- When a better architecture, formula, UI surface, or configuration supersedes an older one, **delete and replace the inferior version in-place**. Never leave a worse version standing beside the new one, never stack "reconciled" comparison tables onto the bottom of an active calculator, and never overlay legacy unoptimized baselines onto the same production chart as the target architecture.
+- Simulations, calculators, and planning visuals MUST model the **current target architecture** (target caching, weight store, batching, GPU cluster topology, progressive loading, and billing models) — never unoptimized legacy cold-start baselines (such as 10-minute unoptimized cold boots) as default operating curves.
+- Historical receipts and dated provenance belong in archived ledgers or dated evidence records, never competing inline inside an active calculator, chart, or user-facing page.
+- Enforced by lint rule `arch.single-source-of-truth` (SHADOW → ERROR).
