@@ -95,7 +95,21 @@ class OutputTest(unittest.TestCase):
             run = subprocess.run([sys.executable,Path(__file__).with_name('check_html_output.py'),path],
                                  capture_output=True)
             self.assertEqual(code,run.returncode)
-            self.assertEqual(4,len(json.loads(run.stdout)))
+            self.assertEqual(5,len(json.loads(run.stdout)))
+
+    def test_t3_chat_navigable_html_images_rule(self):
+        from tavall_lint.rules_html_output import chat_message_errors, t3_document_errors
+        good = (
+            '<style>html,body{background:transparent;color:var(--foreground)} .c{border:1px solid var(--border)}</style>'
+            '<div data-tavall-t3-navigable="true"><section data-tavall-carousel="g1">'
+            '<figure><img src="data:image/png;base64,iVBORw0KGgo=" alt="a"></figure>'
+            '<button aria-label="Previous"></button><button aria-label="Next"></button>'
+            '<dialog></dialog></section></div>'
+        )
+        self.assertEqual([], t3_document_errors(good))
+        self.assertEqual([], chat_message_errors('Reviewed desktop.png in gallery.', [good]))
+        self.assertTrue(chat_message_errors('![shot](desktop.png)', [good]))
+        self.assertTrue(chat_message_errors('See desktop.png', []))
 
     def test_old_pointer_is_insufficient(self):
         self.assertTrue(provider_pointer_problems('T3','tavall_workflows_resolve_hooks local fallback'))

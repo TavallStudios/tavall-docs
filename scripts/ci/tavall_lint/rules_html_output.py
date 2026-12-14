@@ -11,7 +11,11 @@ HTML = 'output.html-visual-first-class'
 ATLAS = 'output.atlas-before-after-required'
 CAROUSEL = 'output.image-html-carousel-required'
 POINT = 'output.workflow-output-point-contract'
-RULES = (HTML, ATLAS, CAROUSEL, POINT)
+T3 = 'output.t3-chat-navigable-html-images'
+RULES = (HTML, ATLAS, CAROUSEL, POINT, T3)
+T3_MARK = 'data-tavall-t3-navigable'
+# An image an agent names in a chat message: a Markdown embed or a path/URL ending in an image type.
+MESSAGE_IMAGE = re.compile(r'!\[[^\]]*\]\(\s*<?([^)\s>]+)>?[^)]*\)|((?:https?://)?(?:[A-Za-z]:)?[\w~./%-]*[\w-]\.(?:png|jpe?g|webp|gif))\b', re.I)
 ATLAS_FILES = {'TAVALL_UNIFIED_ATLAS.html', 'atlas-data.json'}
 
 
@@ -71,6 +75,69 @@ class Report(HTMLParser):
     def handle_data(self, data):
         tag = self.stack[-1][0] if self.stack else ''
         (self.styles if tag == 'style' else self.scripts if tag == 'script' else self.visible).append(data)
+
+
+def t3_document_errors(source):
+    """The html_render contract for a navigable T3 chat document (owner direction 2026-12-13)."""
+    doc = Report()
+    doc.feed(source)
+    css = ''.join(doc.styles).lower().replace(' ', '')
+    errors = []
+    if T3_MARK not in source:
+        errors.append(f'mark the root element with {T3_MARK}')
+    for selector, rules in re.findall(r'([^{}]+)\{([^{}]*)\}', css):
+        names = {x.strip() for x in selector.split(',')}
+        if names & {'html', 'body', 'main', ':root'}:
+            for value in re.findall(r'background(?:-color)?:([^;}]+)', rules):
+                if value not in ('transparent', 'none'):
+                    errors.append('html, body and the outer element keep a transparent background')
+            if re.search(r'height:100%|\d+d?vh', rules):
+                errors.append('no vh units or height:100% on html, body or the outer element')
+    if 'var(--foreground' not in css or 'var(--border' not in css:
+        errors.append('use the T3 theme variables var(--foreground) and var(--border)')
+    if re.search(r'(?<![-\w])(?:min-)?width:(?:[6-9]\d\d|\d{4,})px', css):
+        errors.append('use fluid widths, not fixed widths of 600px or more')
+    tags = doc.tags
+    images = [parents for t, a, parents in tags if t == 'img' and not any('data-thumb' in x for _, x in parents)]
+    reels = sum('data-tavall-carousel' in a for _, a, _ in tags)
+    if not images:
+        errors.append('present at least one image')
+    if any(not any('data-tavall-carousel' in x for _, x in parents) for parents in images):
+        errors.append('every image sits in a navigable carousel')
+    if images and sum(t == 'dialog' and any('data-tavall-carousel' in x for _, x in parents) for t, _, parents in tags) < reels:
+        errors.append('every carousel has a lightbox dialog')
+    if reels > 1 and sum(a.get('role') == 'tab' for _, a, _ in tags) < reels:
+        errors.append('two or more screenshot groups need one tab per group')
+    return errors
+
+
+def message_images(message):
+    """Distinct image references (Markdown embeds and paths) in an agent chat message."""
+    found = []
+    for embed, bare in MESSAGE_IMAGE.findall(message or ''):
+        ref = embed or bare
+        if ref and ref not in found:
+            found.append(ref)
+    return found
+
+
+def chat_message_errors(message, documents=()):
+    """A T3 chat answer that shows images must carry them in a navigable html_render document."""
+    refs = message_images(message)
+    if not refs:
+        return []
+    errors = []
+    embeds = re.findall(r'!\[[^\]]*\]\([^)]*\)', message or '')
+    if embeds:
+        errors.append(f'{len(embeds)} image(s) dumped into the message; show them in the navigable HTML document')
+    passing = [d for d in documents if not t3_document_errors(d)]
+    if not passing:
+        errors.append(f'{len(refs)} image(s) without a navigable html_preview + html_render document')
+    else:
+        slides = sum(len(re.findall(r'<figure\b', d)) for d in passing)
+        if slides < len(refs):
+            errors.append(f'the HTML document shows {slides} of {len(refs)} images')
+    return errors
 
 
 def check(source, changed=(), manifest=None, point=None):
@@ -157,6 +224,9 @@ def check(source, changed=(), manifest=None, point=None):
                         for _,a in parents}
         if not {'before','after'} <= graph_panels:
             result[ATLAS].append('include Before and After graph panels')
+    if T3_MARK in source:
+        result[T3] += t3_document_errors(source)
+        required.add('carousel')
     slides = inside('data-tavall-carousel')
     if len(images) + linked_images >= 2 or slides or CAROUSEL in required or 'carousel' in required or len(re.findall(r'\.(?:png|jpg|jpeg|webp)\b', body, re.I)) >= 2:
         controls = {key for t,a in slides if t == 'button' and a.get('aria-label') for key in a}
@@ -181,6 +251,14 @@ def engine(rule):
                 errors = [str(exc)]
             if errors:
                 return 'FINDINGS', errors
+        if rule == T3 and os.getenv('TAVALL_T3_MESSAGE'):
+            # A captured chat answer plus the html_render documents shown with it.
+            try:
+                docs = [Path(p).read_text() for p in os.getenv('TAVALL_T3_DOCUMENTS', '').splitlines() if p.strip()]
+                errors = chat_message_errors(Path(os.environ['TAVALL_T3_MESSAGE']).read_text(), docs)
+            except OSError as exc:
+                errors = [str(exc)]
+            return ('FINDINGS', errors) if errors else ('PASS', [])
         paths = [snap.root / p for p in snap.files() if p.suffix == '.html' and
                  ('reports' in p.parts or p.stem.startswith(('html_render','html_preview')) or
                   'data-tavall-output-point' in (snap.root/p).read_text(errors='replace'))]
