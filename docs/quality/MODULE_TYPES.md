@@ -121,6 +121,16 @@ Third-party tools are never exposed as an unowned implementation detail of an ar
 
 Detailed integration-boundary rules and migration guidance: [Third-Party Tool Boundaries](code-architecture/THIRD_PARTY_TOOL_BOUNDARIES.md).
 
+## Native Code Modules (owner 2026-12-15)
+
+Owner: "We're not limited to java, we can run native code in java with Java 27, just read our documentation and follow our architecture when you do it. This is so we can keep every lang we have in a observable module regardless of if it runs JIT or AOT."
+
+- Native code (Rust, C, C++ and other AOT languages) is allowed inside the JVM through the Foreign Function & Memory API. It is never a reason to fork a capability into a second implementation per language.
+- Each native capability is one `tavall-*` module with a real primary type and secondary roles, as above. The module owns the native library, its Java binding, platform builds and version checks.
+- The module is observable like any Java module: lifecycle, health, metrics and tracing are exposed through Tavall's Java interfaces, whether its code runs JIT or AOT.
+- A capability shared by a Java service and a native client, such as the Tavall Link transport, uses one native core in both places, so the two sides cannot drift.
+- Native calls fail closed. A panic or crash becomes a Tavall error at the binding, never undefined behavior in the JVM.
+
 ## Runtime Ownership
 
 Module READMEs record runtime ownership independently from module type:
