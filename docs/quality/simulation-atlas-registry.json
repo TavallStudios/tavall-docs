@@ -9,7 +9,7 @@
       "name": "Tavall Web In-Software Elastic Load Balancer & 76-Control Stress Runner",
       "repository": "TavallStudios/tavall-web",
       "entryPath": "tavall-web-app/src/main/java/org/tavall/novus/web/inference/capacity/InferenceElasticLoadBalancerRunner.java",
-      "testPath": "tavall-web-app/src/test/java/org/tavall/novus/web/inference/capacity/InferenceElasticLoadBalancerRunnerTest.java",
+      "testPath": "tavall-web-app/src/test/java/org/tavall/novus/web/inference/capacity/InferenceElasticLoadBalancerSimulationTest.java",
       "domain": "elastic-load-balancing",
       "tracksPerUserConsumption": true,
       "reasoningBudgetDefaultTokens": 4096,
