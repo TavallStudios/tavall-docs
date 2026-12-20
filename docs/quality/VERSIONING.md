@@ -258,8 +258,8 @@ The canonical reusable implementation lives in `TavallStudios/tavall-ci/tavall-c
 
 | Surface | Sync State | Location | Last Updated | Evidence |
 | --- | --- | --- | --- | --- |
-| GitHub | `PRIMARY` | `TavallStudios/tavall-docs/docs/quality/VERSIONING.md` | 2026-12-20 | Added binding Versions-over-Generations policy (owner 2026-12-20); retires `generation` as identity across all Tavall systems. |
-| Notion | `TEMPORARY_DRIFT` | `Tavall / Platform & Infrastructure / Tavall Versioning Architecture` | 2026-10-03 | The connected Notion fetch returned `Unknown tool`; source update could not be reconciled to the twin. |
+| GitHub | `PRIMARY` | `TavallStudios/tavall-docs/docs/quality/VERSIONING.md` | 2026-12-20 | Added binding Versions-over-Generations policy in [PR #221](https://github.com/TavallStudios/tavall-docs/pull/221) (`d71cdf6`); retires `generation` as identity across all Tavall systems. |
+| Notion | `1:1` | `Tavall / Platform & Infrastructure / Tavall Versioning Architecture` | 2026-12-20 | Reconciled 1:1 with GitHub `d71cdf6` (PR #130 + PR #221) on `2026-12-20T20:50:26Z` (`page_id=3e838458-ddfd-8124-a2e9-ed5ba5b6ccce`). |
 
 ### Update History
 
@@ -271,6 +271,7 @@ The canonical reusable implementation lives in `TavallStudios/tavall-ci/tavall-c
 | 2026-10-03 | GitHub + Notion | `CORRECTED` | `NLEW_AND_SERVICE_OWNERSHIP.md` and its Notion twin | Service-only Cloud Environment rule | Current policy correction PR | Cloud Environments belong only to registered logical-service runtime targets; source/build/CI use exact source and the shared Executor. No source/build/artifact/version/channel/digest/release identity changes. |
 | 2026-10-09 2:49 PM PDT | GitHub | `UPDATED` | `docs/quality/VERSIONING.md` | Same path | PR #61 | The general-purpose Environment model is restored by user direction in NLEW_AND_SERVICE_OWNERSHIP.md; the service-only statements in the rows above are historical. Versioning identities remain independent of Environment identity. |
 | 2026-11-14 10:26 PM PST | GitHub | `UPDATED` | `TavallStudios/tavall-docs/docs/quality/VERSIONING.md` | Same path | [PR #130](https://github.com/TavallStudios/tavall-docs/pull/130) | Defined package coordinate lookup, immutable CI-evidence binding, derived Maven view, and pointer-only package rollback. |
-| 2026-12-20 | GitHub | `UPDATED` | `TavallStudios/tavall-docs/docs/quality/VERSIONING.md` | Same path | Owner direction 2026-12-20 | Established that canonical versions (`ArtifactIdentity`/`ReleaseIdentity` + digest) take canon over `generation` across all systems; operational CAS/lease/reload counters are subordinate `revision`/`epoch` fences. |
+| 2026-12-20 | GitHub | `UPDATED` | `TavallStudios/tavall-docs/docs/quality/VERSIONING.md` | Same path | [PR #221](https://github.com/TavallStudios/tavall-docs/pull/221) (`d71cdf6`) | Established that canonical versions (`ArtifactIdentity`/`ReleaseIdentity` + digest) take canon over `generation` across all systems; operational CAS/lease/reload counters are subordinate `revision`/`epoch` fences. |
+| 2026-12-20 20:50 UTC | Notion | `SYNCED` | `Tavall / Platform & Infrastructure / Tavall Versioning Architecture` | `TEMPORARY_DRIFT` (`2026-10-03`) | Re-fetched `page_last_edited_at=2026-12-20T20:50:26.609Z` | Closed 6-week Notion drift; Notion twin now matches GitHub `d71cdf6` (PR #130 Phase 6 coordinates + PR #221 Versions-over-Generations policy). |
 
 </details>
