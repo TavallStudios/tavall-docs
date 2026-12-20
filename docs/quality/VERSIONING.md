@@ -175,6 +175,26 @@ For package consumption, the existing immutable release manifest also carries Ma
 
 The Maven file repository is a derived view under `packages/maven/<group path>/<artifact>/<version>/`: package files are hard links to the SHA-256 store, with generated POM and checksum sidecars. Gradle can consume that path as a file repository. The immutable manifest and SHA-256 object remain authoritative; the view may be regenerated and does not change runtime promotion, rollback, or last-known-good behavior. Package rollback remains a pointer move to an earlier immutable manifest. This does not authorize Maven Local or host-user Gradle caches.
 
+## Versions vs. Runtime Revisions (Retiring "Generation" as Identity)
+
+**Owner direction (2026-12-20): Versions take canon over Generations across all Tavall systems.**
+
+`VERSIONING.md` defines no "generation" identity. Where older runtime, module, CD, or Cloud contracts used the word `generation` alongside or in place of `version`, the two conflicted. The binding rule across all Tavall repositories is:
+
+1. **Canonical identity is always version + immutable digest, never generation.**
+   - Source identity is `repository + exact Git SHA`.
+   - Artifact identity is `name + artifact version + channel + exact source + SHA-256 digest + immutable storage ref`.
+   - Release identity is the approved immutable release reference (`ReleaseIdentity` / `ReleaseIndex`).
+   - Desired and observed deployment/module state must identify what is deployed by its canonical **artifact version / release identity / SHA-256 digest**, never by a bare generation integer.
+2. **Legitimate runtime fencing counters are subordinate `revision` / `epoch` tokens, never identities.**
+   - Monotonic compare-and-swap (CAS) counters for configuration mutations, HTTP endpoint posture toggles, distributed leases, or classloader reload isolation are operational concurrency fences—not versions or releases.
+   - Rename and document them explicitly as `revision`, `epoch`, or `fencingToken` (for example: `configurationRevision`, `expectedRevision`, `leaseEpoch`, `reloadEpoch`), and bind any deployment/module revision to its canonical `ArtifactIdentity` / `ReleaseIdentity` and SHA-256 digest.
+3. **Never invert the hierarchy.**
+   - A module or runtime version is never "reported by a generation"; a reload epoch or runtime revision is an instance lifecycle counter subordinate to the module's canonical artifact version and digest.
+   - Directory-bundle and storage publication paths must never shadow release/artifact identity with bare generation numbers as the public selector; immutable digests and `ReleaseIndex` coordinates are authoritative.
+4. **UI, CLI, and Ops presentation.**
+   - Operator surfaces (Ops Dashboard, Studio, CLI) display canonical **Version / Source Revision / Artifact Digest** first; any internal runtime CAS counter is secondary metadata labeled `Revision` or `Epoch`, never competing with `Version`.
+
 ## Version Changes and Evidence
 
 A change to any of the following may require fresh evidence or a new identity:
@@ -208,6 +228,7 @@ The canonical reusable implementation lives in `TavallStudios/tavall-ci/tavall-c
 ## Final Rules
 
 - Never overload one generic version string with source, build, resolution, artifact, release, NLEW, or deployment meaning.
+- **Versions take canon over generations:** never use a `generation` counter as source, build, artifact, module, or release identity; rename operational CAS/lease/reload fences to subordinate `revision` or `epoch` fields bound to canonical artifact/release identity.
 - Exact source is repository + exact Git SHA.
 - Development build identity does not require a fake release identity.
 - Internal development artifacts use incremental `0.<iteration>.<sub>-SNAPSHOT` numbering.
@@ -237,7 +258,7 @@ The canonical reusable implementation lives in `TavallStudios/tavall-ci/tavall-c
 
 | Surface | Sync State | Location | Last Updated | Evidence |
 | --- | --- | --- | --- | --- |
-| GitHub | `PRIMARY` | `TavallStudios/tavall-docs/docs/quality/VERSIONING.md` | 2026-11-14 10:26 PM PST | Phase 6 package coordinates and derived Maven view recorded in [PR #130](https://github.com/TavallStudios/tavall-docs/pull/130). |
+| GitHub | `PRIMARY` | `TavallStudios/tavall-docs/docs/quality/VERSIONING.md` | 2026-12-20 | Added binding Versions-over-Generations policy (owner 2026-12-20); retires `generation` as identity across all Tavall systems. |
 | Notion | `TEMPORARY_DRIFT` | `Tavall / Platform & Infrastructure / Tavall Versioning Architecture` | 2026-10-03 | The connected Notion fetch returned `Unknown tool`; source update could not be reconciled to the twin. |
 
 ### Update History
@@ -250,5 +271,6 @@ The canonical reusable implementation lives in `TavallStudios/tavall-ci/tavall-c
 | 2026-10-03 | GitHub + Notion | `CORRECTED` | `NLEW_AND_SERVICE_OWNERSHIP.md` and its Notion twin | Service-only Cloud Environment rule | Current policy correction PR | Cloud Environments belong only to registered logical-service runtime targets; source/build/CI use exact source and the shared Executor. No source/build/artifact/version/channel/digest/release identity changes. |
 | 2026-10-09 2:49 PM PDT | GitHub | `UPDATED` | `docs/quality/VERSIONING.md` | Same path | PR #61 | The general-purpose Environment model is restored by user direction in NLEW_AND_SERVICE_OWNERSHIP.md; the service-only statements in the rows above are historical. Versioning identities remain independent of Environment identity. |
 | 2026-11-14 10:26 PM PST | GitHub | `UPDATED` | `TavallStudios/tavall-docs/docs/quality/VERSIONING.md` | Same path | [PR #130](https://github.com/TavallStudios/tavall-docs/pull/130) | Defined package coordinate lookup, immutable CI-evidence binding, derived Maven view, and pointer-only package rollback. |
+| 2026-12-20 | GitHub | `UPDATED` | `TavallStudios/tavall-docs/docs/quality/VERSIONING.md` | Same path | Owner direction 2026-12-20 | Established that canonical versions (`ArtifactIdentity`/`ReleaseIdentity` + digest) take canon over `generation` across all systems; operational CAS/lease/reload counters are subordinate `revision`/`epoch` fences. |
 
 </details>
