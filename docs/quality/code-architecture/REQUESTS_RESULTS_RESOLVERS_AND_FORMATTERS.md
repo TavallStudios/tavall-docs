@@ -131,7 +131,7 @@ A `*Viewer` maps **already supplied typed data** to a caller-facing view or doma
 
 `AchievementPointTitleResolver` currently calculates a point-title label from `AchievementPointType`, earned points and obtainable points without retrieving data. Its correct role is a proposed `AchievementPointTitleViewer`, and the interface and callers must migrate together. Do not introduce `AchievementPointTitleViewer` as a parallel second implementation while the original continues to be used.
 
-The existing title implementation's `@ExplicitNonDi` is explicitly justified by pure deterministic behavior. That is a valid exception if the Viewer remains pure and non-managed, **not** proof that every Viewer must bypass DI. If the Viewer is managed or substitutable, register its contract using `@DelegatesTo` and consume it via typed DI instead; remove the non-DI marker.
+The title mapping is a pure transformation of point totals. For a managed or substitutable Viewer, register its contract with `@DelegatesTo` and consume it through typed DI.
 
 ## Formatter Pattern
 

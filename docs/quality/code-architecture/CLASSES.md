@@ -104,7 +104,7 @@ These roles separate operation behavior, reusable capability, and multi-step seq
 
 Use a `*DataResolver` for domain data resolution, a `*Viewer` for deriving a presentation from data already supplied, and a `*Formatter` for simple representation formatting. Do not name display-title derivation `*Resolver` merely because the method returns a derived value. The existing `AchievementPointTitleResolver` is a migration candidate for `AchievementPointTitleViewer`; its pure mapping has no lookup authority. `Viewer` is a **class role**, not a new module type or a mandatory extra layer. Maintain its actual consumer contract during any rename; do not manufacture a second Viewer beside the existing Resolver.
 
-Pure, deterministic Viewers may legitimately be non-DI when they have no managed behavior and are expressly excluded by policy; `@ExplicitNonDi` on the current title mapper records that reason. Pluggable, DI-managed Viewers use `@DelegatesTo` and typed `DependencyAccess`, without simultaneously retaining `@ExplicitNonDi`.
+Pure, deterministic Viewers that operate only on supplied values can be plain value transformations. Register pluggable Viewers with `@DelegatesTo` and consume them through typed `DependencyAccess`.
 
 ## Builders
 
