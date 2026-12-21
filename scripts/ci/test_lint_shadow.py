@@ -201,7 +201,7 @@ class TavallLintTest(unittest.TestCase):
         self.git("add", ".github")
         self.assertEqual(("PASS", []), evaluate(self.root, self.rule | {"engine": "github-actions-boundary"}), "standard GHA CI allowed alongside Tavall CI")
 
-        (self.root / ".github/workflows/bad.yml").write_text("name: bad\njobs:\n  pub:\n    steps:\n      - run: echo https://maven.pkg.github.com/TavallStudios/x && modal run test.py\n", encoding="utf-8")
+        (self.root / ".github/workflows/bad.yml").write_text("name: bad\njobs:\n  pub:\n    steps:\n      - run: echo https://maven.pkg.github.com/TavallStudios/x && modal run test.py && ./gradlew publishToMavenLocal\n      - run: echo $TAVALL_PRIVATE_MAVEN_REPOSITORY && mvn package\n", encoding="utf-8")
         ci.write_text("version: 1\nchecks:\n  a:\n    executor: shell\n    script: missing.sh\n    gradleProperties:\n      tavallCiX: 1\n    tasks: [architectureTest]\n", encoding="utf-8")
         (self.root / ".tavallci/scripts/ok.sh").write_text("#!/bin/sh\n./gradlew clean test\ncurl https://x | sh\n", encoding="utf-8")
         (self.root / ".tavallai/tavallai.json").write_text("[]", encoding="utf-8")
@@ -211,6 +211,11 @@ class TavallLintTest(unittest.TestCase):
         self.git("add", ".github", "build.gradle.kts", "settings.gradle.kts", "gradle.properties")
         for eng in ("github-actions-boundary", "tavallci-contract", "exact-source-entrypoint", "architecture-test-suspension", "tavallai-format", "build-authority", "gradle-versioning", "shell-scripts-safety"):
             self.assertEqual("FINDINGS", evaluate(self.root, self.rule | {"engine": eng})[0], eng)
+        status, findings = evaluate(self.root, self.rule | {"engine": "build-authority"})
+        self.assertEqual("FINDINGS", status)
+        self.assertTrue(any("publishToMavenLocal" in finding for finding in findings), findings)
+        self.assertTrue(any("TAVALL_PRIVATE_MAVEN_REPOSITORY" in finding for finding in findings), findings)
+        self.assertTrue(any("Maven CLI" in finding for finding in findings), findings)
 
     def test_04_all_tree_sitter_java_ast_and_subbullet_rules(self):
         clean_dir = self.root / "demo/src/main/java/org/tavall"
