@@ -207,13 +207,7 @@ IDependencyMap
 DependencyMap
 ```
 
-unless they are themselves implementing:
-
-- DI infrastructure;
-- composition/bootstrap infrastructure;
-- framework integration;
-- generated dependency-access infrastructure;
-- an explicitly documented low-level boundary.
+No production class may declare an `IDependencyMap` or `DependencyMap` field or constructor parameter, and `@CompositionBoundary` is retired. Only `org.tavall.dependency.*` DI infrastructure and generated dependency-access classes may hold the map. Consumers register through `@DelegatesTo` annotation-driven discovery and resolve collaborators through typed `DependencyAccess<...>` contracts.
 
 The map is infrastructure. `DependencyAccess<...>` and typed contracts are the consumer-facing architecture.
 
@@ -241,11 +235,12 @@ These exceptions MUST NOT become a second hidden dependency graph. A class canno
 
 Direct construction of DI-managed implementations is valid ONLY in clearly identified, narrow boundaries:
 
-- Tavall DI bootstrap;
-- composition roots (e.g. marked with `@CompositionBoundary`);
+- Tavall DI bootstrap and `org.tavall.dependency.*` infrastructure;
 - factories whose explicit responsibility is construction;
 - generated DI code;
 - framework adapters where the external framework owns construction.
+
+There is no annotation that exempts a consumer class from DI participation or direct map-access checks. `@CompositionBoundary` and `@ExplicitNonDi` are retired.
 
 Detailed registration, generated access, alias identity, default-consumer, orchestration, and cleanup rules: [Dependency Injection and Orchestration](code-architecture/DEPENDENCY_INJECTION_AND_ORCHESTRATION.md).
 
