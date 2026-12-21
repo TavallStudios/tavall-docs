@@ -269,12 +269,17 @@ The default consumer has:
 - typed request/input where useful;
 - typed result for meaningful expected outcomes;
 - managed collaborators declared through `DependencyAccess<...>`;
+- `@DelegatesTo` declarations for its own contracts so annotation-driven DI discovery registers it;
+- no `IDependencyMap` or `DependencyMap` field, constructor parameter, or lookup;
+- no `@CompositionBoundary` or `@ExplicitNonDi` annotation;
 - no constructor-captured Tavall dependencies;
 - no static dependency lookup;
 - no mutable keyed domain store;
 - no raw registry/cache backing-map access;
 - no `EntityManager`, JPA callback, JDBC, or application `*Repository` ownership;
 - no hidden runtime composition.
+
+Every Tavall system follows this pattern. Composition builders that hold an `IDependencyMap` and manually construct or register handlers are retired; the owning runtime's annotation-driven DI bootstrap registers `@DelegatesTo` classes into its generation map.
 
 ### Pattern Responsibilities
 
@@ -407,7 +412,8 @@ Verify where applicable:
 - [ ] Tavall-owned behavior is interface-first and DI-managed by default.
 - [ ] Consumers depend on contracts/interfaces rather than concrete implementations.
 - [ ] Tavall-managed collaborators use `DependencyAccess` and typed accessors; `IDependencyMap` / `DependencyMap` is not accessed directly.
-- [ ] Direct construction of DI-managed implementations is prohibited outside approved composition boundaries.
+- [ ] Direct construction of DI-managed implementations is prohibited outside DI infrastructure, construction-only factories, generated code, and framework-owned adapters.
+- [ ] No production class holds an `IDependencyMap` field or uses `@CompositionBoundary`.
 - [ ] No ordinary managed behavior constructor-captures Tavall dependencies.
 - [ ] Static methods do not locate managed runtime behavior.
 - [ ] Aliases share one metadata/instance owner.
