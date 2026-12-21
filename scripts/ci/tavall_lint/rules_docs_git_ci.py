@@ -51,7 +51,12 @@ LEGACY_PRIMARY_MODULE_TYPE = re.compile(
 DESCRIPTOR_STATUS_TOKENS = frozenset({"PROPOSED", "REVIEWED", "APPROVED", "NEEDS_OWNER_REVIEW", "STALE"})
 TODO_META_REQUIRED_KEYS = ("source:", "repository:", "managed-by:", "format-version:", "source-commit:", "synced-at:")
 ROUTINE_GRADLE_CLEAN = re.compile(r"\b(?:\./)?gradlew\s+[^\n]*\bclean\b")
-RETIRED_INFRA_RE = re.compile(r"\b(?:OVHcloud|ovh\.com|maven\.pkg\.github\.com)\b", re.IGNORECASE)
+RETIRED_MAVEN_ENV = "TAVALL_PRIVATE_MAVEN_REPOSITORY"
+MVN_COMMAND_RE = re.compile(r"(?:^|[\s;&|])(?:\./)?mvnw?(?:\.cmd)?(?:\s|$)", re.IGNORECASE)
+RETIRED_INFRA_RE = re.compile(
+    r"\b(?:OVHcloud|ovh\.com|maven\.pkg\.github\.com|TAVALL_PRIVATE_MAVEN_REPOSITORY)\b",
+    re.IGNORECASE,
+)
 
 
 def git_text(root: Path, *args: str) -> str:
@@ -659,14 +664,36 @@ def check_build_authority(snap: RepoSnapshot) -> tuple[str, list[str]]:
     for relative in snap.files():
         if relative.name in MAVEN_FILES or ".mvn" in relative.parts:
             findings.append(f"{relative.as_posix()}: Maven build file is prohibited under Gradle/Tavall Artifact Store policy")
-        if relative.name in GRADLE_SCRIPT_NAMES:
-            pf = snap.parse(relative)
-            if not pf:
-                continue
+        is_gradle = relative.name in GRADLE_SCRIPT_NAMES
+        is_workflow = (
+            len(relative.parts) >= 3
+            and relative.parts[:2] == (".github", "workflows")
+            and relative.suffix.casefold() in {".yml", ".yaml"}
+        )
+        is_script = (
+            (relative.parts[:1] == ("scripts",) or ".tavallci" in relative.parts)
+            and (relative.suffix.casefold() in {".sh", ".ps1", ".bash", ".zsh", ".cmd", ".bat"} or not relative.suffix)
+        )
+        if not (is_gradle or is_workflow or is_script):
+            continue
+        pf = snap.parse(relative)
+        if not pf:
+            continue
+        if is_gradle:
             if "mavenLocal()" in pf.text:
                 findings.append(f"{pf.posix}: mavenLocal() is prohibited as dependency authority")
+            if "publishToMavenLocal" in pf.text:
+                findings.append(f"{pf.posix}: publishToMavenLocal is prohibited; Maven Local is retired")
+        if is_gradle or is_script:
             if "maven.pkg.github.com" in pf.text:
                 findings.append(f"{pf.posix}: GitHub Packages (maven.pkg.github.com) is retired as artifact authority")
+        if RETIRED_MAVEN_ENV in pf.text:
+            findings.append(f"{pf.posix}: {RETIRED_MAVEN_ENV} is retired; Gradle dependency snapshots are the only build authority")
+        if is_workflow or is_script:
+            if "publishToMavenLocal" in pf.text:
+                findings.append(f"{pf.posix}: publishToMavenLocal is prohibited; Maven Local is retired")
+            if MVN_COMMAND_RE.search(pf.text):
+                findings.append(f"{pf.posix}: Maven CLI (mvn/mvnw) is retired; Gradle is the only build tool")
     return ("FINDINGS", findings) if findings else ("PASS", [])
 
 
