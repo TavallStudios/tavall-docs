@@ -16,13 +16,24 @@ interrupted agents.
   read-only and the T3 usage-model-rates document. It performs no model
   inference and no network calls beyond an optional webhook wake-up.
 - Execution: the T3 scheduled task "Prompt-cache maintenance (10m)" steers
-  idle threads. The Tavall policy hook surfaces `REFRESH_WITH_WORK` at
-  prompt submit.
+  idle Failed or ongoing threads only, after confirming the thread is not
+  settled. The Tavall policy hook surfaces `REFRESH_WITH_WORK` at prompt
+  submit.
 - State: `~/.local/state/tavall/prompt-cache/` (`latest.json` summary,
   `decisions.ndjson` spool appended only on decision-signature change).
 - Sibling gates: budget pacing (#198) supplies subscription-pressure
   verdicts; worker monitoring (#199) owns check-in bounds. This gate owns
   cache economics only.
+
+## Scope (owner 2026-12-21)
+
+- Only **Failed** or **ongoing** (active-run: `preparing`, `queued`,
+  `starting`, `running`, `waiting`) threads are observed.
+- Settled threads (`settledOverride="settled"` or `settledAt` set) are
+  skipped entirely. Steering a settled thread un-settles and brings it back,
+  so maintenance never touches them.
+- Completed, idle, interrupted, cancelled and rolled-back threads are not
+  eligible (`SKIP_NOT_ELIGIBLE`).
 
 ## Provider semantics (encoded; prices always discovered)
 
@@ -55,7 +66,11 @@ interrupted agents.
   savings, the cache is warm or already expired, or evidence is cold.
 - `NO_CACHE`: unsupported provider, unknown rates, unknown TTL, or prefix
   below the provider minimum.
-- `SKIP_RUNNING`: thread is active. Maintenance never interrupts.
+- `SKIP_RUNNING`: thread is active or ongoing. Maintenance never interrupts.
+- `SKIP_SETTLED`: thread is settled. Maintenance never touches or brings
+  back a settled thread.
+- `SKIP_NOT_ELIGIBLE`: thread is not Failed or ongoing (completed, idle,
+  interrupted, cancelled or rolled back).
 - `SKIP_SUBSCRIPTION_PRESSURE`: budget pacing forbids spending the window
   (subscription/quota auth only).
 
@@ -68,6 +83,10 @@ work only — the monitor performs no inference.
 
 ## Lint rules for agents (enforced)
 
+- Never look at, warm, steer or bring back a settled thread; settled threads
+  stay settled (`SKIP_SETTLED`).
+- Only Failed or ongoing (active-run) threads are eligible; completed, idle,
+  interrupted, cancelled and rolled-back threads are `SKIP_NOT_ELIGIBLE`.
 - Never interrupt a running thread to warm a cache.
 - Never create a session/thread to refresh a cache; refreshes happen on
   the owning thread only.
