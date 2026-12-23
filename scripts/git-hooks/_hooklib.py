@@ -295,7 +295,7 @@ def _update_active_run(cwd, worktree, info, files, thread, provider, now):
     manifest = read_json(os.path.join(ai_root, "tavallai.json"))
     if not isinstance(manifest, dict) or manifest.get("schemaVersion") != 1 or manifest.get("directoryType") != "PROVENANCE":
         return
-    lock = os.path.join(lease_dir(), "locks", "repo-%x.lock" % (hash(ai_root) & 0xFFFFFFFFFFFFFFFF))
+    lock = os.path.join(lease_dir(), "locks", "repo-%s.lock" % hashlib.sha256(ai_root.encode("utf-8")).hexdigest()[:16])
     with FileLock(lock):
         active_path = os.path.join(ai_root, "runs", "active.json")
         doc = read_json(active_path)
