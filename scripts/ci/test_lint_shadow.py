@@ -1188,26 +1188,26 @@ class TavallLintTest(unittest.TestCase):
         self.assertTrue(any("restrictive-tool" in f for f in findings), findings)
 
 
-    def test_nlew_dynamic_sandbox_and_third_party_sandbox_attachments(self) -> None:
+    def test_neel_dynamic_containers_and_isolation_tool_attachments(self) -> None:
         def write(rel: str, text: str) -> None:
             path = self.root / rel
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text, encoding="utf-8")
 
-        for eng in ("nlew-dynamic-sandbox-required", "nlew-third-party-sandbox-attachments"):
+        for eng in ("neel-dynamic-containers-required", "neel-isolation-tool-attachments"):
             self.assertEqual("NOT_APPLICABLE", evaluate(self.root, self.rule | {"engine": eng})[0], eng)
 
         write("thirdparty/sandboxes.json", json.dumps({
             "schema": "tavall.security.sandbox-providers/1",
-            "policy": {"architecture": "Tavall NLEW Multi-Level Dynamic Sandbox"},
+            "policy": {"architecture": "Tavall NEEL Multi-Level Dynamic Containers"},
             "providers": [
                 {"name": "bubblewrap", "kind": "bubblewrap", "thirdParty": True, "upstream": "https://example.invalid/bwrap", "attached": True, "priority": 10, "requiresKernel": False, "isolation": "user-namespaces", "supports": ["cleanroom"]},
                 {"name": "docker", "kind": "docker", "thirdParty": True, "upstream": "https://example.invalid/docker", "attached": True, "priority": 20, "requiresKernel": False, "isolation": "container", "supports": ["cleanroom"]},
             ],
         }))
-        write("tavall_security/nlew.py", "NLEW = 'NLEW Multi-Level Dynamic Sandbox'\nLIFECYCLE = 'DURABLE'\noperation_id = 'x'\nLANE_COORDINATES_ENVIRONMENT = 1\n")
+        write("tavall_security/neel.py", "NEEL = 'NEEL Multi-Level Dynamic Containers'\nLIFECYCLE = 'DURABLE'\noperation_id = 'x'\nLANE_COORDINATES_ENVIRONMENT = 1\n")
         self.git("add", "-A")
-        for eng in ("nlew-dynamic-sandbox-required", "nlew-third-party-sandbox-attachments"):
+        for eng in ("neel-dynamic-containers-required", "neel-isolation-tool-attachments"):
             self.assertEqual("PASS", evaluate(self.root, self.rule | {"engine": eng})[0], eng)
 
         write("thirdparty/sandboxes.json", json.dumps({
@@ -1216,10 +1216,10 @@ class TavallLintTest(unittest.TestCase):
             "providers": [{"name": "only", "kind": "docker", "thirdParty": True, "upstream": "x", "attached": True, "priority": 1, "requiresKernel": True, "isolation": "container", "supports": ["cleanroom"]}],
         }))
         self.git("add", "-A")
-        status, findings = evaluate(self.root, self.rule | {"engine": "nlew-dynamic-sandbox-required"})
+        status, findings = evaluate(self.root, self.rule | {"engine": "neel-dynamic-containers-required"})
         self.assertEqual("FINDINGS", status)
-        self.assertTrue(any("Multi-Level Dynamic Sandbox" in f for f in findings), findings)
-        status, findings = evaluate(self.root, self.rule | {"engine": "nlew-third-party-sandbox-attachments"})
+        self.assertTrue(any("Multi-Level Dynamic Containers" in f for f in findings), findings)
+        status, findings = evaluate(self.root, self.rule | {"engine": "neel-isolation-tool-attachments"})
         self.assertEqual("FINDINGS", status)
         self.assertTrue(any("two third-party" in f for f in findings), findings)
 
