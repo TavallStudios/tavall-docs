@@ -10,6 +10,10 @@ Tavall NLEW is the **Multi-Level Dynamic Sandbox** architecture: Nodes provide p
 
 Third-party and cleanroom execution must compose an NLEW sandbox plan and run inside an attached sandbox provider. A raw host execution, an unattached third-party sandbox, or a kernel-only cleanroom requirement is not the default when an attached non-kernel provider is available.
 
+## Reuse, not per-command sandboxes
+
+The old sandbox wording was retired because it created a new sandbox/Executor over and over again for each command. The Multi-Level Dynamic Sandbox must be used the right way: one durable NLEW Environment/Workspace/Executor layer per attached provider is reused across operations, with only the operation id and evidence scoped per invocation. Never create a new NLEW sandbox, Environment or Executor per command, artifact or retry.
+
 ## Third-party sandbox attachments
 
 Third-party sandbox providers attach to NLEW through the canonical registry owned by `TavallStudios/tavall-security` (`thirdparty/sandboxes.json`). Every attached provider declares:

@@ -125,7 +125,7 @@ See [CI_CD.md](CI_CD.md) for how CI and console entrypoints reuse the configured
 
 Owner direction 2026-12-23: **Tavall NLEW is Tavall's Multi-Level Dynamic Sandbox architecture**. Nodes, Lanes, Environments, Workspaces and Executors compose explicit multi-level dynamic sandbox plans; third-party sandbox providers attach to NLEW and are selected dynamically so third-party and cleanroom execution can always run inside an attached provider, including non-kernel providers when `/dev/kvm` is unavailable. See [NLEW Dynamic Sandbox](NLEW_DYNAMIC_SANDBOX.md).
 
-The durable shared Executor lifecycle, the retired sandbox-era Linux accounts/grants and the logical-identity rules remain in force. The Multi-Level Dynamic Sandbox architecture is an NLEW composition for untrusted/third-party containment; it does not revive retired host sandbox accounts or make a kernel/Firecracker requirement universal.
+The durable shared Executor lifecycle, the retired sandbox-era Linux accounts/grants and the logical-identity rules remain in force. The Multi-Level Dynamic Sandbox architecture is an NLEW composition for untrusted/third-party containment; it does not revive retired host sandbox accounts or make a kernel/Firecracker requirement universal. It must reuse one durable NLEW Environment/Workspace/Executor layer per attached provider across operations; creating a new sandbox per command, artifact or retry is prohibited.
 
 ## CI relationship
 
