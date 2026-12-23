@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/TavallStudios/tavall-docs/main/docs/schemas/tavallai-run-active.schema.json",
+  "title": "Tavall AI Active Run",
+  "description": "Active AI run record stored in .tavallai/runs/active.json, with heartbeat and expiry.",
+  "type": "object",
+  "required": ["activeRun"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "activeRun": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "required": ["runId", "status", "threadId", "provider", "startedAt", "heartbeatAt", "expiresAt", "git", "scope"],
+          "properties": {
+            "runId": { "type": "string", "minLength": 1 },
+            "status": { "enum": ["ACTIVE", "COMPLETE", "BLOCKED", "PARTIAL", "SUPERSEDED", "STALE"] },
+            "threadId": { "type": "string", "minLength": 1 },
+            "provider": {
+              "enum": ["antigravity-cli", "claude-code", "codex", "devin", "gemini-cli", "human", "ci", "unknown"]
+            },
+            "agent": { "type": "string" },
+            "agentMode": { "type": "string" },
+            "title": { "type": "string" },
+            "startedAt": { "type": "string", "format": "date-time" },
+            "heartbeatAt": { "type": "string", "format": "date-time" },
+            "expiresAt": { "type": "string", "format": "date-time" },
+            "worktree": { "type": "string", "description": "Logical repo-relative worktree label, never a host absolute path." },
+            "branch": { "type": "string" },
+            "files": { "type": "array", "items": { "type": "string" } },
+            "git": {
+              "type": "object",
+              "required": ["branch"],
+              "properties": {
+                "authority": { "type": "string" },
+                "branch": { "type": "string" },
+                "headCommit": { "type": "string" },
+                "pullRequest": { "type": ["integer", "null"] }
+              },
+              "additionalProperties": true
+            },
+            "scope": {
+              "type": "object",
+              "properties": {
+                "type": { "enum": ["REPOSITORY_ROOT", "MODULE_ROOT"] },
+                "name": { "type": "string" },
+                "path": { "type": "string" },
+                "repository": { "type": "string" }
+              },
+              "additionalProperties": true
+            },
+            "ledger": { "type": "object", "additionalProperties": true },
+            "transitions": {
+              "type": "array",
+              "items": { "type": "object", "additionalProperties": true }
+            }
+          },
+          "additionalProperties": true
+        }
+      ]
+    }
+  },
+  "additionalProperties": true
+}

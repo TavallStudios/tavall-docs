@@ -199,7 +199,12 @@ CONTROL coordination values such as `CANONICAL` and `SUPERSEDED` describe enviro
 - `Issue:` GitHub Issue URL or reference (when backed by an issue);
 - `Work Graph Node:` Specific Work Graph node identity;
 - `Parent PR:` Explicit reference to parent pull request in the stack (or `None (<target>)`);
-- `Staging PR:` Link to the persistent integration root PR for the repository.
+- `Staging PR:` Link to the persistent integration root PR for the repository;
+- `Thread:` `<provider>:<thread-id>` using the canonical provider enum from `AGENT_ARCHITECTURE.md` §6 (for example `claude-code:<uuid>`, `human:<name>`, or `ci:<run-id>`);
+- `Worktree:` `<repo>/<branch>` or `None (logical only)`;
+- `Lease:` `<leaseId>` when a local worktree lease is held.
+
+Commit messages may carry the same fields as trailers (`Thread: <provider>:<thread-id>`, optional `Worktree:` and `Lease:`). Merge and revert commits are exempt. The `Thread:`, `Worktree:`, and `Lease:` fields are introduced warn-only in the first release: validators and hooks report warnings, and the local `blocking` setting exists and defaults to `false`.
 
 ##### Canonical source identity
 

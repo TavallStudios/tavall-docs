@@ -11,7 +11,7 @@
       "owner": "tavall-agent-provenance",
       "issueRef": "TavallStudios/tavall-docs#186",
       "authority": "docs/quality/AGENT_ARCHITECTURE.md#6-typed-tavall-ai-directory-format-tavallai",
-      "reason": "Legacy v1 .tavallai/tavallai.json predates schemaVersion; AGENT_ARCHITECTURE.md \u00a76 requires read-only handling until provenance-owner migration.",
+      "reason": "Legacy v1 .tavallai/tavallai.json predates schemaVersion; AGENT_ARCHITECTURE.md §6 requires read-only handling until provenance-owner migration.",
       "reviewBy": "2027-01-31"
     },
     {
@@ -23,7 +23,7 @@
       "owner": "tavall-agent-provenance",
       "issueRef": "TavallStudios/tavall-docs#186",
       "authority": "docs/quality/AGENT_ARCHITECTURE.md#6-typed-tavall-ai-directory-format-tavallai",
-      "reason": "Legacy v1 .tavallai/tavallai.json predates directoryType; AGENT_ARCHITECTURE.md \u00a76 requires read-only handling until provenance-owner migration.",
+      "reason": "Legacy v1 .tavallai/tavallai.json predates directoryType; AGENT_ARCHITECTURE.md §6 requires read-only handling until provenance-owner migration.",
       "reviewBy": "2027-01-31"
     },
     {
@@ -35,7 +35,67 @@
       "owner": "tavall-docs-ops",
       "issueRef": "TavallStudios/tavall-ci#132",
       "authority": "docs/quality/code-architecture/THIRD_PARTY_TOOL_BOUNDARIES.md#migration-rule",
-      "reason": "Pre-existing legacy ops script invokes raw gh CLI directly; tracked as migration debt until migrated to wrapped tavall-gh per THIRD_PARTY_TOOL_BOUNDARIES.md \u00a7Migration Rule.",
+      "reason": "Pre-existing legacy ops script invokes raw gh CLI directly; tracked as migration debt until migrated to wrapped tavall-gh per THIRD_PARTY_TOOL_BOUNDARIES.md §Migration Rule.",
+      "reviewBy": "2027-01-31"
+    },
+    {
+      "id": "legacy-thread-index-stale-b51591dd",
+      "ruleId": "provenance.thread-index-fresh",
+      "path": ".tavallai/threads/index.json",
+      "finding": ".tavallai/threads/index.json: thread 'b51591dd-6f6e-4b4a-b76f-a243b36e8042' observedAt 2026-10-03T09:07:30Z is stale (>30 days); refresh or finalize it",
+      "fingerprint": "44082a15c513b93fcef1ecf46b508c5c44ae50e79bf06ee09207b2ddb5f2321f",
+      "owner": "tavall-agent-provenance",
+      "issueRef": "TavallStudios/tavall-docs#186",
+      "authority": "docs/quality/AGENT_ARCHITECTURE.md#6-typed-tavall-ai-directory-format-tavallai",
+      "reason": "Legacy thread entry predates the 30-day freshness rule; read-only until provenance-owner migration.",
+      "reviewBy": "2027-01-31"
+    },
+    {
+      "id": "legacy-thread-index-stale-01a100f4",
+      "ruleId": "provenance.thread-index-fresh",
+      "path": ".tavallai/threads/index.json",
+      "finding": ".tavallai/threads/index.json: thread '01a100f4-1a0a-7280-92e8-981cdb94c801' observedAt 2026-10-03T23:26:02Z is stale (>30 days); refresh or finalize it",
+      "fingerprint": "da346570f58a6082e4599c560c393360b928707ba7ca1130f24133afe3d762b4",
+      "owner": "tavall-agent-provenance",
+      "issueRef": "TavallStudios/tavall-docs#186",
+      "authority": "docs/quality/AGENT_ARCHITECTURE.md#6-typed-tavall-ai-directory-format-tavallai",
+      "reason": "Legacy thread entry predates the 30-day freshness rule; read-only until provenance-owner migration.",
+      "reviewBy": "2027-01-31"
+    },
+    {
+      "id": "legacy-active-run-provider-missing",
+      "ruleId": "provenance.run-active-lease",
+      "path": ".tavallai/runs/active.json",
+      "finding": ".tavallai/runs/active.json: activeRun run-20261003-mc-separation-generation provider None is not normalized to the canonical provider enum",
+      "fingerprint": "da7755cbdab92d75b47d33b08df53723858f27a834e7a4cbfb72d0af6c3a92d5",
+      "owner": "tavall-agent-provenance",
+      "issueRef": "TavallStudios/tavall-docs#186",
+      "authority": "docs/quality/AGENT_ARCHITECTURE.md#6-typed-tavall-ai-directory-format-tavallai",
+      "reason": "Legacy activeRun predates the provider enum and heartbeat/expiry fields; read-only until provenance-owner migration.",
+      "reviewBy": "2027-01-31"
+    },
+    {
+      "id": "legacy-active-run-no-heartbeat",
+      "ruleId": "provenance.run-active-lease",
+      "path": ".tavallai/runs/active.json",
+      "finding": "provenance.run-active-lease: .tavallai/runs/active.json activeRun run-20261003-mc-separation-generation has been ACTIVE since 2026-10-03T10:34:34Z with no heartbeat/expiry; expire it with tavallai finalize --status STALE.",
+      "fingerprint": "8dd7f3c9182879c69efe40fc7e9801dbd6ba03d12b66aec091b34cb11c246c59",
+      "owner": "tavall-agent-provenance",
+      "issueRef": "TavallStudios/tavall-docs#186",
+      "authority": "docs/quality/AGENT_ARCHITECTURE.md#6-typed-tavall-ai-directory-format-tavallai",
+      "reason": "Legacy ACTIVE run predates heartbeat/expiry; read-only until provenance-owner finalize.",
+      "reviewBy": "2027-01-31"
+    },
+    {
+      "id": "legacy-cloud-ref-host-path",
+      "ruleId": "ops.nlew-cloud-ref-logical-path",
+      "path": ".tavallai/refs/cloud.json",
+      "finding": ".tavallai/refs/cloud.json: 'workspace' must be a logical workspace id or repo-relative path, not host path '/srv/dev-storage/workspaces/tavall-docs/repo_root' (ops.nlew-no-conflation-or-host-path)",
+      "fingerprint": "fa265b04b893986e3c1ffe8651c7a61f009c713e5a26b0f851059a7d3289a000",
+      "owner": "tavall-agent-provenance",
+      "issueRef": "TavallStudios/tavall-docs#186",
+      "authority": "docs/quality/AGENT_ARCHITECTURE.md#6-typed-tavall-ai-directory-format-tavallai",
+      "reason": "Legacy refs/cloud.json stores an absolute host path; read-only until provenance-owner migration.",
       "reviewBy": "2027-01-31"
     }
   ]
