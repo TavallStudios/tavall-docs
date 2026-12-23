@@ -30,6 +30,7 @@ from tavall_lint.rules_pr_output import PR_OUTPUT_ENGINES
 from tavall_lint.rules_skills_wave2 import SKILLS_WAVE2_ENGINES
 from tavall_lint.rules_subbullets import SUBBULLET_ENGINES
 from tavall_lint.rules_subbullets_pack2 import SUBBULLET_PACK2_ENGINES
+from tavall_lint.rules_thirdparty import THIRDPARTY_ENGINES
 from tavall_lint.rules_web_db_sec_ops import WEB_DB_SEC_OPS_ENGINES
 from tavall_lint.wrappers import RUFF, wrapper_inventory
 from verify_docs import repository_root
@@ -53,6 +54,7 @@ SNAPSHOT_ENGINES = {
     **SUBBULLET_ENGINES,
     **SUBBULLET_PACK2_ENGINES,
     **MODULE_CODE_ARCH_ENGINES,
+    **THIRDPARTY_ENGINES,
     **MODULE_SIZE_ENGINES,
     **FACTORY_TOOL_ENGINES,
     **DUPLICATION_ENGINES,
