@@ -187,6 +187,16 @@ The canonical installed Memory Plane root is `/srv/dev-storage/.ai/plugins/Taval
 5. **Scope hierarchy**: Each repository has a `PROVENANCE` root; each independently testable/deployable source or build module may have a `PROVENANCE` root with a relative parent reference. Circular links are forbidden.
 6. **Pass lifecycle**: `START` binds active run, provider thread, Ledger scope, Git/Cloud/Memory authorities; `UPDATE` records meaningful transitions, not every tool call; `FINALIZE` records a handoff and clears active state.
 
+**Thread, worktree, and lease metadata.**
+
+- **Provider enum**: `antigravity-cli`, `claude-code`, `codex`, `devin`, `gemini-cli`, `human`, `ci`, `unknown`. Legacy values normalize to this enum (`Codex`, `Codex Desktop`, and `codex-desktop` become `codex`); records outside the enum are findings.
+- **Thread records**: `threads/index.json` entries carry `id`, `provider` (enum), `observedAt` (UTC ISO-8601), `ref`, optional `runIds`, and `title`; `threads/refs/<thread-id>.json` carries `threadId`, `provider`, `associatedAt`, and `runs`. Schemas: `docs/schemas/tavallai-thread-index.schema.json` and `docs/schemas/tavallai-thread-ref.schema.json`.
+- **Active run**: `runs/active.json` `activeRun` adds `heartbeatAt`, `expiresAt`, `worktree` (logical repo-relative label, never a host path), `branch`, and `files`. An `ACTIVE` run without a fresh heartbeat (30 min) or past `expiresAt` (default TTL 24 h) is stale and is finalized with status `STALE`. Schema: `docs/schemas/tavallai-run-active.schema.json`.
+- **Worktree leases**: leases live in one local folder outside repositories (`/srv/dev-storage/workspaces/.tavallai/leases/<repo>/<leaseId>.json`), never in tracked repository files, so they never dirty a worktree. A lease records `schemaVersion` (1), `leaseId`, `repo`, `branch`, `worktreePath`, `threadId`, `provider`, optional `parentThreadId`, `principal`, `files[]`, `acquiredAt`, `heartbeatAt`, `expiresAt`, `state` (`ACTIVE`, `EXPIRED`, `RELEASED`, `ORPHANED`), and optional `laneId`. Default lease TTL is 60 min; `lease reap` marks expired or orphaned leases and never deletes a worktree, branch, or file. Schema: `docs/schemas/tavallai-lease.schema.json`.
+- **Executable writer**: `agents/tavall-agent-provenance/tools/tavallai/tavallai.py` performs atomic JSON writes under a local lock, validates records against these schemas, preserves unknown keys, and never mutates a `MEMORY_PLANE` root. Harness and git hooks record thread, worktree, branch, and files without the model choosing to; they fail open.
+- **Warn-only first release**: provenance lint rules and hooks report warnings; the local `blocking` setting exists and defaults to `false`. Missing or unreadable metadata reports `INCOMPLETE` or unverified, never a pass.
+- **Retention**: thread index entries older than 30 days are stale; history and handoff records are append-only and are never deleted by the tool.
+
 The Docs entry skill documents the retrieval workflow. The local manifest derives exact sections from the canonical checkout and the reader returns bounded verified content on demand. Do not produce a per-heading skill registry; preserve the context budget by retrieving only relevant current sections and recording their hashes.
 
 ## 7. Plugin-Native Skill Surface Architecture
