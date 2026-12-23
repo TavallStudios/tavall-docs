@@ -677,7 +677,7 @@ routes:
       - environment ownership
       - service placement
     documents:
-      - docs/quality/NLEW_AND_SERVICE_OWNERSHIP.md
+      - docs/quality/NEEL_AND_SERVICE_OWNERSHIP.md
 
   - id: ci-cd
     signals:

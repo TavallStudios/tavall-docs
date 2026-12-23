@@ -72,7 +72,7 @@ A runtime or container environment (such as Tavall Open Harness or AgentTaskMana
 
 ### Executor
 
-The durable, reusable Tavall execution surface that runs authorized agent, console, and CI work. An Executor is selected by Tavall Cloud and is **not** a Node, Lane, Environment, Workspace, or service, and it is never created implicitly by a command, job, or CI request. The canonical lifecycle is `DURABLE` (default) shared execution, with a bounded `TEMPORARY` Executor only as explicit overflow when the durable pool is exhausted. Ephemeral sandbox execution is retired and must not be reintroduced as a default. [NLEW and Service Ownership](NLEW_AND_SERVICE_OWNERSHIP.md) owns the binding Executor lifecycle, permission, and privilege contract.
+The durable, reusable Tavall execution surface that runs authorized agent, console, and CI work. An Executor is selected by Tavall Cloud and is **not** a Node, Lane, Environment, Workspace, or service, and it is never created implicitly by a command, job, or CI request. The canonical lifecycle is `DURABLE` (default) shared execution, with a bounded `TEMPORARY` Executor only as explicit overflow when the durable pool is exhausted. Ephemeral sandbox execution is retired and must not be reintroduced as a default. [NEEL and Service Ownership](NEEL_AND_SERVICE_OWNERSHIP.md) owns the binding Executor lifecycle, permission, and privilege contract.
 
 ### NEEL (Multi-Level Dynamic Containers)
 

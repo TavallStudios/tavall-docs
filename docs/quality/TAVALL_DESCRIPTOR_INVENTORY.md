@@ -3,7 +3,7 @@
 > **Status:** Active derived projection  
 > **Applies to:** current `TavallStudios` repositories, and verified independent build/source modules and tools  
 > **Authority:** [README_STANDARDS.md](README_STANDARDS.md) owns the descriptor format, field definitions, status vocabulary, and non-goals. This document is a **derived projection from source**, not a second authority, not an approval mechanism, and not a task ledger.  
-> **Related:** [TAVALL_TERMINOLOGY.md](TAVALL_TERMINOLOGY.md), [NLEW_AND_SERVICE_OWNERSHIP.md](NLEW_AND_SERVICE_OWNERSHIP.md), [AGENT_ARCHITECTURE.md](AGENT_ARCHITECTURE.md), [MODULE_TYPES.md](MODULE_TYPES.md)
+> **Related:** [TAVALL_TERMINOLOGY.md](TAVALL_TERMINOLOGY.md), [NEEL_AND_SERVICE_OWNERSHIP.md](NEEL_AND_SERVICE_OWNERSHIP.md), [AGENT_ARCHITECTURE.md](AGENT_ARCHITECTURE.md), [MODULE_TYPES.md](MODULE_TYPES.md)
 
 ## 1. What this document is
 
@@ -63,7 +63,7 @@ Classification `ACTIVE` means the repository currently carries accepted or in-pr
 | `tavall-docs` | Tavall Docs | Living Engineering Rulebook | Owns shared engineering, architecture, workflow, quality, and documentation policy, and routes system-specific contracts to their owners. | System-specific architecture, implementation state, or deployment records. | `PROPOSED` |
 | `tavall-docs-private` | Tavall Docs Private | Private Documentation Boundary | Records the repository boundary for private Tavall documentation; the recorded branch defines no source, module, or artifact. | Any source, build module, runtime, or deployment artifact. | `NEEDS_OWNER_REVIEW` |
 | `tavall-qa` | Tavall QA | Task Board and QA Authority | Owns the mapped-JPA Task Board, QA verification plane, and their projections as Tavall's authoritative task and verification backend. | GitHub Issue authority, product runtime, identity, or CI policy. | `PROPOSED` |
-| `tavall-nlew` | Tavall NLEW | Typed Environment Topology Library | Owns typed Nodes/Lanes/Environments/Workspaces identities, records, policies, fenced Environment generation transitions, and metadata migration; it has no runtime of its own. | Execution, isolation, placement, and enforcement, which belong to Cloud and the Executor contract (§8.1). | `NEEDS_OWNER_REVIEW` |
+| `tavall-neel` | Tavall NEEL | Typed Environment Topology Library | Owns typed Nodes/Lanes/Environments/Workspaces identities, records, policies, fenced Environment generation transitions, and metadata migration; it has no runtime of its own. | Execution, isolation, placement, and enforcement, which belong to Cloud and the Executor contract (§8.1). | `NEEDS_OWNER_REVIEW` |
 | `tavall-di` | TIDI | Type-Safe Dependency Wiring | Owns dependency discovery, metadata, instance lifecycle, typed dependency access, explicit delegation, and source lowering. | Consumer application composition, scheduling, or service lifecycle. | `PROPOSED` |
 | `tavall-database` | Tavall Database | Multi-Database Access Layer | Owns shared database contracts plus separate PostgreSQL, MongoDB, Redis, and Qdrant provider modules. | Application persistence policy, schema ownership, or a second cache/registry runtime. | `PROPOSED` |
 | `tavall-cache` | Tavall Cache | Semantic Multi-Store Cache | Separates shared cache contracts and semantic routing from memory, disk, Redis, MongoDB, PostgreSQL, and Qdrant adapters. | The authoritative data store for any consumer. | `PROPOSED` |
@@ -147,7 +147,7 @@ These repositories have no README on the current default branch, an empty README
 
 | Technical name | Public name | Descriptor | Recorded state | Status |
 | --- | --- | --- | --- | --- |
-| `tavall-NLEWs` | tavall-NLEWs | NLEW Name Placeholder | Empty README stub; the implemented NLEW library is `tavall-nlew`. | `NEEDS_OWNER_REVIEW` |
+| `tavall-NEELs` | tavall-NEELs | NEEL Name Placeholder | Empty README stub; the implemented NEEL library is `tavall-neel`. | `NEEDS_OWNER_REVIEW` |
 | `tavall-marketing` | tavall-marketing | Marketing Placeholder | Empty README stub; no source or recorded ownership. | `NEEDS_OWNER_REVIEW` |
 | `tavall-orgs` | tavall-orgs | Organizations Placeholder | Empty README stub; no source or recorded ownership. | `NEEDS_OWNER_REVIEW` |
 | `tavall-networking-tools` | tavall-networking-tools | Networking Tools Placeholder | Empty README stub; no source or recorded ownership. | `NEEDS_OWNER_REVIEW` |
@@ -271,9 +271,9 @@ Module rows name only modules verified from the owning `settings.gradle*` includ
 | `tavall-networking-api` | Networking contracts | Owns reusable networking contracts. | `PROPOSED` |
 | `tavall-networking` | Networking implementation | Owns the reusable networking implementation. | `PROPOSED` |
 | `tavall-networking-test-suite` | Networking verification suite | Holds networking behavior and boundary verification. | `PROPOSED` |
-| `tavall-nlew-api` | NLEW identity contracts | Owns typed NLEW identity and reference contracts. | `PROPOSED` |
-| `tavall-nlew` | NLEW domain library | Owns NLEW records, policies, relationships, and fenced generation transitions. | `PROPOSED` |
-| `tavall-nlew-test-suite` | NLEW verification suite | Holds NLEW behavior and boundary verification. | `PROPOSED` |
+| `tavall-neel-api` | NEEL identity contracts | Owns typed NEEL identity and reference contracts. | `PROPOSED` |
+| `tavall-neel` | NEEL domain library | Owns NEEL records, policies, relationships, and fenced generation transitions. | `PROPOSED` |
+| `tavall-neel-test-suite` | NEEL verification suite | Holds NEEL behavior and boundary verification. | `PROPOSED` |
 | `tavall-qa-api` | QA task contracts | Owns typed task, progress, and verification contracts. | `PROPOSED` |
 | `tavall-qa-system` | QA authority system | Owns the mapped-JPA task board and QA verification behavior. | `PROPOSED` |
 | `tavall-qa-cli` | QA command surface | Owns QA subcommands on the shared CLI framework. | `PROPOSED` |
@@ -345,21 +345,21 @@ The following active repositories carry large module graphs whose individual mod
 
 ## 8. Owner-review flags and recorded conflicts
 
-### 8.1 `tavall-nlew` descriptor "NEEL Multi-Level Dynamic Containers" — approved (owner 2026-12-23)
+### 8.1 `tavall-neel` descriptor "NEEL Multi-Level Dynamic Containers" — approved (owner 2026-12-23)
 
-The third-pass candidate descriptor for `tavall-nlew` was initially recorded as **`NEEDS_OWNER_REVIEW`**. Owner direction 2026-12-23 now approves **NEEL Multi-Level Dynamic Containers** as the architecture descriptor and requires any third-party or Tavall isolation tool to attach at any NEEL layer; the historical conflict notes below remain as rationale, while retired sandbox-era Linux accounts/grants stay retired.
+The third-pass candidate descriptor for `tavall-neel` was initially recorded as **`NEEDS_OWNER_REVIEW`**. Owner direction 2026-12-23 now approves **NEEL Multi-Level Dynamic Containers** as the architecture descriptor and requires any third-party or Tavall isolation tool to attach at any NEEL layer; the historical conflict notes below remain as rationale, while retired sandbox-era Linux accounts/grants stay retired.
 
 | Conflict | Source | Effect |
 | --- | --- | --- |
 | Ephemeral sandbox execution is retired and must not be reintroduced as a default | [TAVALL_TERMINOLOGY.md](TAVALL_TERMINOLOGY.md) §1 "Executor": the canonical lifecycle is `DURABLE` shared execution with bounded `TEMPORARY` overflow only; "Ephemeral sandbox execution is retired and must not be reintroduced as a default." | "Sandbox" in a published descriptor would reintroduce retired sandbox-era terminology. |
 | No Agent may introduce sandbox-era terminology for ordinary work | [AGENT_ARCHITECTURE.md](AGENT_ARCHITECTURE.md) §9 item 9 "Durable Executor Execution Only" | A descriptor is publication text; publishing "Sandbox" as the mental model conflicts with the accepted rule. |
-| Sandbox-era accounts and grants are retired | [NLEW_AND_SERVICE_OWNERSHIP.md](NLEW_AND_SERVICE_OWNERSHIP.md) "Executor lifecycle" | Reinforces that "sandbox" no longer describes any current execution concept. |
-| `tavall-nlew` owns topology and policy, not enforcement | `tavall-nlew` README | The repository provides typed identities, records, policies, and fenced generation transitions and has no runtime of its own. |
-| Enforcement belongs to Cloud and the Executor contract | `tavall-cloud` README; [NLEW_AND_SERVICE_OWNERSHIP.md](NLEW_AND_SERVICE_OWNERSHIP.md) | Isolation, placement, and execution must never be attributed to the NLEW library. |
+| Sandbox-era accounts and grants are retired | [NEEL_AND_SERVICE_OWNERSHIP.md](NEEL_AND_SERVICE_OWNERSHIP.md) "Executor lifecycle" | Reinforces that "sandbox" no longer describes any current execution concept. |
+| `tavall-neel` owns topology and policy, not enforcement | `tavall-neel` README | The repository provides typed identities, records, policies, and fenced generation transitions and has no runtime of its own. |
+| Enforcement belongs to Cloud and the Executor contract | `tavall-cloud` README; [NEEL_AND_SERVICE_OWNERSHIP.md](NEEL_AND_SERVICE_OWNERSHIP.md) | Isolation, placement, and execution must never be attributed to the NEEL library. |
 
-The issue text itself already separates positioning from enforcement ("The phrase is positioning, **not** a claim that the NLEW library itself enforces isolation"). That separation is insufficient for publication because the word "Sandbox" is the retired execution term, not merely an imprecise one.
+The issue text itself already separates positioning from enforcement ("The phrase is positioning, **not** a claim that the NEEL library itself enforces isolation"). That separation is insufficient for publication because the word "Sandbox" is the retired execution term, not merely an imprecise one.
 
-Working candidate for owner decision (not approved, not applied): `tavall-nlew` → **Typed Environment Topology Library**. Supporting evidence: the repository README describes a reusable domain library for Nodes, Lanes, Environments, and Workspaces with typed identities, records, policies, and fenced Environment generation transitions, and states that it has no runtime of its own.
+Working candidate for owner decision (not approved, not applied): `tavall-neel` → **Typed Environment Topology Library**. Supporting evidence: the repository README describes a reusable domain library for Nodes, Lanes, Environments, and Workspaces with typed identities, records, policies, and fenced Environment generation transitions, and states that it has no runtime of its own.
 
 Corroborating repository fact: the local October snapshot of `tavall-cloud` still contains a `tavall-cloud-local-sandbox` directory, while the current default-branch `settings.gradle.kts` include list no longer includes that project. This is consistent with the retired sandbox model and is the reason no entry in this inventory advertises "sandbox" as an execution surface.
 
@@ -381,7 +381,7 @@ Consequences recorded here:
 
 ### 8.3 `tavall-ai-browser` Environment wording — reviewed, no conflict
 
-The `tavall-ai-browser` README describes task-scoped Environments (EPHEMERAL, MUTABLE, DEDICATED, ISOLATED) with SYSTEM resources. Because Environment lifecycle is NLEW-owned and execution is Cloud/Executor-owned, this inventory's descriptor ("Task-Scoped Browser Capabilities") deliberately describes only the capability contracts and claims no isolation, sandbox, or execution ownership. Recorded so the omission is a decision, not an oversight.
+The `tavall-ai-browser` README describes task-scoped Environments (EPHEMERAL, MUTABLE, DEDICATED, ISOLATED) with SYSTEM resources. Because Environment lifecycle is NEEL-owned and execution is Cloud/Executor-owned, this inventory's descriptor ("Task-Scoped Browser Capabilities") deliberately describes only the capability contracts and claims no isolation, sandbox, or execution ownership. Recorded so the omission is a decision, not an oversight.
 
 ### 8.4 Repositories needing an owner decision before publication
 
@@ -389,13 +389,13 @@ The `tavall-ai-browser` README describes task-scoped Environments (EPHEMERAL, MU
 | --- | --- | --- |
 | `tavall-profiling` | Does not exist; candidate descriptor "Resource & Execution Observatory" | Name the real owner of resource/execution profiling, or confirm the planned repository and its boundary. |
 | `tavall-analytics` | Candidate descriptor may absorb the unverified Profiling capability | Confirm Analytics remains collection/evidence ownership and does not absorb execution/resource reasoning. |
-| `tavall-nlew` | Candidate descriptor "Multi-Level Dynamic Sandbox" conflicts with the retired sandbox model | Approve replacement wording that describes topology/policy ownership only. |
+| `tavall-neel` | Candidate descriptor "Multi-Level Dynamic Sandbox" conflicts with the retired sandbox model | Approve replacement wording that describes topology/policy ownership only. |
 | `tavall-web-mc`, `tavall-web-content`, `tavall-web-commerce`, `tavall-web-cloud`, `tavall-web-affiliates` | Archived on GitHub, but their READMEs still describe current product ownership; `tavall-web-workflows`, `tavall-web-account`, `tavall-web-blog`, `tavall-web-docs`, `tavall-web-mcp`, `tavall-web-contractors`, `tavall-web-dashboard`, and `tavall-web-ai-chat` remain unarchived | Name the current owner of each archived surface, and confirm whether the remaining `tavall-web-*` repositories are the canonical presentation owners. |
 | `tavall-web-qa` | The repository no longer exists under that name: it is archived as `tavall-web-qa-ARCHIVED` and its README records consolidation into `tavall-qa` as `tavall-qa-web-frontend`. The local October checkout still presents it as current. | Confirm the archived row is the only record and that the local checkout is retired. |
 | `tavall-web-affiliates` | Archived, while `tavall-affiliates` README still names it as the browser presentation owner. | Confirm the current affiliate presentation owner. |
 | `tavall-web-store-tools` | Recorded as legacy payment compatibility; existing Stripe code in `tavall-web-app` is still described as the live legacy implementation. | Confirm the removal gate and whether the legacy descriptor may be published as-is. |
 | `tavall-content-tools`, `Tavall-Talent-and-Contractors-`, `tavall-docs-private` | README-only or legacy-named boundaries with no source | Confirm intended disposition: keep as boundary records, convert to a source owner, or archive. |
-| `tavall-NLEWs`, `tavall-marketing`, `tavall-orgs`, `tavall-networking-tools`, `tavall-roblox`, `tavall-ventures`, `tavall-web-ventures`, `tavall-biz`, `tavall-labs`, `tavall-web-labs`, `tavall-web-biz`, `tavall-support` | Empty README stub or no README at all; ownership and intent unrecorded | Record intended owner and disposition, then re-classify. |
+| `tavall-NEELs`, `tavall-marketing`, `tavall-orgs`, `tavall-networking-tools`, `tavall-roblox`, `tavall-ventures`, `tavall-web-ventures`, `tavall-biz`, `tavall-labs`, `tavall-web-labs`, `tavall-web-biz`, `tavall-support` | Empty README stub or no README at all; ownership and intent unrecorded | Record intended owner and disposition, then re-classify. |
 | `TavallCouriers`, `Webstore` | No README on the default branch; only the organization description is available | Add an owning README before publishing any descriptor. |
 | `tavall-scheduler` | Its own README still labels the implementation unfinished and the API experimental | Confirm whether the descriptor may be published while the implementation is labelled experimental. |
 | `TavallMonoRepo`, `tavall-java-tools`, `tavall-java-utils` | Aggregate pointer repositories; "What it does" must never be read as source ownership | Confirm aggregate-only wording is acceptable for publication. |

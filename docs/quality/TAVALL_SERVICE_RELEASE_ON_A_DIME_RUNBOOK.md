@@ -79,7 +79,7 @@ Before promotion, record the Staging source and artifact identity, runtime gener
 database provenance, health and service checks, and isolation checks. Verify that
 Staging cannot connect to live Production data or send live side effects, and that
 public and Development clients cannot route to Staging without its explicit access
-policy. See [NLEW ownership](NLEW_AND_SERVICE_OWNERSHIP.md#environment) and
+policy. See [NEEL ownership](NEEL_AND_SERVICE_OWNERSHIP.md#environment) and
 [Staging database replicas](DATABASE_AND_PERSISTENCE_SEPARATION_DESIGN.md#33-staging-database-replicas).
 
 Agents with standing release authorization own plan, apply, diagnosis, safe retries,

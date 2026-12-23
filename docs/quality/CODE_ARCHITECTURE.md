@@ -347,15 +347,15 @@ Any alternative documents source of truth, idempotency, durable commit boundary,
 
 Detailed state/recovery rules: [Registries, Caches, and Persistence](code-architecture/REGISTRIES_CACHES_AND_REPOSITORIES.md#cross-storage-mutation).
 
-## Tavall NLEW Runtime Terminology
+## Tavall NEEL Runtime Terminology
 
-- **NLEW** is the official collective abbreviation for Tavall **Nodes, Lanes, Environments, and Workspaces**. Use **NLEWs** when referring to multiple NLEW resources or to the collective NLEW system.
-- NLEW is a collective architectural category, not a strict parent-child hierarchy and not a one-to-one mapping to an infrastructure-provider object.
-- Including **Workspaces** in NLEW does not make a workspace a peer authority beside Nodes, Lanes, and Environments. Source/CI workspaces are operation-scoped exact-source materializations under the shared Executor; they are not implicit children of Environments.
-- **Environments are general-purpose ownership/context boundaries.** Registered services default to Environment ownership, but an Environment with zero services is valid. A repository, branch, PR, CI job, Executor invocation, or source Workspace does not create or require an Environment. Relationships between NLEWs are explicit, typed, and individually optional. See [NLEW and Service Ownership](NLEW_AND_SERVICE_OWNERSHIP.md).
-- **Reusable NLEW contracts and domain behavior live in `tavall-nlew`.** Tavall Cloud consumes them and keeps CONTROL, placement/orchestration, adapters, providers, and runtime activation.
-- **Executors are not NLEWs.** Executors are reusable execution resources. Tavall CI selects the shared machine Executor for source/build work; Tavall Cloud resolves an Environment when a registered service runtime or an explicitly typed Environment-owned operation requires one.
-- Infrastructure and provider vocabulary must remain below Tavall NLEW and executor abstractions. Public Tavall APIs, documentation, and workflows should use Tavall domain identities rather than provider-specific identities or physical workspace paths.
+- **NEEL** (formerly NLEW) is Tavall's **Multi-Level Dynamic Containers** architecture: **Nodes, Environments, Executors, and Lanes**. Use **NEELs** when referring to multiple NEEL resources or to the collective NEEL system.
+- NEEL is a collective architectural category, not a strict parent-child hierarchy and not a one-to-one mapping to an infrastructure-provider object.
+- **Workspaces** are physical materialization locations beside worktree locations (remote 1:1) and are not a separate NEEL isolation layer. Source/CI workspaces are operation-scoped exact-source materializations under the shared Executor; they are not implicit children of Environments.
+- **Environments are general-purpose ownership/context boundaries.** Registered services default to Environment ownership, but an Environment with zero services is valid. A repository, branch, PR, CI job, Executor invocation, or source Workspace does not create or require an Environment. Relationships between NEELs are explicit, typed, and individually optional. See [NEEL and Service Ownership](NEEL_AND_SERVICE_OWNERSHIP.md).
+- **Reusable NEEL contracts and domain behavior live in `tavall-neel`.** Tavall Cloud consumes them and keeps CONTROL, placement/orchestration, adapters, providers, and runtime activation.
+- **Executors are a NEEL layer and reusable execution resources.** Tavall CI selects the shared machine Executor for source/build work; Tavall Cloud resolves an Environment when a registered service runtime or an explicitly typed Environment-owned operation requires one.
+- Infrastructure and provider vocabulary must remain below Tavall NEEL and executor abstractions. Public Tavall APIs, documentation, and workflows should use Tavall domain identities rather than provider-specific identities or physical workspace paths.
 
 ## Platform Boundaries
 

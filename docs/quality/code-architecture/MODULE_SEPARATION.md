@@ -22,7 +22,7 @@ Choose the lowest sufficient boundary:
 5. Independently deployed `RUNTIME` only when a separate executable/process/service lifecycle exists.
 6. Platform/exposed capability only with real cross-product consumers and an owned semantic API; HTTP, CLI, MCP, or UI exposure alone does not make a platform.
 
-Do **not** create a FEATURE simply because a domain has several classes, a storage backend exists, or a directory has a memorable name. Stateless NLEW handlers, records, policy helpers, and cohesive logic remain packages until independent enable/disable/reload, provider selection, failure isolation, configuration, or test ownership is demonstrated. Record the **future split trigger** without prebuilding it.
+Do **not** create a FEATURE simply because a domain has several classes, a storage backend exists, or a directory has a memorable name. Stateless NEEL handlers, records, policy helpers, and cohesive logic remain packages until independent enable/disable/reload, provider selection, failure isolation, configuration, or test ownership is demonstrated. Record the **future split trigger** without prebuilding it.
 
 ## 2. Six Independent Identity Axes
 
@@ -86,9 +86,9 @@ Filesystem:
   Tavall Cloud                  consuming RUNTIME / placement authority
 
 Redis: tavall-database owns Redis and DB-facing state; it is not a Filesystem backend.
-NLEW: tavall-nlew owns reusable Node/Lane/Environment/Workspace contracts and
+NEEL: tavall-neel owns reusable Node/Lane/Environment/Workspace contracts and
   domain behavior; Cloud owns concrete control/placement/execution. Stateless
-  NLEW per-record handlers can remain packages, not automatic FEATURES.
+  NEEL per-record handlers can remain packages, not automatic FEATURES.
 Web: tavall-web owns generic web runtime/framework concerns; tavall-web-mc
   owns the Minecraft Web surface; tavall-mc keeps Minecraft gameplay authority.
 MC anti-cheat: tavall-mc-anticheat-system is presently a SYSTEM with
@@ -219,7 +219,7 @@ The Content FEATURE names above correspond to checked-in modules; the two deploy
 
 The approved operational acceptance suite exercises: exact candidate source, artifact and profile digests; target authorization; unavailable/disabled/cyclic dependencies; idempotent enable/disable; one-FEATURE reload and sibling isolation; parent cascade; concurrent requests during draining; stale revision/epoch access; restart reconstruction; failed activation rollback/fail-closed; health/traffic promotion; and runtime compatibility. Real host E2E is required for claims about hot loading or zero-downtime transitions. The generic `tavall module` operator CLI and universal any-target module-aware CD remain planned until their implementation and tests are verified.
 
-See [CI/CD](../CI_CD.md) for source, evidence, frozen delivery and promotion authority; [NLEW and Service Ownership](../NLEW_AND_SERVICE_OWNERSHIP.md) for service Environments; [Module Types](../MODULE_TYPES.md) for classifications; and [Tavall DI module profiles](https://github.com/TavallStudios/tavall-di/blob/main/docs/module-profiles/README.md) for the current checked-in *desired-composition-only* contract.
+See [CI/CD](../CI_CD.md) for source, evidence, frozen delivery and promotion authority; [NEEL and Service Ownership](../NEEL_AND_SERVICE_OWNERSHIP.md) for service Environments; [Module Types](../MODULE_TYPES.md) for classifications; and [Tavall DI module profiles](https://github.com/TavallStudios/tavall-di/blob/main/docs/module-profiles/README.md) for the current checked-in *desired-composition-only* contract.
 
 ## 8. Product Web Frontend Repository Consolidation (Tavall Web)
 
@@ -340,7 +340,7 @@ These are **not** executed. Do not describe any of them as consolidated, and do 
 - Blog/Times, Biz, Contractors, Labs, MC Studio, Ventures and remaining `tavall-web-*` repositories — individually audited per 8.3, not batched.
 - Any Web-side consumption of product modules that the Web `main` manifest does not declare (for example the MC frontend consumed through Web staging work): the manifest, not this table, decides.
 
-See [Module Types](../MODULE_TYPES.md#repository-module-names-that-are-not-types-2026-11-26) for the name-versus-type rule, [CI/CD](../CI_CD.md) for manifest, evidence and promotion authority, [VERSIONING](../VERSIONING.md) for artifact/source identity, [Web Architecture](../WEB_ARCHITECTURE.md) for route ownership, and [NLEW and Service Ownership](../NLEW_AND_SERVICE_OWNERSHIP.md) for host/service placement.
+See [Module Types](../MODULE_TYPES.md#repository-module-names-that-are-not-types-2026-11-26) for the name-versus-type rule, [CI/CD](../CI_CD.md) for manifest, evidence and promotion authority, [VERSIONING](../VERSIONING.md) for artifact/source identity, [Web Architecture](../WEB_ARCHITECTURE.md) for route ownership, and [NEEL and Service Ownership](../NEEL_AND_SERVICE_OWNERSHIP.md) for host/service placement.
 
 ## Documentation Update State
 

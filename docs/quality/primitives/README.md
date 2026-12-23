@@ -23,7 +23,7 @@ These specifications describe **what each primitive guarantees** without binding
 ### Canonical Repository Resolutions
 
 - **`tavall-storage`:** retired name. GitHub redirects the repository to [`tavall-filesystem`](https://github.com/TavallStudios/tavall-filesystem). `tavall-filesystem` owns immutable bytes and integrity; `tavall-database` owns durable structured state; `tavall-cache` owns derived or expiring state. Do not add new work under a `tavall-storage` identity.
-- **`tavall-NLEWs`:** obsolete empty mirror. [`tavall-nlew`](https://github.com/TavallStudios/tavall-nlew) is the canonical NLEW/NEEL library. New code and documentation link to `tavall-nlew`.
+- **`tavall-NEELs`:** obsolete empty mirror. [`tavall-neel`](https://github.com/TavallStudios/tavall-neel) is the canonical NEEL/NEEL library. New code and documentation link to `tavall-neel`.
 
 ## Specifications
 

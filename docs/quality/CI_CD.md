@@ -3,12 +3,12 @@
 > **Status:** Active
 > **Authority:** Binding for Tavall Continuous Integration, Continuous Delivery, validation evidence, artifact promotion, and CI execution boundaries
 > **Applies to:** All Tavall repositories, contributors, automation, AI-assisted development, CI callers, and deployment workflows
-> **NLEW authority:** [NLEW_AND_SERVICE_OWNERSHIP.md](NLEW_AND_SERVICE_OWNERSHIP.md)
+> **NEEL authority:** [NEEL_AND_SERVICE_OWNERSHIP.md](NEEL_AND_SERVICE_OWNERSHIP.md)
 > **Versioning authority:** [VERSIONING.md](VERSIONING.md)
 
 Tavall CI is intentionally simple. It is one Tavall CI system with one shared Gradle orchestration/composition layer. Repositories remain separate repositories and are materialized into separate workspace folders. Cross-repository development is composed from those exact-source workspaces. Containers are optional execution boundaries, not the default CI architecture.
 
-Do not turn CI into a mandatory Node -> Lane -> Environment -> Workspace -> Executor pipeline. NLEW objects are Cloud capabilities and ownership/context objects. Tavall CI may use those capabilities where appropriate, but they are not CI stages.
+Do not turn CI into a mandatory Node -> Lane -> Environment -> Workspace -> Executor pipeline. NEEL objects are Cloud capabilities and ownership/context objects. Tavall CI may use those capabilities where appropriate, but they are not CI stages.
 
 ## Canonical model
 
@@ -92,7 +92,7 @@ A repository does not surrender its Gradle structure to Tavall CI.
 - immutable artifact publication;
 - delivery validation, promotion policy, and rollback policy.
 
-Tavall CI must not duplicate Tavall Cloud's node, provider, NLEW, scheduling, runtime-placement, or service-lifecycle systems.
+Tavall CI must not duplicate Tavall Cloud's node, provider, NEEL, scheduling, runtime-placement, or service-lifecycle systems.
 
 ### Tavall Cloud / execution providers
 
@@ -258,9 +258,9 @@ The exact supported container-type vocabulary belongs to the execution/provider 
 
 Regardless of execution boundary, the candidate remains the same exact repository workspaces and the same Tavall CI build/dependency graph.
 
-## NLEW relationship
+## NEEL relationship
 
-NLEW is not the CI pipeline.
+NEEL is not the CI pipeline.
 
 Incorrect:
 
@@ -290,7 +290,7 @@ approved execution capability
     +--> may use an optional container boundary
 ```
 
-A CI job never creates or owns a service Environment. These are execution/context choices around the CI plan, not a mandatory ordered NLEW chain.
+A CI job never creates or owns a service Environment. These are execution/context choices around the CI plan, not a mandatory ordered NEEL chain.
 
 ## Exact source and cross-repository candidates
 
@@ -333,7 +333,7 @@ ChatGPT MCP Console and retained CLI/CONTROL execution entrypoints submit an aut
 
 Sequential commands reuse the configured durable Executor with distinct invocation IDs. A busy/unavailable Executor returns a bounded result without provisioning fallback or elevated permissions. Process timeout/cancellation preserves the shared Executor. Nonzero command exits are command failures, separate from authorization rejection, timeout, cancellation, and unverified provider/transport failure. HOME and working-directory selection follow the authorized invocation context. Artifacts remain scoped to their source invocation.
 
-The CI and console default is the durable shared Executor; no sandbox or ephemeral Executor is used by default, and a bounded `TEMPORARY` Executor exists only as explicit overflow when the durable pool is exhausted. Executor lifecycle rules and the complete Linux-user permission roles (`STANDARD`/`FULL` profiles, `SHARED_USER`/`ISOLATED_USER` modes, the root supervisor/`tavall-cloud` control boundary, and privilege boundaries) are owned by [NLEW_AND_SERVICE_OWNERSHIP.md](NLEW_AND_SERVICE_OWNERSHIP.md) ("Linux-user permission roles").
+The CI and console default is the durable shared Executor; no sandbox or ephemeral Executor is used by default, and a bounded `TEMPORARY` Executor exists only as explicit overflow when the durable pool is exhausted. Executor lifecycle rules and the complete Linux-user permission roles (`STANDARD`/`FULL` profiles, `SHARED_USER`/`ISOLATED_USER` modes, the root supervisor/`tavall-cloud` control boundary, and privilege boundaries) are owned by [NEEL_AND_SERVICE_OWNERSHIP.md](NEEL_AND_SERVICE_OWNERSHIP.md) ("Linux-user permission roles").
 
 ## Evidence and artifacts
 
@@ -374,7 +374,7 @@ When `.tavallcd/` exists, keep its directory and existing metadata during archit
 
 ### Deployment and Runtime Ownership
 
-Service/Environment ownership and deployment topology are governed by Cloud/NLEW authority, not by the CI workspace layout.
+Service/Environment ownership and deployment topology are governed by Cloud/NEEL authority, not by the CI workspace layout.
 
 ## Final rules
 
@@ -388,7 +388,7 @@ Service/Environment ownership and deployment topology are governed by Cloud/NLEW
 - No Maven Local or accidental sibling-workspace dependency authority.
 - Containers are optional execution boundaries.
 - Do not invent container enums that have not been canonically defined.
-- NLEW is available to CI; NLEW is not the CI pipeline.
+- NEEL is available to CI; NEEL is not the CI pipeline.
 - GitHub Actions is extra build/test compute only, never CI/CD authority.
 - Dependencies resolve before any test runs; a missing dependency fails the preflight, never a test.
 - Build once, record immutable identity/digest, and promote that artifact unchanged.

@@ -63,7 +63,7 @@
         ],
         "count": 20,
         "recovery": "grouped-recovered",
-        "topic": "Module taxonomy, README/skills, languages, NLEW, database/DI, runtime/CI, cloud/ops",
+        "topic": "Module taxonomy, README/skills, languages, NEEL, database/DI, runtime/CI, cloud/ops",
         "rules": [
           "docs.readme-duplicate-index",
           "docs.readme-routing-links",
@@ -4822,8 +4822,8 @@
         120
       ],
       "authority": {
-        "path": "docs/quality/NLEW_AND_SERVICE_OWNERSHIP.md",
-        "section": "NLEW responsibilities",
+        "path": "docs/quality/NEEL_AND_SERVICE_OWNERSHIP.md",
+        "section": "NEEL responsibilities",
         "startLine": 51,
         "endLine": 123,
         "revision": "90aaa5bcb0e38380beb9b3b3448400b5883c77f1",
@@ -5050,7 +5050,7 @@
         124
       ],
       "authority": {
-        "path": "docs/quality/NLEW_AND_SERVICE_OWNERSHIP.md",
+        "path": "docs/quality/NEEL_AND_SERVICE_OWNERSHIP.md",
         "section": "Prohibited Anti-Patterns",
         "startLine": 227,
         "endLine": 244,
@@ -5074,8 +5074,8 @@
         170
       ],
       "authority": {
-        "path": "docs/quality/NLEW_AND_SERVICE_OWNERSHIP.md",
-        "section": "NLEW responsibilities",
+        "path": "docs/quality/NEEL_AND_SERVICE_OWNERSHIP.md",
+        "section": "NEEL responsibilities",
         "startLine": 51,
         "endLine": 123,
         "revision": "90aaa5bcb0e38380beb9b3b3448400b5883c77f1",
@@ -5148,7 +5148,7 @@
         91
       ],
       "authority": {
-        "path": "docs/quality/NLEW_AND_SERVICE_OWNERSHIP.md",
+        "path": "docs/quality/NEEL_AND_SERVICE_OWNERSHIP.md",
         "section": "Prohibited Anti-Patterns",
         "startLine": 227,
         "endLine": 244,
@@ -5174,7 +5174,7 @@
         93
       ],
       "authority": {
-        "path": "docs/quality/NLEW_AND_SERVICE_OWNERSHIP.md",
+        "path": "docs/quality/NEEL_AND_SERVICE_OWNERSHIP.md",
         "section": "Prohibited Anti-Patterns",
         "startLine": 227,
         "endLine": 244,
@@ -5201,7 +5201,7 @@
         197
       ],
       "authority": {
-        "path": "docs/quality/NLEW_AND_SERVICE_OWNERSHIP.md",
+        "path": "docs/quality/NEEL_AND_SERVICE_OWNERSHIP.md",
         "section": "Prohibited Anti-Patterns",
         "startLine": 227,
         "endLine": 244,
@@ -5226,7 +5226,7 @@
         209
       ],
       "authority": {
-        "path": "docs/quality/NLEW_AND_SERVICE_OWNERSHIP.md",
+        "path": "docs/quality/NEEL_AND_SERVICE_OWNERSHIP.md",
         "section": "Prohibited Anti-Patterns",
         "startLine": 227,
         "endLine": 244,
@@ -5250,7 +5250,7 @@
         207
       ],
       "authority": {
-        "path": "docs/quality/NLEW_AND_SERVICE_OWNERSHIP.md",
+        "path": "docs/quality/NEEL_AND_SERVICE_OWNERSHIP.md",
         "section": "Prohibited Anti-Patterns",
         "startLine": 227,
         "endLine": 244,
@@ -5350,7 +5350,7 @@
         124
       ],
       "authority": {
-        "path": "docs/quality/NLEW_AND_SERVICE_OWNERSHIP.md",
+        "path": "docs/quality/NEEL_AND_SERVICE_OWNERSHIP.md",
         "section": "Prohibited Anti-Patterns",
         "startLine": 227,
         "endLine": 244,
@@ -5455,7 +5455,7 @@
         140
       ],
       "authority": {
-        "path": "docs/quality/NLEW_AND_SERVICE_OWNERSHIP.md",
+        "path": "docs/quality/NEEL_AND_SERVICE_OWNERSHIP.md",
         "section": "Prohibited Anti-Patterns",
         "startLine": 227,
         "endLine": 244,
@@ -5604,7 +5604,7 @@
         126
       ],
       "authority": {
-        "path": "docs/quality/NLEW_AND_SERVICE_OWNERSHIP.md",
+        "path": "docs/quality/NEEL_AND_SERVICE_OWNERSHIP.md",
         "section": "Prohibited Anti-Patterns",
         "startLine": 227,
         "endLine": 244,
@@ -5867,7 +5867,7 @@
         124
       ],
       "authority": {
-        "path": "docs/quality/NLEW_AND_SERVICE_OWNERSHIP.md",
+        "path": "docs/quality/NEEL_AND_SERVICE_OWNERSHIP.md",
         "section": "Prohibited Anti-Patterns",
         "startLine": 227,
         "endLine": 244,
@@ -7482,7 +7482,7 @@
         122
       ],
       "authority": {
-        "path": "docs/quality/NLEW_AND_SERVICE_OWNERSHIP.md",
+        "path": "docs/quality/NEEL_AND_SERVICE_OWNERSHIP.md",
         "section": "Prohibited Anti-Patterns",
         "startLine": 227,
         "endLine": 244,
@@ -7531,7 +7531,7 @@
         123
       ],
       "authority": {
-        "path": "docs/quality/NLEW_AND_SERVICE_OWNERSHIP.md",
+        "path": "docs/quality/NEEL_AND_SERVICE_OWNERSHIP.md",
         "section": "Prohibited Anti-Patterns",
         "startLine": 227,
         "endLine": 244,
@@ -7556,7 +7556,7 @@
         124
       ],
       "authority": {
-        "path": "docs/quality/NLEW_AND_SERVICE_OWNERSHIP.md",
+        "path": "docs/quality/NEEL_AND_SERVICE_OWNERSHIP.md",
         "section": "Prohibited Anti-Patterns",
         "startLine": 227,
         "endLine": 244,
@@ -7604,7 +7604,7 @@
         126
       ],
       "authority": {
-        "path": "docs/quality/NLEW_AND_SERVICE_OWNERSHIP.md",
+        "path": "docs/quality/NEEL_AND_SERVICE_OWNERSHIP.md",
         "section": "Prohibited Anti-Patterns",
         "startLine": 227,
         "endLine": 244,
@@ -7729,7 +7729,7 @@
         195
       ],
       "authority": {
-        "path": "docs/quality/NLEW_AND_SERVICE_OWNERSHIP.md",
+        "path": "docs/quality/NEEL_AND_SERVICE_OWNERSHIP.md",
         "section": "Prohibited Anti-Patterns",
         "startLine": 227,
         "endLine": 244,
@@ -7754,7 +7754,7 @@
         197
       ],
       "authority": {
-        "path": "docs/quality/NLEW_AND_SERVICE_OWNERSHIP.md",
+        "path": "docs/quality/NEEL_AND_SERVICE_OWNERSHIP.md",
         "section": "Prohibited Anti-Patterns",
         "startLine": 227,
         "endLine": 244,
@@ -7828,7 +7828,7 @@
         209
       ],
       "authority": {
-        "path": "docs/quality/NLEW_AND_SERVICE_OWNERSHIP.md",
+        "path": "docs/quality/NEEL_AND_SERVICE_OWNERSHIP.md",
         "section": "Prohibited Anti-Patterns",
         "startLine": 227,
         "endLine": 244,
@@ -7852,7 +7852,7 @@
         207
       ],
       "authority": {
-        "path": "docs/quality/NLEW_AND_SERVICE_OWNERSHIP.md",
+        "path": "docs/quality/NEEL_AND_SERVICE_OWNERSHIP.md",
         "section": "Prohibited Anti-Patterns",
         "startLine": 227,
         "endLine": 244,
@@ -7901,7 +7901,7 @@
         103
       ],
       "authority": {
-        "path": "docs/quality/NLEW_AND_SERVICE_OWNERSHIP.md",
+        "path": "docs/quality/NEEL_AND_SERVICE_OWNERSHIP.md",
         "section": "Prohibited Anti-Patterns",
         "startLine": 227,
         "endLine": 244,
@@ -7926,7 +7926,7 @@
         207
       ],
       "authority": {
-        "path": "docs/quality/NLEW_AND_SERVICE_OWNERSHIP.md",
+        "path": "docs/quality/NEEL_AND_SERVICE_OWNERSHIP.md",
         "section": "Prohibited Anti-Patterns",
         "startLine": 227,
         "endLine": 244,
@@ -8885,8 +8885,8 @@
         194
       ],
       "authority": {
-        "path": "docs/quality/NLEW_AND_SERVICE_OWNERSHIP.md",
-        "section": "NLEW responsibilities",
+        "path": "docs/quality/NEEL_AND_SERVICE_OWNERSHIP.md",
+        "section": "NEEL responsibilities",
         "startLine": 51,
         "endLine": 123,
         "revision": "90aaa5bcb0e38380beb9b3b3448400b5883c77f1",
@@ -9770,7 +9770,7 @@
         121
       ],
       "authority": {
-        "path": "docs/quality/NLEW_AND_SERVICE_OWNERSHIP.md",
+        "path": "docs/quality/NEEL_AND_SERVICE_OWNERSHIP.md",
         "section": "Linux-user permission roles",
         "startLine": 103,
         "endLine": 123,
@@ -9778,7 +9778,7 @@
         "documentSha256": "53a9731d1c31e5679034b0a35d0055e55d01ad4eccd0b2637fca179711a9d223",
         "sectionSha256": "854d3906e49f7485f0adcddad39ad57a3cc5301318a14c0b5358b452a2c7f1ec"
       },
-      "evidence": "Owner direction 2026-12-10: user-based Linux isolation for prod services only, keep sudo on dev servers; NLEW_AND_SERVICE_OWNERSHIP.md Linux-user permission roles; engine 'ops-prod-linux-user-isolation'"
+      "evidence": "Owner direction 2026-12-10: user-based Linux isolation for prod services only, keep sudo on dev servers; NEEL_AND_SERVICE_OWNERSHIP.md Linux-user permission roles; engine 'ops-prod-linux-user-isolation'"
     },
     {
       "id": "evidence.user-visible-change-media",
@@ -10023,19 +10023,19 @@
     },
     {
       "id": "ops.nlew-no-conflation-or-host-path",
-      "title": "NLEW environment definitions and .tavallcd manifests do not embed /srv host paths or model Lane as Environment parent",
+      "title": "NEEL environment definitions and .tavallcd manifests do not embed /srv host paths or model Lane as Environment parent",
       "owner": "Tavall Architecture",
       "policyStatus": "approved",
       "lifecycle": "shadow",
       "severity": "ERROR",
       "engine": "ops-nlew-no-conflation",
-      "scope": "All repositories with NLEW/environment definitions or .tavallcd manifests",
-      "exceptions": "Repos without NLEW/.tavallcd manifests return NOT_APPLICABLE; opt-out lint:allow-nlew-host-path",
+      "scope": "All repositories with NEEL/environment definitions or .tavallcd manifests",
+      "exceptions": "Repos without NEEL/.tavallcd manifests return NOT_APPLICABLE; opt-out lint:allow-nlew-host-path",
       "categories": [
         154
       ],
       "authority": {
-        "path": "docs/quality/NLEW_AND_SERVICE_OWNERSHIP.md",
+        "path": "docs/quality/NEEL_AND_SERVICE_OWNERSHIP.md",
         "section": "Prohibited Anti-Patterns",
         "startLine": 227,
         "endLine": 244,
@@ -10043,7 +10043,7 @@
         "documentSha256": "53a9731d1c31e5679034b0a35d0055e55d01ad4eccd0b2637fca179711a9d223",
         "sectionSha256": "593dcbadcf1d71ae6f6a345b190b2915863baff757465ca52b7f86b43dcb8791"
       },
-      "evidence": "Wave 2 skills-to-lint (tavall-cloud-topology): NLEW_AND_SERVICE_OWNERSHIP.md Prohibited Anti-Patterns; engine 'ops-nlew-no-conflation'"
+      "evidence": "Wave 2 skills-to-lint (tavall-cloud-topology): NEEL_AND_SERVICE_OWNERSHIP.md Prohibited Anti-Patterns; engine 'ops-nlew-no-conflation'"
     },
     {
       "id": "ops.no-prod-to-dev-fallback",
@@ -10921,7 +10921,7 @@
       "severity": "CRITICAL",
       "engine": "neel-dynamic-containers-required",
       "scope": "All applicable repositories",
-      "exceptions": "Repositories without NLEW sandbox implementation or thirdparty/sandboxes.json return NOT_APPLICABLE",
+      "exceptions": "Repositories without NEEL sandbox implementation or thirdparty/sandboxes.json return NOT_APPLICABLE",
       "categories": [
         112
       ],
@@ -10939,14 +10939,14 @@
     },
     {
       "id": "neel.isolation-tool-attachments",
-      "title": "Isolation tools are attached to NLEW and at least one non-kernel provider is available",
+      "title": "Isolation tools are attached to NEEL and at least one non-kernel provider is available",
       "owner": "Tavall Architecture",
       "policyStatus": "approved",
       "lifecycle": "binding-ready",
       "severity": "ERROR",
       "engine": "neel-isolation-tool-attachments",
       "scope": "All applicable repositories",
-      "exceptions": "Repositories without NLEW sandbox implementation or thirdparty/sandboxes.json return NOT_APPLICABLE",
+      "exceptions": "Repositories without NEEL sandbox implementation or thirdparty/sandboxes.json return NOT_APPLICABLE",
       "categories": [
         112
       ],

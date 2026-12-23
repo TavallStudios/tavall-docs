@@ -1,7 +1,7 @@
 # NEEL Multi-Level Dynamic Containers
 
 > **Status:** Active (owner direction 2026-12-23)
-> **Authority:** Binding specialization of [NLEW and Service Ownership](NLEW_AND_SERVICE_OWNERSHIP.md) and [Third-Party Tool Boundaries](code-architecture/THIRD_PARTY_TOOL_BOUNDARIES.md)
+> **Authority:** Binding specialization of [NEEL and Service Ownership](NEEL_AND_SERVICE_OWNERSHIP.md) and [Third-Party Tool Boundaries](code-architecture/THIRD_PARTY_TOOL_BOUNDARIES.md)
 > **Applies to:** NEEL layers, third-party/cleanroom execution, untrusted-input isolation, isolation-tool attachment and dynamic execution placement
 
 ## Canonical rule
@@ -25,7 +25,7 @@ Attached tools include bubblewrap, Docker, Firecracker, KubeVirt, gVisor, cloud-
 
 ## Ownership boundary
 
-- `tavall-nlew` owns reusable NEEL identities, records, policies, relationships and fenced transitions; it owns no runtime or isolation enforcement.
+- `tavall-neel` owns reusable NEEL identities, records, policies, relationships and fenced transitions; it owns no runtime or isolation enforcement.
 - `tavall-cloud` owns Executors, providers, placement and runtime enforcement.
 - `tavall-security` owns the isolation-tool registry, NEEL Multi-Level Dynamic Containers planner, cleanroom verification orchestration and per-layer tool selection.
 - `tavall-cleanroom` remains the isolated analysis runtime and signed-verdict authority; it is invoked inside the selected NEEL isolation layer.
@@ -54,6 +54,6 @@ Attached tools include bubblewrap, Docker, Firecracker, KubeVirt, gVisor, cloud-
 
 | Timestamp | Surface | Event | Location | Previous Location | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
-| 2026-12-23 | GitHub | `CREATED` | `TavallStudios/tavall-docs/docs/quality/NEEL_DYNAMIC_CONTAINERS.md` | `NLEW_DYNAMIC_SANDBOX.md` | PR to `main`. | Owner direction: NEEL Multi-Level Dynamic Containers; any third-party or Tavall isolation tool at any layer; durable reused layers. |
+| 2026-12-23 | GitHub | `CREATED` | `TavallStudios/tavall-docs/docs/quality/NEEL_DYNAMIC_CONTAINERS.md` | `NEEL_DYNAMIC_SANDBOX.md` | PR to `main`. | Owner direction: NEEL Multi-Level Dynamic Containers; any third-party or Tavall isolation tool at any layer; durable reused layers. |
 
 </details>

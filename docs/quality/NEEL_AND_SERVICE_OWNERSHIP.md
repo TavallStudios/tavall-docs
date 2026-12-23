@@ -1,16 +1,16 @@
-# NLEW and Service Ownership
+# NEEL and Service Ownership
 
 > **Status:** Active
-> **Authority:** Binding Tavall-wide terminology and ownership policy for Nodes, Lanes, Environments, Workspaces, Executors, and service placement
+> **Authority:** Binding Tavall-wide terminology and ownership policy for Nodes, Environments, Executors, Lanes, Workspaces, and service placement
 > **CI authority:** [CI_CD.md](CI_CD.md)
 > **Supersedes:** The service-only Environment wording restored by PR #56 (`ffd501f`, 2026-10-03). The general-purpose Environment model from `d36588f` is restored; the Envless source/CI default from PR #56 is retained.
-> **Code owners:** reusable NLEW contracts and domain behavior — [`TavallStudios/tavall-nlew`](https://github.com/TavallStudios/tavall-nlew); concrete Cloud operation — [`TavallStudios/tavall-cloud`](https://github.com/TavallStudios/tavall-cloud)
+> **Code owners:** reusable NEEL contracts and domain behavior — [`TavallStudios/tavall-neel`](https://github.com/TavallStudios/tavall-neel); concrete Cloud operation — [`TavallStudios/tavall-cloud`](https://github.com/TavallStudios/tavall-cloud)
 
 ## Canonical rule
 
-Tavall NLEW is **Nodes, Lanes, Environments, and Workspaces**. Executors are reusable execution capabilities selected by Tavall Cloud and are not NLEWs. These are distinct ownership and execution concepts. They are not a mandatory containment ladder, not the CI execution sequence, and their names must not be used as aliases for Git branches, pull requests, staging tiers, source checkouts, or host filesystem paths.
+Tavall NEEL is **Nodes, Environments, Executors, and Lanes**. Workspaces are physical materialization locations beside worktree locations (remote 1:1) and are not a separate NEEL isolation layer. Executors are reusable execution resources and a NEEL layer selected by Tavall Cloud. These are distinct ownership and execution concepts. They are not a mandatory containment ladder, not the CI execution sequence, and their names must not be used as aliases for Git branches, pull requests, staging tiers, source checkouts, or host filesystem paths.
 
-Relationships between NLEWs are **explicitly typed and individually optional**. No concept is implicitly the parent of another:
+Relationships between NEELs are **explicitly typed and individually optional**. No concept is implicitly the parent of another:
 
 - an Environment may exist without a Lane, a Workspace, or any service;
 - a Lane may be used without creating an Environment;
@@ -48,7 +48,7 @@ Environment  <--- default durable owner for a deployed logical service
 
 The diagram shows a common workflow, not a required parent/child hierarchy.
 
-## NLEW responsibilities
+## NEEL responsibilities
 
 ### Node
 
@@ -75,7 +75,7 @@ on `dev-storage`. This permission applies only to Development-hosted Staging.
 Production placement continues to require the authorized Production node and traffic
 policy. Do not relabel the Development node or reuse its Environment identity.
 
-Use distinct NLEW Environment and runtime identities, environment-scoped Workspace
+Use distinct NEEL Environment and runtime identities, environment-scoped Workspace
 and storage roots where applicable, and a separate Staging network zone enforced by
 Tavall Networking. Use a private route, distinct listener, service identity,
 credentials and resource limits. Isolate writable data, caches, mounts and jobs.
@@ -90,7 +90,7 @@ A Workspace is a bounded work/materialization scope used for source materializat
 
 ### Executor
 
-An Executor executes authorized work. Executor identity, selection, permissions, leases, and lifetime are independent of any Environment, Lane, Workspace, or individual invocation. Shared machine execution is the default; per-job mutable output remains isolated in that operation's Workspace. Executor contracts are owned by Tavall Cloud, not by `tavall-nlew`; NLEW relationships may reference an Executor by typed identity.
+An Executor executes authorized work. Executor identity, selection, permissions, leases, and lifetime are independent of any Environment, Lane, Workspace, or individual invocation. Shared machine execution is the default; per-job mutable output remains isolated in that operation's Workspace. Executor contracts are owned by Tavall Cloud, not by `tavall-neel`; NEEL relationships may reference an Executor by typed identity.
 
 #### Executor lifecycle: durable shared by default
 
@@ -138,7 +138,7 @@ source provider -> exact repository and commit -> Tavall CI -> shared Cloud Exec
                 -> operation-scoped Workspace -> typed evidence and immutable artifact
 ```
 
-This is the source/CI default, not an Environment type restriction. A workflow may carry Lane or Node policy when required, and an integration workflow may explicitly use an Environment only when Environment ownership is materially required by the runtime being exercised. An ordered NLEW chain is never a prerequisite for a CI job. See [CI_CD.md](CI_CD.md).
+This is the source/CI default, not an Environment type restriction. A workflow may carry Lane or Node policy when required, and an integration workflow may explicitly use an Environment only when Environment ownership is materially required by the runtime being exercised. An ordered NEEL chain is never a prerequisite for a CI job. See [CI_CD.md](CI_CD.md).
 
 ## Git and staging
 
@@ -155,7 +155,7 @@ A persistent staging PR does not imply a persistent Lane, Environment, Workspace
 
 A host filesystem path is **never** canonical service, Environment, Lane, Workspace, or Node identity.
 
-- Logical identity comes from Tavall Cloud CONTROL and typed NLEW/service definitions.
+- Logical identity comes from Tavall Cloud CONTROL and typed NEEL/service definitions.
 - Physical materialization roots are configured provider details. Changing a provider path must not change identity.
 - `/srv` and `/srv/<service>` must not become a service registry, state namespace, or configuration authority because a provider materializes bytes there.
 - Durable configuration, artifacts, evidence, and lineage use their canonical Tavall authorities: physical file mechanics in [`tavall-filesystem`](https://github.com/TavallStudios/tavall-filesystem), durable/coordination stores in [`tavall-database`](https://github.com/TavallStudios/tavall-database).
@@ -166,15 +166,15 @@ Older documents and records may describe service-only Environments, Environment-
 
 - Service-only wording (`Cloud Environments are service-runtime targets only`) is read as the service-default workflow, not as Environment ontology.
 - Environment-bound CI remains unauthorized for new source work; the Envless shared-Executor path is the default.
-- Stored Environment records that carry a mandatory lane identity are read through `tavall-nlew`'s `INlewMetadataMigrationHandler`, which turns the stored lane into an explicit optional `LANE_COORDINATES_ENVIRONMENT` relationship; the lane reference is preserved, not dropped. Consumers persist the migrated v4 document themselves.
+- Stored Environment records that carry a mandatory lane identity are read through `tavall-neel`'s `INeelMetadataMigrationHandler`, which turns the stored lane into an explicit optional `LANE_COORDINATES_ENVIRONMENT` relationship; the lane reference is preserved, not dropped. Consumers persist the migrated v4 document themselves.
 
 Migrate existing materializations through CONTROL after checking exact source, dirty/unmerged work, active operations, and durable evidence. Preserve active or unknown work; do not bulk delete or reset to make the model appear clean.
 
 ## Cross-repository authority
 
 - `tavall-docs` owns this Tavall-wide terminology and ownership rule.
-- `tavall-nlew` owns the reusable NLEW API: typed identities, records, policies, relationship types, state transitions, metadata schema versions and migrations, and provider-neutral domain behavior. It does not depend on Tavall Cloud, Tavall Filesystem, or Redis.
-- `tavall-cloud` consumes `tavall-nlew` (consumer migration: TavallStudios/tavall-cloud#434, stacked on #424) and owns CONTROL, node-agent execution, NLEW placement/orchestration and Cloud-specific policy, command dispatch and CLI/MCP adapters, service orchestration and default Environment ownership, Executors and provider adapters, networking, desired/observed host topology, mount/export reconciliation, deployment, and runtime activation.
+- `tavall-neel` owns the reusable NEEL API: typed identities, records, policies, relationship types, state transitions, metadata schema versions and migrations, and provider-neutral domain behavior. It does not depend on Tavall Cloud, Tavall Filesystem, or Redis.
+- `tavall-cloud` consumes `tavall-neel` (consumer migration: TavallStudios/tavall-cloud#434, stacked on #424) and owns CONTROL, node-agent execution, NEEL placement/orchestration and Cloud-specific policy, command dispatch and CLI/MCP adapters, service orchestration and default Environment ownership, Executors and provider adapters, networking, desired/observed host topology, mount/export reconciliation, deployment, and runtime activation.
 - `tavall-filesystem` owns physical release bytes, manifest/digest verification, ZFS materialization, NFS publication, atomic filesystem operations, and physical locking. It does not own version selection or a durable `CURRENT` pointer.
 - `tavall-database` owns Redis (`tavall-database-redis-api` contracts, `tavall-database-redis` provider). Domain keys, schemas, projections, and reconciliation policy stay with the domain owner.
 - `tavall-ci` owns provider-neutral CI orchestration, exact-source composition, evidence, and delivery semantics.
@@ -227,7 +227,7 @@ A **Tavall Environment Definition** is the declared, versioned runtime policy th
 ## Prohibited Anti-Patterns
 
 ### 1. Prohibited: Treating OCI Images as Environments
-An OCI image is NOT an environment. Running an image with ambient host defaults is strictly prohibited in production. A container becomes a running service instance only when combined with an explicit, versioned Tavall Environment Definition governing its resources, secrets, and network placement. (An Environment Definition is runtime execution policy; the general-purpose Environment that owns the service is a separate NLEW concept.)
+An OCI image is NOT an environment. Running an image with ambient host defaults is strictly prohibited in production. A container becomes a running service instance only when combined with an explicit, versioned Tavall Environment Definition governing its resources, secrets, and network placement. (An Environment Definition is runtime execution policy; the general-purpose Environment that owns the service is a separate NEEL concept.)
 
 ### 2. Prohibited: Treating Environment Definitions as Image Builds
 Environment definitions must not compile source code or build OCI images. The OCI image must already exist as an immutable, verified artifact prior to environment instantiation.
@@ -251,8 +251,8 @@ Environment definitions must specify portable, logical volume names and mount pa
 
 | Surface | Sync State | Location | Last Updated | Evidence |
 | --- | --- | --- | --- | --- |
-| GitHub | `PRIMARY` | `TavallStudios/tavall-docs/docs/quality/NLEW_AND_SERVICE_OWNERSHIP.md` | 2026-10-09 2:49 PM PDT | PR restoring the general-purpose Environment model and recording tavall-nlew, tavall-filesystem, and tavall-database-redis-api ownership. |
-| Notion | `PARTIAL` (explicit temporary drift) | Tavall Cloud — Lanes, Environments & Executors; Tavall NLEW — GENERAL | 2026-10-09 3:10 PM PDT | Notion pages received supersession notes; they are not a verified 1:1 copy of this document. |
+| GitHub | `PRIMARY` | `TavallStudios/tavall-docs/docs/quality/NEEL_AND_SERVICE_OWNERSHIP.md` | 2026-10-09 2:49 PM PDT | PR restoring the general-purpose Environment model and recording tavall-neel, tavall-filesystem, and tavall-database-redis-api ownership. |
+| Notion | `PARTIAL` (explicit temporary drift) | Tavall Cloud — Lanes, Environments & Executors; Tavall NEEL — GENERAL | 2026-10-09 3:10 PM PDT | Notion pages received supersession notes; they are not a verified 1:1 copy of this document. |
 
 ### Update History
 
@@ -261,10 +261,10 @@ Environment definitions must specify portable, logical volume names and mount pa
 | 2026-10-03 2:15 AM PDT | GitHub | `CREATED` | this document | — | `d36588f` | General-purpose Environment model. |
 | 2026-10-03 3:35 AM PDT | GitHub | `UPDATED` | this document | Same path | `ffd501f` (PR #56) | Service-only Environment policy; Envless CI default. |
 | 2026-10-04 8:58 PM PDT | GitHub | `UPDATED` | this document | Same path | `1bd25de` | OCI image vs Environment Definition. |
-| 2026-10-09 2:49 PM PDT | GitHub | `UPDATED` | this document | Same path | PR #61 (`e107275`) | General-purpose Environment restored by user direction; Envless CI default, OCI section, and host-path rule retained; repository ownership for tavall-nlew, tavall-filesystem, and tavall-database Redis recorded. |
-| 2026-11-26 | GitHub | `UPDATED` | this document | Same path | TavallStudios/tavall-nlew#7 documentation half (branch `working/nlew7-executor-roles-docs-20261126`) | Added canonical durable-shared-default Executor lifecycle rule and Linux-user permission roles verified against `tavall-executor-supervisor` and `install-executor-host.sh` (`tavall-cloud` main `7707ff995`). |
+| 2026-10-09 2:49 PM PDT | GitHub | `UPDATED` | this document | Same path | PR #61 (`e107275`) | General-purpose Environment restored by user direction; Envless CI default, OCI section, and host-path rule retained; repository ownership for tavall-neel, tavall-filesystem, and tavall-database Redis recorded. |
+| 2026-11-26 | GitHub | `UPDATED` | this document | Same path | TavallStudios/tavall-neel#7 documentation half (branch `working/nlew7-executor-roles-docs-20261126`) | Added canonical durable-shared-default Executor lifecycle rule and Linux-user permission roles verified against `tavall-executor-supervisor` and `install-executor-host.sh` (`tavall-cloud` main `7707ff995`). |
 
-| 2026-12-23 | GitHub | `UPDATED` | `TavallStudios/tavall-docs/docs/quality/NLEW_AND_SERVICE_OWNERSHIP.md` | — | PR to `main`. | Added NEEL Multi-Level Dynamic Containers owner direction and linked NEEL_DYNAMIC_CONTAINERS.md. |
+| 2026-12-23 | GitHub | `UPDATED` | `TavallStudios/tavall-docs/docs/quality/NEEL_AND_SERVICE_OWNERSHIP.md` | — | PR to `main`. | Added NEEL Multi-Level Dynamic Containers owner direction and linked NEEL_DYNAMIC_CONTAINERS.md. |
 
 </details>
 
