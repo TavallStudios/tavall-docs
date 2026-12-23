@@ -2258,7 +2258,13 @@
           "thirdparty.no-vendor-env-vars-outside-wrapper",
           "module.taxonomy-and-boundaries",
           "java.util-class-no-platform-imports",
-          "thirdparty.plugin-package-provenance"
+          "thirdparty.plugin-package-provenance",
+          "thirdparty.license-terms-gate",
+          "thirdparty.no-raw-subprocess-outside-wrapper",
+          "thirdparty.no-vendor-imports-outside-wrapper",
+          "thirdparty.no-non-cleanroom-artifacts",
+          "thirdparty.cleanroom-attestation-required",
+          "thirdparty.ssot-coverage"
         ]
       },
       {
@@ -8400,10 +8406,10 @@
         "path": "docs/quality/code-architecture/THIRD_PARTY_TOOL_BOUNDARIES.md",
         "section": "Consumer Rule",
         "startLine": 47,
-        "endLine": 60,
-        "revision": "ca89fe812ee5f72b31a4d3b2ac83b08b39aaa067",
-        "documentSha256": "ae779cb1b5fbc9295c120bea3658758f0b628f47a5de21e50db208728e600075",
-        "sectionSha256": "a0905d4ee784379fe0e98698e249e9f3ea78497a4f6625945b4a1d3a49c80f74"
+        "endLine": 59,
+        "revision": "637316917315033547d480a590f75cdc59a0414e",
+        "documentSha256": "929dd4fa43929e8051a6171585492371258ac139f34425169a2c5b709c3cd61d",
+        "sectionSha256": "c2c8d1611c097a6fbd3b28bc0081bf28e12ddf4919fe5265c8c9fca60d18cb1f"
       },
       "remediation": "Replace each direct third-party process call with a method on its canonical `tavall-<tool>` wrapper, and route callers through that method.",
       "evidence": "Deterministic Tavall Lint engine 'thirdparty-all-tools-wrapped'"
@@ -8425,10 +8431,10 @@
         "path": "docs/quality/code-architecture/THIRD_PARTY_TOOL_BOUNDARIES.md",
         "section": "Consumer Rule",
         "startLine": 47,
-        "endLine": 60,
-        "revision": "ca89fe812ee5f72b31a4d3b2ac83b08b39aaa067",
-        "documentSha256": "ae779cb1b5fbc9295c120bea3658758f0b628f47a5de21e50db208728e600075",
-        "sectionSha256": "a0905d4ee784379fe0e98698e249e9f3ea78497a4f6625945b4a1d3a49c80f74"
+        "endLine": 59,
+        "revision": "637316917315033547d480a590f75cdc59a0414e",
+        "documentSha256": "929dd4fa43929e8051a6171585492371258ac139f34425169a2c5b709c3cd61d",
+        "sectionSha256": "c2c8d1611c097a6fbd3b28bc0081bf28e12ddf4919fe5265c8c9fca60d18cb1f"
       },
       "remediation": "Move vendor-specific environment reads into the owning `tavall-<tool>` wrapper and pass validated values to consumers through the wrapper API.",
       "evidence": "Deterministic Tavall Lint engine 'thirdparty-no-vendor-env-vars'"
@@ -10322,8 +10328,8 @@
         "section": "Canonical Wrapper Rule",
         "startLine": 9,
         "endLine": 27,
-        "revision": "a2c5fec9748cf1fb663efa57e53e160a2139c379",
-        "documentSha256": "ae779cb1b5fbc9295c120bea3658758f0b628f47a5de21e50db208728e600075",
+        "revision": "637316917315033547d480a590f75cdc59a0414e",
+        "documentSha256": "929dd4fa43929e8051a6171585492371258ac139f34425169a2c5b709c3cd61d",
         "sectionSha256": "c3c9ddef59be0b299daaf08fc6893d7b63274007a59215d2122b30ecfa365326"
       },
       "evidence": "Wave 2 skills-to-lint (tavall-third-party-capabilities): enforce third-party provenance and forbid misplaced tavall-* skills; engine 'thirdparty-plugin-provenance'"
@@ -10753,6 +10759,156 @@
         "sectionSha256": "942366a49f77a2bac77b300aa3cef850170ebf568389e0dabdc82ddabdfe2e89"
       },
       "evidence": "Deterministic Tavall Lint engine 'pr-thread-field' (warn-only first release)"
+    },
+    {
+      "id": "thirdparty.license-terms-gate",
+      "title": "Third-party licenses and terms are classified and compliant before use",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "thirdparty-license-terms",
+      "scope": "All applicable repositories",
+      "exceptions": "Repositories without thirdparty/ssot.json return NOT_APPLICABLE for SSOT-backed engines",
+      "categories": [
+        112
+      ],
+      "authority": {
+        "path": "docs/quality/code-architecture/THIRD_PARTY_TOOL_BOUNDARIES.md",
+        "section": "Universal Clean-Room, License And Terms Rule",
+        "startLine": 77,
+        "endLine": 84,
+        "revision": "637316917315033547d480a590f75cdc59a0414e",
+        "documentSha256": "929dd4fa43929e8051a6171585492371258ac139f34425169a2c5b709c3cd61d",
+        "sectionSha256": "bc9969cd869f1448a480d9731f16470a9929f7908c08775c1251abb33f19a722"
+      },
+      "remediation": "Classify every third-party dependency as permissive, weak-copyleft, strong-copyleft, restrictive or unknown; automate notices for permissive, require clean boundaries and patch provenance for weak copyleft, and isolate or replace strong/restrictive terms.",
+      "evidence": "Deterministic Tavall Lint engine 'thirdparty-license-terms'"
+    },
+    {
+      "id": "thirdparty.no-raw-subprocess-outside-wrapper",
+      "title": "Raw subprocess invocations are allowed only inside approved tavall-* wrappers",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "CRITICAL",
+      "engine": "thirdparty-no-raw-subprocess",
+      "scope": "All applicable repositories",
+      "exceptions": "Repositories without thirdparty/ssot.json return NOT_APPLICABLE for SSOT-backed engines",
+      "categories": [
+        112
+      ],
+      "authority": {
+        "path": "docs/quality/code-architecture/THIRD_PARTY_TOOL_BOUNDARIES.md",
+        "section": "Enforcement",
+        "startLine": 94,
+        "endLine": 98,
+        "revision": "637316917315033547d480a590f75cdc59a0414e",
+        "documentSha256": "929dd4fa43929e8051a6171585492371258ac139f34425169a2c5b709c3cd61d",
+        "sectionSha256": "42f989a0df6d577d5a11678478854e301a559ed465246d6896f45a42035dfc77"
+      },
+      "remediation": "Move raw subprocess calls into the owning tavall-<tool> wrapper and consume typed wrapper APIs.",
+      "evidence": "Deterministic Tavall Lint engine 'thirdparty-no-raw-subprocess'"
+    },
+    {
+      "id": "thirdparty.no-vendor-imports-outside-wrapper",
+      "title": "Third-party SDK and native imports stay inside their owning tavall-<tool> wrapper",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "thirdparty-no-vendor-imports",
+      "scope": "All applicable repositories",
+      "exceptions": "Repositories without thirdparty/ssot.json return NOT_APPLICABLE for SSOT-backed engines",
+      "categories": [
+        112
+      ],
+      "authority": {
+        "path": "docs/quality/code-architecture/THIRD_PARTY_TOOL_BOUNDARIES.md",
+        "section": "Enforcement",
+        "startLine": 94,
+        "endLine": 98,
+        "revision": "637316917315033547d480a590f75cdc59a0414e",
+        "documentSha256": "929dd4fa43929e8051a6171585492371258ac139f34425169a2c5b709c3cd61d",
+        "sectionSha256": "42f989a0df6d577d5a11678478854e301a559ed465246d6896f45a42035dfc77"
+      },
+      "remediation": "Move third-party SDK/native imports behind the canonical tavall-<tool> wrapper boundary.",
+      "evidence": "Deterministic Tavall Lint engine 'thirdparty-no-vendor-imports'"
+    },
+    {
+      "id": "thirdparty.no-non-cleanroom-artifacts",
+      "title": "Production code never enables local-test or non-cleanroom runner flags",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "CRITICAL",
+      "engine": "thirdparty-no-non-cleanroom-artifacts",
+      "scope": "All applicable repositories",
+      "exceptions": "Repositories without thirdparty/ssot.json return NOT_APPLICABLE for SSOT-backed engines",
+      "categories": [
+        112
+      ],
+      "authority": {
+        "path": "docs/quality/code-architecture/THIRD_PARTY_TOOL_BOUNDARIES.md",
+        "section": "Enforcement",
+        "startLine": 94,
+        "endLine": 98,
+        "revision": "637316917315033547d480a590f75cdc59a0414e",
+        "documentSha256": "929dd4fa43929e8051a6171585492371258ac139f34425169a2c5b709c3cd61d",
+        "sectionSha256": "42f989a0df6d577d5a11678478854e301a559ed465246d6896f45a42035dfc77"
+      },
+      "remediation": "Remove local-test/allow-local-runner flags from production code; run cleanroom analysis only in the isolated cleanroom runtime.",
+      "evidence": "Deterministic Tavall Lint engine 'thirdparty-no-non-cleanroom-artifacts'"
+    },
+    {
+      "id": "thirdparty.cleanroom-attestation-required",
+      "title": "Third-party dependencies carry a signed cleanroom ALLOW verdict",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "shadow",
+      "severity": "CRITICAL",
+      "engine": "thirdparty-cleanroom-attestation",
+      "scope": "All applicable repositories",
+      "exceptions": "Repositories without thirdparty/ssot.json return NOT_APPLICABLE for SSOT-backed engines",
+      "categories": [
+        112
+      ],
+      "authority": {
+        "path": "docs/quality/code-architecture/THIRD_PARTY_TOOL_BOUNDARIES.md",
+        "section": "Universal Clean-Room, License And Terms Rule",
+        "startLine": 77,
+        "endLine": 84,
+        "revision": "637316917315033547d480a590f75cdc59a0414e",
+        "documentSha256": "929dd4fa43929e8051a6171585492371258ac139f34425169a2c5b709c3cd61d",
+        "sectionSha256": "bc9969cd869f1448a480d9731f16470a9929f7908c08775c1251abb33f19a722"
+      },
+      "remediation": "Record a signed cleanroom ALLOW verdict, verdict SHA-256, attestation and policy hash in the canonical SSOT; block non-ALLOW artifacts.",
+      "evidence": "Deterministic Tavall Lint engine 'thirdparty-cleanroom-attestation'"
+    },
+    {
+      "id": "thirdparty.ssot-coverage",
+      "title": "Dependency manifests are covered by the canonical third-party SSOT",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "shadow",
+      "severity": "ERROR",
+      "engine": "thirdparty-ssot-coverage",
+      "scope": "All applicable repositories",
+      "exceptions": "Repositories without thirdparty/ssot.json return NOT_APPLICABLE for SSOT-backed engines",
+      "categories": [
+        112
+      ],
+      "authority": {
+        "path": "docs/quality/code-architecture/THIRD_PARTY_TOOL_BOUNDARIES.md",
+        "section": "Universal Clean-Room, License And Terms Rule",
+        "startLine": 77,
+        "endLine": 84,
+        "revision": "637316917315033547d480a590f75cdc59a0414e",
+        "documentSha256": "929dd4fa43929e8051a6171585492371258ac139f34425169a2c5b709c3cd61d",
+        "sectionSha256": "bc9969cd869f1448a480d9731f16470a9929f7908c08775c1251abb33f19a722"
+      },
+      "remediation": "Add every dependency from package.json, pyproject.toml and other manifests to the canonical third-party SSOT with exact pins and verification status.",
+      "evidence": "Deterministic Tavall Lint engine 'thirdparty-ssot-coverage'"
     }
   ],
   "policyRevision": "f12895cdc9b90eda0bacce991e05367c1207a8b0"

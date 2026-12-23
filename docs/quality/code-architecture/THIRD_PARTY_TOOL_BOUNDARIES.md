@@ -74,6 +74,29 @@ Agents route natural-language intent to Tavall capabilities, not directly to ven
 
 This keeps prompts stable when an upstream executable, model, service, transport, or provider changes.
 
+## Universal Clean-Room, License And Terms Rule
+
+There are no exemptions. Every third-party tool, CLI, runtime, service, binary, package, library and container used, built, tested, bundled or invoked by Tavall must:
+
+- be recorded in the canonical machine-readable third-party SSOT owned by `TavallStudios/tavall-security` (`thirdparty/ssot.json`) with upstream source, exact pinned version, full commit SHA or immutable SHA-256 digest, SPDX license and terms classification, known CVE and telemetry exposure, containment/fork depth, owning `tavall-<tool>` wrapper and verification status;
+- pass the isolated `tavall-cleanroom` intake, compilation, testing and runtime analysis with a signed `ALLOW` verdict; an unvetted upstream binary, package or public registry download must never bypass the clean room or run directly on a host or inside CI;
+- have its license and terms evaluated before use: permissive licenses may be modified, hardened and repackaged with automated copyright/notice and modified-file attribution; weak copyleft requires a clean process/IPC or dynamic boundary with clean patch provenance; strong copyleft or restrictive source-available terms must be explicitly flagged and isolated within terms or replaced with a permissive drop-in; unknown or unclassified licenses fail closed;
+- be assigned to a containment track and owned by a canonical `tavall-<tool>` module/artifact; telemetry stripping, network sinkholing, sandbox/privilege hardening and CVE remediation are owned there.
+
+## Containment Tracks
+
+- **Encapsulated clean-room build + canonical wrapper**: heavy infrastructure, databases, sandboxes, browsers and GPU runtimes are clean-room built/verified from pinned source or digests, telemetry stripped or sinkholed, isolated, security-patched as needed and exposed strictly behind Tavall interfaces, configuration and logging.
+- **Hardened Tavall patch-fork**: engines, media pipelines, browsers, CLIs and agent/protocol runtimes are mirrored under Tavall ownership with an atomic, maintainable patch stack and a canonical wrapper.
+- **Full assimilation / rewrite**: smaller libraries, glue tools, MCP adapters and utilities are forked outright or rewritten natively behind interface-first Tavall contracts, canonical logging/configuration and without duplicate capabilities.
+
+Roll out in independently shippable waves: (1) supply-chain chokepoints and enforcement gates; (2) untrusted-input, media and browser parsers; (3) AI, inference, routing and agent execution tooling; (4) core data, platform and game-fleet dependencies.
+
+## Enforcement
+
+- `TavallStudios/tavall-security` owns the SSOT validator, license/terms policy gate, clean-room bridge and static enforcement scanner.
+- Tavall Lint enforces `thirdparty.all-external-tools-wrapped`, `thirdparty.no-vendor-env-vars-outside-wrapper`, `thirdparty.cleanroom-attestation-required`, `thirdparty.license-terms-gate`, `thirdparty.no-raw-subprocess-outside-wrapper`, `thirdparty.no-vendor-imports-outside-wrapper`, `thirdparty.ssot-coverage` and `thirdparty.plugin-package-provenance`.
+- Architecture tests and local CI must fail on unwrapped third-party imports, raw subprocess invocations outside approved wrappers, non-clean-room artifacts, missing SSOT coverage or a non-`ALLOW` clean-room verdict.
+
 ## Media Example
 
 A video workflow should normally route through owned stages:
@@ -127,7 +150,7 @@ Architecture review is required when a production consumer believes direct upstr
 
 | Surface | Sync State | Location | Last Updated | Evidence |
 | --- | --- | --- | --- | --- |
-| GitHub | `PRIMARY` | `TavallStudios/tavall-docs/docs/quality/code-architecture/THIRD_PARTY_TOOL_BOUNDARIES.md` | 2026-09-29 5:08 PM PDT | PR to `main`. |
+| GitHub | `PRIMARY` | `TavallStudios/tavall-docs/docs/quality/code-architecture/THIRD_PARTY_TOOL_BOUNDARIES.md` | 2026-12-23 | PR to `main`. |
 | Notion | `NOT_APPLICABLE` | — | 2026-09-29 5:08 PM PDT | Quality/reference document; no 1:1 requirement assigned. |
 
 ### Update History
@@ -135,5 +158,6 @@ Architecture review is required when a production consumer believes direct upstr
 | Timestamp | Surface | Event | Location | Previous Location | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
 | 2026-09-29 5:08 PM PDT | GitHub | `CREATED` | `TavallStudios/tavall-docs/docs/quality/code-architecture/THIRD_PARTY_TOOL_BOUNDARIES.md` | — | PR to `main`. | Added canonical Tavall-owned third-party wrapper rules and media routing example. |
+| 2026-12-23 | GitHub | `UPDATED` | `TavallStudios/tavall-docs/docs/quality/code-architecture/THIRD_PARTY_TOOL_BOUNDARIES.md` | — | PR to `main`. | Added universal clean-room, license/terms, SSOT, containment-track and lint enforcement requirements. |
 
 </details>

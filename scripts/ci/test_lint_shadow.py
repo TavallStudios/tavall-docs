@@ -685,7 +685,7 @@ class TavallLintTest(unittest.TestCase):
             "java.behavior-testing-first",
             "inference.no-deploy-below-95-confidence",
         }, retired_ids)
-        self.assertEqual(271, len(exec_rules))
+        self.assertEqual(277, len(exec_rules))
         self.assertEqual(SUPPORTED, {r["engine"] for r in exec_rules})
         wrappers = wrapper_inventory()
         self.assertEqual(9, len(wrappers))
@@ -1110,6 +1110,82 @@ class TavallLintTest(unittest.TestCase):
         for eng in engines:
             status, findings = evaluate(self.root, self.rule | {"engine": eng})
             self.assertEqual("PASS", status, f"Expected PASS for {eng}, got {status}: {findings}")
+
+
+    def test_thirdparty_universal_cleanroom_and_license_engines(self) -> None:
+        def write(rel: str, text: str) -> None:
+            path = self.root / rel
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text, encoding="utf-8")
+
+        def ssot_entry(identifier: str, **overrides):
+            base = {
+                "id": identifier,
+                "name": identifier,
+                "ecosystem": "npm",
+                "upstream": "https://example.invalid/" + identifier,
+                "owner": "Tavall Security",
+                "pinned": {"version": "1.2.3"},
+                "license": {
+                    "spdx": "MIT",
+                    "classification": "permissive",
+                    "modificationAllowed": True,
+                    "noticeRequired": True,
+                    "noticeFiles": ["LICENSE"],
+                },
+                "security": {"telemetryExposure": "none", "knownCves": []},
+                "containment": {"track": "encapsulated-wrapper", "wrapper": "tavall-demo"},
+                "verification": {
+                    "status": "ALLOW",
+                    "cleanroom": {"verdictSha256": "a" * 64, "attestation": "verdict.json", "policyHash": "b" * 64},
+                },
+            }
+            base.update(overrides)
+            return base
+
+        # No SSOT: SSOT-backed engines are not applicable rather than breaking legacy repos.
+        for eng in ("thirdparty-cleanroom-attestation", "thirdparty-license-terms", "thirdparty-no-raw-subprocess", "thirdparty-no-vendor-imports", "thirdparty-no-non-cleanroom-artifacts"):
+            self.assertEqual("NOT_APPLICABLE", evaluate(self.root, self.rule | {"engine": eng})[0], eng)
+
+        write("thirdparty/ssot.json", json.dumps({"schema": "tavall.security.thirdparty-ssot/1", "entries": [ssot_entry("demo-tool")]}))
+        write("app/clean.py", "def run():\n    return 1\n")
+        write("app/raw.py", "import subprocess\nsubprocess.run(['ffmpeg'])\n")
+        write("app/Vendor.java", "import com.microsoft.playwright.Playwright;\nclass Vendor {}\n")
+        write("scripts/prod.sh", "python3 -m broker.submission analyze --local-test --allow-local-runner\n")
+        write("tavall-ffmpeg/wrapper.py", "import subprocess\nsubprocess.run(['ffmpeg'])\n")
+        write("tavall-playwright/Wrapper.java", "import com.microsoft.playwright.Playwright;\nclass Wrapper {}\n")
+        self.git("add", "-A")
+
+        for eng in ("thirdparty-cleanroom-attestation", "thirdparty-license-terms", "thirdparty-no-non-cleanroom-artifacts"):
+            status, findings = evaluate(self.root, self.rule | {"engine": eng})
+            if eng == "thirdparty-no-non-cleanroom-artifacts":
+                self.assertEqual("FINDINGS", status, findings)
+                self.assertTrue(any("scripts/prod.sh:1:" in f for f in findings), findings)
+            else:
+                self.assertEqual("PASS", status, findings)
+
+        status, findings = evaluate(self.root, self.rule | {"engine": "thirdparty-no-raw-subprocess"})
+        self.assertEqual("FINDINGS", status)
+        self.assertTrue(any(f.startswith("app/raw.py:2:") for f in findings), findings)
+        self.assertFalse(any("tavall-ffmpeg" in f for f in findings), findings)
+
+        status, findings = evaluate(self.root, self.rule | {"engine": "thirdparty-no-vendor-imports"})
+        self.assertEqual("FINDINGS", status)
+        self.assertTrue(any(f.startswith("app/Vendor.java:1:") for f in findings), findings)
+        self.assertFalse(any("tavall-playwright" in f for f in findings), findings)
+
+        # Pending verification and restrictive licenses fail closed.
+        write("thirdparty/ssot.json", json.dumps({"schema": "tavall.security.thirdparty-ssot/1", "entries": [
+            ssot_entry("pending-tool", verification={"status": "PENDING", "cleanroom": {}}),
+            ssot_entry("restrictive-tool", license={"spdx": "BUSL-1.1", "classification": "restrictive", "modificationAllowed": False, "noticeRequired": False}),
+        ]}))
+        self.git("add", "-A")
+        status, findings = evaluate(self.root, self.rule | {"engine": "thirdparty-cleanroom-attestation"})
+        self.assertEqual("FINDINGS", status)
+        self.assertTrue(any("pending-tool" in f for f in findings), findings)
+        status, findings = evaluate(self.root, self.rule | {"engine": "thirdparty-license-terms"})
+        self.assertEqual("FINDINGS", status)
+        self.assertTrue(any("restrictive-tool" in f for f in findings), findings)
 
 
 if __name__ == "__main__":
