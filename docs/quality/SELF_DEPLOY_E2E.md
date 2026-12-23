@@ -10,6 +10,7 @@
 - Credential reference: `/srv/dev-storage/application-data/tavall-ai/owner-test-account/credential.env` (mode `0600`, never printed).
 - Do not create ephemeral test accounts. Use the SYSTEM verification account only as a recorded fallback when the owner account is unavailable.
 - Authed browser contexts are never traced and never persist storage state. A post-run secret scan of every artifact must report zero hits.
+- The owner test session is an **operator-created developer elevation**, not a public Account sign-in. It is created by inserting a short-lived `tavall_account_web_session` row with a random bearer token hash, a clear `device_label`, and a 7-day expiry. It requires production host and database operator access; no web endpoint creates arbitrary sessions. It must never be exposed in a transcript, screenshot, command line, or log, and it is revoked by deleting the row and credential file. Treat it as privileged developer access outside the normal Account MFA flow.
 
 ## 2. Three-tier loop
 
