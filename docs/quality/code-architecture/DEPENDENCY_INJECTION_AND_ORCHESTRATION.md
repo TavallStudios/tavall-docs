@@ -6,6 +6,8 @@
 
 This chapter owns detailed Tavall DI access, managed registration, default-consumer, orchestration, and cleanup rules. Read the root architecture first: [Tavall Studios Code Architecture](../CODE_ARCHITECTURE.md).
 
+Language-agnostic contract and non-Java reference usage: [Composition and Dependency Injection Primitive Specification](../primitives/COMPOSITION_AND_DI.md).
+
 > **Governing Doctrine:** Tavall-owned behavior is interface-first and DI-managed by default.
 >
 > Ordinary consumers depend on contracts and access dependencies via typed `DependencyAccess<...>`.

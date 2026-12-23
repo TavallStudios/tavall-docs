@@ -6,6 +6,8 @@
 
 This chapter classifies runtime, cached, distributed, operation, and durable state. The file name retains `REPOSITORIES` only for link/history compatibility. **Repository is not an approved Tavall application class role.**
 
+Language-agnostic contracts and non-Java reference usage: [Registry Primitive Specification](../primitives/REGISTRY.md) and [Cache Primitive Specification](../primitives/CACHE.md).
+
 ## Canonical Tool Authority
 
 `tavall-registry`, `tavall-cache`, `tavall-database`, and the other canonical Tavall Java tool repositories own the API shape and implementation model of their respective tools.

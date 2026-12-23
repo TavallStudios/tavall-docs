@@ -67,6 +67,7 @@ A change may require several delegated chapters. A Handler using Tavall DI, Cach
 | Effect/animation sequences and timing ownership | [Effect Sequences](code-architecture/EFFECT_SEQUENCES.md) |
 | CLI commands, arguments, options, routers, execution results | [CLI Framework](code-architecture/CLI_FRAMEWORK.md) and [CLI Architecture](CLI_ARCHITECTURE.md) |
 | Test structure and Git-facing architecture expectations | [Testing and Git](code-architecture/TESTING_AND_GIT.md) and [Git Workflow](GIT_WORKFLOW.md) |
+| Language-agnostic primitive contract and non-Java mapping | [Primitive Specifications](primitives/README.md) |
 
 ### Conflict Rule
 
