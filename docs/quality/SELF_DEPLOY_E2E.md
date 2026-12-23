@@ -35,3 +35,11 @@ Target p95 budgets for leaf modules: CI verify ≤ 30s, merge/promote ≤ 10s, m
 - **Bug:** `GET https://ai.tavall.org/health` returns 200 anonymously but 404 with a signed-in Account cookie because the Chat root handler intercepts the path before `HealthController`.
 - **Bug:** the hosted client emits a CSP console error for `https://static.cloudflareinsights.com/beacon.min.js/...` on live pages.
 - **UIX:** owner-account live replay shows `local-inference` popover scroll timeouts, model-picker check drift, mobile header/composer truncation, a 4xx fetch on home, and an initial stale/blank frame before the current hosted client renders.
+
+## 5. Measured run (2026-12-23)
+
+- Live surface-module swap (`tavall-web-surface-cloud` on the active production slot): artifact staged and route table swapped in ~2s; Playwright observed the visible text change at `18:14:43.346Z`; zero console/page errors; before/after screenshots and WebM recorded.
+- k6 while swapping `cloud.tavall.org`: 892 requests, 0 failed, p95 171.14ms, p99 464.45ms.
+- k6 during broken-artifact fault injection: 695 requests, 0 failed; the broken artifact was refused in ~1s and generation N-1 stayed live.
+- k6 against `ai.tavall.org`: 184 requests, 0 failed, p95 156.68ms, p99 254.88ms (public `/health` without cookie; signed-in `/health` still returns 404).
+- Owner-account live replay (`ai.tavall.org`, desktop/mobile/wide): 27 page states, 0 overflow, 0 overlap, 3 console errors, 3 HTTP 4xx, 18 screenshots, 3 WebM videos; UIX deductions: mobile header/composer truncation, local-inference popover timeout, model-picker check drift, CSP beacon console error, 404 `/api/orchestration/shell`, and an initial stale/blank frame in video.
