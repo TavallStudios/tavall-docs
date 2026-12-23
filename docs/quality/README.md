@@ -46,6 +46,7 @@ Use this directory for shared Tavall engineering and documentation policy.
 - [TAVALL_SERVICE_RELEASE_ON_A_DIME_RUNBOOK.md](TAVALL_SERVICE_RELEASE_ON_A_DIME_RUNBOOK.md) — typed service release promotion, immutable artifact propagation, verification, and rollback runbook.
 - [SIMULATION_ATLAS.md](SIMULATION_ATLAS.md) — org-wide Simulation Atlas standard, machine registry (`simulation-atlas-registry.json`), rendered HTML visual atlas (`TAVALL_SIMULATION_ATLAS.html`), and Tavall Lint rule `simulation.atlas-registry-contract`.
 - [`code-architecture/`](code-architecture/) — delegated architecture chapters; [CODE_ARCHITECTURE.md](CODE_ARCHITECTURE.md) Required Topic Routing indexes which chapter owns which topic.
+- [`primitives/`](primitives/README.md) — language-agnostic primitive specifications for composition/DI, reloadable lifecycle, registry, cache, storage/database, CLI, logging, EventBus, and config, with Java and non-Java reference usage.
 
 ## Agent and AI Policy
 

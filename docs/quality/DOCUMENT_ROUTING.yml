@@ -781,6 +781,34 @@ routes:
     documents:
       - docs/quality/SIMULATION_ATLAS.md
 
+  - id: primitive-specifications
+    signals:
+      - primitive specification
+      - primitive spec
+      - language-agnostic primitive
+      - composition primitive
+      - reloadable lifecycle primitive
+      - registry primitive
+      - cache primitive
+      - storage primitive
+      - database primitive
+      - cli primitive
+      - logging primitive
+      - event bus primitive
+      - config primitive
+      - non-java reference usage
+    documents:
+      - docs/quality/primitives/README.md
+      - docs/quality/primitives/COMPOSITION_AND_DI.md
+      - docs/quality/primitives/RELOADABLE_LIFECYCLE.md
+      - docs/quality/primitives/REGISTRY.md
+      - docs/quality/primitives/CACHE.md
+      - docs/quality/primitives/STORAGE_AND_DB.md
+      - docs/quality/primitives/CLI.md
+      - docs/quality/primitives/LOGGING.md
+      - docs/quality/primitives/EVENT_BUS.md
+      - docs/quality/primitives/CONFIG.md
+
 rules:
   - An individual signal routes to its owning chapter; combine chapters only when distinct concerns are actually present.
   - For Tavall DI, Database, Registry, Cache, and other canonical tool API/access behavior, consult the owning tool's current checked-in access guide after routing to the relevant shared architecture chapter; shared docs must not duplicate tool internals.

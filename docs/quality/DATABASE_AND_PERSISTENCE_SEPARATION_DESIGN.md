@@ -11,6 +11,8 @@
 > **Technical Document:** Combined with this design record  
 > **Progression Document:** [TAVALL_PROGRESSION_OVERVIEW.md](../progression/TAVALL_PROGRESSION_OVERVIEW.md)  
 
+Language-agnostic storage/database contract and canonical repository resolution: [Storage and Database Primitive Specification](primitives/STORAGE_AND_DB.md).
+
 ---
 
 ## 1. About

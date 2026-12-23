@@ -1,5 +1,7 @@
 # Tavall CLI Architecture
 
+Language-agnostic contract and non-Java reference usage: [CLI Primitive Specification](primitives/CLI.md).
+
 ## 1. Overview and Primary Objective
 
 `TavallStudios/tavall-cli` is the canonical reusable **Tavall CLI framework**.

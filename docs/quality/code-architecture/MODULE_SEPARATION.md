@@ -7,6 +7,8 @@
 > **Owns:** The decision process and integration acceptance for separating Tavall modules, assigning their runtime/API owner, and connecting module-aware CD and host lifecycle.
 > **Does not own:** The module type vocabulary, producer-specific API implementation, generic DI/registry internals, Cloud placement, canonical Gradle/CI policy, or assertion that future operators/deployments already work.
 
+Language-agnostic generation lifecycle contract and non-Java reference usage: [Reloadable Lifecycle Primitive Specification](../primitives/RELOADABLE_LIFECYCLE.md).
+
 ## 1. Boundary Selection: Package Before Module
 
 For each proposed split record: **capability**, current owner and consumers, non-goal, smallest viable boundary, reason a smaller boundary fails, composing parent/fan-in, runtime owner, dependency direction, and an observable end-to-end acceptance path.
