@@ -685,7 +685,7 @@ class TavallLintTest(unittest.TestCase):
             "java.behavior-testing-first",
             "inference.no-deploy-below-95-confidence",
         }, retired_ids)
-        self.assertEqual(277, len(exec_rules))
+        self.assertEqual(279, len(exec_rules))
         self.assertEqual(SUPPORTED, {r["engine"] for r in exec_rules})
         wrappers = wrapper_inventory()
         self.assertEqual(9, len(wrappers))
@@ -1186,6 +1186,42 @@ class TavallLintTest(unittest.TestCase):
         status, findings = evaluate(self.root, self.rule | {"engine": "thirdparty-license-terms"})
         self.assertEqual("FINDINGS", status)
         self.assertTrue(any("restrictive-tool" in f for f in findings), findings)
+
+
+    def test_nlew_dynamic_sandbox_and_third_party_sandbox_attachments(self) -> None:
+        def write(rel: str, text: str) -> None:
+            path = self.root / rel
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text, encoding="utf-8")
+
+        for eng in ("nlew-dynamic-sandbox-required", "nlew-third-party-sandbox-attachments"):
+            self.assertEqual("NOT_APPLICABLE", evaluate(self.root, self.rule | {"engine": eng})[0], eng)
+
+        write("thirdparty/sandboxes.json", json.dumps({
+            "schema": "tavall.security.sandbox-providers/1",
+            "policy": {"architecture": "Tavall NLEW Multi-Level Dynamic Sandbox"},
+            "providers": [
+                {"name": "bubblewrap", "kind": "bubblewrap", "thirdParty": True, "upstream": "https://example.invalid/bwrap", "attached": True, "priority": 10, "requiresKernel": False, "isolation": "user-namespaces", "supports": ["cleanroom"]},
+                {"name": "docker", "kind": "docker", "thirdParty": True, "upstream": "https://example.invalid/docker", "attached": True, "priority": 20, "requiresKernel": False, "isolation": "container", "supports": ["cleanroom"]},
+            ],
+        }))
+        write("tavall_security/nlew.py", "NLEW = 'NLEW Multi-Level Dynamic Sandbox'\nLIFECYCLE = 'DURABLE'\noperation_id = 'x'\nLANE_COORDINATES_ENVIRONMENT = 1\n")
+        self.git("add", "-A")
+        for eng in ("nlew-dynamic-sandbox-required", "nlew-third-party-sandbox-attachments"):
+            self.assertEqual("PASS", evaluate(self.root, self.rule | {"engine": eng})[0], eng)
+
+        write("thirdparty/sandboxes.json", json.dumps({
+            "schema": "tavall.security.sandbox-providers/1",
+            "policy": {"architecture": "Legacy sandbox"},
+            "providers": [{"name": "only", "kind": "docker", "thirdParty": True, "upstream": "x", "attached": True, "priority": 1, "requiresKernel": True, "isolation": "container", "supports": ["cleanroom"]}],
+        }))
+        self.git("add", "-A")
+        status, findings = evaluate(self.root, self.rule | {"engine": "nlew-dynamic-sandbox-required"})
+        self.assertEqual("FINDINGS", status)
+        self.assertTrue(any("Multi-Level Dynamic Sandbox" in f for f in findings), findings)
+        status, findings = evaluate(self.root, self.rule | {"engine": "nlew-third-party-sandbox-attachments"})
+        self.assertEqual("FINDINGS", status)
+        self.assertTrue(any("two third-party" in f for f in findings), findings)
 
 
 if __name__ == "__main__":
