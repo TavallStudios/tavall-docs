@@ -165,13 +165,15 @@ def activate_replacement(
 
 | Surface | Sync State | Location | Last Updated | Evidence |
 | --- | --- | --- | --- | --- |
-| GitHub | `PRIMARY` | `TavallStudios/tavall-docs/docs/quality/primitives/RELOADABLE_LIFECYCLE.md` | 2026-12-23 | SSOT primitive specification pass. |
-| Notion | `NOT_APPLICABLE` | — | 2026-12-23 | Shared quality documentation is GitHub-owned. |
+| Account Storage | `PRIMARY` | `Tavall Account Storage file bf77f80b-9c1e-4ab3-ab28-f540c591b6a7` (index `4b1263ad-de01-4905-b2b6-a8ea86f26407`) | 2026-12-23 | Canonical cold-storage record per workflow-tavall-software-factory PR #84. |
+| GitHub | `MIRROR` | `TavallStudios/tavall-docs/docs/quality/primitives/RELOADABLE_LIFECYCLE.md` | 2026-12-23 | Repo-local mirror/pointer; not canonical. |
+| Notion | `RETIRED` | — | 2026-12-23 | Notion is history only; canonical record is Account Storage. |
 
 ### Update History
 
 | Timestamp | Surface | Event | Location | Previous Location | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
 | 2026-12-23 | GitHub | `CREATED` | `docs/quality/primitives/RELOADABLE_LIFECYCLE.md` | — | SSOT standardization pass. | Added language-agnostic reloadable lifecycle contract. |
+| 2026-12-23 | Account Storage | `MIGRATED` | `Tavall Account Storage file bf77f80b-9c1e-4ab3-ab28-f540c591b6a7` | `TavallStudios/tavall-docs/docs/quality/primitives/RELOADABLE_LIFECYCLE.md` | SSOT cold-storage doc canon migration. | Published canonical spec; repo copy is mirror. |
 
 </details>
