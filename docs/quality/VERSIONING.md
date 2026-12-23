@@ -5,9 +5,9 @@
 > **Authority:** Binding for Tavall source, build, artifact, channel, dependency, and release identity
 > **Notion Counterpart:** [Tavall Versioning Architecture](https://app.notion.com/p/3e838458ddfd8124a2e9ed5ba5b6ccce)
 > **CI/CD Authority:** [CI_CD.md](CI_CD.md)
-> **NLEW Authority:** [NLEW_AND_SERVICE_OWNERSHIP.md](NLEW_AND_SERVICE_OWNERSHIP.md)
+> **NEEL Authority:** [NEEL_AND_SERVICE_OWNERSHIP.md](NEEL_AND_SERVICE_OWNERSHIP.md)
 
-This document defines Tavall's versioning architecture. Different identities represent different facts; source, build, dependency resolution, artifact, release, NLEW ownership, and execution/deployment classification must not be collapsed into one generic version string.
+This document defines Tavall's versioning architecture. Different identities represent different facts; source, build, dependency resolution, artifact, release, NEEL ownership, and execution/deployment classification must not be collapsed into one generic version string.
 
 ## Identity Layers
 
@@ -227,7 +227,7 @@ The canonical reusable implementation lives in `TavallStudios/tavall-ci/tavall-c
 
 ## Final Rules
 
-- Never overload one generic version string with source, build, resolution, artifact, release, NLEW, or deployment meaning.
+- Never overload one generic version string with source, build, resolution, artifact, release, NEEL, or deployment meaning.
 - **Versions take canon over generations:** never use a `generation` counter as source, build, artifact, module, or release identity; rename operational CAS/lease/reload fences to subordinate `revision` or `epoch` fields bound to canonical artifact/release identity.
 - Exact source is repository + exact Git SHA.
 - Development build identity does not require a fake release identity.
@@ -238,13 +238,13 @@ The canonical reusable implementation lives in `TavallStudios/tavall-ci/tavall-c
 - Cross-repository development resolves exact source.
 - Released consumption resolves explicit immutable releases/artifacts.
 - STAGING/PRODUCTION promote validated artifact identity instead of rebuilding.
-- `DEVELOPMENT`, `STAGING`, and `PRODUCTION` are classifications/target metadata, not NLEW object identities or version identities.
-- NLEW ownership and service placement are governed by `NLEW_AND_SERVICE_OWNERSHIP.md`; Environments remain general-purpose and services default to Environment ownership.
+- `DEVELOPMENT`, `STAGING`, and `PRODUCTION` are classifications/target metadata, not NEEL object identities or version identities.
+- NEEL ownership and service placement are governed by `NEEL_AND_SERVICE_OWNERSHIP.md`; Environments remain general-purpose and services default to Environment ownership.
 
 ## Delegated Documents
 
 - [CI_CD.md](CI_CD.md) — CI/CD execution, evidence, artifact and promotion policy.
-- [NLEW_AND_SERVICE_OWNERSHIP.md](NLEW_AND_SERVICE_OWNERSHIP.md) — Node/Lane/Environment/Workspace/Executor semantics and service ownership defaults.
+- [NEEL_AND_SERVICE_OWNERSHIP.md](NEEL_AND_SERVICE_OWNERSHIP.md) — Node/Lane/Environment/Workspace/Executor semantics and service ownership defaults.
 - [GIT_WORKFLOW.md](GIT_WORKFLOW.md) — branch/PR/release integration workflow.
 - `TavallStudios/tavall-ci/docs/architecture/IDENTITIES.md` — CI implementation identity model.
 - `TavallStudios/tavall-ci/docs/architecture/SOURCE_AGGREGATION.md` — exact-source development composition.
@@ -266,10 +266,10 @@ The canonical reusable implementation lives in `TavallStudios/tavall-ci/tavall-c
 | Timestamp | Surface | Event | Location | Previous Location | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
 | 2026-09-27 2:46 PM PDT | GitHub + Notion | `CREATED` | Canonical VERSIONING 1:1 pair | Identity/versioning rules split across CI docs, implementation, and prior design | Current documentation reconciliation | Separated source/build/artifact/release identity and canonized internal snapshot numbering plus artifact channels. |
-| 2026-10-02 11:17 PM PDT | GitHub + Notion | `UPDATED` | Canonical VERSIONING 1:1 pair | 2026-09-27 synchronized content | GitHub PR #53 merge `97c92e58f50768a7bbf934e1f18787123d9d637d` | Correctly separated source/build/artifact/release identity; Cloud Environment ownership is defined by the current service-only NLEW policy. |
+| 2026-10-02 11:17 PM PDT | GitHub + Notion | `UPDATED` | Canonical VERSIONING 1:1 pair | 2026-09-27 synchronized content | GitHub PR #53 merge `97c92e58f50768a7bbf934e1f18787123d9d637d` | Correctly separated source/build/artifact/release identity; Cloud Environment ownership is defined by the current service-only NEEL policy. |
 | 2026-10-03 | GitHub | `SUPERSEDED` | `docs/quality/VERSIONING.md` | PR #53/#54 Environment wording correction | Main correction later superseded by user direction | The temporary general-purpose Environment wording conflicted with the accepted service-only rule. Versioning identities remain provider-neutral and independent of Environment identity. |
-| 2026-10-03 | GitHub + Notion | `CORRECTED` | `NLEW_AND_SERVICE_OWNERSHIP.md` and its Notion twin | Service-only Cloud Environment rule | Current policy correction PR | Cloud Environments belong only to registered logical-service runtime targets; source/build/CI use exact source and the shared Executor. No source/build/artifact/version/channel/digest/release identity changes. |
-| 2026-10-09 2:49 PM PDT | GitHub | `UPDATED` | `docs/quality/VERSIONING.md` | Same path | PR #61 | The general-purpose Environment model is restored by user direction in NLEW_AND_SERVICE_OWNERSHIP.md; the service-only statements in the rows above are historical. Versioning identities remain independent of Environment identity. |
+| 2026-10-03 | GitHub + Notion | `CORRECTED` | `NEEL_AND_SERVICE_OWNERSHIP.md` and its Notion twin | Service-only Cloud Environment rule | Current policy correction PR | Cloud Environments belong only to registered logical-service runtime targets; source/build/CI use exact source and the shared Executor. No source/build/artifact/version/channel/digest/release identity changes. |
+| 2026-10-09 2:49 PM PDT | GitHub | `UPDATED` | `docs/quality/VERSIONING.md` | Same path | PR #61 | The general-purpose Environment model is restored by user direction in NEEL_AND_SERVICE_OWNERSHIP.md; the service-only statements in the rows above are historical. Versioning identities remain independent of Environment identity. |
 | 2026-11-14 10:26 PM PST | GitHub | `UPDATED` | `TavallStudios/tavall-docs/docs/quality/VERSIONING.md` | Same path | [PR #130](https://github.com/TavallStudios/tavall-docs/pull/130) | Defined package coordinate lookup, immutable CI-evidence binding, derived Maven view, and pointer-only package rollback. |
 | 2026-12-20 | GitHub | `UPDATED` | `TavallStudios/tavall-docs/docs/quality/VERSIONING.md` | Same path | [PR #221](https://github.com/TavallStudios/tavall-docs/pull/221) (`d71cdf6`) | Established that canonical versions (`ArtifactIdentity`/`ReleaseIdentity` + digest) take canon over `generation` across all systems; operational CAS/lease/reload counters are subordinate `revision`/`epoch` fences. |
 | 2026-12-20 20:50 UTC | Notion | `SYNCED` | `Tavall / Platform & Infrastructure / Tavall Versioning Architecture` | `TEMPORARY_DRIFT` (`2026-10-03`) | Re-fetched `page_last_edited_at=2026-12-20T20:50:26.609Z` | Closed 6-week Notion drift; Notion twin now matches GitHub `d71cdf6` (PR #130 Phase 6 coordinates + PR #221 Versions-over-Generations policy). |

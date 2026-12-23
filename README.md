@@ -16,7 +16,7 @@ Tavall Docs keeps shared engineering policy in one public source and routes syst
 ## Features
 
 - Repository README and document-type standards
-- Git, staging, CI/CD, NLEW, service-ownership, and code-architecture guidance
+- Git, staging, CI/CD, NEEL, service-ownership, and code-architecture guidance
 - Per-repository system and progression documentation maintained by owning repositories
 - Document routing and reconciliation records
 - GitHub Issue-owned Work Graph transition with bot-managed TODO projections
@@ -27,7 +27,7 @@ Start with the applicable documentation owner in the list below. The source live
 
 Shared policy is selected through DOCUMENT_ROUTING.yml; do not treat a generic documentation index as the policy source.
 
-For Cloud topology and service placement, [NLEW and Service Ownership](docs/quality/NLEW_AND_SERVICE_OWNERSHIP.md) is the current Tavall-wide authority. It explicitly supersedes the service-only Environment wording introduced by PR #53 and any synchronized wording derived from it. Environments remain general-purpose; registered services default to Environment ownership.
+For Cloud topology and service placement, [NEEL and Service Ownership](docs/quality/NEEL_AND_SERVICE_OWNERSHIP.md) is the current Tavall-wide authority. It explicitly supersedes the service-only Environment wording introduced by PR #53 and any synchronized wording derived from it. Environments remain general-purpose; registered services default to Environment ownership.
 
 Repository work tracking is moving to [Work Graph policy](docs/quality/WORK_TRACKING.md): **GitHub Issues own migrated tasks**; [legacy TODO](TODO.md) remains an authoritative transition source only for items not yet mapped. The existing repository-local TODO v1 projections remain in place until a tested issue-backed generator replaces them.
 
@@ -48,9 +48,9 @@ This repository is documentation-only; it has no executable product module.
 | [Tavall Terminology](docs/quality/TAVALL_TERMINOLOGY.md) | Canonical organization vocabulary for Agents, workers, skills, tools, Executors, and the authority hierarchy. |
 | [Product Design Standards](docs/quality/PRODUCT_DESIGN_STANDARDS.md) | Tavall-wide product, value, monetization, capacity-access, and UX standards; specialist product visuals remain separately owned. |
 | [README Standards](docs/quality/README_STANDARDS.md) | Applicable repository guidance. |
-| [NLEW and Service Ownership](docs/quality/NLEW_AND_SERVICE_OWNERSHIP.md) | Binding Node/Lane/Environment/Workspace/Executor terminology, general-purpose Environment model, service-to-Environment default, and non-canonical host-path rule. |
-| [Git Workflow](docs/quality/GIT_WORKFLOW.md) | Applicable repository guidance. Git staging is separate from NLEW topology. |
-| [CI/CD](docs/quality/CI_CD.md) | Applicable repository guidance. NLEW ontology is owned by the NLEW policy above. |
+| [NEEL and Service Ownership](docs/quality/NEEL_AND_SERVICE_OWNERSHIP.md) | Binding Node/Lane/Environment/Workspace/Executor terminology, general-purpose Environment model, service-to-Environment default, and non-canonical host-path rule. |
+| [Git Workflow](docs/quality/GIT_WORKFLOW.md) | Applicable repository guidance. Git staging is separate from NEEL topology. |
+| [CI/CD](docs/quality/CI_CD.md) | Applicable repository guidance. NEEL ontology is owned by the NEEL policy above. |
 | [Code Architecture](docs/quality/CODE_ARCHITECTURE.md) | Applicable repository guidance. |
 | [Module Separation](docs/quality/code-architecture/MODULE_SEPARATION.md) | Module separation decisions and the product Web frontend repository consolidation policy: repository location vs Gradle module vs artifact/package vs type vs runtime/contract owner vs deployment host, ownership exceptions, exact-source manifests, rollout/reversion/archival criteria. |
 | [Discoverable by Design (ARTICLE)](docs/articles/DISCOVERABLE_BY_DESIGN_ENGINEERING.md) | Draft ARTICLE explaining the rationale for typed, AST-discoverable, glanceable, agent-reusable code; founder publication review pending. |
@@ -101,7 +101,7 @@ No tracked license file is present in the current repository tree.
 | --- | --- | --- | --- | --- | --- | --- |
 | 2026-09-27 12:29 PM PDT | GitHub | CREATED | TavallStudios/tavall-docs/README.md | — | https://github.com/TavallStudios/tavall-docs/pull/36. | Reworked the public README to describe the current project, module boundary, usage, and documentation. |
 | 2026-10-01 | GitHub | UPDATED | TavallStudios/tavall-docs/README.md | Same path | Direct docs-only update to `main`. | Indexed the canonical global TODO ledger and repository static-projection policy. |
-| 2026-10-03 | GitHub | UPDATED | TavallStudios/tavall-docs/README.md | Same path | Direct docs-only correction on `main`. | Indexed the canonical NLEW/service-ownership authority and made its precedence over PR #53's service-only wording explicit. |
+| 2026-10-03 | GitHub | UPDATED | TavallStudios/tavall-docs/README.md | Same path | Direct docs-only correction on `main`. | Indexed the canonical NEEL/service-ownership authority and made its precedence over PR #53's service-only wording explicit. |
 | 2026-11-26 9:37 AM PST | GitHub | UPDATED | TavallStudios/tavall-docs/README.md | Same path | `#159` draft ARTICLE integration | Indexed the Discoverable by Design engineering ARTICLE as an unpublished draft. |
 | 2026-11-26 9:34 AM PST | GitHub | UPDATED | TavallStudios/tavall-docs/README.md | Same path | `#139` workflow repository and registry ownership policy | Indexed the new workflow repository/registry ownership policy document. |
 | 2026-11-26 | GitHub | UPDATED | TavallStudios/tavall-docs/README.md | Same path | `#167` section-index refresh | Indexed the missing Agent architecture, Tavall terminology, CLI architecture, AI Memory Plane, Agent Stack progression, and Work Graph sync technical design documents. |

@@ -7,7 +7,7 @@
 > **Owning Product / Platform:** Tavall Cloud Infrastructure & Application Platform  
 > **Primary Repository:** `TavallStudios/tavall-docs`  
 > **Owning Module:** N/A (`SYSTEM` scope)  
-> **Owning GENERAL:** [NLEW_AND_SERVICE_OWNERSHIP.md](NLEW_AND_SERVICE_OWNERSHIP.md)  
+> **Owning GENERAL:** [NEEL_AND_SERVICE_OWNERSHIP.md](NEEL_AND_SERVICE_OWNERSHIP.md)  
 > **Technical Document:** Combined with this design record  
 > **Progression Document:** [TAVALL_PROGRESSION_OVERVIEW.md](../progression/TAVALL_PROGRESSION_OVERVIEW.md)  
 
@@ -45,7 +45,7 @@ This specification institutes complete, non-negotiable database and credential b
 - Physical disk pool allocation or ZFS dataset volume layout (owned by `tavall-filesystem`).
 
 ### 2.3 Sibling Boundaries
-- **[NLEW_AND_SERVICE_OWNERSHIP.md](NLEW_AND_SERVICE_OWNERSHIP.md):** Governs Node, Lane, Environment, and Workspace definitions. A service Environment represents a deployed runtime target; database attachments map directly to that Environment's classification.
+- **[NEEL_AND_SERVICE_OWNERSHIP.md](NEEL_AND_SERVICE_OWNERSHIP.md):** Governs Node, Lane, Environment, and Workspace definitions. A service Environment represents a deployed runtime target; database attachments map directly to that Environment's classification.
 - **[CI_CD.md](CI_CD.md):** Enforces CD fences, exact-source CI evidence, and immutable artifact verification prior to staging or production migration.
 
 ---
@@ -53,7 +53,7 @@ This specification institutes complete, non-negotiable database and credential b
 ## 3. Environment Separation Architecture
 
 ### 3.1 Canonical Service Runtime Classifications
-Per Tavall NLEW doctrine, services exist in three canonical classifications:
+Per Tavall NEEL doctrine, services exist in three canonical classifications:
 - **DEVELOPMENT (`dev`):** Iterative development, local worker testing, and Development Staging verification.
 - **STAGING (`staging`):** Exact production-equivalent validation of promoted, immutable release artifacts. Must run against clean staging data stores.
 - **PRODUCTION (`prod`):** Accepted live releases serving real users, transactions, and authoritative production state.

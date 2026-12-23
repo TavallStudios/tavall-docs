@@ -30,7 +30,7 @@ Use this directory for shared Tavall engineering and documentation policy.
 ## Engineering Policy
 
 - [TAVALL_TERMINOLOGY.md](TAVALL_TERMINOLOGY.md) — canonical Tavall vocabulary for Agents, workers, skills, tools, Executors, and the authority hierarchy.
-- [NLEW_AND_SERVICE_OWNERSHIP.md](NLEW_AND_SERVICE_OWNERSHIP.md) — binding Node/Lane/Environment/Workspace/Executor terminology, durable shared Executor default, Linux-user permission roles, and service-to-Environment default.
+- [NEEL_AND_SERVICE_OWNERSHIP.md](NEEL_AND_SERVICE_OWNERSHIP.md) — binding Node/Lane/Environment/Workspace/Executor terminology, durable shared Executor default, Linux-user permission roles, and service-to-Environment default.
 - [CODE_ARCHITECTURE.md](CODE_ARCHITECTURE.md)
 - [CI_CD.md](CI_CD.md) — organization-wide CI/CD, module-local `.tavallci`, exact-source, evidence, artifact, staging, and promotion policy.
 - [VERSIONING.md](VERSIONING.md) — source/build/resolution/artifact/release identity, snapshot numbering, and artifact-channel policy.
@@ -110,6 +110,6 @@ Do not link temporary branches, experiments, migration code, or known-debt imple
 | 2026-11-26 | GitHub | `UPDATED` | `TavallStudios/tavall-docs/docs/quality/README.md` | Same path | `#156` descriptor standardization. | Indexed `TAVALL_DESCRIPTOR_INVENTORY.md` and the standardized README descriptor format routed by `DOCUMENT_ROUTING.yml`. |
 | 2026-09-27 3:04 PM PDT | GitHub | `UPDATED` | `TavallStudios/tavall-docs/docs/quality/README.md` | Same path | Direct docs-only update to `main`. | Indexed canonical PROGRESSION rules/template and added the required document-state footer. |
 | 2026-10-01 | GitHub | `UPDATED` | `TavallStudios/tavall-docs/docs/quality/README.md` | Same path | Direct docs-only update to `main`. | Indexed the canonical repository TODO static-projection contract and clarified its relationship to `DOC TODO:`. |
-| 2026-11-26 | GitHub | `UPDATED` | `TavallStudios/tavall-docs/docs/quality/README.md` | Same path | `#167` section-index refresh | Indexed every `docs/quality` document that was missing (terminology, NLEW, Agent architecture, CLI architecture, skills, design template, diagram standards, staging, release runbook, design record) and added the Agent and AI Policy section. |
+| 2026-11-26 | GitHub | `UPDATED` | `TavallStudios/tavall-docs/docs/quality/README.md` | Same path | `#167` section-index refresh | Indexed every `docs/quality` document that was missing (terminology, NEEL, Agent architecture, CLI architecture, skills, design template, diagram standards, staging, release runbook, design record) and added the Agent and AI Policy section. |
 
 </details>
