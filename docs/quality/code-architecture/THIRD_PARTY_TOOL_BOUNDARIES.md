@@ -81,7 +81,8 @@ There are no exemptions. Every third-party tool, CLI, runtime, service, binary, 
 - be recorded in the canonical machine-readable third-party SSOT owned by `TavallStudios/tavall-security` (`thirdparty/ssot.json`) with upstream source, exact pinned version, full commit SHA or immutable SHA-256 digest, SPDX license and terms classification, known CVE and telemetry exposure, containment/fork depth, owning `tavall-<tool>` wrapper and verification status;
 - pass the isolated `tavall-cleanroom` intake, compilation, testing and runtime analysis with a signed `ALLOW` verdict; an unvetted upstream binary, package or public registry download must never bypass the clean room or run directly on a host or inside CI;
 - have its license and terms evaluated before use: permissive licenses may be modified, hardened and repackaged with automated copyright/notice and modified-file attribution; weak copyleft requires a clean process/IPC or dynamic boundary with clean patch provenance; strong copyleft or restrictive source-available terms must be explicitly flagged and isolated within terms or replaced with a permissive drop-in; unknown or unclassified licenses fail closed;
-- be assigned to a containment track and owned by a canonical `tavall-<tool>` module/artifact; telemetry stripping, network sinkholing, sandbox/privilege hardening and CVE remediation are owned there.
+- be assigned to a containment track and owned by a canonical `tavall-<tool>` module/artifact; telemetry stripping, network sinkholing, sandbox/privilege hardening and CVE remediation are owned there;
+- execute inside a **Tavall NLEW Multi-Level Dynamic Sandbox** plan with an attached third-party sandbox provider (bubblewrap, Docker, Firecracker, KubeVirt, gVisor, cloud-browser, stagehand or another attached provider); a kernel/Firecracker-only requirement is not the default when an attached non-kernel provider is available, and raw host execution is prohibited.
 
 ## Containment Tracks
 
@@ -94,7 +95,7 @@ Roll out in independently shippable waves: (1) supply-chain chokepoints and enfo
 ## Enforcement
 
 - `TavallStudios/tavall-security` owns the SSOT validator, license/terms policy gate, clean-room bridge and static enforcement scanner.
-- Tavall Lint enforces `thirdparty.all-external-tools-wrapped`, `thirdparty.no-vendor-env-vars-outside-wrapper`, `thirdparty.cleanroom-attestation-required`, `thirdparty.license-terms-gate`, `thirdparty.no-raw-subprocess-outside-wrapper`, `thirdparty.no-vendor-imports-outside-wrapper`, `thirdparty.ssot-coverage` and `thirdparty.plugin-package-provenance`.
+- Tavall Lint enforces `thirdparty.all-external-tools-wrapped`, `thirdparty.no-vendor-env-vars-outside-wrapper`, `thirdparty.cleanroom-attestation-required`, `thirdparty.license-terms-gate`, `thirdparty.no-raw-subprocess-outside-wrapper`, `thirdparty.no-vendor-imports-outside-wrapper`, `thirdparty.ssot-coverage`, `thirdparty.plugin-package-provenance`, `nlew.dynamic-sandbox-required` and `nlew.third-party-sandbox-attachments`.
 - Architecture tests and local CI must fail on unwrapped third-party imports, raw subprocess invocations outside approved wrappers, non-clean-room artifacts, missing SSOT coverage or a non-`ALLOW` clean-room verdict.
 
 ## Media Example
