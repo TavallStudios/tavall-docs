@@ -121,11 +121,11 @@ Rules that bind these roles:
 
 See [CI_CD.md](CI_CD.md) for how CI and console entrypoints reuse the configured durable shared Executor without provisioning fallback.
 
-## Multi-Level Dynamic Sandbox
+## NEEL Multi-Level Dynamic Containers
 
-Owner direction 2026-12-23: **Tavall NLEW is Tavall's Multi-Level Dynamic Sandbox architecture**. Nodes, Lanes, Environments, Workspaces and Executors compose explicit multi-level dynamic sandbox plans; third-party sandbox providers attach to NLEW and are selected dynamically so third-party and cleanroom execution can always run inside an attached provider, including non-kernel providers when `/dev/kvm` is unavailable. See [NLEW Dynamic Sandbox](NLEW_DYNAMIC_SANDBOX.md).
+Owner direction 2026-12-23: **Tavall NEEL (Nodes, Environments, Executors, Lanes; formerly NLEW) is Tavall's Multi-Level Dynamic Containers architecture**. Each layer can host a different layer of sandboxed VM, KVM microVM, JVM or process isolation depending on the layer. Any third-party isolation tool or Tavall custom/edited isolation tool can attach at any layer through the canonical registry owned by `TavallStudios/tavall-security` (`thirdparty/sandboxes.json`); no isolation tool is limited. The agent choosing execution selects the best NEEL layer composition and isolation tool for each layer. Workspaces remain the physical materialization location beside worktree locations (remote 1:1); Workspaces are not a separate NEEL isolation layer. See [NEEL Multi-Level Dynamic Containers](NEEL_DYNAMIC_CONTAINERS.md).
 
-The durable shared Executor lifecycle, the retired sandbox-era Linux accounts/grants and the logical-identity rules remain in force. The Multi-Level Dynamic Sandbox architecture is an NLEW composition for untrusted/third-party containment; it does not revive retired host sandbox accounts or make a kernel/Firecracker requirement universal. It must reuse one durable NLEW Environment/Workspace/Executor layer per attached provider across operations; creating a new sandbox per command, artifact or retry is prohibited.
+The durable shared Executor lifecycle, the retired sandbox-era Linux accounts/grants and the logical-identity rules remain in force. Multi-Level Dynamic Containers is a NEEL composition for untrusted/third-party containment; it does not revive retired host sandbox accounts or make a kernel/Firecracker requirement universal. One durable NEEL Environment/Executor layer per attached isolation tool is reused across operations; creating a new container/sandbox per command, artifact or retry is prohibited.
 
 ## CI relationship
 
@@ -264,7 +264,7 @@ Environment definitions must specify portable, logical volume names and mount pa
 | 2026-10-09 2:49 PM PDT | GitHub | `UPDATED` | this document | Same path | PR #61 (`e107275`) | General-purpose Environment restored by user direction; Envless CI default, OCI section, and host-path rule retained; repository ownership for tavall-nlew, tavall-filesystem, and tavall-database Redis recorded. |
 | 2026-11-26 | GitHub | `UPDATED` | this document | Same path | TavallStudios/tavall-nlew#7 documentation half (branch `working/nlew7-executor-roles-docs-20261126`) | Added canonical durable-shared-default Executor lifecycle rule and Linux-user permission roles verified against `tavall-executor-supervisor` and `install-executor-host.sh` (`tavall-cloud` main `7707ff995`). |
 
-| 2026-12-23 | GitHub | `UPDATED` | `TavallStudios/tavall-docs/docs/quality/NLEW_AND_SERVICE_OWNERSHIP.md` | — | PR to `main`. | Added Multi-Level Dynamic Sandbox owner direction and linked NLEW_DYNAMIC_SANDBOX.md. |
+| 2026-12-23 | GitHub | `UPDATED` | `TavallStudios/tavall-docs/docs/quality/NLEW_AND_SERVICE_OWNERSHIP.md` | — | PR to `main`. | Added NEEL Multi-Level Dynamic Containers owner direction and linked NEEL_DYNAMIC_CONTAINERS.md. |
 
 </details>
 
