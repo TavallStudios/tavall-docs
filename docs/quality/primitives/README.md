@@ -65,13 +65,15 @@ A primitive specification is a contract, not a library recommendation. A non-Jav
 
 | Surface | Sync State | Location | Last Updated | Evidence |
 | --- | --- | --- | --- | --- |
-| GitHub | `PRIMARY` | `TavallStudios/tavall-docs/docs/quality/primitives/README.md` | 2026-12-23 | SSOT primitive specification pass. |
-| Notion | `NOT_APPLICABLE` | — | 2026-12-23 | Shared quality documentation is GitHub-owned. |
+| Account Storage | `PRIMARY` | `Tavall Account Storage file 4b1263ad-de01-4905-b2b6-a8ea86f26407` (index) | 2026-12-23 | Canonical cold-storage record per workflow-tavall-software-factory PR #84. |
+| GitHub | `MIRROR` | `TavallStudios/tavall-docs/docs/quality/primitives/README.md` | 2026-12-23 | Repo-local mirror/pointer; not canonical. |
+| Notion | `RETIRED` | — | 2026-12-23 | Notion is history only; canonical record is Account Storage. |
 
 ### Update History
 
 | Timestamp | Surface | Event | Location | Previous Location | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
 | 2026-12-23 | GitHub | `CREATED` | `docs/quality/primitives/README.md` | — | SSOT standardization pass. | Added the primitive index and canonical repository resolutions. |
+| 2026-12-23 | Account Storage | `MIGRATED` | `Tavall Account Storage file 4b1263ad-de01-4905-b2b6-a8ea86f26407` | `TavallStudios/tavall-docs/docs/quality/primitives/README.md` | SSOT cold-storage doc canon migration. | Published canonical spec; repo copy is mirror. |
 
 </details>

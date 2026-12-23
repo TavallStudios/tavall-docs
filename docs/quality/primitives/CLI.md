@@ -150,13 +150,15 @@ The CLI adapter maps validation and operational failures to documented exit code
 
 | Surface | Sync State | Location | Last Updated | Evidence |
 | --- | --- | --- | --- | --- |
-| GitHub | `PRIMARY` | `TavallStudios/tavall-docs/docs/quality/primitives/CLI.md` | 2026-12-23 | SSOT primitive specification pass. |
-| Notion | `NOT_APPLICABLE` | — | 2026-12-23 | Shared quality documentation is GitHub-owned. |
+| Account Storage | `PRIMARY` | `Tavall Account Storage file 796ff2d7-4890-4517-9f47-0a241a79413b` (index `4b1263ad-de01-4905-b2b6-a8ea86f26407`) | 2026-12-23 | Canonical cold-storage record per workflow-tavall-software-factory PR #84. |
+| GitHub | `MIRROR` | `TavallStudios/tavall-docs/docs/quality/primitives/CLI.md` | 2026-12-23 | Repo-local mirror/pointer; not canonical. |
+| Notion | `RETIRED` | — | 2026-12-23 | Notion is history only; canonical record is Account Storage. |
 
 ### Update History
 
 | Timestamp | Surface | Event | Location | Previous Location | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
 | 2026-12-23 | GitHub | `CREATED` | `docs/quality/primitives/CLI.md` | — | SSOT standardization pass. | Added language-agnostic CLI contract. |
+| 2026-12-23 | Account Storage | `MIGRATED` | `Tavall Account Storage file 796ff2d7-4890-4517-9f47-0a241a79413b` | `TavallStudios/tavall-docs/docs/quality/primitives/CLI.md` | SSOT cold-storage doc canon migration. | Published canonical spec; repo copy is mirror. |
 
 </details>

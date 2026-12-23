@@ -170,13 +170,15 @@ def create_account_dependencies() -> AccountDependencies:
 
 | Surface | Sync State | Location | Last Updated | Evidence |
 | --- | --- | --- | --- | --- |
-| GitHub | `PRIMARY` | `TavallStudios/tavall-docs/docs/quality/primitives/COMPOSITION_AND_DI.md` | 2026-12-23 | SSOT primitive specification pass. |
-| Notion | `NOT_APPLICABLE` | — | 2026-12-23 | Shared quality documentation is GitHub-owned. |
+| Account Storage | `PRIMARY` | `Tavall Account Storage file 887a9e61-44e4-4144-8757-b58c3649f990` (index `4b1263ad-de01-4905-b2b6-a8ea86f26407`) | 2026-12-23 | Canonical cold-storage record per workflow-tavall-software-factory PR #84. |
+| GitHub | `MIRROR` | `TavallStudios/tavall-docs/docs/quality/primitives/COMPOSITION_AND_DI.md` | 2026-12-23 | Repo-local mirror/pointer; not canonical. |
+| Notion | `RETIRED` | — | 2026-12-23 | Notion is history only; canonical record is Account Storage. |
 
 ### Update History
 
 | Timestamp | Surface | Event | Location | Previous Location | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
 | 2026-12-23 | GitHub | `CREATED` | `docs/quality/primitives/COMPOSITION_AND_DI.md` | — | SSOT standardization pass. | Added language-agnostic composition and DI contract. |
+| 2026-12-23 | Account Storage | `MIGRATED` | `Tavall Account Storage file 887a9e61-44e4-4144-8757-b58c3649f990` | `TavallStudios/tavall-docs/docs/quality/primitives/COMPOSITION_AND_DI.md` | SSOT cold-storage doc canon migration. | Published canonical spec; repo copy is mirror. |
 
 </details>
