@@ -1,0 +1,25 @@
+#!/usr/bin/env python3
+"""Tavall pre-commit hook: warns on another thread's worktree lease and records staged files."""
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import _hooklib  # noqa: E402
+
+
+def main():
+    try:
+        cwd = os.getcwd()
+        staged = [line for line in _hooklib.run_git(["diff", "--cached", "--name-only", "--diff-filter=ACMR"], cwd).splitlines() if line]
+        thread, provider = _hooklib.resolve_thread(cwd)
+        warnings = _hooklib.lease_owner_warnings(cwd, staged, thread)
+        if warnings:
+            return _hooklib.warn_or_fail("; ".join(warnings), prefix="WARN provenance.worktree-lease-owner")
+        _hooklib.update_lease_and_run(cwd, staged, thread, provider)
+        return 0
+    except Exception:
+        return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

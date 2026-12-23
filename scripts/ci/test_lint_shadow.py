@@ -1,5 +1,5 @@
 from contextlib import redirect_stdout
-from datetime import date
+from datetime import date, datetime, timezone
 from hashlib import sha256
 from io import StringIO
 import json
@@ -190,10 +190,22 @@ class TavallLintTest(unittest.TestCase):
         (self.root / "scripts/ci/verify").write_text("#!/bin/sh\nset -eu\necho $TAVALL_CI_EXPECTED_HEAD\n", encoding="utf-8")
         ci = self.root / ".tavallci/ci.yaml"
         ci.write_text("version: 2\nsource:\n  repository: o/r\n  provider: github\nrequiredChecks:\n  - q\nchecks:\n  q:\n    executor: shell\n    script: .tavallci/scripts/ok.sh\n", encoding="utf-8")
-        (self.root / ".tavallai").mkdir()
+        (self.root / ".tavallai/threads/refs").mkdir(parents=True)
+        (self.root / ".tavallai/threads/refs/thread-1.json").write_text(json.dumps({
+            "threadId": "thread-1", "provider": "claude-code",
+            "associatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "runs": [],
+        }), encoding="utf-8")
+        fresh = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        (self.root / ".tavallai/threads/index.json").write_text(json.dumps({
+            "threads": [{"id": "thread-1", "provider": "claude-code", "observedAt": fresh, "ref": "threads/refs/thread-1.json"}],
+        }), encoding="utf-8")
+        (self.root / ".tavallai/runs").mkdir(parents=True)
+        (self.root / ".tavallai/runs/active.json").write_text(json.dumps({"activeRun": None}), encoding="utf-8")
+        (self.root / ".tavallai/refs").mkdir(parents=True)
+        (self.root / ".tavallai/refs/cloud.json").write_text(json.dumps({"workspace": "logical-workspace-id"}), encoding="utf-8")
         (self.root / ".tavallai/tavallai.json").write_text(json.dumps({"schemaVersion": 2, "directoryType": "PROVENANCE"}), encoding="utf-8")
         self.git("add", ".tavallci", "scripts", ".tavallai")
-        for eng in ("github-actions-boundary", "tavallci-contract", "exact-source-entrypoint", "architecture-test-suspension", "tavallai-format", "build-authority", "shell-scripts-safety"):
+        for eng in ("github-actions-boundary", "tavallci-contract", "exact-source-entrypoint", "architecture-test-suspension", "tavallai-format", "thread-index-fresh", "run-active-lease", "nlew-cloud-ref-logical-path", "build-authority", "shell-scripts-safety"):
             self.assertEqual(("PASS", []), evaluate(self.root, self.rule | {"engine": eng}), eng)
 
         (self.root / ".github/workflows").mkdir(parents=True)
@@ -211,11 +223,108 @@ class TavallLintTest(unittest.TestCase):
         self.git("add", ".github", "build.gradle.kts", "settings.gradle.kts", "gradle.properties")
         for eng in ("github-actions-boundary", "tavallci-contract", "exact-source-entrypoint", "architecture-test-suspension", "tavallai-format", "build-authority", "gradle-versioning", "shell-scripts-safety"):
             self.assertEqual("FINDINGS", evaluate(self.root, self.rule | {"engine": eng})[0], eng)
+        for eng in ("thread-index-fresh", "run-active-lease", "nlew-cloud-ref-logical-path"):
+            self.assertEqual("INCOMPLETE", evaluate(self.root, self.rule | {"engine": eng})[0], eng)
         status, findings = evaluate(self.root, self.rule | {"engine": "build-authority"})
         self.assertEqual("FINDINGS", status)
         self.assertTrue(any("publishToMavenLocal" in finding for finding in findings), findings)
         self.assertTrue(any("TAVALL_PRIVATE_MAVEN_REPOSITORY" in finding for finding in findings), findings)
         self.assertTrue(any("Maven CLI" in finding for finding in findings), findings)
+
+    def test_thread_lease_provenance_rules_and_schemas(self):
+        import jsonschema
+        root = self.root
+        now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        expires = (datetime.now(timezone.utc).replace(year=2099)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        ai = root / ".tavallai"
+        (ai / "threads/refs").mkdir(parents=True)
+        (ai / "runs").mkdir(parents=True)
+        (ai / "refs").mkdir(parents=True)
+        (ai / "tavallai.json").write_text(json.dumps({
+            "schemaVersion": 1, "directoryType": "PROVENANCE",
+            "scope": {"type": "REPOSITORY_ROOT", "name": "fixture", "path": ".", "repository": "TavallStudios/fixture"},
+        }), encoding="utf-8")
+        thread_id = "11111111-2222-3333-4444-555555555555"
+        index_doc = {"threads": [{"id": thread_id, "provider": "claude-code", "observedAt": now,
+                                  "ref": f"threads/refs/{thread_id}.json", "runIds": ["run-1"]}]}
+        ref_doc = {"threadId": thread_id, "provider": "claude-code", "associatedAt": now, "runs": ["run-1"]}
+        active_doc = {"activeRun": None}
+        cloud_doc = {"workspace": "tavall-docs/working/thread-leases"}
+        pr_doc = {"prType": "FEATURE", "state": "ACTIVE", "thread": f"claude-code:{thread_id}"}
+        (ai / "threads/index.json").write_text(json.dumps(index_doc), encoding="utf-8")
+        (ai / f"threads/refs/{thread_id}.json").write_text(json.dumps(ref_doc), encoding="utf-8")
+        (ai / "runs/active.json").write_text(json.dumps(active_doc), encoding="utf-8")
+        (ai / "refs/cloud.json").write_text(json.dumps(cloud_doc), encoding="utf-8")
+        (root / "pr-metadata.json").write_text(json.dumps(pr_doc), encoding="utf-8")
+        self.git("add", ".tavallai", "pr-metadata.json")
+        self.commit(f"Changed: Add provenance fixture\n\nThread: claude-code:{thread_id}")
+        engines = {
+            "thread-index-fresh": "provenance.thread-index-fresh",
+            "run-active-lease": "provenance.run-active-lease",
+            "nlew-cloud-ref-logical-path": "ops.nlew-cloud-ref-logical-path",
+            "pr-thread-field": "provenance.pr-thread-field",
+        }
+        for eng in engines:
+            self.assertEqual(("PASS", []), evaluate(root, self.rule | {"engine": eng}), eng)
+
+        # Positive schema fixtures.
+        schemas = repository_root() / "docs/schemas"
+        jsonschema.validate(index_doc, json.loads((schemas / "tavallai-thread-index.schema.json").read_text(encoding="utf-8")))
+        jsonschema.validate(ref_doc, json.loads((schemas / "tavallai-thread-ref.schema.json").read_text(encoding="utf-8")))
+        run_doc = {
+            "runId": "run-1", "status": "ACTIVE", "threadId": thread_id, "provider": "claude-code",
+            "startedAt": now, "heartbeatAt": now, "expiresAt": expires,
+            "git": {"branch": "working/test"}, "scope": {"type": "REPOSITORY_ROOT", "path": "."}, "files": ["a.txt"],
+        }
+        jsonschema.validate({"activeRun": run_doc}, json.loads((schemas / "tavallai-run-active.schema.json").read_text(encoding="utf-8")))
+        lease_doc = {
+            "schemaVersion": 1, "leaseId": "lease-1", "repo": "tavall-docs", "branch": "working/test",
+            "worktreePath": "/srv/dev-storage/workspaces/.worktrees/tavall-docs/test",
+            "threadId": thread_id, "provider": "claude-code", "principal": f"claude-code:{thread_id}",
+            "files": ["a.txt"], "acquiredAt": now, "heartbeatAt": now, "expiresAt": expires, "state": "ACTIVE",
+        }
+        lease_schema = json.loads((schemas / "tavallai-lease.schema.json").read_text(encoding="utf-8"))
+        jsonschema.validate(lease_doc, lease_schema)
+        for bad in (dict(lease_doc, provider="Codex Desktop"), dict(lease_doc, state="RUNNING"),
+                    {k: v for k, v in lease_doc.items() if k != "expiresAt"}):
+            with self.assertRaises(jsonschema.ValidationError):
+                jsonschema.validate(bad, lease_schema)
+        with self.assertRaises(jsonschema.ValidationError):
+            jsonschema.validate({"threads": [{"id": "t", "provider": "Codex", "observedAt": now, "ref": "r"}]},
+                                json.loads((schemas / "tavallai-thread-index.schema.json").read_text(encoding="utf-8")))
+        with self.assertRaises(jsonschema.ValidationError):
+            jsonschema.validate({"activeRun": {k: v for k, v in run_doc.items() if k != "heartbeatAt"}},
+                                json.loads((schemas / "tavallai-run-active.schema.json").read_text(encoding="utf-8")))
+
+        # Negative fixtures.
+        (ai / "threads/index.json").write_text(json.dumps({"threads": [
+            {"id": thread_id, "provider": "Codex Desktop", "observedAt": "2026-10-03T00:00:00Z", "ref": f"threads/refs/{thread_id}.json"},
+        ]}), encoding="utf-8")
+        (ai / "runs/active.json").write_text(json.dumps({"activeRun": {
+            "runId": "run-old", "status": "ACTIVE", "threadId": thread_id, "provider": "claude-code",
+            "startedAt": "2026-10-03T10:34:34Z", "git": {"branch": "working/test"}, "scope": {"type": "REPOSITORY_ROOT"},
+        }}), encoding="utf-8")
+        (ai / "refs/cloud.json").write_text(json.dumps({"workspace": "/srv/dev-storage/workspaces/tavall-docs/repo_root"}), encoding="utf-8")
+        (root / "pr-metadata.json").write_text(json.dumps({"prType": "FEATURE", "state": "ACTIVE"}), encoding="utf-8")
+        self.git("add", ".tavallai", "pr-metadata.json")
+        self.commit("Changed: Break provenance fixture")
+        for eng in engines:
+            status, findings = evaluate(root, self.rule | {"engine": eng})
+            self.assertEqual("FINDINGS", status, eng)
+            self.assertTrue(findings, eng)
+        self.assertTrue(any("canonical provider enum" in f for f in evaluate(root, self.rule | {"engine": "thread-index-fresh"})[1]))
+        self.assertTrue(any("stale" in f for f in evaluate(root, self.rule | {"engine": "thread-index-fresh"})[1]))
+        self.assertTrue(any("no heartbeat/expiry" in f for f in evaluate(root, self.rule | {"engine": "run-active-lease"})[1]))
+        self.assertTrue(any("host path" in f for f in evaluate(root, self.rule | {"engine": "nlew-cloud-ref-logical-path"})[1]))
+        self.assertTrue(any("missing required 'thread'" in f for f in evaluate(root, self.rule | {"engine": "pr-thread-field"})[1]))
+
+        # Missing or unreadable data reports INCOMPLETE, never PASS.
+        (ai / "threads/index.json").unlink()
+        self.assertEqual("INCOMPLETE", evaluate(root, self.rule | {"engine": "thread-index-fresh"})[0])
+        (ai / "runs/active.json").write_text("{not json", encoding="utf-8")
+        self.assertEqual("INCOMPLETE", evaluate(root, self.rule | {"engine": "run-active-lease"})[0])
+        (ai / "refs/cloud.json").write_text("[]", encoding="utf-8")
+        self.assertEqual("INCOMPLETE", evaluate(root, self.rule | {"engine": "nlew-cloud-ref-logical-path"})[0])
 
     def test_04_all_tree_sitter_java_ast_and_subbullet_rules(self):
         clean_dir = self.root / "demo/src/main/java/org/tavall"
@@ -559,7 +668,7 @@ class TavallLintTest(unittest.TestCase):
         live_root = repository_root()
         pack, rules, _digest = load_pack(live_root)
         _bl, bl_entries, _bl_sha = load_baseline(live_root / pack["baselinePath"])
-        self.assertEqual(3, len(bl_entries))
+        self.assertEqual(8, len(bl_entries))
         inv = pack["inventory"]
         self.assertEqual(217, inv["categoryCount"])
         cats = inv["categories"]
@@ -576,7 +685,7 @@ class TavallLintTest(unittest.TestCase):
             "java.behavior-testing-first",
             "inference.no-deploy-below-95-confidence",
         }, retired_ids)
-        self.assertEqual(267, len(exec_rules))
+        self.assertEqual(271, len(exec_rules))
         self.assertEqual(SUPPORTED, {r["engine"] for r in exec_rules})
         wrappers = wrapper_inventory()
         self.assertEqual(9, len(wrappers))

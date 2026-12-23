@@ -42,6 +42,7 @@ python3 scripts/ci/test_lint_agent_enforcement.py
 python3 scripts/ci/test_lint_pr_output.py
 python3 scripts/ci/test_lint_duplication.py
 python3 scripts/ci/test_lint_module_size.py
+python3 scripts/ci/test_thread_trailer.py
 
 if [[ "${profile}" == "build" ]]; then
     python3 scripts/ci/verify_docs.py --mode build
