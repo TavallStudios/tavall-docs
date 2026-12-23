@@ -345,9 +345,9 @@ The following active repositories carry large module graphs whose individual mod
 
 ## 8. Owner-review flags and recorded conflicts
 
-### 8.1 `tavall-nlew` descriptor "Multi-Level Dynamic Sandbox" — blocked
+### 8.1 `tavall-nlew` descriptor "Multi-Level Dynamic Sandbox" — approved (owner 2026-12-23)
 
-The third-pass candidate descriptor for `tavall-nlew` is recorded as **`NEEDS_OWNER_REVIEW`** and must not be published in its current wording.
+The third-pass candidate descriptor for `tavall-nlew` was initially recorded as **`NEEDS_OWNER_REVIEW`**. Owner direction 2026-12-23 now approves **Multi-Level Dynamic Sandbox** as the NLEW architecture descriptor and requires third-party sandboxes to attach to it; the historical conflict notes below remain as rationale, while retired sandbox-era Linux accounts/grants stay retired.
 
 | Conflict | Source | Effect |
 | --- | --- | --- |

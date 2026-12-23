@@ -74,6 +74,10 @@ A runtime or container environment (such as Tavall Open Harness or AgentTaskMana
 
 The durable, reusable Tavall execution surface that runs authorized agent, console, and CI work. An Executor is selected by Tavall Cloud and is **not** a Node, Lane, Environment, Workspace, or service, and it is never created implicitly by a command, job, or CI request. The canonical lifecycle is `DURABLE` (default) shared execution, with a bounded `TEMPORARY` Executor only as explicit overflow when the durable pool is exhausted. Ephemeral sandbox execution is retired and must not be reintroduced as a default. [NLEW and Service Ownership](NLEW_AND_SERVICE_OWNERSHIP.md) owns the binding Executor lifecycle, permission, and privilege contract.
 
+### NLEW (Multi-Level Dynamic Sandbox)
+
+Tavall NLEW is **Nodes, Lanes, Environments, and Workspaces**, with Executors selected by Tavall Cloud as a separate execution capability. Under owner direction 2026-12-23, NLEW is also Tavall's **Multi-Level Dynamic Sandbox** architecture: explicit Node/Lane/Environment/Workspace/Executor plans with attached third-party sandbox providers (bubblewrap, Docker, Firecracker, KubeVirt, gVisor, cloud-browser, stagehand and others) selected dynamically. Third-party and cleanroom execution uses an attached NLEW provider rather than raw host execution; kernel/Firecracker remains an attached option, not a universal prerequisite. The durable shared Executor lifecycle and retired sandbox-era Linux accounts/grants remain unchanged. [NLEW Dynamic Sandbox](NLEW_DYNAMIC_SANDBOX.md).
+
 ### Orchestrator
 
 The specialist Agent (`tavall-orchestrator`) that evaluates the active work request, contextual Memory, Ledger state, and skinny Docs routing to select and coordinate the smallest valid Agent graph necessary to satisfy the request.

@@ -121,6 +121,12 @@ Rules that bind these roles:
 
 See [CI_CD.md](CI_CD.md) for how CI and console entrypoints reuse the configured durable shared Executor without provisioning fallback.
 
+## Multi-Level Dynamic Sandbox
+
+Owner direction 2026-12-23: **Tavall NLEW is Tavall's Multi-Level Dynamic Sandbox architecture**. Nodes, Lanes, Environments, Workspaces and Executors compose explicit multi-level dynamic sandbox plans; third-party sandbox providers attach to NLEW and are selected dynamically so third-party and cleanroom execution can always run inside an attached provider, including non-kernel providers when `/dev/kvm` is unavailable. See [NLEW Dynamic Sandbox](NLEW_DYNAMIC_SANDBOX.md).
+
+The durable shared Executor lifecycle, the retired sandbox-era Linux accounts/grants and the logical-identity rules remain in force. The Multi-Level Dynamic Sandbox architecture is an NLEW composition for untrusted/third-party containment; it does not revive retired host sandbox accounts or make a kernel/Firecracker requirement universal.
+
 ## CI relationship
 
 Tavall CI owns repository/module definition parsing, exact-source composition, Gradle/build planning, dependency resolution, typed checks, evidence, and immutable artifact identity. The repository owns its Gradle project graph and build intent. The Cloud Executor provides execution placement, Java/Gradle provisioning, filesystem isolation, and cache access.
@@ -257,6 +263,8 @@ Environment definitions must specify portable, logical volume names and mount pa
 | 2026-10-04 8:58 PM PDT | GitHub | `UPDATED` | this document | Same path | `1bd25de` | OCI image vs Environment Definition. |
 | 2026-10-09 2:49 PM PDT | GitHub | `UPDATED` | this document | Same path | PR #61 (`e107275`) | General-purpose Environment restored by user direction; Envless CI default, OCI section, and host-path rule retained; repository ownership for tavall-nlew, tavall-filesystem, and tavall-database Redis recorded. |
 | 2026-11-26 | GitHub | `UPDATED` | this document | Same path | TavallStudios/tavall-nlew#7 documentation half (branch `working/nlew7-executor-roles-docs-20261126`) | Added canonical durable-shared-default Executor lifecycle rule and Linux-user permission roles verified against `tavall-executor-supervisor` and `install-executor-host.sh` (`tavall-cloud` main `7707ff995`). |
+
+| 2026-12-23 | GitHub | `UPDATED` | `TavallStudios/tavall-docs/docs/quality/NLEW_AND_SERVICE_OWNERSHIP.md` | — | PR to `main`. | Added Multi-Level Dynamic Sandbox owner direction and linked NLEW_DYNAMIC_SANDBOX.md. |
 
 </details>
 
