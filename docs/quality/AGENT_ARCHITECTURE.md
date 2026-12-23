@@ -317,12 +317,13 @@ Before Tavall handoff, the execution evidence gate rejects an absent/unreasoned 
 - Record the reads in the execution-evidence record (`factoryGoal`, `owningIssue`, `docChain`, `choices`) with read times and linked-doc pointers; `NOT_APPLICABLE` requires a reason and is only for non-Tavall work.
 - Enforced by lint rule `agent.factory-issue-docs-chain` (ERROR) and the `tavall-orchestrator` execution-evidence gate (`check.py`).
 
-## 11. SYSTEM Account Production Verification
+## 11. Default Test Account Production Verification
 
-- Every prompt or run that changes or verifies user-facing production behaviour MUST observe the result as a public user would: signed in with the SYSTEM verification account on prod (AGENT-kind Tavall Account, display name `System`), through a real browser or an equivalent public-ingress request carrying its session. Anonymous-only checks never verify signed-in behaviour.
-- The SYSTEM credential lives only at the restricted reference `/srv/dev-storage/application-data/tavall-ai/system-account/credential.env` on CONTROL (mode `0600`). Never print the token or copy it into records, issues, or chat; refer to it by path. Browser verification uses a disposable session created for the check and deleted immediately after, so the standing credential never enters a transcript; the standing credential is used only inside shell commands on CONTROL.
+- Every prompt or run that changes or verifies user-facing production behaviour MUST observe the result as a public user would: signed in with the **default test account** on prod, through a real browser or an equivalent public-ingress request carrying its session. Anonymous-only checks never verify signed-in behaviour.
+- The default test account is the owner Account (`881a7e95-0d45-4dcb-96de-738c071196a0`) with its connected machines, read-only for tests. Its credential lives only at the restricted reference `/srv/dev-storage/application-data/tavall-ai/owner-test-account/credential.env` on CONTROL (mode `0600`). Never print the token or copy it into records, issues, or chat; refer to it by path. Do not create ephemeral test accounts.
+- The SYSTEM verification account (`/srv/dev-storage/application-data/tavall-ai/system-account/credential.env`) is a fallback only when the owner default test account is unavailable; record that fallback and its reason in the execution record.
 - Record the outcome in the execution-evidence record as `systemAccountVerification`: `{status: VERIFIED, accountRef, surface, observedView, evidence}` stating what was actually seen at which host/path, or `{status: NOT_APPLICABLE, reason}` only when the run touches no user-facing production surface.
-- The SYSTEM account mirrors an ordinary SSO public user. Never grant it staff or superuser authority except a temporary audited operator grant (for example a serving-slot switch) revoked in the same run; verification views are taken without staff grants unless the surface under test is itself staff-only.
+- The default test account mirrors an ordinary SSO public user. Never grant it staff or superuser authority except a temporary audited operator grant (for example a serving-slot switch) revoked in the same run; verification views are taken without staff grants unless the surface under test is itself staff-only.
 - Enforced by lint rule `agent.system-account-prod-verification` (ERROR) and the `tavall-orchestrator` execution-evidence gate (`check.py`).
 
 ## 12. Tavall MCP on Every Prompt, Every Provider
@@ -334,6 +335,7 @@ Every single prompt/call, including follow-ups, continuations and non-initial tu
 - The resolver is the existing dynamic hook architecture (`EVERY_MESSAGE`, `INTENT` and `EVENT` hooks in each enabled Workflow's `tavall-workflow.json`). Providers do not add a second hook system.
 - Remote option: the hosted Tavall MCP (`https://mcp.tavall.org/mcp/tavall`, signed-in Account). Local option: when the MCP is unreachable or unauthenticated, read the hook entries from the enabled Workflows' local checkouts (the `resolve_hooks_sim.py` mirror resolves them the same way) and say that the fallback ran.
 - Each provider's instruction file (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `CODEBUDDY.md` or its equivalent) is a thin pointer that names the resolver and the local fallback. Provider-native prompt hooks, where the provider has them, only add host context such as environment health.
+- Platform capabilities use minimal action-dispatched MCP tools (`tavall_entry`, `tavall_tool_call`, `tavall_workflow_hook`) rather than one MCP tool per endpoint. Every dispatched action keeps the same caller authority, limits and audit evidence as the CLI and API.
 - Enforced by lint rule `agent.tavall-mcp-every-prompt` (ERROR) on provider adapter files and, on a host, `check_provider_mcp_pointer.py --host`.
 
 ## 13. Lint-Backed Owner Rules

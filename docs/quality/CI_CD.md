@@ -352,6 +352,10 @@ Execution details such as a temporary host path or optional container instance a
 
 An immutable package release manifest records its Maven coordinates, channel, exact artifact identity/digest, and durable CI-evidence reference. The evidence must resolve to the candidate's exact source and show `REQUIRED_ALL` plus `ACCEPTED_MAIN` before `ReleaseIndex` publication. The package index resolves through Tavall's existing SHA-256 artifact store; it has no GitHub API dependency. A generated Maven file-repository view is a consumer projection over those immutable objects, not a second artifact authority or build system. The manifest remains the rollback target, and the view is regenerated from it.
 
+## Direct-to-live self-deploy E2E
+
+The live self-deploy contract, owner default test account, three-tier loop, telemetry schema and current verified gaps are in [SELF_DEPLOY_E2E.md](SELF_DEPLOY_E2E.md). Deploy directly to live `ai.tavall.org` on each iteration through the canonical CI/CD, CLI, Cloud and TIDI primitives; never bypass them with ad-hoc scripts or GitHub Actions.
+
 ## CD boundary
 
 Module-aware deployment distinguishes immutable artifact selection (canonical version + SHA-256 digest per [VERSIONING.md](VERSIONING.md#versions-vs-runtime-revisions-retiring-generation-as-identity)), the target's versioned desired module profile, and observed runtime module state. A build module is not automatically hot-loadable; the runtime/registry must prove support for load/unload/reload and epoch-safe cleanup without treating internal revision/epoch counters as version identity. For the accepted SYSTEM/FEATURE split, target-specific profile composition, Paper/Velocity single-JAR constraints and host acceptance, read [Module Separation and Ownership Boundaries](code-architecture/MODULE_SEPARATION.md#7-module-aware-cicd-profiles-and-host-loading) alongside this CD policy. Pure Tavall DI module-profile resolution does not itself perform runtime mutation.
