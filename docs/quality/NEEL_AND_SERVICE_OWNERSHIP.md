@@ -121,6 +121,10 @@ Rules that bind these roles:
 
 See [CI_CD.md](CI_CD.md) for how CI and console entrypoints reuse the configured durable shared Executor without provisioning fallback.
 
+#### Workspace write isolation (owner 2026-12-24)
+
+Canonical workspace mirrors under `/srv/dev-storage/workspaces/<repo>` and CI/CD metadata are readable by AI/agent Linux identities but writable only by CI/software identities (`root`, `tavall-cloud`, `tavall-ci`). Active agent worktrees under `.worktrees/<repo>/<branch>` and `.tavallai/leases` runtime state remain agent-writable. Agents may read workspaces freely and write only when the owner explicitly authorizes the path in the prompt or during a declared critical incident; never bypass with `sudo`, `chmod`, `chown` or `setfacl`. See [LINUX_SECURITY.md](LINUX_SECURITY.md).
+
 ## NEEL Multi-Level Dynamic Containers
 
 Owner direction 2026-12-23: **Tavall NEEL (Nodes, Environments, Executors, Lanes; formerly NLEW) is Tavall's Multi-Level Dynamic Containers architecture**. Each layer can host a different layer of sandboxed VM, KVM microVM, JVM or process isolation depending on the layer. Any third-party isolation tool or Tavall custom/edited isolation tool can attach at any layer through the canonical registry owned by `TavallStudios/tavall-security` (`thirdparty/sandboxes.json`); no isolation tool is limited. The agent choosing execution selects the best NEEL layer composition and isolation tool for each layer. Workspaces remain the physical materialization location beside worktree locations (remote 1:1); Workspaces are not a separate NEEL isolation layer. See [NEEL Multi-Level Dynamic Containers](NEEL_DYNAMIC_CONTAINERS.md).

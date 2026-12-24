@@ -31,6 +31,7 @@ Use this directory for shared Tavall engineering and documentation policy.
 
 - [TAVALL_TERMINOLOGY.md](TAVALL_TERMINOLOGY.md) — canonical Tavall vocabulary for Agents, workers, skills, tools, Executors, and the authority hierarchy.
 - [NEEL_AND_SERVICE_OWNERSHIP.md](NEEL_AND_SERVICE_OWNERSHIP.md) — binding Node/Lane/Environment/Workspace/Executor terminology, durable shared Executor default, Linux-user permission roles, and service-to-Environment default.
+- [LINUX_SECURITY.md](LINUX_SECURITY.md) — Linux-user and filesystem write isolation for workspaces, CI/software write identities, agent read/write authorization, and JSON CI/CD metadata attachments.
 - [CODE_ARCHITECTURE.md](CODE_ARCHITECTURE.md)
 - [CI_CD.md](CI_CD.md) — organization-wide CI/CD, module-local `.tavallci`, exact-source, evidence, artifact, staging, and promotion policy.
 - [VERSIONING.md](VERSIONING.md) — source/build/resolution/artifact/release identity, snapshot numbering, and artifact-channel policy.
