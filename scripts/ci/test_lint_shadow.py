@@ -182,6 +182,9 @@ class TavallLintTest(unittest.TestCase):
         )
         self.git("add", "docs")
         self.assertEqual(("PASS", []), evaluate(self.root, self.rule | {"engine": "atlas-storage"}))
+        design.write_text("# Product\n\nRecorded in Tavall Account Storage (atlas.tavall.org / Account Files).\n", encoding="utf-8")
+        self.git("add", "docs")
+        self.assertEqual(("PASS", []), evaluate(self.root, self.rule | {"engine": "atlas-storage"}))
 
     def test_03_ci_tavallci_exact_source_arch_suspension_tavallai_and_gradle(self):
         (self.root / ".tavallci/scripts").mkdir(parents=True)
@@ -1222,6 +1225,41 @@ class TavallLintTest(unittest.TestCase):
         status, findings = evaluate(self.root, self.rule | {"engine": "neel-isolation-tool-attachments"})
         self.assertEqual("FINDINGS", status)
         self.assertTrue(any("two third-party" in f for f in findings), findings)
+
+
+    def test_rule_pack_and_report_schemas_and_generated_rule_types(self) -> None:
+        import jsonschema
+
+        from generate_rule_types import expected_source
+        from tavall_lint.rule_model import validate_lint_map, validate_rule_pack
+        from tavall_lint.rule_types import EXECUTABLE_RULE_IDS, RULE_IDS, RuleId
+
+        live_root = repository_root()
+        schemas = live_root / "docs/schemas"
+        pack = json.loads((live_root / "docs/quality/tavall-lint-rules.json").read_text(encoding="utf-8"))
+        jsonschema.validate(pack, json.loads((schemas / "tavall-lint-rule-pack.schema.json").read_text(encoding="utf-8")))
+        self.assertEqual(pack, validate_rule_pack(pack))
+        self.assertEqual(list(pack["rules"][0]["id"] for _ in [0])[0], RULE_IDS[0])
+        self.assertEqual(len(pack["rules"]), len(RULE_IDS))
+        self.assertEqual(set(RULE_IDS), set(RuleId.__args__))
+        self.assertEqual(len(pack["rules"]), len(RULE_IDS))
+        self.assertTrue(set(EXECUTABLE_RULE_IDS) <= set(RULE_IDS))
+        self.assertEqual(expected_source(), (live_root / "scripts/ci/tavall_lint/rule_types.py").read_text(encoding="utf-8"))
+        with self.assertRaisesRegex(ValueError, "severity"):
+            validate_rule_pack(pack | {"rules": [pack["rules"][0] | {"severity": "NOPE"}]})
+        lint_map = {"schema": "tavall.rules.lint-map/1", "rules": {"rules.md#always": {"lint": ["ci.no-regression-invariants"]}}}
+        jsonschema.validate(lint_map, json.loads((schemas / "tavall-rules-lint-map.schema.json").read_text(encoding="utf-8")))
+        self.assertEqual(lint_map, validate_lint_map(lint_map))
+        with self.assertRaisesRegex(ValueError, "`lint` must be a list"):
+            validate_lint_map({"schema": "tavall.rules.lint-map/1", "rules": {"rules.md#always": {"lint": "nope"}}})
+
+        buf = StringIO()
+        with redirect_stdout(buf):
+            self.assertEqual(0, run(["check", "--mode", "shadow", "--target", str(self.root), "--no-baseline",
+                                     "--rule", "git.typed-subject", "--subject", "Fixed: Valid"]))
+        report = json.loads(buf.getvalue())
+        self.assertEqual("tavall.lint.report/1", report["schema"])
+        jsonschema.validate(report, json.loads((schemas / "tavall-lint-report.schema.json").read_text(encoding="utf-8")))
 
 
 if __name__ == "__main__":

@@ -18,7 +18,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from tavall_lint.ast_helpers import tracked_files  # noqa: E402
-from tavall_lint.rules_agent_enforcement import lint_backed_report, provider_pointer_problems  # noqa: E402
+from tavall_lint.rules_agent_enforcement import known_rule_ids, lint_backed_report, provider_pointer_problems  # noqa: E402
 
 HOME = Path.home()
 CLIENTS = Path("/srv/dev-storage/application-data/tavall-ai/clients")
@@ -58,7 +58,8 @@ def provider_pointers(args: argparse.Namespace) -> int:
 
 def rules_map(args: argparse.Namespace) -> int:
     root = args.target.resolve()
-    status, findings, unchecked = lint_backed_report(root, tracked_files(root))
+    known = known_rule_ids(args.personal_registry) if args.personal_registry else None
+    status, findings, unchecked = lint_backed_report(root, tracked_files(root), known)
     out = {"rule": "rules.lint-backed", "target": str(root), "status": status, "findings": findings,
            "uncheckedCount": len(unchecked)}
     if args.list_unchecked:
@@ -76,6 +77,8 @@ def main(argv: list[str] | None = None) -> int:
     mapping = commands.add_parser("rules-map")
     mapping.add_argument("--target", type=Path, required=True)
     mapping.add_argument("--list-unchecked", action="store_true")
+    mapping.add_argument("--personal-registry", type=Path,
+                         help="Also accept rule ids declared in this personal lint registry (workflow-tavall-lint/lint.md)")
     args = parser.parse_args(argv)
     if args.command == "provider-pointers":
         if not args.host and not args.files:

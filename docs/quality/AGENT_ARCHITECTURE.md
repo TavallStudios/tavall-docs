@@ -311,9 +311,9 @@ Before Tavall handoff, the execution evidence gate rejects an absent/unreasoned 
 
 ## 10. Factory Goal, Owning Issue, and Typed-Doc Read Chain
 
-- Before any substantive mutation, every agent on every provider reads in order: the owning Factory goal in the Notion Goals, Deadlines & Choices database and the docs it links; then the owning GitHub issue and the docs it links; then the exact typed doc sections (DESIGN, TECHNICAL, PROGRESSION, DEPLOYMENT).
+- Before any substantive mutation, every agent on every provider reads in order: the owning Factory goal in Tavall Account Storage (`atlas.tavall.org` / Account Files) Goals, Deadlines & Choices and the docs it links; then the owning GitHub issue and the docs it links; then the exact typed doc sections (DESIGN, TECHNICAL, PROGRESSION, DEPLOYMENT).
 - Also read Factory Choices and Graphiti/Graphify memory before the run and during it; write new or changed choices back in the same run.
-- If the goal or issue has no owning typed doc, create one per [DOCUMENTATION_STANDARDS](DOCUMENTATION_STANDARDS.md) and [DOCUMENT_TYPES](DOCUMENT_TYPES.md) in Notion first (Notion is sole authority) and record its pointer before mutating.
+- If the goal or issue has no owning typed doc, create one per [DOCUMENTATION_STANDARDS](DOCUMENTATION_STANDARDS.md) and [DOCUMENT_TYPES](DOCUMENT_TYPES.md) in Tavall Account Storage first (Account Storage is sole authority; Notion is retired history) and record its pointer before mutating.
 - Record the reads in the execution-evidence record (`factoryGoal`, `owningIssue`, `docChain`, `choices`) with read times and linked-doc pointers; `NOT_APPLICABLE` requires a reason and is only for non-Tavall work.
 - Enforced by lint rule `agent.factory-issue-docs-chain` (ERROR) and the `tavall-orchestrator` execution-evidence gate (`check.py`).
 
@@ -328,10 +328,10 @@ Before Tavall handoff, the execution evidence gate rejects an absent/unreasoned 
 
 ## 12. Tavall MCP on Every Prompt, Every Provider
 
-Every single prompt/call, including follow-ups, continuations and non-initial turns, must call Tavall MCP before acting. Call tavall_get_account_context and tavall_workflows_resolve_hooks with the current message (https://mcp.tavall.org/mcp/tavall). Discover tools, skills, machines, inference, memory and workflow output points through MCP. Follow every matched Workflow in order, fetch incomplete entries and apply its lint rules. Only when unreachable or unauthenticated, read each enabled Workflow local checkout (tavall-workflow.json hooks and output_points) and explicitly log that the fallback ran.
+Every single prompt/call, including follow-ups, continuations and non-initial turns, must call Tavall MCP before acting. Call tavall_get_account_context and tavall_workflow_hook (action resolve) with only the Workflow phrases your prompt hook matched on this machine, or "-" when it matched none (https://mcp.tavall.org/mcp/tavall). By default send only those phrases. Discover tools, skills, machines, inference, memory and workflow output points through MCP. Follow every matched Workflow in order, fetch incomplete entries and apply its lint rules. Only when unreachable or unauthenticated, read each enabled Workflow local checkout (tavall-workflow.json hooks and output_points) and explicitly log that the fallback ran.
 
 
-- Every prompt on every provider (Claude Code, Codex, Gemini/agy, OpenCode, Kilo, CodeBuddy, DeepAI, Muse, Devin, T3 and hosted connectors) calls the Tavall MCP Dynamic Hook Resolver `tavall_workflows_resolve_hooks` with the user message and follows every returned Workflow in order. There is no provider-specific rule copy.
+- Every prompt on every provider (Claude Code, Codex, Gemini/agy, OpenCode, Kilo, CodeBuddy, DeepAI, Muse, Devin, T3 and hosted connectors) calls the Tavall MCP dynamic phrase hook `tavall_workflow_hook` (`action: resolve`) with only the Workflow phrases matched on its side and follows every returned Workflow in order. There is no provider-specific rule copy.
 - The resolver is the existing dynamic hook architecture (`EVERY_MESSAGE`, `INTENT` and `EVENT` hooks in each enabled Workflow's `tavall-workflow.json`). Providers do not add a second hook system.
 - Remote option: the hosted Tavall MCP (`https://mcp.tavall.org/mcp/tavall`, signed-in Account). Local option: when the MCP is unreachable or unauthenticated, read the hook entries from the enabled Workflows' local checkouts (the `resolve_hooks_sim.py` mirror resolves them the same way) and say that the fallback ran.
 - Each provider's instruction file (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `CODEBUDDY.md` or its equivalent) is a thin pointer that names the resolver and the local fallback. Provider-native prompt hooks, where the provider has them, only add host context such as environment health.
