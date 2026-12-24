@@ -503,9 +503,11 @@ def check_agents_md_policy(snap: RepoSnapshot) -> tuple[str, list[str]]:
 
 
 ATLAS_STORAGE_MARKERS = (
+    "atlas.tavall.org",
+    "Account Files",
+    "Tavall Atlas",
     "43238458ddfd817bab11f0948874b6e3",
     "42f38458ddfd81008f59dd8f5cf7c9cb",
-    "Tavall Atlas",
 )
 ATLAS_CHART_ID = re.compile(r"chart-[a-z0-9][a-z0-9-]*")
 

@@ -13,26 +13,35 @@ import re
 from pathlib import Path
 
 from tavall_lint.ast_helpers import RepoSnapshot
+from tavall_lint.rule_model import MAP_SCHEMA, validate_lint_map
 
 RESOLVER = "tavall_workflows_resolve_hooks"
+PHRASE_HOOK = re.compile(r"tavall_workflow_hook[^\n]{0,40}resolve", re.I)
 PROVIDER_FILES = frozenset({"AGENTS.md", "CLAUDE.md", "GEMINI.md", "CODEBUDDY.md", "INSTRUCTIONS.md", "T3.md", "ANTIGRAVITY.md"})
 FALLBACK = re.compile(r"\b(?:local|fallback)\b[^\n]{0,160}\b(?:checkout|fallback|tavall-workflow\.json|resolve_hooks_sim)", re.I)
 RULE_PACK = Path(__file__).resolve().parents[3] / "docs/quality/tavall-lint-rules.json"
 MAP_FILE = "lint-map.json"
-MAP_SCHEMA = "tavall.rules.lint-map/1"
+PERSONAL_REGISTRY = Path("/srv/dev-storage/workspaces/workflow-tavall-lint/lint.md")
+PERSONAL_RULE_ID = re.compile(r"`([a-z][a-z0-9-]*(?:\.[a-z0-9*-]+)+)`")
 
 
 # --- agent.tavall-mcp-every-prompt ----------------------------------------------------------
 
+def names_resolver(text: str) -> bool:
+    """True when text names the resolver by tool (`tavall_workflows_resolve_hooks`) or phrase hook (`tavall_workflow_hook` action resolve)."""
+    return RESOLVER in text or PHRASE_HOOK.search(text) is not None
+
+
 def provider_pointer_problems(label: str, text: str) -> list[str]:
     """Findings for one provider instruction file; empty when it points at the resolver and fallback."""
     problems = []
-    if RESOLVER not in text:
-        problems.append(f"{label}: provider instruction file does not name the Tavall MCP resolver `{RESOLVER}`")
+    if not names_resolver(text):
+        problems.append(f"{label}: provider instruction file does not name the Tavall MCP resolver "
+                        f"(`{RESOLVER}` or `tavall_workflow_hook (action resolve)`)")
     if not FALLBACK.search(text):
         problems.append(f"{label}: provider instruction file does not name the local Workflow checkout fallback")
     policy = text.casefold()
-    if RESOLVER in policy and (not all(term in policy for term in (
+    if names_resolver(policy) and (not all(term in policy for term in (
             'tavall_get_account_context', 'tools', 'skills', 'machines', 'inference', 'memory',
             'output points', 'follow-ups', 'continuations', 'non-initial', 'tavall-workflow.json'))
             or not re.search(r'every (single )?prompt/call.{0,100}must call tavall mcp', policy)
@@ -81,8 +90,29 @@ def rule_bullets(root: Path, files: list[Path]) -> list[tuple[str, int, str]]:
     return out
 
 
-def known_rule_ids() -> set[str]:
-    return {rule["id"] for rule in json.loads(RULE_PACK.read_text(encoding="utf-8"))["rules"]}
+def personal_rule_ids(path: Path | None = None) -> set[str]:
+    """Rule ids declared in the personal lint registry table (`workflow-tavall-lint/lint.md`)."""
+    registry = path or PERSONAL_REGISTRY
+    if not registry.is_file():
+        return set()
+    ids: set[str] = set()
+    for line in registry.read_text(encoding="utf-8").splitlines():
+        if not line.startswith("|"):
+            continue
+        cells = line.split("|")
+        if len(cells) < 2:
+            continue
+        match = PERSONAL_RULE_ID.fullmatch(cells[1].strip())
+        if match:
+            ids.add(match.group(1))
+    return ids
+
+
+def known_rule_ids(personal_registry: Path | None = None) -> set[str]:
+    known = {rule["id"] for rule in json.loads(RULE_PACK.read_text(encoding="utf-8"))["rules"]}
+    if personal_registry is not None:
+        known |= personal_rule_ids(personal_registry)
+    return known
 
 
 def lint_ref_problem(ref: str, known: set[str]) -> str | None:
@@ -93,9 +123,13 @@ def lint_ref_problem(ref: str, known: set[str]) -> str | None:
 
 def evaluate_lint_map(bullets: list[tuple[str, int, str]], mapping: dict, known: set[str]) -> tuple[list[str], list[str]]:
     """Return (findings, unchecked) for the rule bullets against a lint-map."""
-    entries = mapping.get("rules", {}) if mapping.get("schema") == MAP_SCHEMA else None
+    entries = mapping.get("rules", {}) if isinstance(mapping, dict) and mapping.get("schema") == MAP_SCHEMA else None
     if entries is None:
         return [f"{MAP_FILE}: schema must be {MAP_SCHEMA!r} with a `rules` object"], []
+    try:
+        validate_lint_map(mapping)
+    except ValueError as error:
+        return [f"{MAP_FILE}: {error}"], []
     findings, unchecked, seen = [], [], set()
     for path, lineno, text in bullets:
         key = rule_key(path, text)
@@ -115,7 +149,7 @@ def evaluate_lint_map(bullets: list[tuple[str, int, str]], mapping: dict, known:
     return findings, unchecked
 
 
-def lint_backed_report(root: Path, files: list[Path]) -> tuple[str, list[str], list[str]]:
+def lint_backed_report(root: Path, files: list[Path], known: set[str] | None = None) -> tuple[str, list[str], list[str]]:
     names = {p.as_posix() for p in files}
     if not {"tavall-workflow.json", "rules.md"} <= names:
         return "NOT_APPLICABLE", ["No Workflow rules package (tavall-workflow.json + rules.md)"], []
@@ -126,7 +160,7 @@ def lint_backed_report(root: Path, files: list[Path]) -> tuple[str, list[str], l
         mapping = json.loads((root / MAP_FILE).read_text(encoding="utf-8"))
     except ValueError as error:
         return "FINDINGS", [f"{MAP_FILE}: invalid JSON ({error})"], []
-    findings, unchecked = evaluate_lint_map(bullets, mapping, known_rule_ids())
+    findings, unchecked = evaluate_lint_map(bullets, mapping, known if known is not None else known_rule_ids())
     return ("FINDINGS" if findings else "PASS"), findings, unchecked
 
 

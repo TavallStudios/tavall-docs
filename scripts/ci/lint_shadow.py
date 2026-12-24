@@ -33,6 +33,7 @@ from tavall_lint.rules_subbullets_pack2 import SUBBULLET_PACK2_ENGINES
 from tavall_lint.rules_thirdparty import THIRDPARTY_ENGINES
 from tavall_lint.rules_neel import NEEL_ENGINES
 from tavall_lint.rules_web_db_sec_ops import WEB_DB_SEC_OPS_ENGINES
+from tavall_lint.rule_model import REPORT_SCHEMA, Rule, RulePack, validate_rule_pack
 from tavall_lint.wrappers import RUFF, wrapper_inventory
 from verify_docs import repository_root
 
@@ -68,7 +69,7 @@ def finding_fingerprint(rule_id: str, finding: str) -> str:
     return sha256(f"{rule_id}::{finding}".encode("utf-8")).hexdigest()
 
 
-def load_pack(root: Path) -> tuple[dict, list[dict], str]:
+def load_pack(root: Path) -> tuple[RulePack, list[Rule], str]:
     data = (root / "docs/quality/tavall-lint-rules.json").read_bytes()
     pack = json.loads(data)
     if pack.get("schema") != "tavall.lint.rule-pack/1" or pack.get("mode") not in {"shadow", "strict", "dual"}:
@@ -96,6 +97,7 @@ def load_pack(root: Path) -> tuple[dict, list[dict], str]:
         if len(categories) != len(set(categories)):
             raise ValueError(f"{rule['id']}: duplicate inventory category")
     validate_inventory(inventory, {rule["id"]: rule for rule in rules})
+    pack = validate_rule_pack(pack)
     return pack, rules, sha256(data).hexdigest()
 
 
@@ -265,7 +267,7 @@ class ScopedSnapshot(RepoSnapshot):
 
 def evaluate(
     root: Path,
-    rule: dict,
+    rule: Rule,
     subject: str | None = None,
     *,
     pr_title: str | None = None,
@@ -627,6 +629,7 @@ def run(argv: list[str] | None = None) -> int:
             counts[r["status"]] = counts.get(r["status"], 0) + 1
             if r["id"] in binding_ids:
                 verdict_counts[r["status"]] = verdict_counts.get(r["status"], 0) + 1
+        report["schema"] = REPORT_SCHEMA
         report["results"] = results
         report["wrappedTools"] = wrapper_inventory()
         report["baselineIssues"] = {"expired": expired_errors, "stale": stale_errors}
