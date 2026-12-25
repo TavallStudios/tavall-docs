@@ -123,6 +123,7 @@ working/release-validation
 
 Once a pull request exists for that branch, treat the PR and its branch as one durable unit of work.
 
+- One active thread per work folder (owner 2026-12-25): the thread record names its machine and its one work folder; two active threads never share a work folder. Agents read everywhere the person allows and write only in their own thread's work folder. See [LINUX_SECURITY.md](LINUX_SECURITY.md#agent-access-rules-one-thread-one-work-folder).
 - Continue meaningful work on the existing PR branch instead of creating replacement PRs for the same scope.
 - Push coherent commits to GitHub while work is in progress. Do not leave the authoritative or most useful state only in a local worktree or uncommitted local execution state.
 - Keep the PR description, dependencies, validation, and linked issues current as the branch evolves.
