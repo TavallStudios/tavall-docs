@@ -1963,7 +1963,8 @@
         "policyStatus": "approved",
         "title": "Public/internal TLS verify identity, no plaintext",
         "rules": [
-          "security.no-plaintext-tavall-urls"
+          "security.no-plaintext-tavall-urls",
+          "security.no-cloud-tavall-private-traffic"
         ]
       },
       {
@@ -10961,6 +10962,30 @@
       },
       "remediation": "Attach at least two third-party or Tavall isolation tools in thirdparty/sandboxes.json, including at least one non-kernel provider such as bubblewrap or Docker, with explicit isolation and network policy.",
       "evidence": "Deterministic Tavall Lint engine 'neel-isolation-tool-attachments'"
+    },
+    {
+      "id": "security.no-cloud-tavall-private-traffic",
+      "title": "Public cloud.tavall.org never handles private/internal Tavall traffic; private transport uses VPCs, Nebula overlay, custom gateways, and Ephemeral PQ Transport",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "CRITICAL",
+      "engine": "security-no-cloud-tavall-private-traffic",
+      "scope": "All non-test source, script, manifest, and reverse-proxy config files",
+      "exceptions": "Public landing page on cloud.tavall.org/ only; explicit opt-out lint:allow-cloud-tavall-public-surface",
+      "categories": [
+        91
+      ],
+      "authority": {
+        "path": "docs/quality/WEB_ARCHITECTURE.md",
+        "section": "Public and Internal Network Boundaries",
+        "startLine": 224,
+        "endLine": 244,
+        "revision": "a2c5fec9748cf1fb663efa57e53e160a2139c379",
+        "documentSha256": "d228df970941bcb48b233c397523a4f4edfc5868febcbafb84145e8745118ca5",
+        "sectionSha256": "832653fb5a4a0ea6e7394f44018443332cc2c90c382955fdbe12252e64316b69"
+      },
+      "evidence": "Deterministic Tavall Lint engine 'security-no-cloud-tavall-private-traffic' (owner 2026-12-25)"
     }
   ],
   "policyRevision": "f12895cdc9b90eda0bacce991e05367c1207a8b0"
