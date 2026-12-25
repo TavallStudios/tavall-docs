@@ -14,7 +14,7 @@
 
 - **One active thread per work folder (owner 2026-12-25).** Each thread record names its machine and its one work folder (its worktree under `/srv/dev-storage/workspaces/.worktrees/<repo>/<branch>`). Two active threads never share a work folder.
 - **Read everywhere, write only in your own folder.** Agents read every file the person allows (default `read.mode: ALL`) and write only in the work folder named by their own thread record (default `write.mode: WORK_FOLDER`). Secret stores and credential files stay excluded from reads. What the person allows on a machine is always the upper limit; an agent never gets more.
-- **Two full-access Tavs by default.** Exactly two Tavs — the main Tav and the Tavall Helper Tav — have write access to all files the person allows (`write.mode: ALL`). The person can change them or add more in the Tavs/Agents page or over MCP. DS agents are scoped to the entire org.
+- **Two full-access Tavs by default.** The main Tav and the Tavall Helper Tav have write access to all files the person allows (`write.mode: ALL`). The person can change them or add more in the Tavs/Agents page or over MCP.
 - **The thread record stores this.** The machine, the one work folder and the access contract live in the thread record as simple JSON metadata on Tavall Filesystem and the network file system (no Redis or PostgreSQL). Shared contract:
   ```json
   {"schemaVersion":1,"read":{"mode":"ALL"},"write":{"mode":"WORK_FOLDER","machines":[]}}
