@@ -487,6 +487,76 @@ def check_secret_env_plaintext(snap: RepoSnapshot) -> tuple[str, list[str]]:
     return ("FINDINGS", findings) if findings else ("PASS", [])
 
 
+CLOUD_PRIVATE_TRAFFIC_SUFFIXES = frozenset({
+    ".java", ".kt", ".py", ".sh", ".bash", ".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx",
+    ".json", ".yaml", ".yml", ".toml", ".properties", ".conf", ".cfg", ".service", ".env", ".xml",
+})
+CLOUD_TAVALL_PRIVATE_PATH_PATTERN = (
+    r"/(?:node-enrollment|control|internal|"
+    r"api/(?:cloud|internal|admin|staff|control|node|executor|agent|artifact|deploy|db|database|gateway)|"
+    r"artifact|deploy|deployment|db|database|rpc|grpc|mesh|tunnel|broker|executor|agent|transfer|sync|gateway)(?:/|\b)"
+)
+CLOUD_TAVALL_PRIVATE_URL_RE = re.compile(
+    r"https?://cloud\.tavall\.org" + CLOUD_TAVALL_PRIVATE_PATH_PATTERN,
+    re.IGNORECASE,
+)
+CLOUD_TAVALL_PRIVATE_ASSIGN_RE = re.compile(
+    r"(?:ENROLL_BASE|enrollment|control(?:Url|Endpoint|Host)|transport(?:Url|Endpoint)|"
+    r"artifact(?:Url|Endpoint)|deployment(?:Url|Endpoint)|dbProxy|gateway(?:Url|Endpoint)|"
+    r"executor(?:Url|Endpoint)|agent(?:Url|Endpoint)|mesh(?:Url|Endpoint)|publicBaseUrl)"
+    r"[^\n]*cloud\.tavall\.org",
+    re.IGNORECASE,
+)
+CLOUD_TAVALL_VHOST_RE = re.compile(r"\b(?:ServerName|server_name)\s+cloud\.tavall\.org\b", re.IGNORECASE)
+CLOUD_TAVALL_PROXY_PASS_RE = re.compile(
+    r"^\s*(?:ProxyPass|ProxyPassReverse|proxy_pass)\s+" + CLOUD_TAVALL_PRIVATE_PATH_PATTERN,
+    re.IGNORECASE,
+)
+
+
+def check_no_cloud_tavall_private_traffic(snap: RepoSnapshot) -> tuple[str, list[str]]:
+    """Prohibit routing private/internal Tavall traffic through public cloud.tavall.org (owner 2026-12-25)."""
+    files = [
+        p for p in snap.files()
+        if p.suffix.casefold() in CLOUD_PRIVATE_TRAFFIC_SUFFIXES
+        and p.parts[:1] not in {("docs",), ("evidence",), (".tavallai",)}
+        and "node_modules" not in p.parts
+        and "src/test/" not in p.as_posix()
+        and "src/e2e/" not in p.as_posix()
+        and not p.name.startswith("test_")
+        and not p.name.endswith("Test.java")
+    ]
+    if not files:
+        return "NOT_APPLICABLE", ["No non-test source/config files to scan for cloud.tavall.org private traffic"]
+    findings: list[str] = []
+    for relative in files:
+        pf = snap.parse(relative)
+        if not pf or "cloud.tavall.org" not in pf.text.casefold():
+            continue
+        is_cloud_vhost = relative.suffix.casefold() in {".conf", ".cfg"} and bool(CLOUD_TAVALL_VHOST_RE.search(pf.text))
+        for lineno, line in enumerate(pf.text.splitlines(), 1):
+            stripped = line.strip()
+            if not stripped or stripped.startswith(("#", "//", "*", "/*")) or "lint:allow-cloud-tavall-public-surface" in line:
+                continue
+            code = line.split("#", 1)[0] if relative.suffix.casefold() in {".sh", ".bash", ".py", ".conf", ".cfg", ".yaml", ".yml", ".toml", ".properties", ".env", ".service"} else line
+            if CLOUD_TAVALL_PRIVATE_URL_RE.search(code):
+                findings.append(
+                    f"{pf.posix}:{lineno}: cloud.tavall.org must not handle private/internal traffic; "
+                    "route over Tavall VPC, Nebula overlay, custom gateway, or Ephemeral PQ Transport"
+                )
+            elif CLOUD_TAVALL_PRIVATE_ASSIGN_RE.search(code):
+                findings.append(
+                    f"{pf.posix}:{lineno}: private control/enrollment/transport setting targets cloud.tavall.org; "
+                    "use Tavall VPC, Nebula overlay, or custom gateway endpoints"
+                )
+            elif is_cloud_vhost and CLOUD_TAVALL_PROXY_PASS_RE.search(code):
+                findings.append(
+                    f"{pf.posix}:{lineno}: cloud.tavall.org vhost must not reverse-proxy private/internal path; "
+                    "restrict to private VPC/overlay gateways"
+                )
+    return ("FINDINGS", findings) if findings else ("PASS", [])
+
+
 WEB_DB_SEC_OPS_ENGINES = {
     "web-html-a11y": check_web_html_accessibility,
     "web-forge-composition": check_web_forge_composition,
@@ -498,6 +568,7 @@ WEB_DB_SEC_OPS_ENGINES = {
     "secret-literals": check_secret_literals,
     "secret-env-plaintext": check_secret_env_plaintext,
     "plaintext-tavall-urls": check_plaintext_tavall_urls,
+    "security-no-cloud-tavall-private-traffic": check_no_cloud_tavall_private_traffic,
     "weak-crypto": check_weak_crypto,
     "oauth-tls-guards": check_oauth_and_tls_guards,
     "shell-injection-eval": check_shell_injection_and_eval,

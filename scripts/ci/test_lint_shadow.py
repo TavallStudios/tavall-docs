@@ -688,7 +688,7 @@ class TavallLintTest(unittest.TestCase):
             "java.behavior-testing-first",
             "inference.no-deploy-below-95-confidence",
         }, retired_ids)
-        self.assertEqual(279, len(exec_rules))
+        self.assertEqual(280, len(exec_rules))
         self.assertEqual(SUPPORTED, {r["engine"] for r in exec_rules})
         wrappers = wrapper_inventory()
         self.assertEqual(9, len(wrappers))
@@ -1260,6 +1260,26 @@ class TavallLintTest(unittest.TestCase):
         report = json.loads(buf.getvalue())
         self.assertEqual("tavall.lint.report/1", report["schema"])
         jsonschema.validate(report, json.loads((schemas / "tavall-lint-report.schema.json").read_text(encoding="utf-8")))
+
+    def test_no_cloud_tavall_private_traffic(self) -> None:
+        def write(rel: str, text: str) -> None:
+            path = self.root / rel
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text, encoding="utf-8")
+
+        engine_rule = self.rule | {"engine": "security-no-cloud-tavall-private-traffic"}
+        write("tavall-cloud-web-frontend/CloudHomePage.java", 'String s = "cloud.tavall.org is reserved.";\n')
+        write("deploy/apache/cloud.tavall.org.conf", "<VirtualHost *:443>\n    ServerName cloud.tavall.org\n    ProxyPass / http://127.0.0.1:19091/\n</VirtualHost>\n")
+        self.git("add", "-A")
+        self.assertEqual("PASS", evaluate(self.root, engine_rule)[0])
+
+        write("ops/node-enrollment/bootstrap.sh", 'ENROLL_BASE="${TAVALL_ENROLL_BASE:-https://cloud.tavall.org/node-enrollment}"\n')
+        write("src/main/java/WorkNodeEnrollment.java", 'String cmd = "curl https://cloud.tavall.org/node-enrollment/v1/bootstrap.sh";\n')
+        write("deploy/apache/cloud.tavall.org.conf", "<VirtualHost *:443>\n    ServerName cloud.tavall.org\n    ProxyPass /node-enrollment/ http://127.0.0.1:7452/node-enrollment/\n</VirtualHost>\n")
+        self.git("add", "-A")
+        status, findings = evaluate(self.root, engine_rule)
+        self.assertEqual("FINDINGS", status)
+        self.assertEqual(3, len(findings), findings)
 
 
 if __name__ == "__main__":
