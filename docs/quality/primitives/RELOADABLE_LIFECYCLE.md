@@ -64,6 +64,8 @@ public final class ModuleGenerationController
 
 Operational rollout and verification use `release.py --plan` for the exact artifact digest plan and `roll-module.sh` for the host-side rollout. The runtime records the active digest and the last known good digest before switching.
 
+The default Java work loop starts from a copy of the best existing build and reloads changed modules into it. That rule is owned by the Tavall Software Factory rules (`workflow-tavall-software-factory`, `rules/ci-deploy-testing.md`, "Start from the best existing build, then reload", owner 2026-12-26) and is not restated here.
+
 See [Module Separation](../code-architecture/MODULE_SEPARATION.md) and [Tavall Registry](https://github.com/TavallStudios/tavall-registry).
 
 ## Non-Java Reference Usage
