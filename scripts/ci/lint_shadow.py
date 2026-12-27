@@ -22,6 +22,7 @@ from tavall_lint.rules_extended_coverage import EXTENDED_COVERAGE_ENGINES
 from tavall_lint.rules_factory_tools import FACTORY_TOOL_ENGINES
 from tavall_lint.rules_java_ast import JAVA_AST_ENGINES
 from tavall_lint.rules_module_code_arch import MODULE_CODE_ARCH_ENGINES
+from tavall_lint.rules_jvm_features import JVM_FEATURE_ENGINES
 from tavall_lint.rules_module_size import MODULE_SIZE_ENGINES
 from tavall_lint.rules_org_ai_chat import ORG_AI_CHAT_ENGINES
 from tavall_lint.rules_org_invariants import ORG_INVARIANT_ENGINES
@@ -59,6 +60,7 @@ SNAPSHOT_ENGINES = {
     **THIRDPARTY_ENGINES,
     **NEEL_ENGINES,
     **MODULE_SIZE_ENGINES,
+    **JVM_FEATURE_ENGINES,
     **FACTORY_TOOL_ENGINES,
     **DUPLICATION_ENGINES,
 }

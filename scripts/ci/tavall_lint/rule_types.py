@@ -10,8 +10,8 @@ PACK_SCHEMA = "tavall.lint.rule-pack/1"
 PACK_MODE = "dual"
 PACK_REVISION = "36751a2899de1add3c6c7a59566626da5a34b832"
 POLICY_REVISION = "f12895cdc9b90eda0bacce991e05367c1207a8b0"
-RULE_COUNT = 294
-EXECUTABLE_RULE_COUNT = 280
+RULE_COUNT = 296
+EXECUTABLE_RULE_COUNT = 282
 
 RuleId = Literal[
     "git.typed-subject",
@@ -308,6 +308,8 @@ RuleId = Literal[
     "neel.dynamic-containers-required",
     "neel.isolation-tool-attachments",
     "security.no-cloud-tavall-private-traffic",
+    "module.reloadable-jvm-feature",
+    "java.feature-transport",
 ]
 
 RULE_IDS: tuple[RuleId, ...] = (
@@ -605,6 +607,8 @@ RULE_IDS: tuple[RuleId, ...] = (
     "neel.dynamic-containers-required",
     "neel.isolation-tool-attachments",
     "security.no-cloud-tavall-private-traffic",
+    "module.reloadable-jvm-feature",
+    "java.feature-transport",
 )
 RULE_ID_SET: frozenset[str] = frozenset(RULE_IDS)
 
@@ -889,6 +893,8 @@ EXECUTABLE_RULE_IDS: tuple[RuleId, ...] = (
     "neel.dynamic-containers-required",
     "neel.isolation-tool-attachments",
     "security.no-cloud-tavall-private-traffic",
+    "module.reloadable-jvm-feature",
+    "java.feature-transport",
 )
 EXECUTABLE_RULE_ID_SET: frozenset[str] = frozenset(EXECUTABLE_RULE_IDS)
 
@@ -1187,5 +1193,7 @@ RULE_ENGINES: tuple[str, ...] = (
     "neel-dynamic-containers-required",
     "neel-isolation-tool-attachments",
     "security-no-cloud-tavall-private-traffic",
+    "module-reloadable-jvm-feature",
+    "java-feature-transport",
 )
 ENGINE_SET: frozenset[str] = frozenset(RULE_ENGINES)
