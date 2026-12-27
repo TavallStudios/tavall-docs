@@ -2093,7 +2093,8 @@
           "module.no-per-system-handmade-lifecycle-map",
           "java.jdt-tidi-lowering",
           "java.consumer-no-static-managed-lookup",
-          "java.di-no-access-local-capture"
+          "java.di-no-access-local-capture",
+          "module.reloadable-jvm-feature"
         ]
       },
       {
@@ -2378,7 +2379,8 @@
         "rules": [
           "config.yamllint-syntax",
           "java.networking-boundaries",
-          "runtime.cloud-networking-and-storage"
+          "runtime.cloud-networking-and-storage",
+          "java.feature-transport"
         ]
       },
       {
@@ -3632,10 +3634,10 @@
       "authority": {
         "path": "docs/quality/GIT_WORKFLOW.md",
         "section": "5. Git hygiene",
-        "startLine": 775,
-        "endLine": 888,
-        "revision": "99c382a5819817c19f441a0a89ca06236de7c8b3",
-        "documentSha256": "331a72dd32b29bfbb2a163466978370518b367004ed216d1549cc46cb125ff99",
+        "startLine": 776,
+        "endLine": 889,
+        "revision": "b2776e30dd0b15dd7287ea279b883defc073ebc3",
+        "documentSha256": "9ea0a1d52a04d5dbaccb31a25297340a03f25f0d101ea0100751b273e666a19c",
         "sectionSha256": "1f3377ffc3664b55ac5d6c26b55a9b70a9ddc26e8db184b5ff368409134ecb04"
       },
       "evidence": "Deterministic Tavall Lint engine 'commit-format'"
@@ -3657,10 +3659,10 @@
       "authority": {
         "path": "docs/quality/GIT_WORKFLOW.md",
         "section": "5. Git hygiene",
-        "startLine": 775,
-        "endLine": 888,
-        "revision": "99c382a5819817c19f441a0a89ca06236de7c8b3",
-        "documentSha256": "331a72dd32b29bfbb2a163466978370518b367004ed216d1549cc46cb125ff99",
+        "startLine": 776,
+        "endLine": 889,
+        "revision": "b2776e30dd0b15dd7287ea279b883defc073ebc3",
+        "documentSha256": "9ea0a1d52a04d5dbaccb31a25297340a03f25f0d101ea0100751b273e666a19c",
         "sectionSha256": "1f3377ffc3664b55ac5d6c26b55a9b70a9ddc26e8db184b5ff368409134ecb04"
       },
       "evidence": "Deterministic Tavall Lint engine 'commit-range'"
@@ -3681,10 +3683,10 @@
       "authority": {
         "path": "docs/quality/GIT_WORKFLOW.md",
         "section": "5. Git hygiene",
-        "startLine": 775,
-        "endLine": 888,
-        "revision": "99c382a5819817c19f441a0a89ca06236de7c8b3",
-        "documentSha256": "331a72dd32b29bfbb2a163466978370518b367004ed216d1549cc46cb125ff99",
+        "startLine": 776,
+        "endLine": 889,
+        "revision": "b2776e30dd0b15dd7287ea279b883defc073ebc3",
+        "documentSha256": "9ea0a1d52a04d5dbaccb31a25297340a03f25f0d101ea0100751b273e666a19c",
         "sectionSha256": "1f3377ffc3664b55ac5d6c26b55a9b70a9ddc26e8db184b5ff368409134ecb04"
       },
       "evidence": "Deterministic Tavall Lint engine 'working-tree-hygiene'"
@@ -4827,8 +4829,8 @@
         "section": "NEEL responsibilities",
         "startLine": 51,
         "endLine": 123,
-        "revision": "36751a2899de1add3c6c7a59566626da5a34b832",
-        "documentSha256": "e676f8700065f4c6abba940e81813335013f8ecad708e9584227121dc5df8d12",
+        "revision": "9b851ee2bfe2830f6fe5fefae1c29847cf265357",
+        "documentSha256": "c850e5ce8f7962fc4e2cd6dd6ea40e9cf6432de9cf9c9f0650a012e903276cbd",
         "sectionSha256": "e9d8ee8b62c41690319c52c1855fb622b5f27d9a6be1c8626e21bba0211a64ab"
       },
       "evidence": "Deterministic Tavall Lint engine 'java-networking-boundaries'"
@@ -5053,10 +5055,10 @@
       "authority": {
         "path": "docs/quality/NEEL_AND_SERVICE_OWNERSHIP.md",
         "section": "Prohibited Anti-Patterns",
-        "startLine": 227,
-        "endLine": 244,
-        "revision": "36751a2899de1add3c6c7a59566626da5a34b832",
-        "documentSha256": "e676f8700065f4c6abba940e81813335013f8ecad708e9584227121dc5df8d12",
+        "startLine": 231,
+        "endLine": 248,
+        "revision": "9b851ee2bfe2830f6fe5fefae1c29847cf265357",
+        "documentSha256": "c850e5ce8f7962fc4e2cd6dd6ea40e9cf6432de9cf9c9f0650a012e903276cbd",
         "sectionSha256": "9b37ebcda12d050249f117d0d291740914f1d0af1d49434f8db64872d25b9728"
       },
       "evidence": "Deterministic Tavall Lint engine 'ops-firewall-loopback'"
@@ -5079,8 +5081,8 @@
         "section": "NEEL responsibilities",
         "startLine": 51,
         "endLine": 123,
-        "revision": "36751a2899de1add3c6c7a59566626da5a34b832",
-        "documentSha256": "e676f8700065f4c6abba940e81813335013f8ecad708e9584227121dc5df8d12",
+        "revision": "9b851ee2bfe2830f6fe5fefae1c29847cf265357",
+        "documentSha256": "c850e5ce8f7962fc4e2cd6dd6ea40e9cf6432de9cf9c9f0650a012e903276cbd",
         "sectionSha256": "e9d8ee8b62c41690319c52c1855fb622b5f27d9a6be1c8626e21bba0211a64ab"
       },
       "evidence": "Deterministic Tavall Lint engine 'ops-backup-manifest'"
@@ -5103,10 +5105,10 @@
       "authority": {
         "path": "docs/quality/GIT_WORKFLOW.md",
         "section": "5. Git hygiene",
-        "startLine": 775,
-        "endLine": 888,
-        "revision": "99c382a5819817c19f441a0a89ca06236de7c8b3",
-        "documentSha256": "331a72dd32b29bfbb2a163466978370518b367004ed216d1549cc46cb125ff99",
+        "startLine": 776,
+        "endLine": 889,
+        "revision": "b2776e30dd0b15dd7287ea279b883defc073ebc3",
+        "documentSha256": "9ea0a1d52a04d5dbaccb31a25297340a03f25f0d101ea0100751b273e666a19c",
         "sectionSha256": "1f3377ffc3664b55ac5d6c26b55a9b70a9ddc26e8db184b5ff368409134ecb04"
       },
       "evidence": "Advisory implementation pending source reconciliation or approval of the concrete enforcement threshold."
@@ -5127,10 +5129,10 @@
       "authority": {
         "path": "docs/quality/GIT_WORKFLOW.md",
         "section": "5. Git hygiene",
-        "startLine": 775,
-        "endLine": 888,
-        "revision": "99c382a5819817c19f441a0a89ca06236de7c8b3",
-        "documentSha256": "331a72dd32b29bfbb2a163466978370518b367004ed216d1549cc46cb125ff99",
+        "startLine": 776,
+        "endLine": 889,
+        "revision": "b2776e30dd0b15dd7287ea279b883defc073ebc3",
+        "documentSha256": "9ea0a1d52a04d5dbaccb31a25297340a03f25f0d101ea0100751b273e666a19c",
         "sectionSha256": "1f3377ffc3664b55ac5d6c26b55a9b70a9ddc26e8db184b5ff368409134ecb04"
       },
       "evidence": "Owner direction 2026-12-10: env vars and API keys are encrypted (systemd-creds AES-256-GCM, LoadCredentialEncrypted=); Deterministic Tavall Lint engine 'secret-env-plaintext'"
@@ -5151,10 +5153,10 @@
       "authority": {
         "path": "docs/quality/NEEL_AND_SERVICE_OWNERSHIP.md",
         "section": "Prohibited Anti-Patterns",
-        "startLine": 227,
-        "endLine": 244,
-        "revision": "36751a2899de1add3c6c7a59566626da5a34b832",
-        "documentSha256": "e676f8700065f4c6abba940e81813335013f8ecad708e9584227121dc5df8d12",
+        "startLine": 231,
+        "endLine": 248,
+        "revision": "9b851ee2bfe2830f6fe5fefae1c29847cf265357",
+        "documentSha256": "c850e5ce8f7962fc4e2cd6dd6ea40e9cf6432de9cf9c9f0650a012e903276cbd",
         "sectionSha256": "9b37ebcda12d050249f117d0d291740914f1d0af1d49434f8db64872d25b9728"
       },
       "evidence": "Deterministic Tavall Lint engine 'plaintext-tavall-urls'"
@@ -5177,10 +5179,10 @@
       "authority": {
         "path": "docs/quality/NEEL_AND_SERVICE_OWNERSHIP.md",
         "section": "Prohibited Anti-Patterns",
-        "startLine": 227,
-        "endLine": 244,
-        "revision": "36751a2899de1add3c6c7a59566626da5a34b832",
-        "documentSha256": "e676f8700065f4c6abba940e81813335013f8ecad708e9584227121dc5df8d12",
+        "startLine": 231,
+        "endLine": 248,
+        "revision": "9b851ee2bfe2830f6fe5fefae1c29847cf265357",
+        "documentSha256": "c850e5ce8f7962fc4e2cd6dd6ea40e9cf6432de9cf9c9f0650a012e903276cbd",
         "sectionSha256": "9b37ebcda12d050249f117d0d291740914f1d0af1d49434f8db64872d25b9728"
       },
       "evidence": "Advisory implementation pending source reconciliation or approval of the concrete enforcement threshold."
@@ -5204,10 +5206,10 @@
       "authority": {
         "path": "docs/quality/NEEL_AND_SERVICE_OWNERSHIP.md",
         "section": "Prohibited Anti-Patterns",
-        "startLine": 227,
-        "endLine": 244,
-        "revision": "36751a2899de1add3c6c7a59566626da5a34b832",
-        "documentSha256": "e676f8700065f4c6abba940e81813335013f8ecad708e9584227121dc5df8d12",
+        "startLine": 231,
+        "endLine": 248,
+        "revision": "9b851ee2bfe2830f6fe5fefae1c29847cf265357",
+        "documentSha256": "c850e5ce8f7962fc4e2cd6dd6ea40e9cf6432de9cf9c9f0650a012e903276cbd",
         "sectionSha256": "9b37ebcda12d050249f117d0d291740914f1d0af1d49434f8db64872d25b9728"
       },
       "evidence": "Deterministic Tavall Lint engine 'oauth-tls-guards'"
@@ -5229,10 +5231,10 @@
       "authority": {
         "path": "docs/quality/NEEL_AND_SERVICE_OWNERSHIP.md",
         "section": "Prohibited Anti-Patterns",
-        "startLine": 227,
-        "endLine": 244,
-        "revision": "36751a2899de1add3c6c7a59566626da5a34b832",
-        "documentSha256": "e676f8700065f4c6abba940e81813335013f8ecad708e9584227121dc5df8d12",
+        "startLine": 231,
+        "endLine": 248,
+        "revision": "9b851ee2bfe2830f6fe5fefae1c29847cf265357",
+        "documentSha256": "c850e5ce8f7962fc4e2cd6dd6ea40e9cf6432de9cf9c9f0650a012e903276cbd",
         "sectionSha256": "9b37ebcda12d050249f117d0d291740914f1d0af1d49434f8db64872d25b9728"
       },
       "evidence": "Advisory implementation pending source reconciliation or approval of the concrete enforcement threshold."
@@ -5253,10 +5255,10 @@
       "authority": {
         "path": "docs/quality/NEEL_AND_SERVICE_OWNERSHIP.md",
         "section": "Prohibited Anti-Patterns",
-        "startLine": 227,
-        "endLine": 244,
-        "revision": "36751a2899de1add3c6c7a59566626da5a34b832",
-        "documentSha256": "e676f8700065f4c6abba940e81813335013f8ecad708e9584227121dc5df8d12",
+        "startLine": 231,
+        "endLine": 248,
+        "revision": "9b851ee2bfe2830f6fe5fefae1c29847cf265357",
+        "documentSha256": "c850e5ce8f7962fc4e2cd6dd6ea40e9cf6432de9cf9c9f0650a012e903276cbd",
         "sectionSha256": "9b37ebcda12d050249f117d0d291740914f1d0af1d49434f8db64872d25b9728"
       },
       "evidence": "Advisory implementation pending source reconciliation or approval of the concrete enforcement threshold."
@@ -5353,10 +5355,10 @@
       "authority": {
         "path": "docs/quality/NEEL_AND_SERVICE_OWNERSHIP.md",
         "section": "Prohibited Anti-Patterns",
-        "startLine": 227,
-        "endLine": 244,
-        "revision": "36751a2899de1add3c6c7a59566626da5a34b832",
-        "documentSha256": "e676f8700065f4c6abba940e81813335013f8ecad708e9584227121dc5df8d12",
+        "startLine": 231,
+        "endLine": 248,
+        "revision": "9b851ee2bfe2830f6fe5fefae1c29847cf265357",
+        "documentSha256": "c850e5ce8f7962fc4e2cd6dd6ea40e9cf6432de9cf9c9f0650a012e903276cbd",
         "sectionSha256": "9b37ebcda12d050249f117d0d291740914f1d0af1d49434f8db64872d25b9728"
       },
       "evidence": "Deterministic Tavall Lint engine 'shell-scripts-safety'"
@@ -5458,10 +5460,10 @@
       "authority": {
         "path": "docs/quality/NEEL_AND_SERVICE_OWNERSHIP.md",
         "section": "Prohibited Anti-Patterns",
-        "startLine": 227,
-        "endLine": 244,
-        "revision": "36751a2899de1add3c6c7a59566626da5a34b832",
-        "documentSha256": "e676f8700065f4c6abba940e81813335013f8ecad708e9584227121dc5df8d12",
+        "startLine": 231,
+        "endLine": 248,
+        "revision": "9b851ee2bfe2830f6fe5fefae1c29847cf265357",
+        "documentSha256": "c850e5ce8f7962fc4e2cd6dd6ea40e9cf6432de9cf9c9f0650a012e903276cbd",
         "sectionSha256": "9b37ebcda12d050249f117d0d291740914f1d0af1d49434f8db64872d25b9728"
       },
       "evidence": "Deterministic Tavall Lint engine 'org-no-ovh-provider'"
@@ -5607,10 +5609,10 @@
       "authority": {
         "path": "docs/quality/NEEL_AND_SERVICE_OWNERSHIP.md",
         "section": "Prohibited Anti-Patterns",
-        "startLine": 227,
-        "endLine": 244,
-        "revision": "36751a2899de1add3c6c7a59566626da5a34b832",
-        "documentSha256": "e676f8700065f4c6abba940e81813335013f8ecad708e9584227121dc5df8d12",
+        "startLine": 231,
+        "endLine": 248,
+        "revision": "9b851ee2bfe2830f6fe5fefae1c29847cf265357",
+        "documentSha256": "c850e5ce8f7962fc4e2cd6dd6ea40e9cf6432de9cf9c9f0650a012e903276cbd",
         "sectionSha256": "9b37ebcda12d050249f117d0d291740914f1d0af1d49434f8db64872d25b9728"
       },
       "evidence": "Deterministic Tavall Lint engine 'org-no-prod-on-dev-storage'"
@@ -5870,10 +5872,10 @@
       "authority": {
         "path": "docs/quality/NEEL_AND_SERVICE_OWNERSHIP.md",
         "section": "Prohibited Anti-Patterns",
-        "startLine": 227,
-        "endLine": 244,
-        "revision": "36751a2899de1add3c6c7a59566626da5a34b832",
-        "documentSha256": "e676f8700065f4c6abba940e81813335013f8ecad708e9584227121dc5df8d12",
+        "startLine": 231,
+        "endLine": 248,
+        "revision": "9b851ee2bfe2830f6fe5fefae1c29847cf265357",
+        "documentSha256": "c850e5ce8f7962fc4e2cd6dd6ea40e9cf6432de9cf9c9f0650a012e903276cbd",
         "sectionSha256": "9b37ebcda12d050249f117d0d291740914f1d0af1d49434f8db64872d25b9728"
       },
       "evidence": "Factory/AST Tavall Lint engine 'shellcheck'"
@@ -6143,10 +6145,10 @@
       "authority": {
         "path": "docs/quality/GIT_WORKFLOW.md",
         "section": "4. Code review and pull-request flow",
-        "startLine": 341,
-        "endLine": 773,
-        "revision": "99c382a5819817c19f441a0a89ca06236de7c8b3",
-        "documentSha256": "331a72dd32b29bfbb2a163466978370518b367004ed216d1549cc46cb125ff99",
+        "startLine": 342,
+        "endLine": 774,
+        "revision": "b2776e30dd0b15dd7287ea279b883defc073ebc3",
+        "documentSha256": "9ea0a1d52a04d5dbaccb31a25297340a03f25f0d101ea0100751b273e666a19c",
         "sectionSha256": "0bd52e750300b19227112a1febd6c57e108a250b4b12df7af913e40af4cfd01e"
       },
       "evidence": "Factory/AST Tavall Lint engine 'git-pr-metadata'"
@@ -6869,10 +6871,10 @@
       "authority": {
         "path": "docs/quality/GIT_WORKFLOW.md",
         "section": "5. Git hygiene",
-        "startLine": 775,
-        "endLine": 888,
-        "revision": "99c382a5819817c19f441a0a89ca06236de7c8b3",
-        "documentSha256": "331a72dd32b29bfbb2a163466978370518b367004ed216d1549cc46cb125ff99",
+        "startLine": 776,
+        "endLine": 889,
+        "revision": "b2776e30dd0b15dd7287ea279b883defc073ebc3",
+        "documentSha256": "9ea0a1d52a04d5dbaccb31a25297340a03f25f0d101ea0100751b273e666a19c",
         "sectionSha256": "1f3377ffc3664b55ac5d6c26b55a9b70a9ddc26e8db184b5ff368409134ecb04"
       },
       "evidence": "Advisory implementation pending source reconciliation or approval of the concrete enforcement threshold."
@@ -7485,10 +7487,10 @@
       "authority": {
         "path": "docs/quality/NEEL_AND_SERVICE_OWNERSHIP.md",
         "section": "Prohibited Anti-Patterns",
-        "startLine": 227,
-        "endLine": 244,
-        "revision": "36751a2899de1add3c6c7a59566626da5a34b832",
-        "documentSha256": "e676f8700065f4c6abba940e81813335013f8ecad708e9584227121dc5df8d12",
+        "startLine": 231,
+        "endLine": 248,
+        "revision": "9b851ee2bfe2830f6fe5fefae1c29847cf265357",
+        "documentSha256": "c850e5ce8f7962fc4e2cd6dd6ea40e9cf6432de9cf9c9f0650a012e903276cbd",
         "sectionSha256": "9b37ebcda12d050249f117d0d291740914f1d0af1d49434f8db64872d25b9728"
       },
       "evidence": "Tavall Lint sub-bullet engine 'ops-no-public-internal-ports'"
@@ -7534,10 +7536,10 @@
       "authority": {
         "path": "docs/quality/NEEL_AND_SERVICE_OWNERSHIP.md",
         "section": "Prohibited Anti-Patterns",
-        "startLine": 227,
-        "endLine": 244,
-        "revision": "36751a2899de1add3c6c7a59566626da5a34b832",
-        "documentSha256": "e676f8700065f4c6abba940e81813335013f8ecad708e9584227121dc5df8d12",
+        "startLine": 231,
+        "endLine": 248,
+        "revision": "9b851ee2bfe2830f6fe5fefae1c29847cf265357",
+        "documentSha256": "c850e5ce8f7962fc4e2cd6dd6ea40e9cf6432de9cf9c9f0650a012e903276cbd",
         "sectionSha256": "9b37ebcda12d050249f117d0d291740914f1d0af1d49434f8db64872d25b9728"
       },
       "evidence": "Tavall Lint sub-bullet engine 'ops-no-ca-key-bundle'"
@@ -7559,10 +7561,10 @@
       "authority": {
         "path": "docs/quality/NEEL_AND_SERVICE_OWNERSHIP.md",
         "section": "Prohibited Anti-Patterns",
-        "startLine": 227,
-        "endLine": 244,
-        "revision": "36751a2899de1add3c6c7a59566626da5a34b832",
-        "documentSha256": "e676f8700065f4c6abba940e81813335013f8ecad708e9584227121dc5df8d12",
+        "startLine": 231,
+        "endLine": 248,
+        "revision": "9b851ee2bfe2830f6fe5fefae1c29847cf265357",
+        "documentSha256": "c850e5ce8f7962fc4e2cd6dd6ea40e9cf6432de9cf9c9f0650a012e903276cbd",
         "sectionSha256": "9b37ebcda12d050249f117d0d291740914f1d0af1d49434f8db64872d25b9728"
       },
       "evidence": "Tavall Lint sub-bullet engine 'ops-no-iptables-flush'"
@@ -7607,10 +7609,10 @@
       "authority": {
         "path": "docs/quality/NEEL_AND_SERVICE_OWNERSHIP.md",
         "section": "Prohibited Anti-Patterns",
-        "startLine": 227,
-        "endLine": 244,
-        "revision": "36751a2899de1add3c6c7a59566626da5a34b832",
-        "documentSha256": "e676f8700065f4c6abba940e81813335013f8ecad708e9584227121dc5df8d12",
+        "startLine": 231,
+        "endLine": 248,
+        "revision": "9b851ee2bfe2830f6fe5fefae1c29847cf265357",
+        "documentSha256": "c850e5ce8f7962fc4e2cd6dd6ea40e9cf6432de9cf9c9f0650a012e903276cbd",
         "sectionSha256": "9b37ebcda12d050249f117d0d291740914f1d0af1d49434f8db64872d25b9728"
       },
       "evidence": "Tavall Lint sub-bullet engine 'ops-no-restart-loop'"
@@ -7708,10 +7710,10 @@
       "authority": {
         "path": "docs/quality/GIT_WORKFLOW.md",
         "section": "5. Git hygiene",
-        "startLine": 775,
-        "endLine": 888,
-        "revision": "99c382a5819817c19f441a0a89ca06236de7c8b3",
-        "documentSha256": "331a72dd32b29bfbb2a163466978370518b367004ed216d1549cc46cb125ff99",
+        "startLine": 776,
+        "endLine": 889,
+        "revision": "b2776e30dd0b15dd7287ea279b883defc073ebc3",
+        "documentSha256": "9ea0a1d52a04d5dbaccb31a25297340a03f25f0d101ea0100751b273e666a19c",
         "sectionSha256": "1f3377ffc3664b55ac5d6c26b55a9b70a9ddc26e8db184b5ff368409134ecb04"
       },
       "evidence": "Advisory implementation pending source reconciliation or approval of the concrete enforcement threshold."
@@ -7732,10 +7734,10 @@
       "authority": {
         "path": "docs/quality/NEEL_AND_SERVICE_OWNERSHIP.md",
         "section": "Prohibited Anti-Patterns",
-        "startLine": 227,
-        "endLine": 244,
-        "revision": "36751a2899de1add3c6c7a59566626da5a34b832",
-        "documentSha256": "e676f8700065f4c6abba940e81813335013f8ecad708e9584227121dc5df8d12",
+        "startLine": 231,
+        "endLine": 248,
+        "revision": "9b851ee2bfe2830f6fe5fefae1c29847cf265357",
+        "documentSha256": "c850e5ce8f7962fc4e2cd6dd6ea40e9cf6432de9cf9c9f0650a012e903276cbd",
         "sectionSha256": "9b37ebcda12d050249f117d0d291740914f1d0af1d49434f8db64872d25b9728"
       },
       "evidence": "Tavall Lint sub-bullet engine 'security-no-auth-by-email'"
@@ -7757,10 +7759,10 @@
       "authority": {
         "path": "docs/quality/NEEL_AND_SERVICE_OWNERSHIP.md",
         "section": "Prohibited Anti-Patterns",
-        "startLine": 227,
-        "endLine": 244,
-        "revision": "36751a2899de1add3c6c7a59566626da5a34b832",
-        "documentSha256": "e676f8700065f4c6abba940e81813335013f8ecad708e9584227121dc5df8d12",
+        "startLine": 231,
+        "endLine": 248,
+        "revision": "9b851ee2bfe2830f6fe5fefae1c29847cf265357",
+        "documentSha256": "c850e5ce8f7962fc4e2cd6dd6ea40e9cf6432de9cf9c9f0650a012e903276cbd",
         "sectionSha256": "9b37ebcda12d050249f117d0d291740914f1d0af1d49434f8db64872d25b9728"
       },
       "evidence": "Tavall Lint sub-bullet engine 'security-no-dcr-enabled'"
@@ -7831,10 +7833,10 @@
       "authority": {
         "path": "docs/quality/NEEL_AND_SERVICE_OWNERSHIP.md",
         "section": "Prohibited Anti-Patterns",
-        "startLine": 227,
-        "endLine": 244,
-        "revision": "36751a2899de1add3c6c7a59566626da5a34b832",
-        "documentSha256": "e676f8700065f4c6abba940e81813335013f8ecad708e9584227121dc5df8d12",
+        "startLine": 231,
+        "endLine": 248,
+        "revision": "9b851ee2bfe2830f6fe5fefae1c29847cf265357",
+        "documentSha256": "c850e5ce8f7962fc4e2cd6dd6ea40e9cf6432de9cf9c9f0650a012e903276cbd",
         "sectionSha256": "9b37ebcda12d050249f117d0d291740914f1d0af1d49434f8db64872d25b9728"
       },
       "evidence": "Advisory implementation pending source reconciliation or approval of the concrete enforcement threshold."
@@ -7855,10 +7857,10 @@
       "authority": {
         "path": "docs/quality/NEEL_AND_SERVICE_OWNERSHIP.md",
         "section": "Prohibited Anti-Patterns",
-        "startLine": 227,
-        "endLine": 244,
-        "revision": "36751a2899de1add3c6c7a59566626da5a34b832",
-        "documentSha256": "e676f8700065f4c6abba940e81813335013f8ecad708e9584227121dc5df8d12",
+        "startLine": 231,
+        "endLine": 248,
+        "revision": "9b851ee2bfe2830f6fe5fefae1c29847cf265357",
+        "documentSha256": "c850e5ce8f7962fc4e2cd6dd6ea40e9cf6432de9cf9c9f0650a012e903276cbd",
         "sectionSha256": "9b37ebcda12d050249f117d0d291740914f1d0af1d49434f8db64872d25b9728"
       },
       "evidence": "Advisory implementation pending source reconciliation or approval of the concrete enforcement threshold."
@@ -7904,10 +7906,10 @@
       "authority": {
         "path": "docs/quality/NEEL_AND_SERVICE_OWNERSHIP.md",
         "section": "Prohibited Anti-Patterns",
-        "startLine": 227,
-        "endLine": 244,
-        "revision": "36751a2899de1add3c6c7a59566626da5a34b832",
-        "documentSha256": "e676f8700065f4c6abba940e81813335013f8ecad708e9584227121dc5df8d12",
+        "startLine": 231,
+        "endLine": 248,
+        "revision": "9b851ee2bfe2830f6fe5fefae1c29847cf265357",
+        "documentSha256": "c850e5ce8f7962fc4e2cd6dd6ea40e9cf6432de9cf9c9f0650a012e903276cbd",
         "sectionSha256": "9b37ebcda12d050249f117d0d291740914f1d0af1d49434f8db64872d25b9728"
       },
       "evidence": "Tavall Lint sub-bullet engine 'browser-no-chatgpt-bridge'"
@@ -7929,10 +7931,10 @@
       "authority": {
         "path": "docs/quality/NEEL_AND_SERVICE_OWNERSHIP.md",
         "section": "Prohibited Anti-Patterns",
-        "startLine": 227,
-        "endLine": 244,
-        "revision": "36751a2899de1add3c6c7a59566626da5a34b832",
-        "documentSha256": "e676f8700065f4c6abba940e81813335013f8ecad708e9584227121dc5df8d12",
+        "startLine": 231,
+        "endLine": 248,
+        "revision": "9b851ee2bfe2830f6fe5fefae1c29847cf265357",
+        "documentSha256": "c850e5ce8f7962fc4e2cd6dd6ea40e9cf6432de9cf9c9f0650a012e903276cbd",
         "sectionSha256": "9b37ebcda12d050249f117d0d291740914f1d0af1d49434f8db64872d25b9728"
       },
       "evidence": "Advisory implementation pending source reconciliation or approval of the concrete enforcement threshold."
@@ -8153,10 +8155,10 @@
       "authority": {
         "path": "docs/quality/GIT_WORKFLOW.md",
         "section": "5. Git hygiene",
-        "startLine": 775,
-        "endLine": 888,
-        "revision": "99c382a5819817c19f441a0a89ca06236de7c8b3",
-        "documentSha256": "331a72dd32b29bfbb2a163466978370518b367004ed216d1549cc46cb125ff99",
+        "startLine": 776,
+        "endLine": 889,
+        "revision": "b2776e30dd0b15dd7287ea279b883defc073ebc3",
+        "documentSha256": "9ea0a1d52a04d5dbaccb31a25297340a03f25f0d101ea0100751b273e666a19c",
         "sectionSha256": "1f3377ffc3664b55ac5d6c26b55a9b70a9ddc26e8db184b5ff368409134ecb04"
       },
       "evidence": "Tavall Lint sub-bullet engine 'git-no-force-push-main'"
@@ -8819,10 +8821,10 @@
       "authority": {
         "path": "docs/quality/GIT_WORKFLOW.md",
         "section": "4. Code review and pull-request flow",
-        "startLine": 341,
-        "endLine": 773,
-        "revision": "99c382a5819817c19f441a0a89ca06236de7c8b3",
-        "documentSha256": "331a72dd32b29bfbb2a163466978370518b367004ed216d1549cc46cb125ff99",
+        "startLine": 342,
+        "endLine": 774,
+        "revision": "b2776e30dd0b15dd7287ea279b883defc073ebc3",
+        "documentSha256": "9ea0a1d52a04d5dbaccb31a25297340a03f25f0d101ea0100751b273e666a19c",
         "sectionSha256": "0bd52e750300b19227112a1febd6c57e108a250b4b12df7af913e40af4cfd01e"
       },
       "evidence": "External owner: GIT_WORKFLOW \u00a74.3.1 review-evidence workflow and QA Task Board",
@@ -8890,8 +8892,8 @@
         "section": "NEEL responsibilities",
         "startLine": 51,
         "endLine": 123,
-        "revision": "36751a2899de1add3c6c7a59566626da5a34b832",
-        "documentSha256": "e676f8700065f4c6abba940e81813335013f8ecad708e9584227121dc5df8d12",
+        "revision": "9b851ee2bfe2830f6fe5fefae1c29847cf265357",
+        "documentSha256": "c850e5ce8f7962fc4e2cd6dd6ea40e9cf6432de9cf9c9f0650a012e903276cbd",
         "sectionSha256": "e9d8ee8b62c41690319c52c1855fb622b5f27d9a6be1c8626e21bba0211a64ab"
       },
       "evidence": "External owner: Tavall Cloud / Networking / Database / Filesystem runtime & integration tests",
@@ -9775,8 +9777,8 @@
         "section": "Linux-user permission roles",
         "startLine": 103,
         "endLine": 123,
-        "revision": "36751a2899de1add3c6c7a59566626da5a34b832",
-        "documentSha256": "e676f8700065f4c6abba940e81813335013f8ecad708e9584227121dc5df8d12",
+        "revision": "9b851ee2bfe2830f6fe5fefae1c29847cf265357",
+        "documentSha256": "c850e5ce8f7962fc4e2cd6dd6ea40e9cf6432de9cf9c9f0650a012e903276cbd",
         "sectionSha256": "854d3906e49f7485f0adcddad39ad57a3cc5301318a14c0b5358b452a2c7f1ec"
       },
       "evidence": "Owner direction 2026-12-10: user-based Linux isolation for prod services only, keep sudo on dev servers; NEEL_AND_SERVICE_OWNERSHIP.md Linux-user permission roles; engine 'ops-prod-linux-user-isolation'"
@@ -9798,10 +9800,10 @@
       "authority": {
         "path": "docs/quality/GIT_WORKFLOW.md",
         "section": "4.3.1 Review evidence and media proof",
-        "startLine": 428,
-        "endLine": 454,
-        "revision": "99c382a5819817c19f441a0a89ca06236de7c8b3",
-        "documentSha256": "331a72dd32b29bfbb2a163466978370518b367004ed216d1549cc46cb125ff99",
+        "startLine": 429,
+        "endLine": 455,
+        "revision": "b2776e30dd0b15dd7287ea279b883defc073ebc3",
+        "documentSha256": "9ea0a1d52a04d5dbaccb31a25297340a03f25f0d101ea0100751b273e666a19c",
         "sectionSha256": "3acdf657bd493d6e3b490bcc34ae3d551666af19fe6b5b62c16da860e95e525e"
       },
       "evidence": "Owner direction 2026-12-10: everything needs a video or picture for verification, shown in chat output; engine 'evidence-user-visible-media'"
@@ -9966,10 +9968,10 @@
       "authority": {
         "path": "docs/quality/GIT_WORKFLOW.md",
         "section": "4.7 Accountable review and continuous feedback",
-        "startLine": 645,
-        "endLine": 692,
-        "revision": "99c382a5819817c19f441a0a89ca06236de7c8b3",
-        "documentSha256": "331a72dd32b29bfbb2a163466978370518b367004ed216d1549cc46cb125ff99",
+        "startLine": 646,
+        "endLine": 693,
+        "revision": "b2776e30dd0b15dd7287ea279b883defc073ebc3",
+        "documentSha256": "9ea0a1d52a04d5dbaccb31a25297340a03f25f0d101ea0100751b273e666a19c",
         "sectionSha256": "b7d0b0e88528d2f461ff515438679df2e20b58bf78df167e94f5fcb91d37c70b"
       },
       "evidence": "GIT_WORKFLOW.md \u00a74.7: extracted from removed accountable-review doc adapter; review is continuous and advisory; engine 'git-no-human-review-gate'"
@@ -10038,10 +10040,10 @@
       "authority": {
         "path": "docs/quality/NEEL_AND_SERVICE_OWNERSHIP.md",
         "section": "Prohibited Anti-Patterns",
-        "startLine": 227,
-        "endLine": 244,
-        "revision": "36751a2899de1add3c6c7a59566626da5a34b832",
-        "documentSha256": "e676f8700065f4c6abba940e81813335013f8ecad708e9584227121dc5df8d12",
+        "startLine": 231,
+        "endLine": 248,
+        "revision": "9b851ee2bfe2830f6fe5fefae1c29847cf265357",
+        "documentSha256": "c850e5ce8f7962fc4e2cd6dd6ea40e9cf6432de9cf9c9f0650a012e903276cbd",
         "sectionSha256": "9b37ebcda12d050249f117d0d291740914f1d0af1d49434f8db64872d25b9728"
       },
       "evidence": "Wave 2 skills-to-lint (tavall-cloud-topology): NEEL_AND_SERVICE_OWNERSHIP.md Prohibited Anti-Patterns; engine 'ops-nlew-no-conflation'"
@@ -10402,10 +10404,10 @@
       "authority": {
         "path": "docs/quality/GIT_WORKFLOW.md",
         "section": "4.3.1 Review evidence and media proof",
-        "startLine": 428,
-        "endLine": 454,
-        "revision": "99c382a5819817c19f441a0a89ca06236de7c8b3",
-        "documentSha256": "331a72dd32b29bfbb2a163466978370518b367004ed216d1549cc46cb125ff99",
+        "startLine": 429,
+        "endLine": 455,
+        "revision": "b2776e30dd0b15dd7287ea279b883defc073ebc3",
+        "documentSha256": "9ea0a1d52a04d5dbaccb31a25297340a03f25f0d101ea0100751b273e666a19c",
         "sectionSha256": "3acdf657bd493d6e3b490bcc34ae3d551666af19fe6b5b62c16da860e95e525e"
       },
       "remediation": "Capture the changed surfaces with review-evidence live_capture/capture (desktop + mobile), publish with review_evidence.py publish --expected-head <head>, then rerun the check.",
@@ -10428,10 +10430,10 @@
       "authority": {
         "path": "docs/quality/GIT_WORKFLOW.md",
         "section": "4.3.2 PR output schema per output type",
-        "startLine": 456,
-        "endLine": 473,
-        "revision": "99c382a5819817c19f441a0a89ca06236de7c8b3",
-        "documentSha256": "331a72dd32b29bfbb2a163466978370518b367004ed216d1549cc46cb125ff99",
+        "startLine": 457,
+        "endLine": 474,
+        "revision": "b2776e30dd0b15dd7287ea279b883defc073ebc3",
+        "documentSha256": "9ea0a1d52a04d5dbaccb31a25297340a03f25f0d101ea0100751b273e666a19c",
         "sectionSha256": "53298c04478e246761e0f291ae1e5d8821eeec5c96fe94d9b8e56daa4935cb81"
       },
       "remediation": "Add a `PR-Output-Type: <type>` line, the type's `##` sections and `- key: value` evidence lines with real values; tested-head is the exact 40-character evidence commit.",
@@ -10454,10 +10456,10 @@
       "authority": {
         "path": "docs/quality/GIT_WORKFLOW.md",
         "section": "4.3.3 Visual verification of PR photos",
-        "startLine": 475,
-        "endLine": 484,
-        "revision": "99c382a5819817c19f441a0a89ca06236de7c8b3",
-        "documentSha256": "331a72dd32b29bfbb2a163466978370518b367004ed216d1549cc46cb125ff99",
+        "startLine": 476,
+        "endLine": 485,
+        "revision": "b2776e30dd0b15dd7287ea279b883defc073ebc3",
+        "documentSha256": "9ea0a1d52a04d5dbaccb31a25297340a03f25f0d101ea0100751b273e666a19c",
         "sectionSha256": "6305a82c9614e7d62b49af1e5f59d1e333950fb4dcf02af96485e4fc5eb0b006"
       },
       "remediation": "Embed each screenshot with ![alt](url) (desktop 1440x900 and mobile 390x844), measure the captured pages and record `- layout-geometry: overflow=0 overlap=0`, open every photo and record `- vision-inspection: PASS <photo file names>`; fix and recapture on any defect.",
@@ -10529,12 +10531,12 @@
       ],
       "authority": {
         "section": "4.3.4 Portable Workflow visual output",
-        "startLine": 486,
-        "endLine": 494,
-        "documentSha256": "331a72dd32b29bfbb2a163466978370518b367004ed216d1549cc46cb125ff99",
+        "startLine": 487,
+        "endLine": 495,
+        "documentSha256": "9ea0a1d52a04d5dbaccb31a25297340a03f25f0d101ea0100751b273e666a19c",
         "sectionSha256": "b7baae04d5ead30dba01cc78ef014aedb11a642a58479e04ea9d74c1433db562",
         "path": "docs/quality/GIT_WORKFLOW.md",
-        "revision": "99c382a5819817c19f441a0a89ca06236de7c8b3"
+        "revision": "b2776e30dd0b15dd7287ea279b883defc073ebc3"
       },
       "remediation": "Render accessible, responsive offline HTML per Git workflow \u00a74.3.4.",
       "evidence": "Portable output contract 2026-12-13"
@@ -10555,12 +10557,12 @@
       ],
       "authority": {
         "section": "4.3.4 Portable Workflow visual output",
-        "startLine": 486,
-        "endLine": 494,
-        "documentSha256": "331a72dd32b29bfbb2a163466978370518b367004ed216d1549cc46cb125ff99",
+        "startLine": 487,
+        "endLine": 495,
+        "documentSha256": "9ea0a1d52a04d5dbaccb31a25297340a03f25f0d101ea0100751b273e666a19c",
         "sectionSha256": "b7baae04d5ead30dba01cc78ef014aedb11a642a58479e04ea9d74c1433db562",
         "path": "docs/quality/GIT_WORKFLOW.md",
-        "revision": "99c382a5819817c19f441a0a89ca06236de7c8b3"
+        "revision": "b2776e30dd0b15dd7287ea279b883defc073ebc3"
       },
       "remediation": "Compare Atlas graphs before and after changes per Git workflow \u00a74.3.4.",
       "evidence": "Portable output contract 2026-12-13"
@@ -10581,12 +10583,12 @@
       ],
       "authority": {
         "section": "4.3.4 Portable Workflow visual output",
-        "startLine": 486,
-        "endLine": 494,
-        "documentSha256": "331a72dd32b29bfbb2a163466978370518b367004ed216d1549cc46cb125ff99",
+        "startLine": 487,
+        "endLine": 495,
+        "documentSha256": "9ea0a1d52a04d5dbaccb31a25297340a03f25f0d101ea0100751b273e666a19c",
         "sectionSha256": "b7baae04d5ead30dba01cc78ef014aedb11a642a58479e04ea9d74c1433db562",
         "path": "docs/quality/GIT_WORKFLOW.md",
-        "revision": "99c382a5819817c19f441a0a89ca06236de7c8b3"
+        "revision": "b2776e30dd0b15dd7287ea279b883defc073ebc3"
       },
       "remediation": "Present screenshots in an interactive carousel per Git workflow \u00a74.3.4.",
       "evidence": "Portable output contract 2026-12-13"
@@ -10607,12 +10609,12 @@
       ],
       "authority": {
         "section": "4.3.4 Portable Workflow visual output",
-        "startLine": 486,
-        "endLine": 494,
-        "documentSha256": "331a72dd32b29bfbb2a163466978370518b367004ed216d1549cc46cb125ff99",
+        "startLine": 487,
+        "endLine": 495,
+        "documentSha256": "9ea0a1d52a04d5dbaccb31a25297340a03f25f0d101ea0100751b273e666a19c",
         "sectionSha256": "b7baae04d5ead30dba01cc78ef014aedb11a642a58479e04ea9d74c1433db562",
         "path": "docs/quality/GIT_WORKFLOW.md",
-        "revision": "99c382a5819817c19f441a0a89ca06236de7c8b3"
+        "revision": "b2776e30dd0b15dd7287ea279b883defc073ebc3"
       },
       "remediation": "Bind typed output points to declared hooks per Git workflow \u00a74.3.4.",
       "evidence": "Portable output contract 2026-12-13"
@@ -10633,12 +10635,12 @@
       ],
       "authority": {
         "section": "4.3.4 Portable Workflow visual output",
-        "startLine": 486,
-        "endLine": 494,
-        "documentSha256": "331a72dd32b29bfbb2a163466978370518b367004ed216d1549cc46cb125ff99",
+        "startLine": 487,
+        "endLine": 495,
+        "documentSha256": "9ea0a1d52a04d5dbaccb31a25297340a03f25f0d101ea0100751b273e666a19c",
         "sectionSha256": "b7baae04d5ead30dba01cc78ef014aedb11a642a58479e04ea9d74c1433db562",
         "path": "docs/quality/GIT_WORKFLOW.md",
-        "revision": "99c382a5819817c19f441a0a89ca06236de7c8b3"
+        "revision": "b2776e30dd0b15dd7287ea279b883defc073ebc3"
       },
       "remediation": "Render every T3 chat image inside a single navigable html_preview + html_render document per Git workflow \u00a74.3.4.",
       "evidence": "Owner direction 2026-12-13; permanent T3 navigable HTML output workflow"
@@ -10755,10 +10757,10 @@
       "authority": {
         "path": "docs/quality/GIT_WORKFLOW.md",
         "section": "PR work-graph metadata",
-        "startLine": 155,
-        "endLine": 288,
-        "revision": "99c382a5819817c19f441a0a89ca06236de7c8b3",
-        "documentSha256": "331a72dd32b29bfbb2a163466978370518b367004ed216d1549cc46cb125ff99",
+        "startLine": 156,
+        "endLine": 289,
+        "revision": "b2776e30dd0b15dd7287ea279b883defc073ebc3",
+        "documentSha256": "9ea0a1d52a04d5dbaccb31a25297340a03f25f0d101ea0100751b273e666a19c",
         "sectionSha256": "942366a49f77a2bac77b300aa3cef850170ebf568389e0dabdc82ddabdfe2e89"
       },
       "evidence": "Deterministic Tavall Lint engine 'pr-thread-field' (warn-only first release)"
@@ -10986,6 +10988,56 @@
         "sectionSha256": "832653fb5a4a0ea6e7394f44018443332cc2c90c382955fdbe12252e64316b69"
       },
       "evidence": "Deterministic Tavall Lint engine 'security-no-cloud-tavall-private-traffic' (owner 2026-12-25)"
+    },
+    {
+      "id": "module.reloadable-jvm-feature",
+      "title": "JVM features declare isolated, drainable generations",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "module-reloadable-jvm-feature",
+      "scope": "Declared JVM features in the selected paths",
+      "exceptions": "Runtime composition, network providers and native clients retain their own contracts",
+      "categories": [
+        101
+      ],
+      "authority": {
+        "path": "docs/quality/code-architecture/RELOADABLE_JVM_FEATURES.md",
+        "section": "Change the owning feature",
+        "startLine": 3,
+        "endLine": 10,
+        "revision": "a919da00554e573f4e281c3db90e2cc1886adbd2",
+        "documentSha256": "20d61cb6a5a8c38613f4ad12084f36a6df9c114eb093caed93674407effbdaed",
+        "sectionSha256": "239d57cbd9e9d687ff442fecbf80e302fb49beaff2b7d760776901c40b31c9a8"
+      },
+      "remediation": "Use the registered feature loader and declare its complete release lifecycle.",
+      "evidence": "Tracked feature descriptors and production Java source"
+    },
+    {
+      "id": "java.feature-transport",
+      "title": "JVM features use the Tavall service transport",
+      "owner": "Tavall Architecture",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "java-feature-transport",
+      "scope": "Declared JVM features in the selected paths",
+      "exceptions": "Runtime composition, network providers and native clients retain their own contracts",
+      "categories": [
+        120
+      ],
+      "authority": {
+        "path": "docs/quality/code-architecture/RELOADABLE_JVM_FEATURES.md",
+        "section": "Route calls between JVMs",
+        "startLine": 11,
+        "endLine": 15,
+        "revision": "a919da00554e573f4e281c3db90e2cc1886adbd2",
+        "documentSha256": "20d61cb6a5a8c38613f4ad12084f36a6df9c114eb093caed93674407effbdaed",
+        "sectionSha256": "a2c45f741c7a7232041b76b9744c0ce5b9ee7e16db6e702ebaf3a33643f428b6"
+      },
+      "remediation": "Inject the typed service API and route calls through Tavall Networking and Cloud.",
+      "evidence": "Tracked feature descriptors and production Java source"
     }
   ],
   "policyRevision": "f12895cdc9b90eda0bacce991e05367c1207a8b0"
