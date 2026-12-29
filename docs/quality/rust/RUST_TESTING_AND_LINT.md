@@ -1,7 +1,7 @@
 # Rust Testing and Lint
 
-> **Status:** Active  
-> **Authority:** Binding Rust specialization of [Testing and Git](../code-architecture/TESTING_AND_GIT.md), [Rust Code Architecture](../RUST_CODE_ARCHITECTURE.md), and the Tavall Lint rule-pack contract in [Tavall Lint — TECHNICAL](../TAVALL_LINT_TECHNICAL.md)  
+> **Status:** Active\
+> **Authority:** Binding Rust specialization of [Testing and Git](../code-architecture/TESTING_AND_GIT.md), [Rust Code Architecture](../RUST_CODE_ARCHITECTURE.md), and the Tavall Lint rule-pack contract in [Tavall Lint — TECHNICAL](../TAVALL_LINT_TECHNICAL.md)\
 > **Applies to:** Tavall-owned Rust crates, workspaces, binaries, test suites, and Rust rule proposals for the Tavall Lint rule pack
 
 This chapter owns Rust test layout, deterministic fakes/in-memory pipes, Rust verification commands (`cargo test`, `cargo clippy`, `cargo fmt`), and proposed Rust rules for `tavall-lint-rules.json`. Shared testing policy remains with [Testing and Git](../code-architecture/TESTING_AND_GIT.md); the lint engine lifecycle and authority-pinning contract remain with [Tavall Lint — TECHNICAL](../TAVALL_LINT_TECHNICAL.md) and [Tavall Lint — DESIGN](../TAVALL_LINT_DESIGN.md).
@@ -266,7 +266,7 @@ The following records are generated against the current integrated doc content. 
       "startLine": 104,
       "endLine": 123,
       "revision": "44b85f7703e08c58a71ea9342e1a1024f0660efd",
-      "documentSha256": "1c876b759a68c3f4cb75a8721528c867ab697077f1cc2cde5a69a6f888fc5282",
+      "documentSha256": "8d801cd8e00ec1706423c0f109f83ef4f4a254bef35e165a4d2c24360b8e87ba",
       "sectionSha256": "6129a282b4660f6a2231e8eec1519ae978a68237250be401a812aba8d9172a45"
     },
     "remediation": "Rename the type/module to the capability it actually owns (Reader, Writer, Handler, Policy, Authority, List, Ledger) and remove repository CRUD wrappers; move durable behavior to the database module or typed file-record owner.",
@@ -292,7 +292,7 @@ The following records are generated against the current integrated doc content. 
       "startLine": 201,
       "endLine": 209,
       "revision": "44b85f7703e08c58a71ea9342e1a1024f0660efd",
-      "documentSha256": "1c876b759a68c3f4cb75a8721528c867ab697077f1cc2cde5a69a6f888fc5282",
+      "documentSha256": "8d801cd8e00ec1706423c0f109f83ef4f4a254bef35e165a4d2c24360b8e87ba",
       "sectionSha256": "cceaf84b6c4271bad8e670ff8dc628c403ba972a90f89ed7e52f6ea2ed6b2128"
     },
     "remediation": "Return a typed Result, use `?`, `ok_or_else`, `let ... else`, checked bounds/try_into, and typed poison errors; reserve panic only for impossible programmer invariants with an adjacent proof comment.",
@@ -318,7 +318,7 @@ The following records are generated against the current integrated doc content. 
       "startLine": 210,
       "endLine": 217,
       "revision": "44b85f7703e08c58a71ea9342e1a1024f0660efd",
-      "documentSha256": "1c876b759a68c3f4cb75a8721528c867ab697077f1cc2cde5a69a6f888fc5282",
+      "documentSha256": "8d801cd8e00ec1706423c0f109f83ef4f4a254bef35e165a4d2c24360b8e87ba",
       "sectionSha256": "d5c0c6997cf3fb37649e93a84d65a31e670aa66e36585ac4350a40ae7a4d437c"
     },
     "remediation": "Propagate a typed error, model an explicit degraded result with owner/reason, or log once at the boundary that decides the outcome; never replace failure with Ok(())/empty/None on required paths.",
@@ -344,7 +344,7 @@ The following records are generated against the current integrated doc content. 
       "startLine": 193,
       "endLine": 200,
       "revision": "44b85f7703e08c58a71ea9342e1a1024f0660efd",
-      "documentSha256": "1c876b759a68c3f4cb75a8721528c867ab697077f1cc2cde5a69a6f888fc5282",
+      "documentSha256": "8d801cd8e00ec1706423c0f109f83ef4f4a254bef35e165a4d2c24360b8e87ba",
       "sectionSha256": "5afffeaf16aa01831b975243a899ed4258dc5a0354297b5a05b8423dfc3a8c9c"
     },
     "remediation": "Define a domain error enum with Display/Error; map infrastructure errors at the owning boundary and keep `Result<_, String>` only where a human/CLI/protocol message is the contract.",
@@ -370,7 +370,7 @@ The following records are generated against the current integrated doc content. 
       "startLine": 278,
       "endLine": 285,
       "revision": "44b85f7703e08c58a71ea9342e1a1024f0660efd",
-      "documentSha256": "1c876b759a68c3f4cb75a8721528c867ab697077f1cc2cde5a69a6f888fc5282",
+      "documentSha256": "8d801cd8e00ec1706423c0f109f83ef4f4a254bef35e165a4d2c24360b8e87ba",
       "sectionSha256": "30d24f983dfbf1cc029eef92d1f232ef0103782c8506971d0e1546a77fb40b02"
     },
     "remediation": "Use bounded `mpsc::channel(capacity)` with explicit await/backpressure, typed try_send refusal, or stream close policy; track capacity as typed policy when operator-controlled.",
@@ -396,7 +396,7 @@ The following records are generated against the current integrated doc content. 
       "startLine": 137,
       "endLine": 194,
       "revision": "44b85f7703e08c58a71ea9342e1a1024f0660efd",
-      "documentSha256": "4a3239f83a541f77392008b1c7a142bc2e590dd9db3db71c22b1837fa2dbf0e6",
+      "documentSha256": "5e09beac7ccba892b2f1505c98135d4f5bd37c61aaff5517c88da5d7a34e70d3",
       "sectionSha256": "259eaedf11dfdf85dc93c9aa7d55f37107078ffbfbacf0df1fc5fe3fac93ec35"
     },
     "remediation": "Use a chunked bounded line reader (fill_buf/consume), read_exact with a validated length header, `take(limit+1)`, or `Limited::new`; reject overflow with a typed FrameError/HTTP status without allocating the oversized payload.",
@@ -422,7 +422,7 @@ The following records are generated against the current integrated doc content. 
       "startLine": 195,
       "endLine": 214,
       "revision": "44b85f7703e08c58a71ea9342e1a1024f0660efd",
-      "documentSha256": "4a3239f83a541f77392008b1c7a142bc2e590dd9db3db71c22b1837fa2dbf0e6",
+      "documentSha256": "5e09beac7ccba892b2f1505c98135d4f5bd37c61aaff5517c88da5d7a34e70d3",
       "sectionSha256": "6fd2c4e7d06c3c01996cdd99831964cd5a386d088af8497f99971df765415e94"
     },
     "remediation": "Read a fixed header, validate kind/length/checked header+payload bounds before `vec![0; length]` or `with_capacity`, and cap decompression output to the frame maximum.",
@@ -448,7 +448,7 @@ The following records are generated against the current integrated doc content. 
       "startLine": 215,
       "endLine": 227,
       "revision": "44b85f7703e08c58a71ea9342e1a1024f0660efd",
-      "documentSha256": "4a3239f83a541f77392008b1c7a142bc2e590dd9db3db71c22b1837fa2dbf0e6",
+      "documentSha256": "5e09beac7ccba892b2f1505c98135d4f5bd37c61aaff5517c88da5d7a34e70d3",
       "sectionSha256": "6ea8b122fded14fd354048e84b3bf0edd42bebc82420dff170cc3927c04b69ff"
     },
     "remediation": "Discard the bounded remainder of the offending frame without allocating it, fail only that stream/peer with a typed error/close code, and add a regression test proving another stream still completes over the same reader/multiplexer.",
@@ -474,7 +474,7 @@ The following records are generated against the current integrated doc content. 
       "startLine": 230,
       "endLine": 266,
       "revision": "44b85f7703e08c58a71ea9342e1a1024f0660efd",
-      "documentSha256": "4a3239f83a541f77392008b1c7a142bc2e590dd9db3db71c22b1837fa2dbf0e6",
+      "documentSha256": "5e09beac7ccba892b2f1505c98135d4f5bd37c61aaff5517c88da5d7a34e70d3",
       "sectionSha256": "6c00de364f0ca89c5b54b25f405dcc28db31510324a83df7fa9718e2b82d017a"
     },
     "remediation": "Spawn concurrent drain tasks/threads for every piped stdout/stderr stream, retain only a bounded prefix/ring, keep draining after the cap, and kill+wait/reap on cancellation/timeout.",
@@ -500,7 +500,7 @@ The following records are generated against the current integrated doc content. 
       "startLine": 267,
       "endLine": 276,
       "revision": "44b85f7703e08c58a71ea9342e1a1024f0660efd",
-      "documentSha256": "4a3239f83a541f77392008b1c7a142bc2e590dd9db3db71c22b1837fa2dbf0e6",
+      "documentSha256": "5e09beac7ccba892b2f1505c98135d4f5bd37c61aaff5517c88da5d7a34e70d3",
       "sectionSha256": "e275cf23682d16e1dd442ca09e81612c439f5f3ce38daa76ada939593afa3ddc"
     },
     "remediation": "Use `Command::new(program).args([...])`, `launch::quiet_command`, and typed allowlists for URLs/paths/programs; reject `sh -c`/`cmd /C`/interpolated PowerShell; pass explicit env and no secrets in argv.",
@@ -526,7 +526,7 @@ The following records are generated against the current integrated doc content. 
       "startLine": 277,
       "endLine": 300,
       "revision": "44b85f7703e08c58a71ea9342e1a1024f0660efd",
-      "documentSha256": "4a3239f83a541f77392008b1c7a142bc2e590dd9db3db71c22b1837fa2dbf0e6",
+      "documentSha256": "5e09beac7ccba892b2f1505c98135d4f5bd37c61aaff5517c88da5d7a34e70d3",
       "sectionSha256": "28facd449dd056fcab5ec2ed7c87a5e927d31b7c3b06789dee45fa188a526b6b"
     },
     "remediation": "Call `LaunchGuard::check()`/read live grants after constructing the command and immediately before `spawn()` or harness reuse; fail closed with a typed refusal and test that no process starts when denied.",
@@ -552,7 +552,7 @@ The following records are generated against the current integrated doc content. 
       "startLine": 286,
       "endLine": 300,
       "revision": "44b85f7703e08c58a71ea9342e1a1024f0660efd",
-      "documentSha256": "1c876b759a68c3f4cb75a8721528c867ab697077f1cc2cde5a69a6f888fc5282",
+      "documentSha256": "8d801cd8e00ec1706423c0f109f83ef4f4a254bef35e165a4d2c24360b8e87ba",
       "sectionSha256": "f15a73387eb4042ed0ea1daaa778363d5967129071e4a6e4971760ece261a513"
     },
     "remediation": "Move operational capacity into a validated typed policy/config with documented defaults and typed refusal behavior; add `// Capacity policy: <owner/config key>` or `// Protocol limit: <reason>` adjacent to intentional constants.",
@@ -578,7 +578,7 @@ The following records are generated against the current integrated doc content. 
       "startLine": 87,
       "endLine": 93,
       "revision": "44b85f7703e08c58a71ea9342e1a1024f0660efd",
-      "documentSha256": "1c876b759a68c3f4cb75a8721528c867ab697077f1cc2cde5a69a6f888fc5282",
+      "documentSha256": "8d801cd8e00ec1706423c0f109f83ef4f4a254bef35e165a4d2c24360b8e87ba",
       "sectionSha256": "e981cd32e0c0be898c7ae1f66f71f365f184c5cd343536473b62c49a31518014"
     },
     "remediation": "Split by reason to change into cohesive modules with clear ownership; move domain behavior out of entry/router files into typed modules and tests; do not add forwarding wrappers merely to reduce line count.",
@@ -605,7 +605,7 @@ The following records are generated against the current integrated doc content. 
       "startLine": 94,
       "endLine": 103,
       "revision": "44b85f7703e08c58a71ea9342e1a1024f0660efd",
-      "documentSha256": "1c876b759a68c3f4cb75a8721528c867ab697077f1cc2cde5a69a6f888fc5282",
+      "documentSha256": "8d801cd8e00ec1706423c0f109f83ef4f4a254bef35e165a4d2c24360b8e87ba",
       "sectionSha256": "23e494a64f8ef82b0d230f058e36038505d079aca43be6d21929e3f40e5ad764"
     },
     "remediation": "Name the domain role (Handler, Reader, Writer, Router, Registry, Cache, Policy, Authority, Guard, Codec, Adapter, Provider) and move unrelated methods to their real owners.",
@@ -632,7 +632,7 @@ The following records are generated against the current integrated doc content. 
       "startLine": 179,
       "endLine": 190,
       "revision": "44b85f7703e08c58a71ea9342e1a1024f0660efd",
-      "documentSha256": "1c876b759a68c3f4cb75a8721528c867ab697077f1cc2cde5a69a6f888fc5282",
+      "documentSha256": "8d801cd8e00ec1706423c0f109f83ef4f4a254bef35e165a4d2c24360b8e87ba",
       "sectionSha256": "fd34b299d35b6b479d868ea7c782a32fd6c96dcd38d362c177d408dadd0045ee"
     },
     "remediation": "Construct collaborators in the composition root and pass explicit typed handles/closures; move generation state into the owning runtime struct and inject fakes/clocks instead of global lookup.",
@@ -659,7 +659,7 @@ The following records are generated against the current integrated doc content. 
       "startLine": 179,
       "endLine": 190,
       "revision": "44b85f7703e08c58a71ea9342e1a1024f0660efd",
-      "documentSha256": "1c876b759a68c3f4cb75a8721528c867ab697077f1cc2cde5a69a6f888fc5282",
+      "documentSha256": "8d801cd8e00ec1706423c0f109f83ef4f4a254bef35e165a4d2c24360b8e87ba",
       "sectionSha256": "fd34b299d35b6b479d868ea7c782a32fd6c96dcd38d362c177d408dadd0045ee"
     },
     "remediation": "Move mutable state into the owning runtime/registry/cache struct, clear it on unload, pass `Arc` handles explicitly, and use atomics only for independent flags/counters with documented ordering.",
@@ -685,7 +685,7 @@ The following records are generated against the current integrated doc content. 
       "startLine": 99,
       "endLine": 132,
       "revision": "44b85f7703e08c58a71ea9342e1a1024f0660efd",
-      "documentSha256": "4a3239f83a541f77392008b1c7a142bc2e590dd9db3db71c22b1837fa2dbf0e6",
+      "documentSha256": "5e09beac7ccba892b2f1505c98135d4f5bd37c61aaff5517c88da5d7a34e70d3",
       "sectionSha256": "e32eb8761627d09342e27f196d275d67148ff0329ee29be9c41508f15c971234"
     },
     "remediation": "Use `tokio::fs`/`tokio::net`/`tokio::process`/`tokio::time`, `spawn_blocking` with typed join handling, release sync locks before `.await`, and use `tokio::sync::Mutex` only when a guard must cross an await.",
@@ -711,7 +711,7 @@ The following records are generated against the current integrated doc content. 
       "startLine": 46,
       "endLine": 98,
       "revision": "44b85f7703e08c58a71ea9342e1a1024f0660efd",
-      "documentSha256": "4a3239f83a541f77392008b1c7a142bc2e590dd9db3db71c22b1837fa2dbf0e6",
+      "documentSha256": "5e09beac7ccba892b2f1505c98135d4f5bd37c61aaff5517c88da5d7a34e70d3",
       "sectionSha256": "48759119774c7f4927b3b8eca1aceea3119769cc7564354895e09617c3b12a7f"
     },
     "remediation": "Store the JoinHandle/AbortHandle in the owning struct or a JoinSet, signal cancellation on shutdown, and await/abort/reap; prefer Weak-owner cleanup loops for background maintenance.",
@@ -737,7 +737,7 @@ The following records are generated against the current integrated doc content. 
       "startLine": 145,
       "endLine": 160,
       "revision": "44b85f7703e08c58a71ea9342e1a1024f0660efd",
-      "documentSha256": "1c876b759a68c3f4cb75a8721528c867ab697077f1cc2cde5a69a6f888fc5282",
+      "documentSha256": "8d801cd8e00ec1706423c0f109f83ef4f4a254bef35e165a4d2c24360b8e87ba",
       "sectionSha256": "26914e434ecc189822497a3f5cf97e12023bd55b4dfe5b045a9d9ef0a6173cc0"
     },
     "remediation": "Use the concrete type when no boundary exists; otherwise define narrow behavioral methods with typed inputs/results and a real substitution/lifecycle consumer; delete forwarding wrapper traits.",
@@ -763,7 +763,7 @@ The following records are generated against the current integrated doc content. 
       "startLine": 380,
       "endLine": 419,
       "revision": "44b85f7703e08c58a71ea9342e1a1024f0660efd",
-      "documentSha256": "d132be01347e0295955f9ce216d499bed61d70f2afe7b7ca733a802aff744cda",
+      "documentSha256": "c4b25fcee6070fdf9571dbc79d9095a3affd555f5ca4ebc382a1935522b1c6bf",
       "sectionSha256": "5294a5d032e32d3da9bc8e9d97bf66a507f1397806ae2415d3401e22e8af77ff"
     },
     "remediation": "Return typed errors from lower layers and log once where the outcome, fallback, retry, or refusal is decided; clean/truncate/redact untrusted error text and avoid duplicate log-then-return patterns.",
@@ -790,7 +790,7 @@ The following records are generated against the current integrated doc content. 
       "startLine": 260,
       "endLine": 265,
       "revision": "44b85f7703e08c58a71ea9342e1a1024f0660efd",
-      "documentSha256": "1c876b759a68c3f4cb75a8721528c867ab697077f1cc2cde5a69a6f888fc5282",
+      "documentSha256": "8d801cd8e00ec1706423c0f109f83ef4f4a254bef35e165a4d2c24360b8e87ba",
       "sectionSha256": "5377612ec1602f88c46eb18db3a0cf241f77504253720affb9605f68d76af0e8"
     },
     "remediation": "Remove secret-bearing interpolations, redact secret-named fields, strip URL queries/fragments, bound/truncate untrusted strings, and zeroize secret material; keep full sensitive values out of logs/errors/status.",
@@ -816,7 +816,7 @@ The following records are generated against the current integrated doc content. 
       "startLine": 488,
       "endLine": 492,
       "revision": "44b85f7703e08c58a71ea9342e1a1024f0660efd",
-      "documentSha256": "d132be01347e0295955f9ce216d499bed61d70f2afe7b7ca733a802aff744cda",
+      "documentSha256": "c4b25fcee6070fdf9571dbc79d9095a3affd555f5ca4ebc382a1935522b1c6bf",
       "sectionSha256": "65f1a498d09e142c8c97e9ac7ec6b6833cf7b4a4102ec5a7f645f789be57deca"
     },
     "remediation": "Parse JSON with serde into typed structs/enums, validate required/ranged fields with field-specific errors, load once at the composition root, pass immutable values, and use explicit allowlisted overrides only at bootstrap.",
@@ -842,7 +842,7 @@ The following records are generated against the current integrated doc content. 
       "startLine": 266,
       "endLine": 275,
       "revision": "44b85f7703e08c58a71ea9342e1a1024f0660efd",
-      "documentSha256": "1c876b759a68c3f4cb75a8721528c867ab697077f1cc2cde5a69a6f888fc5282",
+      "documentSha256": "8d801cd8e00ec1706423c0f109f83ef4f4a254bef35e165a4d2c24360b8e87ba",
       "sectionSha256": "a998ab87ec50be4e5a62cd9c48365d7f1f93c20c9604ba3364888a1b30b03c53"
     },
     "remediation": "Remove unsafe where safe abstractions exist; isolate unavoidable FFI in a safe wrapper with validated inputs and a `// SAFETY:` comment directly above each unsafe block; never use `static mut`.",
@@ -867,7 +867,7 @@ The following records are generated against the current integrated doc content. 
       "startLine": 330,
       "endLine": 340,
       "revision": "44b85f7703e08c58a71ea9342e1a1024f0660efd",
-      "documentSha256": "1c876b759a68c3f4cb75a8721528c867ab697077f1cc2cde5a69a6f888fc5282",
+      "documentSha256": "8d801cd8e00ec1706423c0f109f83ef4f4a254bef35e165a4d2c24360b8e87ba",
       "sectionSha256": "95bb7dc290b2f08d397c99b5aeb7bb2eee2898e3407763ca6174758d59e496e0"
     },
     "remediation": "Inject `tokio::io::duplex` or an `AsyncRead + AsyncWrite` generic stream and typed fakes for external boundaries; reserve loopback sockets/test helper processes for the boundary actually being verified.",

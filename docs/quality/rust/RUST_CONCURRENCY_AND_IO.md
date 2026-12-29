@@ -1,7 +1,7 @@
 # Rust Concurrency and I/O
 
-> **Status:** Active  
-> **Authority:** Binding Rust specialization of [Rust Code Architecture](../RUST_CODE_ARCHITECTURE.md) and [Code Architecture](../CODE_ARCHITECTURE.md) for Tokio/async lifecycle, task cancellation, drop safety, bounded readers, child processes, transport backpressure, and locking  
+> **Status:** Active\
+> **Authority:** Binding Rust specialization of [Rust Code Architecture](../RUST_CODE_ARCHITECTURE.md) and [Code Architecture](../CODE_ARCHITECTURE.md) for Tokio/async lifecycle, task cancellation, drop safety, bounded readers, child processes, transport backpressure, and locking\
 > **Applies to:** Tavall-owned Rust crates and binaries using Tokio, async I/O, sockets, streams, child processes, filesystem I/O, and shared-state concurrency
 
 This chapter owns the executable rules for concurrency and I/O in Rust. It is intentionally stricter than "make it compile under Tokio": every task, socket, child process, buffer, channel, lock, and blocking call has an owner, a bound, and a failure/cleanup path.

@@ -1,7 +1,7 @@
 # Tavall Primitives in Rust
 
-> **Status:** Active  
-> **Authority:** Language-specific mapping of [Tavall Primitive Specifications](../primitives/README.md) to idiomatic Rust, as a delegated chapter of [Rust Code Architecture](../RUST_CODE_ARCHITECTURE.md)  
+> **Status:** Active\
+> **Authority:** Language-specific mapping of [Tavall Primitive Specifications](../primitives/README.md) to idiomatic Rust, as a delegated chapter of [Rust Code Architecture](../RUST_CODE_ARCHITECTURE.md)\
 > **Applies to:** Tavall-owned Rust workspaces, crates, binaries, services, CLIs, native clients, and adapters
 
 The [primitive specifications](../primitives/README.md) own **what** each primitive guarantees: invariants, lifecycle scope, and banned anti-patterns, independent of language. This document owns **how** those contracts map to native Rust: types, ownership, traits, channels, files, and crates. It does not rewrite a primitive contract or invent a Rust-only exception.

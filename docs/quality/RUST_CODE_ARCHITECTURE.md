@@ -1,7 +1,7 @@
 # Tavall Studios Rust Code Architecture
 
-> **Status:** Active  
-> **Authority:** Binding Rust specialization of [Tavall Studios Code Architecture](CODE_ARCHITECTURE.md)  
+> **Status:** Active\
+> **Authority:** Binding Rust specialization of [Tavall Studios Code Architecture](CODE_ARCHITECTURE.md)\
 > **Applies to:** Tavall-owned Rust workspaces, crates, binaries, services, CLIs, native clients, build scripts, and Rust-facing automation
 
 This document specializes [CODE_ARCHITECTURE.md](CODE_ARCHITECTURE.md) for idiomatic Rust. It owns Rust ownership, module and crate boundaries, trait contracts, composition, error semantics, capability guards, bounded resource rules, and Rust anti-pattern bans. The root document and its delegated chapters remain binding; this file does not replace them.
