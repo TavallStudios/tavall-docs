@@ -68,6 +68,14 @@ A change may require several delegated chapters. A Handler using Tavall DI, Cach
 | CLI commands, arguments, options, routers, execution results | [CLI Framework](code-architecture/CLI_FRAMEWORK.md) and [CLI Architecture](CLI_ARCHITECTURE.md) |
 | Test structure and Git-facing architecture expectations | [Testing and Git](code-architecture/TESTING_AND_GIT.md) and [Git Workflow](GIT_WORKFLOW.md) |
 | Language-agnostic primitive contract and non-Java mapping | [Primitive Specifications](primitives/README.md) |
+| Rust crate/module boundaries, traits, composition, typed errors, capability guards, bounded I/O, banned Rust patterns | [Rust Code Architecture](RUST_CODE_ARCHITECTURE.md) |
+| Rust mapping of every Tavall primitive (composition/DI, reloadable lifecycle, registry, cache, storage/DB, CLI, logging, EventBus, config) | [Rust Primitives Mapping](rust/RUST_PRIMITIVES_MAPPING.md) and [Primitive Specifications](primitives/README.md) |
+| Rust/Tokio task lifecycle, cancellation, drop safety, bounded line/frame readers, child-process stderr draining, launch guards, transport backpressure, locking | [Rust Concurrency and I/O](rust/RUST_CONCURRENCY_AND_IO.md) |
+| Rust test layout, deterministic in-memory pipes/fakes, `cargo test`, `cargo clippy`, and Rust Tavall Lint rule proposals | [Rust Testing and Lint](rust/RUST_TESTING_AND_LINT.md) and [Testing and Git](code-architecture/TESTING_AND_GIT.md) |
+
+### Rust Specialization
+
+Tavall-owned Rust code follows [Rust Code Architecture](RUST_CODE_ARCHITECTURE.md) as the binding Rust specialization of this root. Java-specific mechanisms in this root (`tavall-di`, `@DelegatesTo`, `DependencyAccess`, `IDependencyMap`, JVM threads, Gradle modules, and Java lint rules) map to idiomatic Rust in [Rust Primitives Mapping](rust/RUST_PRIMITIVES_MAPPING.md) and [Rust Concurrency and I/O](rust/RUST_CONCURRENCY_AND_IO.md); the underlying ownership, lifecycle, validation, capability, and bounded-resource invariants remain binding.
 
 ### Conflict Rule
 
@@ -410,3 +418,4 @@ Before accepting a change, confirm:
 - [ ] Exact source files, owning module/runtime, relevant existing classes/tests, and current delegated policy sections were recorded before implementation edits.
 - [ ] For each changed production Java type, the class role, exact sections, and Tavall Java tool applicability or inapplicability are recorded before editing.
 - [ ] Regular Tavall unit/contract/integration/runtime/quality/E2E checks appropriate to the change pass; architecture-test execution remains suspended until canonical policy re-enables it.
+- [ ] Rust changes were checked against [Rust Code Architecture](RUST_CODE_ARCHITECTURE.md) and its `rust/` chapters; no new `*Repository` type, unchecked `unwrap()`/`expect()`/panic on untrusted input, silent error swallowing, unbounded queue/buffer, hardcoded artificial capacity ceiling without operator-policy justification, or god-module was introduced.

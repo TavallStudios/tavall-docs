@@ -809,6 +809,80 @@ routes:
       - docs/quality/primitives/EVENT_BUS.md
       - docs/quality/primitives/CONFIG.md
 
+  - id: rust-code-architecture
+    signals:
+      - rust architecture
+      - rust code architecture
+      - rust crate architecture
+      - rust crate boundary
+      - rust module boundary
+      - rust ownership boundary
+      - rust trait boundary
+      - rust error handling
+      - rust capability guard
+      - rust anti-patterns
+      - rust repository naming
+      - rust unchecked unwrap
+    documents:
+      - docs/quality/RUST_CODE_ARCHITECTURE.md
+
+  - id: rust-primitives-mapping
+    signals:
+      - rust primitives
+      - rust primitive mapping
+      - rust composition root
+      - rust dependency passing
+      - rust registry primitive
+      - rust cache primitive
+      - rust storage primitive
+      - rust cli primitive
+      - rust logging primitive
+      - rust event bus primitive
+      - rust config primitive
+      - rust reloadable lifecycle
+    documents:
+      - docs/quality/rust/RUST_PRIMITIVES_MAPPING.md
+      - docs/quality/RUST_CODE_ARCHITECTURE.md
+      - docs/quality/primitives/README.md
+
+  - id: rust-concurrency-and-io
+    signals:
+      - rust concurrency
+      - rust async
+      - tokio task lifecycle
+      - tokio task cancellation
+      - rust drop safety
+      - bounded frame reader
+      - bounded line reader
+      - oversized frame handling
+      - child process stderr draining
+      - stderr draining
+      - subprocess launch guard
+      - rust transport backpressure
+      - rust locking rules
+      - zero-deadlock locking
+    documents:
+      - docs/quality/rust/RUST_CONCURRENCY_AND_IO.md
+      - docs/quality/RUST_CODE_ARCHITECTURE.md
+
+  - id: rust-testing-and-lint
+    signals:
+      - rust testing
+      - rust test layout
+      - rust in-memory pipe
+      - rust fakes
+      - rust lint rules
+      - rust cargo clippy
+      - rust cargo test
+      - cargo clippy
+      - cargo test
+      - cargo fmt
+      - tavall-lint rust
+      - rust rule proposals
+    documents:
+      - docs/quality/rust/RUST_TESTING_AND_LINT.md
+      - docs/quality/RUST_CODE_ARCHITECTURE.md
+
 rules:
   - An individual signal routes to its owning chapter; combine chapters only when distinct concerns are actually present.
   - For Tavall DI, Database, Registry, Cache, and other canonical tool API/access behavior, consult the owning tool's current checked-in access guide after routing to the relevant shared architecture chapter; shared docs must not duplicate tool internals.
@@ -821,3 +895,4 @@ rules:
   - Load a document template only when creating or materially restructuring that document type.
   - Repository-local AGENTS.md or AGENT.MD remains an instruction source, not a reason to recursively read repository documentation.
   - Repository-local system, design, progression, operating, or migration documents are selected only when the touched system or explicit prompt makes them relevant.
+  - Load the Rust specialization only when Rust crates, Cargo, Tokio, or Rust lint rules are part of the task; Java-only work does not require the Rust chapters.
