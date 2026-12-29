@@ -1268,6 +1268,9 @@ class TavallLintTest(unittest.TestCase):
             path.write_text(text, encoding="utf-8")
 
         engine_rule = self.rule | {"engine": "security-no-cloud-tavall-private-traffic"}
+        # The checker scans its own source. A diagnostic must never look like a live setting.
+        checker = Path(__file__).parent / "tavall_lint/rules_web_db_sec_ops.py"
+        write("scripts/ci/tavall_lint/rules_web_db_sec_ops.py", checker.read_text(encoding="utf-8"))
         write("tavall-cloud-web-frontend/CloudHomePage.java", 'String s = "cloud.tavall.org is reserved.";\n')
         write("deploy/apache/cloud.tavall.org.conf", "<VirtualHost *:443>\n    ServerName cloud.tavall.org\n    ProxyPass / http://127.0.0.1:19091/\n</VirtualHost>\n")
         self.git("add", "-A")
