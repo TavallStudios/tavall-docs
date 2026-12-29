@@ -752,6 +752,31 @@ routes:
     documents:
       - docs/quality/WORKFLOW_REPOSITORY_AND_REGISTRY_OWNERSHIP.md
 
+  - id: tavs-apps-private-repositories-and-priority-rules
+    signals:
+      - private github repo
+      - private github repos
+      - private github repository
+      - private repository for apps
+      - app private repository
+      - apps in private repositories
+      - tavs then apps
+      - tavs first
+      - attach apps to tavs
+      - attach an app to a tav
+      - cascading json metadata
+      - cascading metadata
+      - p0-p6 priority
+      - priority tags
+      - priority tag merge timing
+      - merge timing
+      - lean decision skills
+      - design-principles
+      - project-goals
+      - empirical-research
+    documents:
+      - docs/quality/TAVS_APPS_PRIVATE_REPOSITORIES_AND_PRIORITY_RULES.md
+
   - id: third-party-tool-boundaries
     signals:
       - third party tool
