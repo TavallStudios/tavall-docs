@@ -40,6 +40,7 @@ Use this directory for shared Tavall engineering and documentation policy.
 - [MODULE_SEPARATION.md](code-architecture/MODULE_SEPARATION.md) — module separation decisions: identity axes, dependency direction, SYSTEM/FEATURE lifecycle, migration acceptance, and the product Web frontend repository consolidation policy (ownership exceptions, exact-source manifests and coordinate mapping, rollout/reversion/archival criteria, current migration status).
 - [WEB_ARCHITECTURE.md](WEB_ARCHITECTURE.md) — canonical Tavall web architecture, beginning with endpoint and routing ownership.
 - [WORKFLOW_REPOSITORY_AND_REGISTRY_OWNERSHIP.md](WORKFLOW_REPOSITORY_AND_REGISTRY_OWNERSHIP.md) — public workflow source repository, canonical `tavall-workflows` registry/index, and web listing link ownership; executable workflow format and the Workflows MCP bridge stay separately owned.
+- [TAVS_APPS_PRIVATE_REPOSITORIES_AND_PRIORITY_RULES.md](TAVS_APPS_PRIVATE_REPOSITORIES_AND_PRIORITY_RULES.md) — private GitHub repositories by default for Tavall-built Apps, Tavs → Apps cascading JSON attachment order, P0–P6 priority as work-start ordering only (never merge timing), and lean decision skills with deterministically enforced prose pruned.
 - [CLI_ARCHITECTURE.md](CLI_ARCHITECTURE.md) — canonical Tavall CLI architecture, command ownership, and execution boundaries.
 - [DATABASE_AND_PERSISTENCE_SEPARATION_DESIGN.md](DATABASE_AND_PERSISTENCE_SEPARATION_DESIGN.md) — Database and persistence environment separation design.
 - [DIAGRAM_STANDARDS.md](DIAGRAM_STANDARDS.md) — Tavall technical diagram, SVG, and Notion visual-presentation standards.
@@ -102,13 +103,14 @@ Do not link temporary branches, experiments, migration code, or known-debt imple
 
 | Surface | Sync State | Location | Last Updated | Evidence |
 | --- | --- | --- | --- | --- |
-| GitHub | `PRIMARY` | `TavallStudios/tavall-docs/docs/quality/README.md` | 2026-12-29 6:30 AM PST | `#139` workflow repository and registry ownership policy indexing. |
+| GitHub | `PRIMARY` | `TavallStudios/tavall-docs/docs/quality/README.md` | 2026-12-29 8:40 PM UTC | Indexed `RUST_CODE_ARCHITECTURE.md`, `rust/` chapters, and `TAVS_APPS_PRIVATE_REPOSITORIES_AND_PRIORITY_RULES.md`. |
 | Notion | `NOT_APPLICABLE` | — | 2026-11-26 | GitHub quality index; no 1:1 requirement assigned. |
 
 ### Update History
 
 | Timestamp | Surface | Event | Location | Previous Location | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-29 8:40 PM UTC | GitHub | `UPDATED` | `TavallStudios/tavall-docs/docs/quality/README.md` | Same path | Owner directive 2026-12-29 | Indexed `TAVS_APPS_PRIVATE_REPOSITORIES_AND_PRIORITY_RULES.md` in the Engineering Policy section. |
 | 2026-11-26 9:34 AM PST | GitHub | `UPDATED` | `TavallStudios/tavall-docs/docs/quality/README.md` | Same path | `#139` workflow repository and registry ownership policy. | Indexed `WORKFLOW_REPOSITORY_AND_REGISTRY_OWNERSHIP.md` in the Engineering Policy section. |
 | 2026-11-26 | GitHub | `UPDATED` | `TavallStudios/tavall-docs/docs/quality/README.md` | Same path | `#156` descriptor standardization. | Indexed `TAVALL_DESCRIPTOR_INVENTORY.md` and the standardized README descriptor format routed by `DOCUMENT_ROUTING.yml`. |
 | 2026-09-27 3:04 PM PDT | GitHub | `UPDATED` | `TavallStudios/tavall-docs/docs/quality/README.md` | Same path | Direct docs-only update to `main`. | Indexed canonical PROGRESSION rules/template and added the required document-state footer. |
