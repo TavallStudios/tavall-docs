@@ -41,6 +41,8 @@ These specifications describe **what each primitive guarantees** without binding
 
 A primitive specification is a contract, not a library recommendation. A non-Java implementation may choose language-native syntax and packaging, but it must keep the same ownership boundary, lifecycle scope, validation rules, and banned anti-patterns. When a language cannot express a Java mechanism directly, map the invariant to the closest native mechanism and document the mapping.
 
+Rust mapping: [Rust Primitives Mapping](../rust/RUST_PRIMITIVES_MAPPING.md) translates every specification in this index to idiomatic Rust ownership, traits, channels, typed configuration, and banned Rust anti-patterns under the same contracts.
+
 ## Related Documents
 
 - [Code Architecture](../CODE_ARCHITECTURE.md)
@@ -50,11 +52,14 @@ A primitive specification is a contract, not a library recommendation. A non-Jav
 - [Dependency Injection and Orchestration](../code-architecture/DEPENDENCY_INJECTION_AND_ORCHESTRATION.md)
 - [CLI Architecture](../CLI_ARCHITECTURE.md)
 - [DOCUMENT_ROUTING.yml](../DOCUMENT_ROUTING.yml)
+- [Rust Primitives Mapping](../rust/RUST_PRIMITIVES_MAPPING.md)
+- [Rust Code Architecture](../RUST_CODE_ARCHITECTURE.md)
 
 ## DOC TODO:
 
 - [ ] Link the Config specification to the canonical implementation once that module is created.
 - [ ] Add validated non-Java production references as each target adopts the primitive.
+- [ ] Keep [Rust Primitives Mapping](../rust/RUST_PRIMITIVES_MAPPING.md) synchronized when a primitive contract or canonical implementation changes.
 
 ## Documentation Update State
 
@@ -75,5 +80,6 @@ A primitive specification is a contract, not a library recommendation. A non-Jav
 | --- | --- | --- | --- | --- | --- | --- |
 | 2026-12-23 | GitHub | `CREATED` | `docs/quality/primitives/README.md` | — | SSOT standardization pass. | Added the primitive index and canonical repository resolutions. |
 | 2026-12-23 | Account Storage | `MIGRATED` | `Tavall Account Storage file 4b1263ad-de01-4905-b2b6-a8ea86f26407` | `TavallStudios/tavall-docs/docs/quality/primitives/README.md` | SSOT cold-storage doc canon migration. | Published canonical spec; repo copy is mirror. |
+| 2026-12-29 6:30 AM PST | GitHub | `UPDATED` | `TavallStudios/tavall-docs/docs/quality/primitives/README.md` | Same path | Rust mapping index integration. | Linked `../rust/RUST_PRIMITIVES_MAPPING.md` and `../RUST_CODE_ARCHITECTURE.md`; added DOC TODO synchronization note. |
 
 </details>

@@ -546,7 +546,7 @@ def check_no_cloud_tavall_private_traffic(snap: RepoSnapshot) -> tuple[str, list
                 )
             elif CLOUD_TAVALL_PRIVATE_ASSIGN_RE.search(code):
                 findings.append(
-                    f"{pf.posix}:{lineno}: private control/enrollment/transport setting targets cloud.tavall.org; "
+                    f"{pf.posix}:{lineno}: cloud.tavall.org cannot serve private control, enrollment or transport. "
                     "use Tavall VPC, Nebula overlay, or custom gateway endpoints"
                 )
             elif is_cloud_vhost and CLOUD_TAVALL_PROXY_PASS_RE.search(code):
