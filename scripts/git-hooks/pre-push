@@ -1,0 +1,56 @@
+#!/usr/bin/env python3
+"""Tavall pre-push hook: warns on lease ownership and overlapping open-branch files."""
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import _hooklib  # noqa: E402
+
+
+def changed_files(cwd):
+    base = _hooklib.run_git(["merge-base", "origin/main", "HEAD"], cwd)
+    if base:
+        files = _hooklib.run_git(["diff", "--name-only", "%s..HEAD" % base], cwd)
+        return [line for line in files.splitlines() if line]
+    files = _hooklib.run_git(["diff", "--name-only", "HEAD~1..HEAD"], cwd)
+    return [line for line in files.splitlines() if line]
+
+
+def overlap_warnings(cwd, files, thread):
+    info = _hooklib.git_info(cwd)
+    now = _hooklib.iso_now()
+    warnings = []
+    for lease in _hooklib.all_leases():
+        if lease.get("state") != "ACTIVE" or lease.get("threadId") == thread:
+            continue
+        if str(lease.get("expiresAt", "")) <= now:
+            continue
+        shared = sorted(set(files) & set(lease.get("files", []) if isinstance(lease.get("files"), list) else []))
+        for path in shared:
+            warnings.append(
+                "WARN provenance.overlapping-open-branches: %s is also changed by thread %s on branch %s "
+                "(last heartbeat %s)" % (path, lease.get("threadId"), lease.get("branch"), lease.get("heartbeatAt")))
+    return warnings
+
+
+def main():
+    try:
+        try:
+            sys.stdin.read()
+        except Exception:
+            pass
+        cwd = os.getcwd()
+        thread, _provider = _hooklib.resolve_thread(cwd)
+        files = changed_files(cwd)
+        owner = _hooklib.lease_owner_warnings(cwd, files, thread)
+        for warning in overlap_warnings(cwd, files, thread):
+            print(warning, file=sys.stderr)
+        if owner:
+            return _hooklib.warn_or_fail("; ".join(owner), prefix="WARN provenance.worktree-lease-owner")
+        return 0
+    except Exception:
+        return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

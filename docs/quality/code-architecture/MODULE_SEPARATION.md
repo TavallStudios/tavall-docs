@@ -7,6 +7,8 @@
 > **Owns:** The decision process and integration acceptance for separating Tavall modules, assigning their runtime/API owner, and connecting module-aware CD and host lifecycle.
 > **Does not own:** The module type vocabulary, producer-specific API implementation, generic DI/registry internals, Cloud placement, canonical Gradle/CI policy, or assertion that future operators/deployments already work.
 
+Language-agnostic generation lifecycle contract and non-Java reference usage: [Reloadable Lifecycle Primitive Specification](../primitives/RELOADABLE_LIFECYCLE.md).
+
 ## 1. Boundary Selection: Package Before Module
 
 For each proposed split record: **capability**, current owner and consumers, non-goal, smallest viable boundary, reason a smaller boundary fails, composing parent/fan-in, runtime owner, dependency direction, and an observable end-to-end acceptance path.
@@ -20,7 +22,7 @@ Choose the lowest sufficient boundary:
 5. Independently deployed `RUNTIME` only when a separate executable/process/service lifecycle exists.
 6. Platform/exposed capability only with real cross-product consumers and an owned semantic API; HTTP, CLI, MCP, or UI exposure alone does not make a platform.
 
-Do **not** create a FEATURE simply because a domain has several classes, a storage backend exists, or a directory has a memorable name. Stateless NLEW handlers, records, policy helpers, and cohesive logic remain packages until independent enable/disable/reload, provider selection, failure isolation, configuration, or test ownership is demonstrated. Record the **future split trigger** without prebuilding it.
+Do **not** create a FEATURE simply because a domain has several classes, a storage backend exists, or a directory has a memorable name. Stateless NEEL handlers, records, policy helpers, and cohesive logic remain packages until independent enable/disable/reload, provider selection, failure isolation, configuration, or test ownership is demonstrated. Record the **future split trigger** without prebuilding it.
 
 ## 2. Six Independent Identity Axes
 
@@ -62,11 +64,11 @@ When a change crosses repositories, update the contract producer before downstre
 
 ## 4. SYSTEM, FEATURE, and Runtime Lifecycle
 
-Record for every FEATURE: parent SYSTEM, owning runtime, required capabilities/API imports, optional provider selection, enabled/disabled desired state, observed state and generation, activation order, failure path, teardown order, and what survives reload. The canonical Tavall DI/module-lifecycle infrastructure owns transition mechanics.
+Record for every FEATURE: parent SYSTEM, owning runtime, required capabilities/API imports, optional provider selection, enabled/disabled desired state, observed artifact version/digest and reload epoch, activation order, failure path, teardown order, and what survives reload. The canonical Tavall DI/module-lifecycle infrastructure owns transition mechanics.
 
 - Disabling a parent SYSTEM denies its dependent FEATURES and its aggregate capability. It must **not** disable unrelated SYSTEMs or restart the owning RUNTIME.
-- Disabling/reloading one FEATURE isolates that FEATURE and its declared dependents; unrelated siblings remain available. A removed dependency, stale generation, denied capability, or failed rebinding fails closed.
-- Use generation-safe registration/unregistration. Replacement must retire prior listeners, scheduler work, cache/registry handles, dependency aliases and references. A failed activation must leave the last healthy generation serving or fail closed, report the observed failure, and follow the authorized rollback/reconciliation policy. Artifact rollback and desired-profile rollback are **separate explicit CD decisions**, not side effects of pure DI profile resolution.
+- Disabling/reloading one FEATURE isolates that FEATURE and its declared dependents; unrelated siblings remain available. A removed dependency, stale reload epoch/revision, denied capability, or failed rebinding fails closed.
+- Use epoch-safe registration/unregistration bound to canonical artifact version identity (see [VERSIONING.md](../VERSIONING.md#versions-vs-runtime-revisions-retiring-generation-as-identity)). Replacement must retire prior listeners, scheduler work, cache/registry handles, dependency aliases and references. A failed activation must leave the last healthy version serving or fail closed, report the observed failure, and follow the authorized rollback/reconciliation policy. Artifact rollback and desired-profile rollback are **separate explicit CD decisions**, not side effects of pure DI profile resolution.
 - API compatibility, startup/shutdown ordering, host permissions, failover, and rollback belong to the actual owning RUNTIME and deployment system. Do not claim dynamic loading/reload support until the host passes an E2E test.
 - The universal `tavall module` command is a **planned** central operator surface in Tavall CLI, with intended `tavall-cd-cli` ownership in Tavall CI. The currently checked-in `tavall-ci-cli` supports `tavall ci` commands, **not** verified universal `tavall module` commands. Document planned permissions and contracts without representing that future interface as shipped.
 
@@ -84,9 +86,9 @@ Filesystem:
   Tavall Cloud                  consuming RUNTIME / placement authority
 
 Redis: tavall-database owns Redis and DB-facing state; it is not a Filesystem backend.
-NLEW: tavall-nlew owns reusable Node/Lane/Environment/Workspace contracts and
+NEEL: tavall-neel owns reusable Node/Lane/Environment/Workspace contracts and
   domain behavior; Cloud owns concrete control/placement/execution. Stateless
-  NLEW per-record handlers can remain packages, not automatic FEATURES.
+  NEEL per-record handlers can remain packages, not automatic FEATURES.
 Web: tavall-web owns generic web runtime/framework concerns; tavall-web-mc
   owns the Minecraft Web surface; tavall-mc keeps Minecraft gameplay authority.
 MC anti-cheat: tavall-mc-anticheat-system is presently a SYSTEM with
@@ -160,16 +162,16 @@ Tavall CI (canonical single Gradle orchestration)
 
 Source CI uses approved shared Executors and bounded operation workspaces; it does **not** require a service Environment, and Cloud does not replace the repository's Gradle structure or Tavall CI's policy. CD deploys the **same verified bytes** from the frozen bundle, never rebuilds a supposed equivalent per-target result. For targets using different module sets, the selected desired profile is a separate versioned configuration identity tied to the available artifact catalog, target and release; the profile is **not** the artifact digest.
 
-The current `tavall-di` source already defines typed `DeploymentModuleProfile`, `EffectiveDeploymentModuleProfile` and `IModuleProfileResolver` / `ModuleProfileResolver` for immutable desired composition. They carry schema version, profile identity, runtime target, configuration generation, explicitly enabled/disabled IDs and dependency-first order. Unknown module IDs, disabled required dependencies and cycles fail closed. The producer's module-profile documentation explicitly states this is **pure resolution**; it does not persist desired state, mutate running registrations or implement dynamic reload. These profile APIs also require exact-source/dependency acceptance before implying a published runtime-compatible version.
+The current `tavall-di` source already defines typed `DeploymentModuleProfile`, `EffectiveDeploymentModuleProfile` and `IModuleProfileResolver` / `ModuleProfileResolver` for immutable desired composition. They carry schema version, profile identity, runtime target, configuration revision (legacy field name `configurationGeneration`, migrating per [VERSIONING.md](../VERSIONING.md#versions-vs-runtime-revisions-retiring-generation-as-identity)), explicitly enabled/disabled IDs and dependency-first order. Unknown module IDs, disabled required dependencies and cycles fail closed. The producer's module-profile documentation explicitly states this is **pure resolution**; it does not persist desired state, mutate running registrations or implement dynamic reload. These profile APIs also require exact-source/dependency acceptance before implying a published runtime-compatible version.
 
-`tavall-registry` and the consuming runtime own observed per-module/per-generation activation state and live transition orchestration. Cloud owns service Environment, placement and runtime recovery. Durable desired profile storage and operator mutation authority must be resolved at their designated CD/control owner; Redis/cache state is not independent durable authority. A SYSTEM cascades disable only to its dependent FEATURES; unrelated SYSTEMs remain available. Runtime health must expose requested generation, observed generation, failure reason, activation/readiness and cleanup progress before CD promotes traffic.
+`tavall-registry` and the consuming runtime own observed per-module version/epoch activation state and live transition orchestration. Cloud owns service Environment, placement and runtime recovery. Durable desired profile storage and operator mutation authority must be resolved at their designated CD/control owner; Redis/cache state is not independent durable authority. A SYSTEM cascades disable only to its dependent FEATURES; unrelated SYSTEMs remain available. Runtime health must expose requested and observed artifact version/digest (with any CAS revision/epoch strictly subordinate), failure reason, activation/readiness and cleanup progress before CD promotes traffic.
 
 ### What load, reload, and deploy mean
 
 | Requested action | Intended owner | Required distinction / proof |
 | --- | --- | --- |
 | Enable/disable compiled-in FEATURE | Runtime/registry through canonical module lifecycle, with resolved profile | Register/unregister contract surfaces and stop/reject work; no bytecode swap implied |
-| Reload FEATURE configuration or generation | Runtime host and Tavall DI/registry generation binding | Drain in-flight work, unregister listeners/tasks/aliases, atomically publish new generation and close old; unaffected siblings remain |
+| Reload FEATURE configuration or version | Runtime host and Tavall DI/registry reload-epoch binding | Drain in-flight work, unregister listeners/tasks/aliases, atomically publish new artifact version/epoch and close old; unaffected siblings remain |
 | Load/unload new binary/module bytecode | Only a host with an actual supported loader/isolation mechanism | Verify classloader ownership, linkage, transitive versions, platform hooks, cleanup and rollback; otherwise requires new runtime artifact/restart |
 | Deploy module code through CD | Tavall CI/CD + Cloud runtime deployment authority | Exact-source build, immutable bundle, profile compatibility, service readiness and authorized promotion |
 | Disable a SYSTEM | Its owning RUNTIME/module registry | Cascade to dependent FEATURES, reject stale calls; do not stop the entire application |
@@ -215,9 +217,9 @@ Tavall Web (checked-in Spring app composition, not a dynamic plugin claim)
 
 The Content FEATURE names above correspond to checked-in modules; the two deployment-target profile examples are **illustrative**, not verified production configuration. The runtime README documents `AutoPostRuntimeLifecyclePostgresTest` (7 cases) as environment-gated on `TAVALL_CONTENT_TEST_DATABASE_URL` and explicitly notes missing external account, AI, analytics and queue bridges. Disabled publishing must not be bypassed by alternate adapters, and account/post authorization remains mandatory. The Web example illustrates typed Gradle/source boundaries; current Spring app module mounting must not be portrayed as supporting zero-downtime live class replacement.
 
-The approved operational acceptance suite exercises: exact candidate source, artifact and profile digests; target authorization; unavailable/disabled/cyclic dependencies; idempotent enable/disable; one-FEATURE reload and sibling isolation; parent cascade; concurrent requests during draining; stale generation access; restart reconstruction; failed activation rollback/fail-closed; health/traffic promotion; and runtime compatibility. Real host E2E is required for claims about hot loading or zero-downtime transitions. The generic `tavall module` operator CLI and universal any-target module-aware CD remain planned until their implementation and tests are verified.
+The approved operational acceptance suite exercises: exact candidate source, artifact and profile digests; target authorization; unavailable/disabled/cyclic dependencies; idempotent enable/disable; one-FEATURE reload and sibling isolation; parent cascade; concurrent requests during draining; stale revision/epoch access; restart reconstruction; failed activation rollback/fail-closed; health/traffic promotion; and runtime compatibility. Real host E2E is required for claims about hot loading or zero-downtime transitions. The generic `tavall module` operator CLI and universal any-target module-aware CD remain planned until their implementation and tests are verified.
 
-See [CI/CD](../CI_CD.md) for source, evidence, frozen delivery and promotion authority; [NLEW and Service Ownership](../NLEW_AND_SERVICE_OWNERSHIP.md) for service Environments; [Module Types](../MODULE_TYPES.md) for classifications; and [Tavall DI module profiles](https://github.com/TavallStudios/tavall-di/blob/main/docs/module-profiles/README.md) for the current checked-in *desired-composition-only* contract.
+See [CI/CD](../CI_CD.md) for source, evidence, frozen delivery and promotion authority; [NEEL and Service Ownership](../NEEL_AND_SERVICE_OWNERSHIP.md) for service Environments; [Module Types](../MODULE_TYPES.md) for classifications; and [Tavall DI module profiles](https://github.com/TavallStudios/tavall-di/blob/main/docs/module-profiles/README.md) for the current checked-in *desired-composition-only* contract.
 
 ## 8. Product Web Frontend Repository Consolidation (Tavall Web)
 
@@ -262,6 +264,7 @@ Some browser-facing capabilities must **not** be pushed into an arbitrary produc
 Rules that follow from the exceptions:
 
 - A product frontend module must not take ownership of sessions, login, MFA, authorization policy, MCP transport, documentation source, or payment provider logic.
+- A `*-web-frontend` module must never spawn processes (no `ProcessBuilder` or `Runtime.exec`); delegate process construction and lifecycle to the owning `tavall-<tool>` wrapper (Node/T3: `tavall-t3`).
 - Web-host/identity tooling and genuinely reusable independently versioned tools are audited as exceptions; every other `tavall-web-*` repository is audited individually against this section before any move, because a similar name is not evidence that the repository is only frontend.
 - Deprecating compatibility source is handled by its own migration gates, not by relocating it into a product owner.
 
@@ -337,7 +340,7 @@ These are **not** executed. Do not describe any of them as consolidated, and do 
 - Blog/Times, Biz, Contractors, Labs, MC Studio, Ventures and remaining `tavall-web-*` repositories — individually audited per 8.3, not batched.
 - Any Web-side consumption of product modules that the Web `main` manifest does not declare (for example the MC frontend consumed through Web staging work): the manifest, not this table, decides.
 
-See [Module Types](../MODULE_TYPES.md#repository-module-names-that-are-not-types-2026-11-26) for the name-versus-type rule, [CI/CD](../CI_CD.md) for manifest, evidence and promotion authority, [VERSIONING](../VERSIONING.md) for artifact/source identity, [Web Architecture](../WEB_ARCHITECTURE.md) for route ownership, and [NLEW and Service Ownership](../NLEW_AND_SERVICE_OWNERSHIP.md) for host/service placement.
+See [Module Types](../MODULE_TYPES.md#repository-module-names-that-are-not-types-2026-11-26) for the name-versus-type rule, [CI/CD](../CI_CD.md) for manifest, evidence and promotion authority, [VERSIONING](../VERSIONING.md) for artifact/source identity, [Web Architecture](../WEB_ARCHITECTURE.md) for route ownership, and [NEEL and Service Ownership](../NEEL_AND_SERVICE_OWNERSHIP.md) for host/service placement.
 
 ## Documentation Update State
 

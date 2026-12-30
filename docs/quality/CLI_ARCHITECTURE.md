@@ -1,5 +1,7 @@
 # Tavall CLI Architecture
 
+Language-agnostic contract and non-Java reference usage: [CLI Primitive Specification](primitives/CLI.md).
+
 ## 1. Overview and Primary Objective
 
 `TavallStudios/tavall-cli` is the canonical reusable **Tavall CLI framework**.
@@ -89,7 +91,7 @@ CLI commands are behavioral components within the Tavall architecture. Consequen
 2. **`@DelegatesTo` Declaration:** Use bare `@DelegatesTo` for concrete-only commands; provide assignable interface parameters only when a meaningful domain contract exists.
 3. **`DependencyAccess` for Collaborators:** Commands implement `DependencyAccess<...>` or domain bundles to access collaborators via `getInstance().myCapability()`.
 4. **No Constructor Injection:** Commands must never declare constructors accepting managed collaborators.
-5. **No Direct Map Access:** Commands do not interact directly with `IDependencyMap` or `DependencyMap`. Dependency lookup infrastructure is restricted to `@CompositionBoundary` roots.
+5. **No Direct Map Access:** Commands do not interact directly with `IDependencyMap` or `DependencyMap`. Dependency lookup infrastructure is restricted to `org.tavall.dependency.*` DI infrastructure; no command or consumer class holds an `IDependencyMap` field.
 
 ### Canonical CLI Command Pattern
 

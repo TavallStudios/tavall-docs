@@ -1,0 +1,73 @@
+{
+  "schemaVersion": "tavall.simulation-atlas/1",
+  "updatedAt": "2026-12-07",
+  "authorityDoc": "docs/quality/SIMULATION_ATLAS.md",
+  "visualHtmlPath": "docs/quality/TAVALL_SIMULATION_ATLAS.html",
+  "simulations": [
+    {
+      "id": "inference-elastic-lb-76-controls",
+      "name": "Tavall Web In-Software Elastic Load Balancer & 76-Control Stress Runner",
+      "repository": "TavallStudios/tavall-web",
+      "entryPath": "tavall-web-app/src/main/java/org/tavall/novus/web/inference/capacity/InferenceElasticLoadBalancerRunner.java",
+      "testPath": "tavall-web-app/src/test/java/org/tavall/novus/web/inference/capacity/InferenceElasticLoadBalancerRunnerTest.java",
+      "domain": "elastic-load-balancing",
+      "tracksPerUserConsumption": true,
+      "reasoningBudgetDefaultTokens": 4096,
+      "supportsProfitableSpeedForcing": true,
+      "zeroCashSafe": true,
+      "authorityDoc": "docs/quality/SIMULATION_ATLAS.md"
+    },
+    {
+      "id": "inference-factory-economics",
+      "name": "Inference Factory Multi-Model Economics & 71+5 Margin Control Simulator",
+      "repository": "TavallStudios/workflow-inference-management",
+      "entryPath": "calc/factory_simulation.py",
+      "testPath": "tests/test_factory_simulation.py",
+      "domain": "inference-economics",
+      "tracksPerUserConsumption": true,
+      "reasoningBudgetDefaultTokens": 4096,
+      "supportsProfitableSpeedForcing": true,
+      "zeroCashSafe": true,
+      "authorityDoc": "docs/quality/SIMULATION_ATLAS.md"
+    },
+    {
+      "id": "inference-per-user-workload-cost",
+      "name": "Single-User Multi-Stream Workload Consumption & Profitable Speed-Forcing Model",
+      "repository": "TavallStudios/workflow-inference-management",
+      "entryPath": "calc/per_user_simulation.py",
+      "testPath": "tests/test_per_user_simulation.py",
+      "domain": "inference-economics",
+      "tracksPerUserConsumption": true,
+      "reasoningBudgetDefaultTokens": 4096,
+      "supportsProfitableSpeedForcing": true,
+      "zeroCashSafe": true,
+      "authorityDoc": "docs/quality/SIMULATION_ATLAS.md"
+    },
+    {
+      "id": "t3-chat-speed-knob-and-elastic-standby",
+      "name": "T3 Chat Speed Knob PAYG/Hardware Planner, Sterile Standby & Zstd CAS Lifecycle Harness",
+      "repository": "TavallStudios/tavall-ai-chat",
+      "entryPath": "t3-host/src/speed-planner.mjs",
+      "testPath": "t3-host/test/gateway.test.mjs",
+      "domain": "chat-hosting-storage",
+      "tracksPerUserConsumption": true,
+      "reasoningBudgetDefaultTokens": 4096,
+      "supportsProfitableSpeedForcing": true,
+      "zeroCashSafe": true,
+      "authorityDoc": "docs/quality/SIMULATION_ATLAS.md"
+    },
+    {
+      "id": "remote-bridge-pq-transport-policy",
+      "name": "Remote Bridge Post-Quantum TLS 1.3 & Hybrid SSH Fail-Closed Security Evaluator",
+      "repository": "TavallStudios/tavall-ai",
+      "entryPath": "tavall-ai-runtime-remote-bridge/src/main/java/org/tavall/ai/bridge/system/RemoteMachineSecurityPolicyEvaluator.java",
+      "testPath": "tavall-ai-runtime-remote-bridge/src/test/java/org/tavall/ai/bridge/system/RemoteBridgePostQuantumSecurityTest.java",
+      "domain": "security-transport",
+      "tracksPerUserConsumption": false,
+      "reasoningBudgetDefaultTokens": 0,
+      "supportsProfitableSpeedForcing": false,
+      "zeroCashSafe": true,
+      "authorityDoc": "docs/quality/SIMULATION_ATLAS.md"
+    }
+  ]
+}

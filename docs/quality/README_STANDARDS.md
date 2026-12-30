@@ -36,7 +36,7 @@ Use [MODULE_README_TEMPLATE.md](MODULE_README_TEMPLATE.md).
 
 ## Human-readable descriptors (What is this?)
 
-Every repository root README and every real module README opens with a standardized orientation block that answers **"What is this?"** before any other section. A technical identifier such as `tavall-nlew` or `tavall-di` is a necessary but insufficient answer: it names the thing without telling a new developer, user, or agent what kind of thing it is.
+Every repository root README and every real module README opens with a standardized orientation block that answers **"What is this?"** before any other section. A technical identifier such as `tavall-neel` or `tavall-di` is a necessary but insufficient answer: it names the thing without telling a new developer, user, or agent what kind of thing it is.
 
 The orientation block is one line plus one sentence:
 

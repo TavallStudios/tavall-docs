@@ -72,6 +72,8 @@ These are product/experience invariants. Tavall Forge, Tavall MC, and other owni
 - No paid randomized rewards, gambling-style monetization, misleading expected outcomes, or pay-to-win competitive advantages in Tavall-owned games. Any narrower accepted product policy may be stricter.
 - When evaluating promotions/affiliate campaigns, apply the personal-outcome test: **Would we be comfortable if someone we cared about acted on this promotion and lost money or suffered the downside?** Review campaign-specific claims, disclosure, legal/platform requirements, and harm; reject offers that fail this test.
 - Do not treat growth metrics as permission to compromise safety, privacy, accessibility, or informed consent.
+- Inference deploy-ready gate (owner 2026-12-09, cloud-cluster multi-replica architecture): a configuration is deploy-ready only when (a) its full-cycle margin clears the margin floor, (b) it cites at least one published benchmark source, and (c) no hard blocker remains (testbed-only, missing price).
+- Simulation before any hardware run still applies. The 95% confidence lower-bound gate is retired and no longer applies.
 
 ## 4. Product Review and Exceptions
 

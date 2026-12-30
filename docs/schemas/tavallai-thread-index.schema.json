@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/TavallStudios/tavall-docs/main/docs/schemas/tavallai-thread-index.schema.json",
+  "title": "Tavall AI Thread Index",
+  "description": "Manifest of AI conversation threads associated with a PROVENANCE .tavallai root.",
+  "type": "object",
+  "required": ["threads"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "threads": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "provider", "observedAt", "ref"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "provider": {
+            "enum": ["antigravity-cli", "claude-code", "codex", "devin", "gemini-cli", "human", "ci", "unknown"]
+          },
+          "observedAt": { "type": "string", "format": "date-time" },
+          "ref": { "type": "string", "minLength": 1 },
+          "runIds": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+          "title": { "type": "string" }
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true
+}

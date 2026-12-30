@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tavall Org-Wide Simulation Atlas</title>
+<style>
+  :root {
+    --bg: #080808;
+    --surface: #111110;
+    --surface-2: #1A1A18;
+    --ink: #F3F3EF;
+    --ink-2: #A9A9A2;
+    --rule: #242421;
+    --rule-strong: #3E3E39;
+    --amber: #E5B94C;
+    --teal: #5CC8B5;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 32px 24px 64px;
+    background: var(--bg);
+    color: var(--ink);
+    font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+  }
+  main { max-width: 1180px; margin: 0 auto; }
+  h1 { font-size: 2rem; letter-spacing: -0.025em; margin: 0 0 8px; }
+  h2 { font-size: 1.2rem; margin: 28px 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--rule); }
+  .meta { color: var(--ink-2); font-size: 13px; margin-bottom: 24px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 24px; }
+  .card { background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; padding: 14px 16px; }
+  .kpi-label { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-2); }
+  .kpi-val { font-size: 1.55rem; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .graph-wrap { background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; padding: 16px; overflow-x: auto; margin-bottom: 24px; }
+  table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; overflow: hidden; font-size: 13.5px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  th { color: var(--ink-2); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; background: var(--surface-2); }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: var(--ink); background: #1A1A18; padding: 2px 5px; border-radius: 4px; }
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; border: 1px solid var(--rule-strong); background: var(--surface-2); color: var(--ink); }
+  .pill-ok { border-color: var(--teal); color: var(--teal); }
+  .pill-warn { border-color: var(--amber); color: var(--amber); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Tavall Org-Wide Simulation Atlas</h1>
+  <p class="meta"><strong>Authority:</strong> <code>docs/quality/SIMULATION_ATLAS.md</code> · <strong>Registry:</strong> <code>docs/quality/simulation-atlas-registry.json</code> · <strong>Lint Rule:</strong> <code>simulation.atlas-registry-contract</code> · <strong>Policy:</strong> $0 cash CPU-only deterministic harnesses</p>
+
+  <div class="grid">
+    <div class="card"><div class="kpi-label">Registered Simulators</div><div class="kpi-val">5</div></div>
+    <div class="card"><div class="kpi-label">Per-User Cost Tracked</div><div class="kpi-val">4 / 4 LLM</div></div>
+    <div class="card"><div class="kpi-label">Default Reasoning Budget</div><div class="kpi-val">4,096 tok</div></div>
+    <div class="card"><div class="kpi-label">External Cash Spend</div><div class="kpi-val">$0.00</div></div>
+  </div>
+
+  <h2>Cross-Repository Simulation Topology</h2>
+  <div class="graph-wrap">
+    <svg viewBox="0 0 1120 260" width="100%" height="260" role="img" aria-label="Tavall Simulation Atlas Topology">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#A9A9A2"/>
+        </marker>
+      </defs>
+      <rect x="20" y="24" width="240" height="84" rx="10" fill="#1A1A18" stroke="#F3F3EF" stroke-width="1.5"/>
+      <text x="36" y="52" fill="#F3F3EF" font-size="13" font-weight="700">inference-factory-economics</text>
+      <text x="36" y="72" fill="#A9A9A2" font-size="11">workflow-inference-management</text>
+      <text x="36" y="90" fill="#5CC8B5" font-size="11">71+5 controls · 4096 reasoning</text>
+
+      <rect x="20" y="144" width="240" height="84" rx="10" fill="#1A1A18" stroke="#F3F3EF" stroke-width="1.5"/>
+      <text x="36" y="172" fill="#F3F3EF" font-size="13" font-weight="700">inference-per-user-workload-cost</text>
+      <text x="36" y="192" fill="#A9A9A2" font-size="11">calc/per_user_simulation.py</text>
+      <text x="36" y="210" fill="#5CC8B5" font-size="11">True run cost · Force tok/s floor</text>
+
+      <rect x="380" y="84" width="290" height="92" rx="10" fill="#1A1A18" stroke="#F3F3EF" stroke-width="2"/>
+      <text x="396" y="114" fill="#F3F3EF" font-size="13.5" font-weight="700">inference-elastic-lb-76-controls</text>
+      <text x="396" y="134" fill="#A9A9A2" font-size="11">tavall-web · InferenceElasticLoadBalancerRunner</text>
+      <text x="396" y="154" fill="#E5B94C" font-size="11">Multi-site DP/P-D/EP · Per-user cost &amp; failover</text>
+
+      <rect x="790" y="24" width="305" height="84" rx="10" fill="#1A1A18" stroke="#F3F3EF" stroke-width="1.5"/>
+      <text x="806" y="52" fill="#F3F3EF" font-size="13" font-weight="700">t3-chat-speed-knob-and-elastic-standby</text>
+      <text x="806" y="72" fill="#A9A9A2" font-size="11">tavall-ai-chat · t3-host/src/speed-planner.mjs</text>
+      <text x="806" y="90" fill="#5CC8B5" font-size="11">PAYG Speed Knob · Zstd CAS · X25519MLKEM768</text>
+
+      <rect x="790" y="144" width="305" height="84" rx="10" fill="#1A1A18" stroke="#3E3E39" stroke-width="1.5"/>
+      <text x="806" y="172" fill="#F3F3EF" font-size="13" font-weight="700">remote-bridge-pq-transport-policy</text>
+      <text x="806" y="192" fill="#A9A9A2" font-size="11">tavall-ai · RemoteMachineSecurityPolicyEvaluator</text>
+      <text x="806" y="210" fill="#A9A9A2" font-size="11">Fail-closed PQ TLS 1.3 &amp; hybrid SSH verification</text>
+
+      <line x1="260" y1="66" x2="378" y2="116" stroke="#A9A9A2" stroke-width="1.6" marker-end="url(#arr)"/>
+      <line x1="260" y1="186" x2="378" y2="144" stroke="#A9A9A2" stroke-width="1.6" marker-end="url(#arr)"/>
+      <line x1="670" y1="118" x2="788" y2="68" stroke="#F3F3EF" stroke-width="1.8" marker-end="url(#arr)"/>
+      <line x1="670" y1="146" x2="788" y2="186" stroke="#A9A9A2" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#arr)"/>
+    </svg>
+  </div>
+
+  <h2>Registered Simulation Harnesses</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Simulation ID</th>
+        <th>Repository &amp; Source Authority</th>
+        <th>Domain</th>
+        <th>Per-User Cost</th>
+        <th>Reasoning Default</th>
+        <th>Profitable Speed Forcing</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>inference-elastic-lb-76-controls</code></td>
+        <td><strong>TavallStudios/tavall-web</strong><br><code>InferenceElasticLoadBalancerRunner.java</code></td>
+        <td><span class="pill">elastic-load-balancing</span></td>
+        <td><span class="pill pill-ok">Tracked</span></td>
+        <td><code>4096 tok</code></td>
+        <td><span class="pill pill-ok">Enforced</span></td>
+      </tr>
+      <tr>
+        <td><code>inference-factory-economics</code></td>
+        <td><strong>TavallStudios/workflow-inference-management</strong><br><code>calc/factory_simulation.py</code></td>
+        <td><span class="pill">inference-economics</span></td>
+        <td><span class="pill pill-ok">Tracked</span></td>
+        <td><code>4096 tok</code></td>
+        <td><span class="pill pill-ok">Enforced</span></td>
+      </tr>
+      <tr>
+        <td><code>inference-per-user-workload-cost</code></td>
+        <td><strong>TavallStudios/workflow-inference-management</strong><br><code>calc/per_user_simulation.py</code></td>
+        <td><span class="pill">inference-economics</span></td>
+        <td><span class="pill pill-ok">Tracked</span></td>
+        <td><code>4096 tok</code></td>
+        <td><span class="pill pill-ok">Enforced</span></td>
+      </tr>
+      <tr>
+        <td><code>t3-chat-speed-knob-and-elastic-standby</code></td>
+        <td><strong>TavallStudios/tavall-ai-chat</strong><br><code>t3-host/src/speed-planner.mjs</code></td>
+        <td><span class="pill">chat-hosting-storage</span></td>
+        <td><span class="pill pill-ok">Tracked</span></td>
+        <td><code>4096 tok</code></td>
+        <td><span class="pill pill-ok">Enforced</span></td>
+      </tr>
+      <tr>
+        <td><code>remote-bridge-pq-transport-policy</code></td>
+        <td><strong>TavallStudios/tavall-ai</strong><br><code>RemoteMachineSecurityPolicyEvaluator.java</code></td>
+        <td><span class="pill">security-transport</span></td>
+        <td><span class="pill">N/A (Transport)</span></td>
+        <td><code>0 tok</code></td>
+        <td><span class="pill">N/A</span></td>
+      </tr>
+    </tbody>
+  </table>
+</main>
+</body>
+</html>

@@ -22,11 +22,11 @@ A pull request is not merely a final merge request. For Tavall development, an o
 
 There is no organization-wide limit on the number of open pull requests and no global rule that freezes creation of unrelated pull requests merely because reconciliation is active elsewhere. Large open-PR counts are normal for sufficiently active repositories. Coordination happens through accurate targets, stacking, dependency metadata, staging files, and reconciliation, not by serializing the entire organization behind one integration queue.
 
-Pull-request merge readiness is governed by exact-head integration validation and documented work-graph metadata: an exact-head `REQUIRED_ALL` PASS from the canonical Tavall CI gate, combined with complete PR metadata (PR Type, PR State, staging ancestry, and Tavall work item linkage), constitutes full authorization to merge.
+Pull-request merge readiness is governed by exact-head Factory/Git pipeline validation and documented work-graph metadata: the ordinary compile-and-package gate plus every change-impact check selected for the candidate's source and affected-module graph (see [CI_CD.md](CI_CD.md) and [Autonomous Factory Merge and Production Promotion](TAVALL_AUTONOMOUS_CI_CD_POLICY.html)), combined with valid PR metadata, constitutes full standing authorization to merge. Do not require a blanket `REQUIRED_ALL` full-suite run, a test per class, an arbitrary test-count threshold, or a separate `TAVALL-VERIFIED` comment when the typed receipt already carries the result.
 
 **No PR may wait on a human review gate:**
-- Once exact-head checks have passed and documented metadata conforms, the PR is merged directly into its authorized target branch without pausing for independent human approval, review ceremonies, or an "awaiting review" gate.
-- Independent review and Owner Self-Review provide valuable architectural, security, and operational feedback, and should continue asynchronously or post-merge; they do not constitute a blocking gate that halts continuous automated integration.
+- Once exact-head Factory/Git checks have passed and documented metadata conforms, the PR is merged directly into its authorized target branch without pausing for independent human approval, review ceremonies, or an "awaiting review" gate.
+- Independent review and Owner Self-Review provide valuable architectural, security, and operational feedback, and continue asynchronously or post-merge; they do not constitute a blocking gate that halts continuous automated integration.
 - Draft status is an implementation-in-progress indicator, not a merge blocker: when authorized changes and checks are complete, Draft PRs are merged directly via standard merge commit or squashed per repository policy.
 
 Pull-request promotion requires configured checks to pass unless an authorized owner explicitly accepts an override, blocking conversations to be resolved, requested changes to be cleared, and the change to reach `main` through the GitHub merge flow.
@@ -49,11 +49,10 @@ Independent work:
 
 ```text
 remote working branch <-> open PR
--> active Development Staging/Runtime/Staging PR ancestry
--> exact-head integrated validation at every staging tier
--> accountable review
--> explicit repository/release staging promotion to main
--> manual production deployment
+-> active Development Staging/Runtime/Staging PR ancestry (when used)
+-> exact-head Factory/Git compile-and-package + risk-selected checks
+-> autonomous merge to authorized target / main
+-> typed Tavall CI/CD autonomous production promotion (with backup, readiness, health and rollback guardrails)
 ```
 
 Stacked dependent work:
@@ -78,15 +77,14 @@ PR C ---------> integration target
 staging file records intended composition, dependencies, validation, and conflicts
 ```
 
-Owner-authored pull-request work follows the same graph but uses Owner Self-Review or independent human review for promotion.
+Owner-authored pull-request work follows the same automated graph; Owner Self-Review or asynchronous review does not block promotion.
 
 Trusted owner direct work, when repository-specific rules permit it:
 
 ```text
 owner push to main
--> GitHub human review of the pushed change
 -> reconcile affected open PRs and staging state
--> manual production deployment
+-> typed Tavall CI/CD promotion with backup, health and rollback guardrails
 ```
 
 An authorized owner may explicitly override review when necessary. Deployment remains a separate decision.
@@ -125,6 +123,7 @@ working/release-validation
 
 Once a pull request exists for that branch, treat the PR and its branch as one durable unit of work.
 
+- One active thread per work folder (owner 2026-12-25): the thread record names its machine and its one work folder; two active threads never share a work folder. Agents read everywhere the person allows and write only in their own thread's work folder. See [LINUX_SECURITY.md](LINUX_SECURITY.md#agent-access-rules-one-thread-one-work-folder).
 - Continue meaningful work on the existing PR branch instead of creating replacement PRs for the same scope.
 - Push coherent commits to GitHub while work is in progress. Do not leave the authoritative or most useful state only in a local worktree or uncommitted local execution state.
 - Keep the PR description, dependencies, validation, and linked issues current as the branch evolves.
@@ -201,7 +200,12 @@ CONTROL coordination values such as `CANONICAL` and `SUPERSEDED` describe enviro
 - `Issue:` GitHub Issue URL or reference (when backed by an issue);
 - `Work Graph Node:` Specific Work Graph node identity;
 - `Parent PR:` Explicit reference to parent pull request in the stack (or `None (<target>)`);
-- `Staging PR:` Link to the persistent integration root PR for the repository.
+- `Staging PR:` Link to the persistent integration root PR for the repository;
+- `Thread:` `<provider>:<thread-id>` using the canonical provider enum from `AGENT_ARCHITECTURE.md` §6 (for example `claude-code:<uuid>`, `human:<name>`, or `ci:<run-id>`);
+- `Worktree:` `<repo>/<branch>` or `None (logical only)`;
+- `Lease:` `<leaseId>` when a local worktree lease is held.
+
+Commit messages may carry the same fields as trailers (`Thread: <provider>:<thread-id>`, optional `Worktree:` and `Lease:`). Merge and revert commits are exempt. The `Thread:`, `Worktree:`, and `Lease:` fields are introduced warn-only in the first release: validators and hooks report warnings, and the local `blocking` setting exists and defaults to `false`.
 
 ##### Canonical source identity
 
@@ -450,6 +454,47 @@ Use supported native GitHub media attachments when the available authenticated t
 
 The Agent-owned review-evidence tool validates manifests, prepares the review section and publishes/updates a bounded PR or issue comment through existing GitHub tools/CLI. Retries update the same evidence block instead of adding duplicate comments. Cross-repository PRs may refer to shared evidence in its owning repository, naming the consumer scope and tested source graph. Captured media does not replace required architecture, persistence, regression, CI, product authorization or promotion checks.
 
+#### 4.3.2 PR output schema per output type
+
+Every PR body declares one PR output type and carries that type's sections and evidence keys (owner direction 2026-12-13). Tavall Lint rule `pr.output-schema-by-type` enforces it. The output type says what evidence the change needs. It is separate from the graph **PR Type** (`FEATURE`, `STAGING`, and so on) in Section 3.2.
+
+- Declare the output type on its own line: `PR-Output-Type: <type>`.
+- Sections are `##` headings; evidence keys are `- key: value` lines with real values, not `TODO`, `TBD`, `n/a` or `<...>` placeholders.
+- `tested-head` is the exact 40-character commit that the evidence covers.
+
+| PR output type | Required sections | Required evidence keys |
+|---|---|---|
+| `ui-frontend` | Summary, Changes, Tests, Visual verification | `tested-head`, `preview-url`, `layout-geometry`, `vision-inspection` |
+| `backend-service` | Summary, Changes, Tests | `tested-head`, `test-command`, `test-result`, `regression-baseline` |
+| `infrastructure-deploy` | Summary, Changes, Deployment, Rollback | `tested-head`, `target-environment`, `health-check`, `rollback-plan` |
+| `docs-rules` | Summary, Changes, Validation | `tested-head`, `validation-command`, `validation-result` |
+| `carrier-promotion` | Summary, Carried PRs, Integration | `tested-head`, `carried-prs`, `source-tree`, `integration-result` |
+
+- A PR whose diff touches a UI path is checked as `ui-frontend` as well, whatever its declared output type. UI paths extend the `pr-media-lint` classification: markup and style files anywhere, scripts under `src/main` or a frontend folder, `*Page*` classes and templates.
+- Mixed PRs declare the output type of their riskiest change; split them when the schemas conflict.
+
+#### 4.3.3 Visual verification of PR photos
+
+Screenshots are evidence only after someone has checked them. Saving or printing them is not enough (owner direction 2026-12-13, after an overlapping-card and horizontal-scrollbar defect shipped with screenshots attached). Tavall Lint rule `pr.inline-photo-visual-verification` enforces it for every UI PR.
+
+- **Inline photos:** embed each screenshot in the PR body or evidence comment with Markdown `![Desktop 1440x900](https://example.org/desktop.png)` or `<img>`. A link-only list does not count. Do not use local paths such as `/home/`, `/tmp/` or `file://`.
+- **Viewports:** cover desktop (≥ 1280 px wide, default 1440×900) and mobile (≤ 480 px wide, default 390×844). Name the viewport in the alt text or file name.
+- **Layout geometry:** measure each captured page in the browser and record `- layout-geometry: overflow=0 overlap=0`. `overflow` counts the page or card containers that scroll horizontally (`scrollWidth > clientWidth`). `overlap` counts text boxes whose bounding rectangles intersect.
+- **Vision inspection:** a reviewer, either an agent with an image-reading tool or a human, opens every inline photo and records `- vision-inspection: PASS <photo file names>`. The line names every embedded photo. The reviewer looks for overlapping text, clipping, scrollbars, missing content and broken layout.
+- **Any defect blocks merge:** a non-zero geometry count or a `FAIL` inspection blocks the PR. Fix the layout, capture again and verify again. Never re-label a defect as known or passing.
+- A `media-exempt: <reason>` line is valid only for a UI-path change with no visible impact.
+
+#### 4.3.4 Portable Workflow visual output
+
+- `output.html-visual-first-class` requires self-contained, responsive dark HTML with accessible labels. Embed assets locally. Remove broken links, raw paths and placeholders before preview or publication.
+- `output.atlas-before-after-required` requires labeled Before and After graph panels whenever a run changes `TAVALL_UNIFIED_ATLAS.html` or `atlas-data.json`.
+- `output.image-html-carousel-required` groups two or more screenshots into a captioned carousel with accessible previous and next buttons, arrow keys, a live counter, thumbnails and zoom.
+- `output.workflow-output-point-contract` checks optional `output_points` arrays. Give each point a unique `id`, a `kind`, a `title`, a renderer `template` (use `html` for visual output), and nonempty `hooks`, `lintRules` and `requiredSections` arrays. Reference hook IDs in the same release. Match the slot with `data-tavall-output-point`.
+- `output.t3-chat-navigable-html-images` requires that whenever an agent outputs images or screenshots in T3 chat (or any HTML-capable chat surface), every image is presented inside a single navigable, self-contained HTML document via `html_preview` + `html_render` (marked with `data-tavall-t3-navigable`, transparent root background, T3 theme CSS variables `var(--foreground)` / `var(--border)`, fluid widths, interactive carousel + lightbox `<dialog>`, and tabs when multiple groups exist) rather than raw paths or static Markdown image dumps.
+- Run `scripts/ci/render_visual_output.py --title Review --image one.png --image two.png --atlas-before old.svg --atlas-after new.svg --metrics 12 16 --output-point review -o report.html` (or pass `--t3-navigable` for T3 `html_render` output). Supply static markup without scripts or remote references.
+- Run `scripts/ci/check_html_output.py report.html --manifest tavall-workflow.json --output-point review --changed atlas-data.json`. Repeat `--changed` per path. For shadow lint, supply `TAVALL_HTML_OUTPUT` and newline-separated `TAVALL_CHANGED_FILES`. Verify the rendered geometry and inline photos under §4.3.3.
+
+
 ### 4.4 Pull requests are working branches
 
 Treat pull requests as durable branches with review metadata attached, not as paperwork created only after implementation is complete.
@@ -682,7 +727,7 @@ Each meaningful automated finding should include severity, affected code, a real
 
 For a user-authorized fix-and-merge campaign, conflicts, Draft status, absent hosted TCI, stale blocker records, and missing checks are active work states, not reasons to stop. Refresh current remote PR heads, parent refs, and check state before deciding what remains. After each merge, reconcile `.tavallai` and ledger state to GitHub; superseded blocker text is historical evidence and does not override current user authorization.
 
-Use repository-local exact-source checks and the Tavall GitHub Bot's check/review tools as the merge evidence surface. When those checks pass and the target branch rules permit the authorized owner merge, continue even if hosted Tavall CI or CONTROL execution is unavailable. Standing merge authorization applies: merge directly once exact-head `REQUIRED_ALL` PASS is achieved and PR metadata is valid. Do not solicit a second confirmation, pause for human review approval, or create artificial blockers. Do not switch to GitHub Actions or request Codex PR review. Keep a Draft PR Draft while repairing; do not mark it Ready just to trigger a merge or review. A merge API response that rejects only Draft status is not a stopping condition: push an ordinary two-parent merge commit to the authorized target using the repository's permitted owner path, then confirm the PR's merged state and exact merge commit on GitHub. A conflict, stale base, stale check, or absent check similarly starts another repair pass; do not hand the user a “merge blockers” list while an authorized repair path remains available. Preserve branch protections and use only repository-permitted merge paths.
+Use repository-local exact-source checks, GitHub Actions CI runs (when enabled within repository limits), and Tavall CI / Tavall GitHub Bot typed receipts as the merge evidence surface. When the exact-head compile-and-package gate and risk-selected change-impact checks pass and the target branch rules permit merge, continue even if hosted Tavall CI or CONTROL execution is unavailable. Standing merge authorization applies: merge directly once exact-head required receipts pass and PR metadata is valid. Do not solicit a second confirmation, pause for human review approval, or create artificial blockers. Keep a Draft PR Draft while repairing; do not mark it Ready just to trigger a merge or review. A merge API response that rejects only Draft status is not a stopping condition: push an ordinary two-parent merge commit to the authorized target using the repository's permitted owner path, then confirm the PR's merged state and exact merge commit on GitHub. A conflict, stale base, stale check, or absent check similarly starts another repair pass; do not hand the user a “merge blockers” list while an authorized repair path remains available. Preserve branch protections and use only repository-permitted merge paths.
 
 ### 4.11 CI ledger preflight before hosted CI
 
@@ -699,15 +744,15 @@ A preflight that cannot read the ledger is a gap, not an authorization: report t
 
 **R3 — Staging fast path.** Working-branch and staging pull requests are accepted on the cheapest gate that still gives the required guarantee, which keeps hosted full CI available for the cases that genuinely need it.
 
-At its exact current head, a working or staging pull request uses this fast path:
+At its exact current head, a working, staging, or routine `main` pull request uses the Factory/Git risk-selected path:
 
-- the repository's compilation gate — the `compilation` profile where the repository declares one, otherwise its equivalent build-only profile (in `tavall-docs`, `scripts/ci/run --profile build` / `scripts/ci/verify build`);
-- targeted local tests for the changed area (the owning module's or package's unit and contract tests, not a repository-wide suite);
-- a real end-to-end run of the change as a user, runtime, CLI, or tool would exercise it;
-- a pull-request comment that starts with `TAVALL-VERIFIED <sha7>` and lists the tests and end-to-end run that actually executed;
-- a completed ledger preflight (Section 4.11) for anything hosted.
+- the repository's compile-and-package gate (in `tavall-docs`, `scripts/ci/verify build` or `scripts/ci/verify all`);
+- targeted checks selected by the Factory/Git change-impact and risk map for security/authentication, money/state, migrations/data safety, public contracts, and known regressions (no test-per-class mandate, no arbitrary test-count threshold, and no blanket full-suite requirement);
+- a runtime reload or live end-to-end check only when the changed user/runtime behavior requires that live guarantee;
+- typed durable receipts bound to the exact commit SHA (a separate `TAVALL-VERIFIED <sha7>` comment is optional when the typed receipt already carries the result);
+- a completed ledger preflight (Section 4.11) for hosted Tavall CI requests, or an eligible GitHub Actions CI run when combining CI capacity across repositories.
 
-Full (`all`) CI is reserved for: batched promotion of a staging root to `main`; database migrations, SQL, and security/authentication code on any branch; artifact and package publication; and changes to build, CI, `.tavallci`/`.tavallcd`, or dependency-lock configuration. [CI_CD.md](CI_CD.md) owns the verification ladder, the affected-module graph, and the exact hosted gate behavior; this section owns when the fast path applies instead of the full rung.
+Broader composed (`L4`) validation is reserved for affected build/CI/CD definitions, dependency locks or Gradle composition, database migrations and SQL, security/authentication, and mapped public contracts that require composed integration verification. [CI_CD.md](CI_CD.md) and [TAVALL_AUTONOMOUS_CI_CD_POLICY.html](TAVALL_AUTONOMOUS_CI_CD_POLICY.html) own the verification ladder, the affected-module graph, and autonomous promotion semantics.
 
 The fast path shortens validation, not accountability. Staging ancestry, exact-head identity, pull-request metadata, accountable review, and truthful evidence are unchanged, and every new push invalidates fast-path evidence for its head. A pull request that needs the full rung states why, and a pull request that claims the fast path shows its evidence.
 
@@ -845,42 +890,28 @@ Provide relevant repository documents, active PR relationships, and issues; requ
 
 ## 6. Production promotion and deployment
 
-[CI_CD.md](CI_CD.md) owns CI execution, exact-source evidence, immutable artifact identity, delivery validation, and production-promotion semantics. This workflow owns the Git, review, staging, and source-promotion path that carries validated work toward those CI/CD boundaries.
-
-A production-promotion pull request or staged promotion must explain release scope, included issues and pull requests, stack relationships where relevant, important behavior changes, migrations and configuration, automated and manual evidence, risks and untested paths, rollback, and post-deployment verification.
+[CI_CD.md](CI_CD.md) and [Autonomous Factory Merge and Production Promotion](TAVALL_AUTONOMOUS_CI_CD_POLICY.html) own CI execution, exact-source evidence, immutable artifact identity, delivery validation, and standing autonomous production-promotion semantics. This workflow owns the Git, staging, and source-promotion path that carries validated work toward those CI/CD boundaries.
 
 Before merging:
 
 - [ ] The target and source branches are correct.
 - [ ] Stack parents are merged, included, or intentionally promoted together.
 - [ ] Staging files or manifests reflect the intended integration state when used by the repository.
-- [ ] The current diff has independent approval or a valid Owner Self-Review.
-- [ ] Stale review was renewed.
-- [ ] Checks pass or an authorized owner override is documented.
-- [ ] Blocking conversations are resolved.
-- [ ] Issues and included pull requests are linked.
-- [ ] Migration, configuration, rollback, and post-deployment steps are documented.
-- [ ] Automated output is not being treated as independent review.
-- [ ] Deployment remains a separate authorized action.
+- [ ] Exact-head compile-and-package and risk-selected change-impact checks pass (or an authorized owner override is documented).
+- [ ] Blocking conversations are resolved and issues/PRs are linked.
+- [ ] Migration, configuration, rollback, and post-deployment checks are recorded when applicable.
 
-### 6.1 Deployment remains separate
+### 6.1 Autonomous typed Tavall CI/CD promotion
 
-Merging into `main` does not automatically authorize or perform deployment.
+Under the 2026-12-07 owner standing authorization, registered Tavall automation may promote routine exact-head candidates merged to `main` through typed Tavall CI/CD (`plan`, `apply`, `verify`, `promote`) without waiting for a separate per-release human click, provided every guardrail holds:
 
-The production source may be identified through a pull request, merge record, release, tag, build metadata, artifact metadata, staging manifest, or deployment tooling. Contributors are not expected to manually hunt through Git history for a commit SHA when GitHub or the build system already records the source revision.
+- [ ] The exact source SHA and immutable artifact digest match the passing CI/CD receipts.
+- [ ] A registered acting identity and explicit deployment target are recorded.
+- [ ] The configured backup is captured or a verified no-backup classification is recorded.
+- [ ] Target-specific readiness and health checks pass and a known-good rollback candidate is retained.
+- [ ] No destructive data mutation or action outside existing spend/authority grants is included without its own explicit authorization.
 
-Before deploying:
-
-- [ ] The production source and artifact are identified.
-- [ ] Review and validation status are known.
-- [ ] Untested paths are documented.
-- [ ] Configuration, secrets, and migrations are ready.
-- [ ] Backups, rollback artifacts, or recovery procedures exist where appropriate.
-- [ ] The deployment owner and affected services are known.
-- [ ] Post-deployment checks and monitoring are defined.
-- [ ] Active PR branches, staging state, or synchronization branches include direct production corrections that must not be overwritten later.
-
-After deployment, verify service health, migrations, expected behavior, warnings and errors, and dependent systems. Record the deployed source and begin rollback when acceptance checks fail.
+Stop immediately and roll back when configured recovery rules permit if any required receipt is missing, stale, or mismatched, the acting identity is unavailable, readiness/health fails, or an unsafe migration/state condition appears.
 
 ## 7. GitHub Issues as engineering context
 
@@ -917,12 +948,13 @@ Record rejected approaches, link implementation work, and close issues only when
 - [ ] Meaningful in-progress work is pushed to the remote PR branch.
 - [ ] Every commit in this branch belongs to this pull request and is linked to its authorizing issue or task; nothing was committed unreviewed to `main`, `staging`, or another shared branch (R1, Section 4.4).
 - [ ] Hosted CI was requested only after the ledger preflight: exact current pull-request head, open pull request, no queued/running/passed duplicate, and within the 24-hour full-CI quota (R2, Section 4.11).
-- [ ] Staging fast-path evidence for this exact head is recorded (`compilation`/`build` gate, targeted tests, real end-to-end run, `TAVALL-VERIFIED <sha7>`), or the full `all` justification is stated (R3, Section 4.12).
+- [ ] Exact-head Factory/Git compile-and-package and risk-selected check receipts are recorded (a separate `TAVALL-VERIFIED <sha7>` comment is optional when the typed receipt carries the result).
 - [ ] The task ends `MERGED` or `CLOSED` with the reason recorded on the linked issue and QA Task Board, and no dangling branch or worktree remains (R4, Section 4.13).
 - [ ] The pull request explains what changed and why.
 - [ ] `tjXJNOOBIE` and every materially authoring bot or automation are attributed in the pull-request body; real commit-level co-authorship is recorded when available.
 - [ ] Exact-head `REQUIRED_ALL` PASS is achieved and documented.
 - [ ] PR Type, PR State, Parent PR, Staging PR, and QA Task Board task link are recorded in the PR body; no PR waits on a human review gate before merging once checks pass.
+- [ ] The PR body follows its `PR-Output-Type` schema; a UI PR embeds verified desktop and mobile photos inline, with `layout-geometry: overflow=0 overlap=0` and a `vision-inspection: PASS` line naming every photo (Sections 4.3.2–4.3.3).
 - [ ] Tavall PR Review Agent ROLE pass is recorded and meaningful findings are addressed or explained.
 - [ ] Local exact-source checks and current-head Tavall CI/GitHub Bot checks are recorded. List any unrun gate explicitly and continue its repair while authorized work remains.
 

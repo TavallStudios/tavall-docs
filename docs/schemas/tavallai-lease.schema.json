@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/TavallStudios/tavall-docs/main/docs/schemas/tavallai-lease.schema.json",
+  "title": "Tavall AI Worktree Lease",
+  "description": "Local worktree lease record stored outside repositories in the lease folder; never tracked in repository files.",
+  "type": "object",
+  "required": [
+    "schemaVersion", "leaseId", "repo", "branch", "worktreePath", "threadId",
+    "provider", "principal", "files", "acquiredAt", "heartbeatAt", "expiresAt", "state"
+  ],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "leaseId": { "type": "string", "minLength": 1 },
+    "repo": { "type": "string", "minLength": 1 },
+    "branch": { "type": "string" },
+    "worktreePath": { "type": "string", "minLength": 1 },
+    "laneId": { "type": "string" },
+    "threadId": { "type": "string", "minLength": 1 },
+    "provider": {
+      "enum": ["antigravity-cli", "claude-code", "codex", "devin", "gemini-cli", "human", "ci", "unknown"]
+    },
+    "parentThreadId": { "type": "string" },
+    "principal": { "type": "string", "minLength": 1 },
+    "files": { "type": "array", "items": { "type": "string" } },
+    "acquiredAt": { "type": "string", "format": "date-time" },
+    "heartbeatAt": { "type": "string", "format": "date-time" },
+    "expiresAt": { "type": "string", "format": "date-time" },
+    "state": { "enum": ["ACTIVE", "EXPIRED", "RELEASED", "ORPHANED"] },
+    "updatedAt": { "type": "string", "format": "date-time" },
+    "releasedAt": { "type": "string", "format": "date-time" },
+    "releaseReason": { "type": "string" },
+    "reapedAt": { "type": "string", "format": "date-time" },
+    "reapReason": { "type": "string" },
+    "worktreePresent": { "type": "boolean" },
+    "host": { "type": "string" },
+    "pid": { "type": "integer" }
+  },
+  "additionalProperties": true
+}

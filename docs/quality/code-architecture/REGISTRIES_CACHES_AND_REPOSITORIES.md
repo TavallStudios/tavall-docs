@@ -6,6 +6,8 @@
 
 This chapter classifies runtime, cached, distributed, operation, and durable state. The file name retains `REPOSITORIES` only for link/history compatibility. **Repository is not an approved Tavall application class role.**
 
+Language-agnostic contracts and non-Java reference usage: [Registry Primitive Specification](../primitives/REGISTRY.md) and [Cache Primitive Specification](../primitives/CACHE.md).
+
 ## Canonical Tool Authority
 
 `tavall-registry`, `tavall-cache`, `tavall-database`, and the other canonical Tavall Java tool repositories own the API shape and implementation model of their respective tools.
@@ -167,7 +169,7 @@ Rules:
 - **Authority.** The owning module is the only writer. The files are the durable authority for that state. The process rebuilds its in-memory view from them on start, so a restart resumes instead of starting over.
 - **Record shape.** One typed, versioned record per key in a fast, compact format chosen by the owner. Every record carries its schema version, owner identity, and a monotonic revision. Never a loose map dumped to disk.
 - **Mechanics.** Write, replace, rename, lock, and digest only through [`tavall-filesystem`](https://github.com/TavallStudios/tavall-filesystem) atomic primitives: write-temp then atomic replace, and the cross-process exclusive lock when more than one process can write the same key. Read-check-replace under that lock is the compare-and-set. Consumers never call `java.nio` file mutation directly for this state.
-- **Location.** Under the owner's configured state root on the Executor's local NFS, laid out by typed identity (for example `<state-root>/<owner>/<record-type>/<id>`). Per [Tavall NLEW and Service Ownership](../NLEW_AND_SERVICE_OWNERSHIP.md), a path is a physical location, never canonical identity, and `/srv/<service>` does not become a registry or configuration authority.
+- **Location.** Under the owner's configured state root on the Executor's local NFS, laid out by typed identity (for example `<state-root>/<owner>/<record-type>/<id>`). Per [Tavall NEEL and Service Ownership](../NEEL_AND_SERVICE_OWNERSHIP.md), a path is a physical location, never canonical identity, and `/srv/<service>` does not become a registry or configuration authority.
 - **Lifecycle.** The owner defines retention and cleanup for completed or abandoned records, and recovery of torn or partial writes on start (a record that fails its digest or schema check is quarantined and reported, not silently dropped).
 - **Not for** cross-owner queries, multi-record transactions, or user-facing application truth. Those stay in Tavall Database.
 
@@ -228,6 +230,25 @@ validate
 ```
 
 Any different order documents authority, idempotency, durable commit boundary, retry ownership, partial-failure visibility, restoration, reconciliation, audit, and rollback.
+
+## Database Outage Resistance
+
+Owner direction 2026-11-26 (Offline Durability GENERAL) and 2026-12-13 (P0 Resilience). Contracts live in [`tavall-database-resilience-api`](https://github.com/TavallStudios/tavall-database/tree/main/tavall-database-resilience-api); the file-backed implementation in `tavall-database-resilience`.
+
+- **Classify every durable mutation.** Each one declares a `DataOperationClass`: `LOCALLY_AUTHORITATIVE`, `APPEND_ONLY`, `OPTIMISTICALLY_MERGEABLE` or `GLOBALLY_AUTHORITY_REQUIRED`. There is no default.
+- **Fail closed for authority.** Authorization, financial settlement, ownership changes, unique claims and distributed leases are `GLOBALLY_AUTHORITY_REQUIRED`. They commit online or fail closed while the authority is unreachable, and are never journaled.
+- **Acknowledge only what is durable.** An offline-acceptable mutation is acknowledged only after the local journal fsyncs it through Tavall Filesystem atomics. A rejected append (capacity, free-disk floor, I/O) acknowledges nothing.
+- **One authority.** The journal is an outage buffer, not a second source of truth. Reconciliation writes through the domain's idempotent writer, in journal order, then updates projections per [Cross-Storage Mutation](#cross-storage-mutation).
+- **Deterministic conflicts.** Domain resolvers decide from revisions, fencing epochs, payloads and mutation ids only. No wall clock, randomness or node-local state.
+- **Caches stay disposable.** A journal entry or dirty snapshot is never stored in a cache tier and never expires.
+- **Outages degrade, never restart.** Liveness never calls a database. Readiness and degraded status report it (backlog, conflicts, reconciliation progress, durability guarantee).
+- **Not here:** Cloud runtime coordination and other deliberately database-independent systems stay PostgreSQL-free.
+
+Enforcement: Tavall Lint `data.operation-classification-fail-closed` and `runtime.db-outage-non-restarting-health`.
+
+##### Why
+
+A database outage must cost availability of authority-required operations only. Restarting a working service because its database is down turns a partial outage into a full one. Accepting authority-required writes offline would let partitioned replicas diverge on money, ownership or uniqueness.
 
 ## Testing
 
