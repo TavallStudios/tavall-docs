@@ -50,7 +50,7 @@ Independent work:
 ```text
 remote working branch <-> open PR
 -> active Development Staging/Runtime/Staging PR ancestry (when used)
--> exact-head Factory/Git compile-and-package + risk-selected checks
+-> exact-head Factory/Git changed-module verification + risk-selected checks
 -> autonomous merge to authorized target / main
 -> typed Tavall CI/CD autonomous production promotion (with backup, readiness, health and rollback guardrails)
 ```
@@ -710,7 +710,7 @@ Each meaningful automated finding should include severity, affected code, a real
 
 For a user-authorized fix-and-merge campaign, conflicts, Draft status, absent hosted TCI, stale blocker records, and missing checks are active work states, not reasons to stop. Refresh current remote PR heads, parent refs, and check state before deciding what remains. After each merge, reconcile `.tavallai` and ledger state to GitHub; superseded blocker text is historical evidence and does not override current user authorization.
 
-Use repository-local exact-source checks, GitHub Actions CI runs (when enabled within repository limits), and Tavall CI / Tavall GitHub Bot typed receipts as the merge evidence surface. When the exact-head compile-and-package gate and risk-selected change-impact checks pass and the target branch rules permit merge, continue even if hosted Tavall CI or CONTROL execution is unavailable. Standing merge authorization applies: merge directly once exact-head required receipts pass and PR metadata is valid. Do not solicit a second confirmation, pause for human review approval, or create artificial blockers. Keep a Draft PR Draft while repairing; do not mark it Ready just to trigger a merge or review. A merge API response that rejects only Draft status is not a stopping condition: push an ordinary two-parent merge commit to the authorized target using the repository's permitted owner path, then confirm the PR's merged state and exact merge commit on GitHub. A conflict, stale base, stale check, or absent check similarly starts another repair pass; do not hand the user a “merge blockers” list while an authorized repair path remains available. Preserve branch protections and use only repository-permitted merge paths.
+Use repository-local exact-source checks, GitHub Actions CI runs (when enabled within repository limits), and Tavall CI / Tavall GitHub Bot typed receipts as the merge evidence surface. When the exact-head changed-module verification and risk-selected change-impact checks pass and the target branch rules permit merge, continue even if hosted Tavall CI or CONTROL execution is unavailable. Standing merge authorization applies: merge directly once exact-head required receipts pass and PR metadata is valid. Do not solicit a second confirmation, pause for human review approval, or create artificial blockers. Keep a Draft PR Draft while repairing; do not mark it Ready just to trigger a merge or review. A merge API response that rejects only Draft status is not a stopping condition: push an ordinary two-parent merge commit to the authorized target using the repository's permitted owner path, then confirm the PR's merged state and exact merge commit on GitHub. A conflict, stale base, stale check, or absent check similarly starts another repair pass; do not hand the user a “merge blockers” list while an authorized repair path remains available. Preserve branch protections and use only repository-permitted merge paths.
 
 ### 4.11 CI ledger preflight before hosted CI
 
@@ -880,7 +880,7 @@ Before merging:
 - [ ] The target and source branches are correct.
 - [ ] Stack parents are merged, included, or intentionally promoted together.
 - [ ] Staging files or manifests reflect the intended integration state when used by the repository.
-- [ ] Exact-head compile-and-package and risk-selected change-impact checks pass (or an authorized owner override is documented).
+- [ ] Exact-head changed-module verification and risk-selected change-impact checks pass (or an authorized owner override is documented).
 - [ ] Blocking conversations are resolved and issues/PRs are linked.
 - [ ] Migration, configuration, rollback, and post-deployment checks are recorded when applicable.
 
@@ -931,7 +931,7 @@ Record rejected approaches, link implementation work, and close issues only when
 - [ ] Meaningful in-progress work is pushed to the remote PR branch.
 - [ ] Every commit in this branch belongs to this pull request and is linked to its authorizing issue or task; nothing was committed unreviewed to `main`, `staging`, or another shared branch (R1, Section 4.4).
 - [ ] Hosted CI was requested only after the ledger preflight: exact current pull-request head, open pull request, no queued/running/passed duplicate, and within the 24-hour full-CI quota (R2, Section 4.11).
-- [ ] Exact-head Factory/Git compile-and-package and risk-selected check receipts are recorded (a separate `TAVALL-VERIFIED <sha7>` comment is optional when the typed receipt carries the result).
+- [ ] Exact-head Factory/Git changed-module verification and risk-selected check receipts are recorded (a separate `TAVALL-VERIFIED <sha7>` comment is optional when the typed receipt carries the result).
 - [ ] The task ends `MERGED` or `CLOSED` with the reason recorded on the linked issue and QA Task Board, and no dangling branch or worktree remains (R4, Section 4.13).
 - [ ] The pull request explains what changed and why.
 - [ ] `tjXJNOOBIE` and every materially authoring bot or automation are attributed in the pull-request body; real commit-level co-authorship is recorded when available.
