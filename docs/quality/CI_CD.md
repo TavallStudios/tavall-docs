@@ -3,12 +3,12 @@
 > **Status:** Active
 > **Authority:** Binding for Tavall Continuous Integration, Continuous Delivery, validation evidence, artifact promotion, and CI execution boundaries
 > **Applies to:** All Tavall repositories, contributors, automation, AI-assisted development, CI callers, and deployment workflows
-> **NLEW authority:** [NLEW_AND_SERVICE_OWNERSHIP.md](NLEW_AND_SERVICE_OWNERSHIP.md)
+> **NEEL authority:** [NEEL_AND_SERVICE_OWNERSHIP.md](NEEL_AND_SERVICE_OWNERSHIP.md)
 > **Versioning authority:** [VERSIONING.md](VERSIONING.md)
 
 Tavall CI is intentionally simple. It is one Tavall CI system with one shared Gradle orchestration/composition layer. Repositories remain separate repositories and are materialized into separate workspace folders. Cross-repository development is composed from those exact-source workspaces. Containers are optional execution boundaries, not the default CI architecture.
 
-Do not turn CI into a mandatory Node -> Lane -> Environment -> Workspace -> Executor pipeline. NLEW objects are Cloud capabilities and ownership/context objects. Tavall CI may use those capabilities where appropriate, but they are not CI stages.
+Do not turn CI into a mandatory Node -> Lane -> Environment -> Workspace -> Executor pipeline. NEEL objects are Cloud capabilities and ownership/context objects. Tavall CI may use those capabilities where appropriate, but they are not CI stages.
 
 ## Canonical model
 
@@ -56,7 +56,7 @@ The workspace diagram is logical. Physical paths are provider/materialization de
 7. Containers are **optional**. A job may run directly on an authorized execution provider or inside an explicitly selected supported container boundary when isolation or reproducibility requires it.
 8. Container choice does not change source identity, dependency identity, build identity, workspace ownership, or artifact identity.
 9. Lane, Environment, Workspace, Executor, Node, and service objects are not mandatory CI stages.
-10. GitHub is source/review/event/check presentation. GitHub Actions is not Tavall CI compute.
+10. GitHub is source/review/event/check presentation. GitHub Actions may run build and test jobs for extra compute (owner 2026-12-07, 2026-12-09); it never publishes, deploys, promotes or replaces Tavall CI evidence.
 
 ## Ownership
 
@@ -92,7 +92,7 @@ A repository does not surrender its Gradle structure to Tavall CI.
 - immutable artifact publication;
 - delivery validation, promotion policy, and rollback policy.
 
-Tavall CI must not duplicate Tavall Cloud's node, provider, NLEW, scheduling, runtime-placement, or service-lifecycle systems.
+Tavall CI must not duplicate Tavall Cloud's node, provider, NEEL, scheduling, runtime-placement, or service-lifecycle systems.
 
 ### Tavall Cloud / execution providers
 
@@ -114,7 +114,7 @@ Tavall verifies a change with the cheapest rung that gives the required guarante
 | L3 Runtime proof | tavall module reload or a user-level runtime/API/CLI check | Wiring, configuration, lifecycle or exposed behavior that needs a live runtime guarantee | Only when required by the change-impact map |
 | L4 Traditional CI | Tavall CI on the affected-module graph | Composed build, immutable artifact and evidence | Only the cases below |
 
-The canonical `tavall-module-test` executable is `/srv/dev-storage/.ai/plugins/Tavall/agents/tavall-orchestrator/tools/module-test/tavall-module-test`. It composes the exact source pins in the checkout's `.tavallci/ci.yaml`, resolves plugins and dependencies from the pinned local Maven mirror and approved local caches, and runs only the requested module's `test` task (including `compileTestJava`). It emits a typed result with test counts and the report path. `--mode affected` is the default: it diffs the worktree against `--base` (then `TAVALL_CI_BASE_REVISION`, then the merge-base with `origin/main`) and runs only changed test classes plus test classes that reference changed main classes; build-script, resource, deletion or `.tavallci` changes fall back to the whole module suite with an `affectedFallback` reason, and `--mode all` or an explicit `--tests` filter restores the previous behavior. Public repositories are removed from resolution; the tool does not run repository-wide `check` or traditional CI.
+The canonical `tavall-module-test` executable is `/srv/dev-storage/.ai/plugins/Tavall/agents/tavall-orchestrator/tools/module-test/tavall-module-test`. It composes the exact source pins in the checkout's `.tavallci/ci.yaml`, runs the dependency preflight, resolves plugins and dependencies from the pinned offline dependency snapshot and approved local caches, and runs only the requested module's `test` task (including `compileTestJava`). It emits a typed result with test counts and the report path. `--mode affected` is the default: it diffs the worktree against `--base` (then `TAVALL_CI_BASE_REVISION`, then the merge-base with `origin/main`) and runs only changed test classes plus test classes that reference changed main classes; build-script, resource, deletion or `.tavallci` changes fall back to the whole module suite with an `affectedFallback` reason, and `--mode all` or an explicit `--tests` filter restores the previous behavior. Public repositories are removed from resolution; the tool does not run repository-wide `check` or traditional CI.
 
 A candidate may merge when the exact-head Factory/Git receipt reports the ordinary compile-and-package gate plus every change-impact check selected for that source and affected-module graph. Targeted module tests run only when the risk map identifies security/authentication, money/state, migrations/data safety, public contracts or known regressions. A runtime reload or end-to-end check runs when the changed behavior needs a live runtime guarantee. The pipeline attaches durable evidence to the exact candidate; a PR comment is not a separate acceptance gate when the typed receipt already contains the required result.
 
@@ -137,6 +137,21 @@ Owner direction (2026-12-07) grants standing authorization for Factory/Git autom
 Production promotion uses typed Tavall CI/CD and the same exact source and artifact bytes that passed required checks. Require a registered actor, explicit target/build identity, configured backup or verified no-backup classification, target readiness and health, and a known-good candidate with a safe rollback route. Stop on missing, stale or mismatched receipts, failed readiness/health, unavailable identity or unsafe migration/state conditions. No per-release approval click is required within this standing authorization; changes outside its scope retain their existing authorization.
 
 The paid Modal/RunPod test prohibition and explicit security, identity, cost and data-safety controls remain in force. See [Autonomous Factory Merge and Production Promotion](TAVALL_AUTONOMOUS_CI_CD_POLICY.html) and the canonical [Tavall Studios CI/CD](https://app.notion.com/p/3e838458ddfd81c9aee9f9240c86b231) page.
+
+## Tavall CD Exact Transport & Default Cross-VPC Ephemeral PQ Transport
+
+- Canonical specification: [TAVALL_CD_AND_EPHEMERAL_PQ_TRANSPORT.md](../architecture/TAVALL_CD_AND_EPHEMERAL_PQ_TRANSPORT.md).
+- Tavall CD artifact delivery and all cross-VPC node-to-node / service-to-service transfers default to **Ephemeral PQ Transport over dynamic randomized non-busy ephemeral ports** (`49152–65535`, `SO_REUSEADDR=false`, single-accept listener, temporary exact-peer `/32` firewall rule with TTL auto-expiry, zero static listening data ports).
+- Reuses existing Tavall transport primitives: Nebula `1.10.3` as classical underlay (*encrypted, not PQ*), fail-closed hybrid TLS 1.3 `X25519MLKEM768` / `ML-KEM-1024` (`tavall-cloud-networking#18`, `tavall-ai#267`), CONTROL-issued single-use `ML-DSA-65` ephemeral transfer tickets bound to `tavall node join-token` identities (`tavall-cloud#742`), RFC 9266 channel binding, zero session resumption/0-RTT, streaming SHA-256 + `ML-DSA` attestation verification, and Tavall Filesystem atomic staging (`ICloudFileDistributionTransferAdapter`).
+
+## Dependencies resolve before any test runs
+
+Owner direction (2026-12-09): work out every dependency a change needs before tests run. Notion "Tavall Studios CI/CD — TECHNICAL" holds the canonical text.
+
+- **No Maven.** Gradle is the only build tool. The pinned **offline dependency snapshot** (pinned in `.tavallci` as role `MAVEN_MIRROR`) is a frozen, content-addressed copy of Maven Central and Gradle Plugin Portal files in their repository layout. No Maven tool runs.
+- **Preflight first.** Every test run starts with `tavall-ci/scripts/ci/dependency-preflight.py check`: an offline resolve of every configuration of every project against only the pinned snapshot plus first-party repositories. Missing third-party coordinates or plugins fail fast as `DEPENDENCY_PREFLIGHT_MISSING` before any test task.
+- **Refresh in the same change.** `dependency-preflight.py refresh` packages a strict superset snapshot (no file lost, no existing bytes changed), stages it content-addressed, and re-pins every `.tavallci/ci.yaml` in the worktree.
+- **Module size.** Lint rule `module.max-files-per-module` flags oversized modules (tavall-docs#201).
 
 ## Workspace model
 
@@ -243,9 +258,9 @@ The exact supported container-type vocabulary belongs to the execution/provider 
 
 Regardless of execution boundary, the candidate remains the same exact repository workspaces and the same Tavall CI build/dependency graph.
 
-## NLEW relationship
+## NEEL relationship
 
-NLEW is not the CI pipeline.
+NEEL is not the CI pipeline.
 
 Incorrect:
 
@@ -275,7 +290,7 @@ approved execution capability
     +--> may use an optional container boundary
 ```
 
-A CI job never creates or owns a service Environment. These are execution/context choices around the CI plan, not a mandatory ordered NLEW chain.
+A CI job never creates or owns a service Environment. These are execution/context choices around the CI plan, not a mandatory ordered NEEL chain.
 
 ## Exact source and cross-repository candidates
 
@@ -318,7 +333,7 @@ ChatGPT MCP Console and retained CLI/CONTROL execution entrypoints submit an aut
 
 Sequential commands reuse the configured durable Executor with distinct invocation IDs. A busy/unavailable Executor returns a bounded result without provisioning fallback or elevated permissions. Process timeout/cancellation preserves the shared Executor. Nonzero command exits are command failures, separate from authorization rejection, timeout, cancellation, and unverified provider/transport failure. HOME and working-directory selection follow the authorized invocation context. Artifacts remain scoped to their source invocation.
 
-The CI and console default is the durable shared Executor; no sandbox or ephemeral Executor is used by default, and a bounded `TEMPORARY` Executor exists only as explicit overflow when the durable pool is exhausted. Executor lifecycle rules and the complete Linux-user permission roles (`STANDARD`/`FULL` profiles, `SHARED_USER`/`ISOLATED_USER` modes, the root supervisor/`tavall-cloud` control boundary, and privilege boundaries) are owned by [NLEW_AND_SERVICE_OWNERSHIP.md](NLEW_AND_SERVICE_OWNERSHIP.md) ("Linux-user permission roles").
+The CI and console default is the durable shared Executor; no sandbox or ephemeral Executor is used by default, and a bounded `TEMPORARY` Executor exists only as explicit overflow when the durable pool is exhausted. Executor lifecycle rules and the complete Linux-user permission roles (`STANDARD`/`FULL` profiles, `SHARED_USER`/`ISOLATED_USER` modes, the root supervisor/`tavall-cloud` control boundary, and privilege boundaries) are owned by [NEEL_AND_SERVICE_OWNERSHIP.md](NEEL_AND_SERVICE_OWNERSHIP.md) ("Linux-user permission roles").
 
 ## Evidence and artifacts
 
@@ -337,9 +352,13 @@ Execution details such as a temporary host path or optional container instance a
 
 An immutable package release manifest records its Maven coordinates, channel, exact artifact identity/digest, and durable CI-evidence reference. The evidence must resolve to the candidate's exact source and show `REQUIRED_ALL` plus `ACCEPTED_MAIN` before `ReleaseIndex` publication. The package index resolves through Tavall's existing SHA-256 artifact store; it has no GitHub API dependency. A generated Maven file-repository view is a consumer projection over those immutable objects, not a second artifact authority or build system. The manifest remains the rollback target, and the view is regenerated from it.
 
+## Direct-to-live self-deploy E2E
+
+The live self-deploy contract, owner default test account, three-tier loop, telemetry schema and current verified gaps are in [SELF_DEPLOY_E2E.md](SELF_DEPLOY_E2E.md). Deploy directly to live `ai.tavall.org` on each iteration through the canonical CI/CD, CLI, Cloud and TIDI primitives; never bypass them with ad-hoc scripts or GitHub Actions.
+
 ## CD boundary
 
-Module-aware deployment distinguishes immutable artifact selection, the target's versioned desired module profile, and observed runtime module state. A build module is not automatically hot-loadable; the runtime/registry must prove support for load/unload/reload and generation-safe cleanup. For the accepted SYSTEM/FEATURE split, target-specific profile composition, Paper/Velocity single-JAR constraints and host acceptance, read [Module Separation and Ownership Boundaries](code-architecture/MODULE_SEPARATION.md#7-module-aware-cicd-profiles-and-host-loading) alongside this CD policy. Pure Tavall DI module-profile resolution does not itself perform runtime mutation.
+Module-aware deployment distinguishes immutable artifact selection (canonical version + SHA-256 digest per [VERSIONING.md](VERSIONING.md#versions-vs-runtime-revisions-retiring-generation-as-identity)), the target's versioned desired module profile, and observed runtime module state. A build module is not automatically hot-loadable; the runtime/registry must prove support for load/unload/reload and epoch-safe cleanup without treating internal revision/epoch counters as version identity. For the accepted SYSTEM/FEATURE split, target-specific profile composition, Paper/Velocity single-JAR constraints and host acceptance, read [Module Separation and Ownership Boundaries](code-architecture/MODULE_SEPARATION.md#7-module-aware-cicd-profiles-and-host-loading) alongside this CD policy. Pure Tavall DI module-profile resolution does not itself perform runtime mutation.
 
 CI builds and validates immutable artifacts. CD promotes the already validated artifact rather than rebuilding a supposedly equivalent one for each target.
 
@@ -359,7 +378,7 @@ When `.tavallcd/` exists, keep its directory and existing metadata during archit
 
 ### Deployment and Runtime Ownership
 
-Service/Environment ownership and deployment topology are governed by Cloud/NLEW authority, not by the CI workspace layout.
+Service/Environment ownership and deployment topology are governed by Cloud/NEEL authority, not by the CI workspace layout.
 
 ## Final rules
 
@@ -373,8 +392,9 @@ Service/Environment ownership and deployment topology are governed by Cloud/NLEW
 - No Maven Local or accidental sibling-workspace dependency authority.
 - Containers are optional execution boundaries.
 - Do not invent container enums that have not been canonically defined.
-- NLEW is available to CI; NLEW is not the CI pipeline.
-- GitHub Actions is not Tavall CI compute.
+- NEEL is available to CI; NEEL is not the CI pipeline.
+- GitHub Actions is extra build/test compute only, never CI/CD authority.
+- Dependencies resolve before any test runs; a missing dependency fails the preflight, never a test.
 - Build once, record immutable identity/digest, and promote that artifact unchanged.
 - Factory/Git owns risk-mapped acceptance and durable exact-source receipts; routine exact-head merge and promotion are covered by standing owner authorization.
 - Production promotion uses typed Tavall CD with registered actor, backup/readiness/health checks and safe rollback; no per-release approval click is required.

@@ -588,7 +588,52 @@ def check_ai_worker_attribution_fields(snap: RepoSnapshot) -> tuple[str, list[st
     return ("FINDINGS", findings) if findings else ("PASS", [])
 
 
+CI_CHECKIN_SECONDS = 300
+CI_WAIT_CONTEXT = re.compile(r"(?i)\b(?:ci|tci|gradle|gradlew|test|tests|module[-_]test|build|check|lint|pipeline|deploy)\b")
+CI_WAIT_BOUNDS = (
+    (re.compile(r"\btimeout\s+(?:-[a-zA-Z]+\s+\S+\s+)*(\d+)(?:s)?\b"), 1),
+    (re.compile(r"(?i)\btimeout[_-]?ms\b\s*[:=]\s*(\d+)"), 1000),
+    (re.compile(r"(?i)\btimeoutMs\b\s*[:=]\s*(\d+)"), 1000),
+    (re.compile(r"(?i)--timeout[= ](\d+)\b"), 1),
+    (re.compile(r"\bsleep\s+(\d+)\b"), 1),
+)
+
+
+def check_ci_checkin_within_five_minutes(snap: RepoSnapshot) -> tuple[str, list[str]]:
+    """Owner 2026-12-10: never let a CI/test/build job run more than 4-5 minutes unchecked.
+
+    A tracked script or agent instruction that waits on CI, tests or builds for longer than
+    five minutes in one step must instead check in (progress read, status, partial result)
+    at least every five minutes.
+    """
+    files = [
+        p for p in snap.files()
+        if p.suffix in {".sh", ".py", ".md", ".yaml", ".yml"}
+        and "tavall_lint" not in p.parts and not p.name.startswith("test_")
+    ]
+    if not files:
+        return "NOT_APPLICABLE", ["No scripts or agent instructions in repository"]
+    findings: list[str] = []
+    for relative in files:
+        pf = snap.parse(relative)
+        if not pf:
+            continue
+        for lineno, line in enumerate(pf.text.splitlines(), 1):
+            if "lint:allow-long-ci-wait" in line or not CI_WAIT_CONTEXT.search(line):
+                continue
+            for pattern, divisor in CI_WAIT_BOUNDS:
+                match = pattern.search(line)
+                if match and int(match.group(1)) / divisor > CI_CHECKIN_SECONDS:
+                    findings.append(
+                        f"{pf.posix}:{lineno}: CI/test wait of {int(int(match.group(1)) / divisor)}s exceeds the "
+                        f"{CI_CHECKIN_SECONDS}s check-in bound; check progress at least every 5 minutes"
+                    )
+                    break
+    return ("FINDINGS", findings) if findings else ("PASS", [])
+
+
 ORG_AI_CHAT_ENGINES = {
+    "org-ci-checkin-5min": check_ci_checkin_within_five_minutes,
     "delegated-ai-qa": check_delegated_ai_qa,
     "org-no-old-account": check_no_old_seeded_account,
     "org-no-modal-runpod-tests": check_no_modal_or_runpod_paid_tests,

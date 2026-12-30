@@ -1,5 +1,7 @@
 # Tavall CLI Framework
 
+Language-agnostic contract and non-Java reference usage: [CLI Primitive Specification](../primitives/CLI.md).
+
 ## 1. Scope and Design Principles
 
 The Tavall CLI Framework provides the foundation for command-line interfaces across Tavall Studios.

@@ -62,6 +62,10 @@ Founder direction: organization-wide enforceable policy; local-first artifacts, 
 - [CODE_ARCHITECTURE.md](https://github.com/TavallStudios/tavall-docs/blob/main/docs/quality/CODE_ARCHITECTURE.md), [CI_CD.md](https://github.com/TavallStudios/tavall-docs/blob/main/docs/quality/CI_CD.md), [DOCUMENTATION_STANDARDS.md](https://github.com/TavallStudios/tavall-docs/blob/main/docs/quality/DOCUMENTATION_STANDARDS.md), [DIAGRAM_STANDARDS.md](https://github.com/TavallStudios/tavall-docs/blob/main/docs/quality/DIAGRAM_STANDARDS.md).
 - GENERAL: parent architecture-governance record; no new competing GENERAL. PROGRESSION: create/update at first verified implementation evidence; not yet created. DEPLOYMENT: not applicable to local library/CLI design.
 
+## Duplication family (dup.*)
+
+Owner direction 2026-12-09: check for and clear up duplications of every kind. Tavall Lint gains a `dup.*` rule family covering code clones, cross-module type names, HTTP route mappings, configuration keys, Gradle declarations, CI source pins, Java imports, documentation headings and paragraphs, plugin skill and agent ids, workflow manifest ids, redundant test bodies, the lint inventory itself, byte-identical binary assets, and ignore-file lines. Each finding names the canonical location to keep (first by path order) and the duplicates to remove. Deterministic mechanical duplicates (properties keys, Gradle lines, CI pins, Java imports, ignore lines) have safe `--fix` behavior; heuristic clone and document matches report only. Existing narrow rules (`docs.readme-duplicate-index`, `config.yamllint-syntax` duplicate YAML keys, `workflow.no-duplicate-mcp-endpoints`, `java.no-redundant-constant-aliases`, `java.extensible-enum-contract`, `module.web-frontend-consolidation-boundary`) remain the authority for their scopes and are not re-implemented by `dup.*`.
+
 ## Final rules summary
 
 One policy. One typed analysis capability. Many projections. Deterministic checks first. No new debt. Exact evidence. No activation of suspended or unaccepted rules.

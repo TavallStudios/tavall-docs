@@ -3,7 +3,7 @@
 > **Document Type:** Governance / Reconciliation Ledger  
 > **Status:** Historical reconciliation snapshot; superseded for current Environment, source-work, and CI authority as of 2026-10-03.
 > **Historical Scope:** Preserve the documentation ownership map and evidence recorded by this ledger; do not use its repository-to-Environment assignments as current architecture.
-> **Current Authority:** [`NLEW_AND_SERVICE_OWNERSHIP.md`](../quality/NLEW_AND_SERVICE_OWNERSHIP.md), [`CI_CD.md`](../quality/CI_CD.md), and [`GIT_WORKFLOW.md`](../quality/GIT_WORKFLOW.md).
+> **Current Authority:** [`NEEL_AND_SERVICE_OWNERSHIP.md`](../quality/NEEL_AND_SERVICE_OWNERSHIP.md), [`CI_CD.md`](../quality/CI_CD.md), and [`GIT_WORKFLOW.md`](../quality/GIT_WORKFLOW.md).
 > **Canonical Owner:** `TavallStudios/tavall-docs`  
 > **Branch:** `working/progression-consolidation-20260921`  
 > **Tracking PR:** `TavallStudios/tavall-docs#24`  

@@ -1,0 +1,160 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/TavallStudios/tavall-docs/main/docs/schemas/tavall-lint-rule-pack.schema.json",
+  "title": "Tavall Lint Rule Pack",
+  "description": "Typed contract for docs/quality/tavall-lint-rules.json (schema tavall.lint.rule-pack/1).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "mode",
+    "supportedModes",
+    "revision",
+    "canonicalDesign",
+    "baselinePath",
+    "inventory",
+    "rules",
+    "policyRevision"
+  ],
+  "properties": {
+    "schema": { "const": "tavall.lint.rule-pack/1" },
+    "mode": { "enum": ["shadow", "strict", "dual"] },
+    "supportedModes": {
+      "type": "array",
+      "items": { "enum": ["shadow", "strict"] },
+      "uniqueItems": true
+    },
+    "revision": { "$ref": "#/$defs/commitSha" },
+    "canonicalDesign": { "type": "string", "minLength": 1 },
+    "baselinePath": { "type": "string", "minLength": 1 },
+    "policyRevision": { "$ref": "#/$defs/commitSha" },
+    "inventory": { "$ref": "#/$defs/inventory" },
+    "rules": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/rule" }
+    }
+  },
+  "$defs": {
+    "commitSha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "ruleId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$"
+    },
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "section", "startLine", "endLine", "revision", "documentSha256", "sectionSha256"],
+      "properties": {
+        "path": { "type": "string", "pattern": "^docs/quality/" },
+        "section": { "type": "string", "minLength": 1 },
+        "startLine": { "type": "integer", "minimum": 1 },
+        "endLine": { "type": "integer", "minimum": 1 },
+        "revision": { "$ref": "#/$defs/commitSha" },
+        "documentSha256": { "$ref": "#/$defs/sha256" },
+        "sectionSha256": { "$ref": "#/$defs/sha256" }
+      }
+    },
+    "rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "owner",
+        "policyStatus",
+        "lifecycle",
+        "severity",
+        "engine",
+        "scope",
+        "exceptions",
+        "categories",
+        "authority"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/ruleId" },
+        "title": { "type": "string", "minLength": 1 },
+        "owner": { "type": "string", "minLength": 1 },
+        "policyStatus": { "enum": ["approved", "proposed", "conflict", "suspended", "retired"] },
+        "lifecycle": { "enum": ["binding-ready", "shadow", "binding-external", "retired"] },
+        "severity": { "enum": ["CRITICAL", "ERROR", "WARNING", "REVIEW", "HIGH"] },
+        "engine": { "type": "string", "minLength": 1 },
+        "scope": { "type": "string", "minLength": 1 },
+        "exceptions": { "type": "string", "minLength": 1 },
+        "categories": {
+          "type": "array",
+          "items": { "type": "integer", "minimum": 1 },
+          "uniqueItems": true
+        },
+        "authority": { "$ref": "#/$defs/authority" },
+        "evidence": { "type": "string" },
+        "remediation": { "type": "string", "minLength": 1 },
+        "blocker": { "type": "string", "minLength": 1 }
+      }
+    },
+    "inventoryCategory": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["category", "pass", "recovery", "policyStatus", "title", "rules"],
+      "properties": {
+        "category": { "type": "integer", "minimum": 1 },
+        "pass": { "type": "integer", "minimum": 0 },
+        "recovery": { "enum": ["individual-source", "grouped-recovered", "recovered-individual", "unverified-gap"] },
+        "policyStatus": { "enum": ["approved", "grouped-pending-transcript", "proposed", "conflict", "unverified", "suspended"] },
+        "title": { "type": "string", "minLength": 1 },
+        "rules": { "type": "array", "items": { "$ref": "#/$defs/ruleId" }, "uniqueItems": true }
+      }
+    },
+    "inventory": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "referencedPasses", "lookup", "categoryCount", "counts", "note", "groupedPasses", "categories"],
+      "properties": {
+        "status": { "type": "string", "minLength": 1 },
+        "referencedPasses": { "type": "integer", "minimum": 0 },
+        "lookup": { "type": "string", "minLength": 1 },
+        "categoryCount": { "type": "integer", "minimum": 1 },
+        "counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["total", "individualEntries", "groupedPositions", "unverifiedGaps", "unverifiedGapPositions"],
+          "properties": {
+            "total": { "type": "integer", "minimum": 0 },
+            "individualEntries": { "type": "integer", "minimum": 0 },
+            "groupedPositions": { "type": "integer", "minimum": 0 },
+            "unverifiedGaps": { "type": "integer", "minimum": 0 },
+            "unverifiedGapPositions": { "type": "array", "items": { "type": "integer", "minimum": 1 } }
+          }
+        },
+        "note": { "type": "string", "minLength": 1 },
+        "groupedPasses": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["pass", "range", "count", "recovery", "topic", "rules"],
+            "properties": {
+              "pass": { "type": "integer", "minimum": 0 },
+              "range": { "type": "array", "items": { "type": "integer", "minimum": 1 }, "minItems": 2, "maxItems": 2 },
+              "count": { "type": "integer", "minimum": 0 },
+              "recovery": { "enum": ["individual-source", "grouped-recovered", "recovered-individual", "unverified-gap"] },
+              "topic": { "type": "string", "minLength": 1 },
+              "rules": { "type": "array", "items": { "$ref": "#/$defs/ruleId" }, "uniqueItems": true }
+            }
+          }
+        },
+        "categories": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/inventoryCategory" }
+        }
+      }
+    }
+  }
+}

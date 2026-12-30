@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/TavallStudios/tavall-docs/main/docs/schemas/tavall-lint-report.schema.json",
+  "title": "Tavall Lint Check Report",
+  "description": "Typed contract for the JSON emitted by `tavall-lint check --format json` (schema tavall.lint.report/1).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "mode",
+    "rulePackSha256",
+    "policyRevision",
+    "sourceRoot",
+    "sourceRevision",
+    "sourceDirty",
+    "inventoryCoverage",
+    "results",
+    "wrappedTools",
+    "baselineIssues",
+    "totalDurationMs",
+    "summary",
+    "status"
+  ],
+  "properties": {
+    "schema": { "const": "tavall.lint.report/1" },
+    "mode": { "enum": ["shadow", "strict"] },
+    "rulePackSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "policyRevision": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+    "sourceRoot": { "type": "string", "minLength": 1 },
+    "sourceRevision": { "type": "string" },
+    "sourceDirty": { "type": "boolean" },
+    "inventoryCoverage": {
+      "type": "object",
+      "additionalProperties": { "type": "array", "items": { "type": "integer", "minimum": 1 } }
+    },
+    "moduleScope": { "type": "string" },
+    "changedFiles": { "type": "array", "items": { "type": "string" } },
+    "fixesApplied": { "type": "array", "items": { "type": "string" } },
+    "baselinePath": { "type": "string" },
+    "baselineSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "results": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/result" }
+    },
+    "wrappedTools": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["upstream", "available"],
+        "properties": {
+          "upstream": { "type": "string" },
+          "available": { "type": "boolean" },
+          "executable": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "baselineIssues": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["expired", "stale"],
+      "properties": {
+        "expired": { "type": "array", "items": { "type": "string" } },
+        "stale": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "totalDurationMs": { "type": "number", "minimum": 0 },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["totalEvaluated", "executableRules", "byStatus", "verdictByStatus"],
+      "properties": {
+        "totalEvaluated": { "type": "integer", "minimum": 0 },
+        "executableRules": { "type": "integer", "minimum": 0 },
+        "byStatus": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 } },
+        "verdictByStatus": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 } }
+      }
+    },
+    "status": { "enum": ["PASS", "PASS_WITH_DEBT", "FINDINGS", "INCOMPLETE", "NO_CHECKS_RUN"] }
+  },
+  "$defs": {
+    "result": {
+      "type": "object",
+      "required": ["id", "title", "status", "lifecycle", "severity", "engine", "durationMs", "findings"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$" },
+        "title": { "type": "string" },
+        "status": { "enum": ["PASS", "DEBT", "FINDINGS", "NOT_APPLICABLE", "SKIPPED", "INCOMPLETE", "DEFERRED"] },
+        "lifecycle": { "enum": ["binding-ready", "shadow", "binding-external", "retired"] },
+        "severity": { "enum": ["CRITICAL", "ERROR", "WARNING", "REVIEW", "HIGH"] },
+        "engine": { "type": "string" },
+        "durationMs": { "type": "number", "minimum": 0 },
+        "findings": { "type": "array", "items": { "type": "string" } },
+        "remediation": { "type": "string" },
+        "debtFindings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["baselineId", "finding", "owner", "issueRef", "reviewBy"],
+            "properties": {
+              "baselineId": { "type": "string" },
+              "finding": { "type": "string" },
+              "owner": { "type": "string" },
+              "issueRef": { "type": "string" },
+              "reviewBy": { "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

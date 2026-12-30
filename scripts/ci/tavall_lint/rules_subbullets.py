@@ -230,19 +230,37 @@ def check_svg_stable_ids(snap: RepoSnapshot) -> tuple[str, list[str]]:
     if not svgs:
         return "NOT_APPLICABLE", ["No tracked docs/**/*.svg files"]
     findings: list[str] = []
+    incomplete: list[str] = []
     for relative in svgs:
         try:
-            tree = ET.parse(snap.root / relative)
-        except (OSError, ET.ParseError):
+            source = (snap.root / relative).read_bytes()
+            tree = ET.fromstring(source)
+        except OSError:
+            incomplete.append(f"{relative.as_posix()}: SVG source could not be read")
             continue
-        for el in tree.getroot().iter():
+        except ET.ParseError:
+            findings.append(f"{relative.as_posix()}: malformed SVG source; correct the XML before accepting the graph")
+            continue
+        ids: set[str] = set()
+        for el in tree.iter():
             local = el.tag.rsplit("}", 1)[-1]
-            if local in {"linearGradient", "radialGradient", "marker"} and not el.attrib.get("id"):
+            identifier = el.attrib.get("id", "").strip()
+            if identifier:
+                if identifier in ids:
+                    findings.append(f"{relative.as_posix()}: duplicate SVG id {identifier!r}; use unique stable IDs")
+                ids.add(identifier)
+            if local in {"linearGradient", "radialGradient", "marker"} and not identifier:
                 findings.append(f"{relative.as_posix()}: <{local}> element is missing a stable id attribute")
             if local == "link":
-                href = el.attrib.get("href", "")
-                if href.startswith(("http://", "https://")):
+                href = el.attrib.get("href", el.attrib.get("{http://www.w3.org/1999/xlink}href", "")).strip()
+                if href and not href.startswith("#"):
                     findings.append(f"{relative.as_posix()}: external stylesheet <link> in SVG is prohibited; use self-contained styles")
+            if local == "style" and re.search(r"@import\\b", "".join(el.itertext()), re.IGNORECASE):
+                findings.append(f"{relative.as_posix()}: stylesheet @import in SVG is prohibited; use self-contained styles")
+        if re.search(rb"<\\?xml-stylesheet\\b", source, re.IGNORECASE):
+            findings.append(f"{relative.as_posix()}: external XML stylesheet instruction in SVG is prohibited")
+    if incomplete:
+        return "INCOMPLETE", incomplete + findings
     return ("FINDINGS", findings) if findings else ("PASS", [])
 
 

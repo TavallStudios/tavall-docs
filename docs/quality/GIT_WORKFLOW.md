@@ -123,6 +123,7 @@ working/release-validation
 
 Once a pull request exists for that branch, treat the PR and its branch as one durable unit of work.
 
+- One active thread per work folder (owner 2026-12-25): the thread record names its machine and its one work folder; two active threads never share a work folder. Agents read everywhere the person allows and write only in their own thread's work folder. See [LINUX_SECURITY.md](LINUX_SECURITY.md#agent-access-rules-one-thread-one-work-folder).
 - Continue meaningful work on the existing PR branch instead of creating replacement PRs for the same scope.
 - Push coherent commits to GitHub while work is in progress. Do not leave the authoritative or most useful state only in a local worktree or uncommitted local execution state.
 - Keep the PR description, dependencies, validation, and linked issues current as the branch evolves.
@@ -199,7 +200,12 @@ CONTROL coordination values such as `CANONICAL` and `SUPERSEDED` describe enviro
 - `Issue:` GitHub Issue URL or reference (when backed by an issue);
 - `Work Graph Node:` Specific Work Graph node identity;
 - `Parent PR:` Explicit reference to parent pull request in the stack (or `None (<target>)`);
-- `Staging PR:` Link to the persistent integration root PR for the repository.
+- `Staging PR:` Link to the persistent integration root PR for the repository;
+- `Thread:` `<provider>:<thread-id>` using the canonical provider enum from `AGENT_ARCHITECTURE.md` §6 (for example `claude-code:<uuid>`, `human:<name>`, or `ci:<run-id>`);
+- `Worktree:` `<repo>/<branch>` or `None (logical only)`;
+- `Lease:` `<leaseId>` when a local worktree lease is held.
+
+Commit messages may carry the same fields as trailers (`Thread: <provider>:<thread-id>`, optional `Worktree:` and `Lease:`). Merge and revert commits are exempt. The `Thread:`, `Worktree:`, and `Lease:` fields are introduced warn-only in the first release: validators and hooks report warnings, and the local `blocking` setting exists and defaults to `false`.
 
 ##### Canonical source identity
 
@@ -447,6 +453,47 @@ Review evidence must:
 Use supported native GitHub media attachments when the available authenticated tool can create them. Otherwise commit appropriate sanitized media to the owning evidence directory or publish it through an approved durable artifact store, then link the exact version from the PR. Clearly record LINKED versus NATIVE_ATTACHMENT; a repository link must not be described as a native upload. Local-only paths are not sufficient PR evidence. Verify each remote artifact/link and re-fetch the posted PR section/comment before claiming publication.
 
 The Agent-owned review-evidence tool validates manifests, prepares the review section and publishes/updates a bounded PR or issue comment through existing GitHub tools/CLI. Retries update the same evidence block instead of adding duplicate comments. Cross-repository PRs may refer to shared evidence in its owning repository, naming the consumer scope and tested source graph. Captured media does not replace required architecture, persistence, regression, CI, product authorization or promotion checks.
+
+#### 4.3.2 PR output schema per output type
+
+Every PR body declares one PR output type and carries that type's sections and evidence keys (owner direction 2026-12-13). Tavall Lint rule `pr.output-schema-by-type` enforces it. The output type says what evidence the change needs. It is separate from the graph **PR Type** (`FEATURE`, `STAGING`, and so on) in Section 3.2.
+
+- Declare the output type on its own line: `PR-Output-Type: <type>`.
+- Sections are `##` headings; evidence keys are `- key: value` lines with real values, not `TODO`, `TBD`, `n/a` or `<...>` placeholders.
+- `tested-head` is the exact 40-character commit that the evidence covers.
+
+| PR output type | Required sections | Required evidence keys |
+|---|---|---|
+| `ui-frontend` | Summary, Changes, Tests, Visual verification | `tested-head`, `preview-url`, `layout-geometry`, `vision-inspection` |
+| `backend-service` | Summary, Changes, Tests | `tested-head`, `test-command`, `test-result`, `regression-baseline` |
+| `infrastructure-deploy` | Summary, Changes, Deployment, Rollback | `tested-head`, `target-environment`, `health-check`, `rollback-plan` |
+| `docs-rules` | Summary, Changes, Validation | `tested-head`, `validation-command`, `validation-result` |
+| `carrier-promotion` | Summary, Carried PRs, Integration | `tested-head`, `carried-prs`, `source-tree`, `integration-result` |
+
+- A PR whose diff touches a UI path is checked as `ui-frontend` as well, whatever its declared output type. UI paths extend the `pr-media-lint` classification: markup and style files anywhere, scripts under `src/main` or a frontend folder, `*Page*` classes and templates.
+- Mixed PRs declare the output type of their riskiest change; split them when the schemas conflict.
+
+#### 4.3.3 Visual verification of PR photos
+
+Screenshots are evidence only after someone has checked them. Saving or printing them is not enough (owner direction 2026-12-13, after an overlapping-card and horizontal-scrollbar defect shipped with screenshots attached). Tavall Lint rule `pr.inline-photo-visual-verification` enforces it for every UI PR.
+
+- **Inline photos:** embed each screenshot in the PR body or evidence comment with Markdown `![Desktop 1440x900](https://example.org/desktop.png)` or `<img>`. A link-only list does not count. Do not use local paths such as `/home/`, `/tmp/` or `file://`.
+- **Viewports:** cover desktop (≥ 1280 px wide, default 1440×900) and mobile (≤ 480 px wide, default 390×844). Name the viewport in the alt text or file name.
+- **Layout geometry:** measure each captured page in the browser and record `- layout-geometry: overflow=0 overlap=0`. `overflow` counts the page or card containers that scroll horizontally (`scrollWidth > clientWidth`). `overlap` counts text boxes whose bounding rectangles intersect.
+- **Vision inspection:** a reviewer, either an agent with an image-reading tool or a human, opens every inline photo and records `- vision-inspection: PASS <photo file names>`. The line names every embedded photo. The reviewer looks for overlapping text, clipping, scrollbars, missing content and broken layout.
+- **Any defect blocks merge:** a non-zero geometry count or a `FAIL` inspection blocks the PR. Fix the layout, capture again and verify again. Never re-label a defect as known or passing.
+- A `media-exempt: <reason>` line is valid only for a UI-path change with no visible impact.
+
+#### 4.3.4 Portable Workflow visual output
+
+- `output.html-visual-first-class` requires self-contained, responsive dark HTML with accessible labels. Embed assets locally. Remove broken links, raw paths and placeholders before preview or publication.
+- `output.atlas-before-after-required` requires labeled Before and After graph panels whenever a run changes `TAVALL_UNIFIED_ATLAS.html` or `atlas-data.json`.
+- `output.image-html-carousel-required` groups two or more screenshots into a captioned carousel with accessible previous and next buttons, arrow keys, a live counter, thumbnails and zoom.
+- `output.workflow-output-point-contract` checks optional `output_points` arrays. Give each point a unique `id`, a `kind`, a `title`, a renderer `template` (use `html` for visual output), and nonempty `hooks`, `lintRules` and `requiredSections` arrays. Reference hook IDs in the same release. Match the slot with `data-tavall-output-point`.
+- `output.t3-chat-navigable-html-images` requires that whenever an agent outputs images or screenshots in T3 chat (or any HTML-capable chat surface), every image is presented inside a single navigable, self-contained HTML document via `html_preview` + `html_render` (marked with `data-tavall-t3-navigable`, transparent root background, T3 theme CSS variables `var(--foreground)` / `var(--border)`, fluid widths, interactive carousel + lightbox `<dialog>`, and tabs when multiple groups exist) rather than raw paths or static Markdown image dumps.
+- Run `scripts/ci/render_visual_output.py --title Review --image one.png --image two.png --atlas-before old.svg --atlas-after new.svg --metrics 12 16 --output-point review -o report.html` (or pass `--t3-navigable` for T3 `html_render` output). Supply static markup without scripts or remote references.
+- Run `scripts/ci/check_html_output.py report.html --manifest tavall-workflow.json --output-point review --changed atlas-data.json`. Repeat `--changed` per path. For shadow lint, supply `TAVALL_HTML_OUTPUT` and newline-separated `TAVALL_CHANGED_FILES`. Verify the rendered geometry and inline photos under §4.3.3.
+
 
 ### 4.4 Pull requests are working branches
 
@@ -907,6 +954,7 @@ Record rejected approaches, link implementation work, and close issues only when
 - [ ] `tjXJNOOBIE` and every materially authoring bot or automation are attributed in the pull-request body; real commit-level co-authorship is recorded when available.
 - [ ] Exact-head `REQUIRED_ALL` PASS is achieved and documented.
 - [ ] PR Type, PR State, Parent PR, Staging PR, and QA Task Board task link are recorded in the PR body; no PR waits on a human review gate before merging once checks pass.
+- [ ] The PR body follows its `PR-Output-Type` schema; a UI PR embeds verified desktop and mobile photos inline, with `layout-geometry: overflow=0 overlap=0` and a `vision-inspection: PASS` line naming every photo (Sections 4.3.2–4.3.3).
 - [ ] Tavall PR Review Agent ROLE pass is recorded and meaningful findings are addressed or explained.
 - [ ] Local exact-source checks and current-head Tavall CI/GitHub Bot checks are recorded. List any unrun gate explicitly and continue its repair while authorized work remains.
 

@@ -64,7 +64,7 @@ Full policy, exceptions, manifest/coordinate contract, rollout/reversion/archiva
 These classifications implement the accepted MOD-01 and MOD-02 directions while retaining the pre-existing module taxonomy and runtime separation. They are **not** new package namespaces or an excuse to split stateless components into modules.
 
 - A `SYSTEM` composes cohesive capabilities; independently controllable `FEATURE` modules are optional when the system owns stateless domain contracts with one consumer-facing lifecycle/composition surface. It delegates concrete behavior to its FEATURES and existing Tavall interfaces, and acts through Tavall DI and the canonical module registry; it does not own another container, scheduler, backend, or API by implication.
-- A `FEATURE` warrants a module only when independent activation/reload, separate provider configuration, failure containment, or consumer/test ownership is real. Stateless policies, NLEW Node/Lane/Environment/Workspace record handlers and simple cohesive classes remain packages unless a real lifecycle pressure is demonstrated.
+- A `FEATURE` warrants a module only when independent activation/reload, separate provider configuration, failure containment, or consumer/test ownership is real. Stateless policies, NEEL Node/Lane/Environment/Workspace record handlers and simple cohesive classes remain packages unless a real lifecycle pressure is demonstrated.
 - Enable, disable, load, unload and reload operate at the **individual FEATURE** boundary where the host supports them. Disabling the parent SYSTEM disables its dependent FEATURES; reloading a FEATURE does not implicitly restart unrelated FEATURES or the owning RUNTIME. Dependency removal or a denied capability fails closed. Live module-state transitions must be owned by canonical `tavall-di` and module lifecycle infrastructure, not per-SYSTEM handmade maps.
 - A `RUNTIME` owns executable lifecycle, process boundary and composition, including the API module(s) that the runtime itself exposes. Consumer-facing API modules remain separate typed `API` artifacts but are **owned by that RUNTIME**, not accidentally reassigned to a FEATURE. A reusable library/system-level API with no dedicated runtime remains owned by its actual producer/consumer system. Do not interpret this rule as requiring every SYSTEM or FEATURE to manufacture an API module.
 - An API's owner, import direction and current implementation/runtime consumer are explicit in documentation. A FEATURE imports its approved contracts; it must not pull its sibling FEATURES in through hidden classpaths or become another product authority.
@@ -120,6 +120,16 @@ Third-party tools are never exposed as an unowned implementation detail of an ar
 - External adapters such as CLI, HTTP, MCP, or UI surfaces project the Tavall-owned semantic capability. They do not become a second business authority merely because the upstream tool speaks that protocol.
 
 Detailed integration-boundary rules and migration guidance: [Third-Party Tool Boundaries](code-architecture/THIRD_PARTY_TOOL_BOUNDARIES.md).
+
+## Native Code Modules (owner 2026-12-15)
+
+Owner: "We're not limited to java, we can run native code in java with Java 27, just read our documentation and follow our architecture when you do it. This is so we can keep every lang we have in a observable module regardless of if it runs JIT or AOT."
+
+- Native code (Rust, C, C++ and other AOT languages) is allowed inside the JVM through the Foreign Function & Memory API. It is never a reason to fork a capability into a second implementation per language.
+- Each native capability is one `tavall-*` module with a real primary type and secondary roles, as above. The module owns the native library, its Java binding, platform builds and version checks.
+- The module is observable like any Java module: lifecycle, health, metrics and tracing are exposed through Tavall's Java interfaces, whether its code runs JIT or AOT.
+- A capability shared by a Java service and a native client, such as the Tavall Link transport, uses one native core in both places, so the two sides cannot drift.
+- Native calls fail closed. A panic or crash becomes a Tavall error at the binding, never undefined behavior in the JVM.
 
 ## Runtime Ownership
 

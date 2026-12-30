@@ -1,5 +1,5 @@
 from contextlib import redirect_stdout
-from datetime import date
+from datetime import date, datetime, timezone
 from hashlib import sha256
 from io import StringIO
 import json
@@ -165,6 +165,27 @@ class TavallLintTest(unittest.TestCase):
         for eng in ("readme-documentation", "readme-links", "readme-module-completeness", "agents-md-policy", "docs-uppercase-filenames", "svg-diagram", "todo-projection", "descriptor-integrity", "docs-design-structure", "docs-progression-structure", "docs-deployment-structure", "docs-general-article-marketing", "docs-no-retired-infra"):
             self.assertEqual("FINDINGS", evaluate(self.root, self.rule | {"engine": eng})[0], eng)
 
+    def test_atlas_storage_first_requires_marker_on_durable_docs(self):
+        design = self.root / "docs/PRODUCT_DESIGN.md"
+        design.parent.mkdir(parents=True, exist_ok=True)
+        design.write_text("# Product\n\nDesign detail without any Atlas reference.\n", encoding="utf-8")
+        (self.root / "docs/README.md").write_text("# Index\n", encoding="utf-8")
+        (self.root / "docs/quality").mkdir(parents=True, exist_ok=True)
+        (self.root / "docs/quality/INTERNAL.md").write_text("# Internal\n", encoding="utf-8")
+        self.git("add", "docs")
+        status, findings = evaluate(self.root, self.rule | {"engine": "atlas-storage"})
+        self.assertEqual("FINDINGS", status)
+        self.assertTrue(any("PRODUCT_DESIGN" in finding for finding in findings))
+        design.write_text(
+            "# Product\n\nRecorded in Tavall Atlas as 43238458ddfd817bab11f0948874b6e3, chart-product-example.\n",
+            encoding="utf-8",
+        )
+        self.git("add", "docs")
+        self.assertEqual(("PASS", []), evaluate(self.root, self.rule | {"engine": "atlas-storage"}))
+        design.write_text("# Product\n\nRecorded in Tavall Account Storage (atlas.tavall.org / Account Files).\n", encoding="utf-8")
+        self.git("add", "docs")
+        self.assertEqual(("PASS", []), evaluate(self.root, self.rule | {"engine": "atlas-storage"}))
+
     def test_03_ci_tavallci_exact_source_arch_suspension_tavallai_and_gradle(self):
         (self.root / ".tavallci/scripts").mkdir(parents=True)
         (self.root / ".tavallci/scripts/ok.sh").write_text("#!/bin/sh\nset -eu\nexit 0\n", encoding="utf-8")
@@ -172,10 +193,22 @@ class TavallLintTest(unittest.TestCase):
         (self.root / "scripts/ci/verify").write_text("#!/bin/sh\nset -eu\necho $TAVALL_CI_EXPECTED_HEAD\n", encoding="utf-8")
         ci = self.root / ".tavallci/ci.yaml"
         ci.write_text("version: 2\nsource:\n  repository: o/r\n  provider: github\nrequiredChecks:\n  - q\nchecks:\n  q:\n    executor: shell\n    script: .tavallci/scripts/ok.sh\n", encoding="utf-8")
-        (self.root / ".tavallai").mkdir()
+        (self.root / ".tavallai/threads/refs").mkdir(parents=True)
+        (self.root / ".tavallai/threads/refs/thread-1.json").write_text(json.dumps({
+            "threadId": "thread-1", "provider": "claude-code",
+            "associatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "runs": [],
+        }), encoding="utf-8")
+        fresh = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        (self.root / ".tavallai/threads/index.json").write_text(json.dumps({
+            "threads": [{"id": "thread-1", "provider": "claude-code", "observedAt": fresh, "ref": "threads/refs/thread-1.json"}],
+        }), encoding="utf-8")
+        (self.root / ".tavallai/runs").mkdir(parents=True)
+        (self.root / ".tavallai/runs/active.json").write_text(json.dumps({"activeRun": None}), encoding="utf-8")
+        (self.root / ".tavallai/refs").mkdir(parents=True)
+        (self.root / ".tavallai/refs/cloud.json").write_text(json.dumps({"workspace": "logical-workspace-id"}), encoding="utf-8")
         (self.root / ".tavallai/tavallai.json").write_text(json.dumps({"schemaVersion": 2, "directoryType": "PROVENANCE"}), encoding="utf-8")
         self.git("add", ".tavallci", "scripts", ".tavallai")
-        for eng in ("github-actions-boundary", "tavallci-contract", "exact-source-entrypoint", "architecture-test-suspension", "tavallai-format", "build-authority", "shell-scripts-safety"):
+        for eng in ("github-actions-boundary", "tavallci-contract", "exact-source-entrypoint", "architecture-test-suspension", "tavallai-format", "thread-index-fresh", "run-active-lease", "nlew-cloud-ref-logical-path", "build-authority", "shell-scripts-safety"):
             self.assertEqual(("PASS", []), evaluate(self.root, self.rule | {"engine": eng}), eng)
 
         (self.root / ".github/workflows").mkdir(parents=True)
@@ -183,7 +216,7 @@ class TavallLintTest(unittest.TestCase):
         self.git("add", ".github")
         self.assertEqual(("PASS", []), evaluate(self.root, self.rule | {"engine": "github-actions-boundary"}), "standard GHA CI allowed alongside Tavall CI")
 
-        (self.root / ".github/workflows/bad.yml").write_text("name: bad\njobs:\n  pub:\n    steps:\n      - run: echo https://maven.pkg.github.com/TavallStudios/x && modal run test.py\n", encoding="utf-8")
+        (self.root / ".github/workflows/bad.yml").write_text("name: bad\njobs:\n  pub:\n    steps:\n      - run: echo https://maven.pkg.github.com/TavallStudios/x && modal run test.py && ./gradlew publishToMavenLocal\n      - run: echo $TAVALL_PRIVATE_MAVEN_REPOSITORY && mvn package\n", encoding="utf-8")
         ci.write_text("version: 1\nchecks:\n  a:\n    executor: shell\n    script: missing.sh\n    gradleProperties:\n      tavallCiX: 1\n    tasks: [architectureTest]\n", encoding="utf-8")
         (self.root / ".tavallci/scripts/ok.sh").write_text("#!/bin/sh\n./gradlew clean test\ncurl https://x | sh\n", encoding="utf-8")
         (self.root / ".tavallai/tavallai.json").write_text("[]", encoding="utf-8")
@@ -193,6 +226,108 @@ class TavallLintTest(unittest.TestCase):
         self.git("add", ".github", "build.gradle.kts", "settings.gradle.kts", "gradle.properties")
         for eng in ("github-actions-boundary", "tavallci-contract", "exact-source-entrypoint", "architecture-test-suspension", "tavallai-format", "build-authority", "gradle-versioning", "shell-scripts-safety"):
             self.assertEqual("FINDINGS", evaluate(self.root, self.rule | {"engine": eng})[0], eng)
+        for eng in ("thread-index-fresh", "run-active-lease", "nlew-cloud-ref-logical-path"):
+            self.assertEqual("INCOMPLETE", evaluate(self.root, self.rule | {"engine": eng})[0], eng)
+        status, findings = evaluate(self.root, self.rule | {"engine": "build-authority"})
+        self.assertEqual("FINDINGS", status)
+        self.assertTrue(any("publishToMavenLocal" in finding for finding in findings), findings)
+        self.assertTrue(any("TAVALL_PRIVATE_MAVEN_REPOSITORY" in finding for finding in findings), findings)
+        self.assertTrue(any("Maven CLI" in finding for finding in findings), findings)
+
+    def test_thread_lease_provenance_rules_and_schemas(self):
+        import jsonschema
+        root = self.root
+        now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        expires = (datetime.now(timezone.utc).replace(year=2099)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        ai = root / ".tavallai"
+        (ai / "threads/refs").mkdir(parents=True)
+        (ai / "runs").mkdir(parents=True)
+        (ai / "refs").mkdir(parents=True)
+        (ai / "tavallai.json").write_text(json.dumps({
+            "schemaVersion": 1, "directoryType": "PROVENANCE",
+            "scope": {"type": "REPOSITORY_ROOT", "name": "fixture", "path": ".", "repository": "TavallStudios/fixture"},
+        }), encoding="utf-8")
+        thread_id = "11111111-2222-3333-4444-555555555555"
+        index_doc = {"threads": [{"id": thread_id, "provider": "claude-code", "observedAt": now,
+                                  "ref": f"threads/refs/{thread_id}.json", "runIds": ["run-1"]}]}
+        ref_doc = {"threadId": thread_id, "provider": "claude-code", "associatedAt": now, "runs": ["run-1"]}
+        active_doc = {"activeRun": None}
+        cloud_doc = {"workspace": "tavall-docs/working/thread-leases"}
+        pr_doc = {"prType": "FEATURE", "state": "ACTIVE", "thread": f"claude-code:{thread_id}"}
+        (ai / "threads/index.json").write_text(json.dumps(index_doc), encoding="utf-8")
+        (ai / f"threads/refs/{thread_id}.json").write_text(json.dumps(ref_doc), encoding="utf-8")
+        (ai / "runs/active.json").write_text(json.dumps(active_doc), encoding="utf-8")
+        (ai / "refs/cloud.json").write_text(json.dumps(cloud_doc), encoding="utf-8")
+        (root / "pr-metadata.json").write_text(json.dumps(pr_doc), encoding="utf-8")
+        self.git("add", ".tavallai", "pr-metadata.json")
+        self.commit(f"Changed: Add provenance fixture\n\nThread: claude-code:{thread_id}")
+        engines = {
+            "thread-index-fresh": "provenance.thread-index-fresh",
+            "run-active-lease": "provenance.run-active-lease",
+            "nlew-cloud-ref-logical-path": "ops.nlew-cloud-ref-logical-path",
+            "pr-thread-field": "provenance.pr-thread-field",
+        }
+        for eng in engines:
+            self.assertEqual(("PASS", []), evaluate(root, self.rule | {"engine": eng}), eng)
+
+        # Positive schema fixtures.
+        schemas = repository_root() / "docs/schemas"
+        jsonschema.validate(index_doc, json.loads((schemas / "tavallai-thread-index.schema.json").read_text(encoding="utf-8")))
+        jsonschema.validate(ref_doc, json.loads((schemas / "tavallai-thread-ref.schema.json").read_text(encoding="utf-8")))
+        run_doc = {
+            "runId": "run-1", "status": "ACTIVE", "threadId": thread_id, "provider": "claude-code",
+            "startedAt": now, "heartbeatAt": now, "expiresAt": expires,
+            "git": {"branch": "working/test"}, "scope": {"type": "REPOSITORY_ROOT", "path": "."}, "files": ["a.txt"],
+        }
+        jsonschema.validate({"activeRun": run_doc}, json.loads((schemas / "tavallai-run-active.schema.json").read_text(encoding="utf-8")))
+        lease_doc = {
+            "schemaVersion": 1, "leaseId": "lease-1", "repo": "tavall-docs", "branch": "working/test",
+            "worktreePath": "/srv/dev-storage/workspaces/.worktrees/tavall-docs/test",
+            "threadId": thread_id, "provider": "claude-code", "principal": f"claude-code:{thread_id}",
+            "files": ["a.txt"], "acquiredAt": now, "heartbeatAt": now, "expiresAt": expires, "state": "ACTIVE",
+        }
+        lease_schema = json.loads((schemas / "tavallai-lease.schema.json").read_text(encoding="utf-8"))
+        jsonschema.validate(lease_doc, lease_schema)
+        for bad in (dict(lease_doc, provider="Codex Desktop"), dict(lease_doc, state="RUNNING"),
+                    {k: v for k, v in lease_doc.items() if k != "expiresAt"}):
+            with self.assertRaises(jsonschema.ValidationError):
+                jsonschema.validate(bad, lease_schema)
+        with self.assertRaises(jsonschema.ValidationError):
+            jsonschema.validate({"threads": [{"id": "t", "provider": "Codex", "observedAt": now, "ref": "r"}]},
+                                json.loads((schemas / "tavallai-thread-index.schema.json").read_text(encoding="utf-8")))
+        with self.assertRaises(jsonschema.ValidationError):
+            jsonschema.validate({"activeRun": {k: v for k, v in run_doc.items() if k != "heartbeatAt"}},
+                                json.loads((schemas / "tavallai-run-active.schema.json").read_text(encoding="utf-8")))
+
+        # Negative fixtures.
+        (ai / "threads/index.json").write_text(json.dumps({"threads": [
+            {"id": thread_id, "provider": "Codex Desktop", "observedAt": "2026-10-03T00:00:00Z", "ref": f"threads/refs/{thread_id}.json"},
+        ]}), encoding="utf-8")
+        (ai / "runs/active.json").write_text(json.dumps({"activeRun": {
+            "runId": "run-old", "status": "ACTIVE", "threadId": thread_id, "provider": "claude-code",
+            "startedAt": "2026-10-03T10:34:34Z", "git": {"branch": "working/test"}, "scope": {"type": "REPOSITORY_ROOT"},
+        }}), encoding="utf-8")
+        (ai / "refs/cloud.json").write_text(json.dumps({"workspace": "/srv/dev-storage/workspaces/tavall-docs/repo_root"}), encoding="utf-8")
+        (root / "pr-metadata.json").write_text(json.dumps({"prType": "FEATURE", "state": "ACTIVE"}), encoding="utf-8")
+        self.git("add", ".tavallai", "pr-metadata.json")
+        self.commit("Changed: Break provenance fixture")
+        for eng in engines:
+            status, findings = evaluate(root, self.rule | {"engine": eng})
+            self.assertEqual("FINDINGS", status, eng)
+            self.assertTrue(findings, eng)
+        self.assertTrue(any("canonical provider enum" in f for f in evaluate(root, self.rule | {"engine": "thread-index-fresh"})[1]))
+        self.assertTrue(any("stale" in f for f in evaluate(root, self.rule | {"engine": "thread-index-fresh"})[1]))
+        self.assertTrue(any("no heartbeat/expiry" in f for f in evaluate(root, self.rule | {"engine": "run-active-lease"})[1]))
+        self.assertTrue(any("host path" in f for f in evaluate(root, self.rule | {"engine": "nlew-cloud-ref-logical-path"})[1]))
+        self.assertTrue(any("missing required 'thread'" in f for f in evaluate(root, self.rule | {"engine": "pr-thread-field"})[1]))
+
+        # Missing or unreadable data reports INCOMPLETE, never PASS.
+        (ai / "threads/index.json").unlink()
+        self.assertEqual("INCOMPLETE", evaluate(root, self.rule | {"engine": "thread-index-fresh"})[0])
+        (ai / "runs/active.json").write_text("{not json", encoding="utf-8")
+        self.assertEqual("INCOMPLETE", evaluate(root, self.rule | {"engine": "run-active-lease"})[0])
+        (ai / "refs/cloud.json").write_text("[]", encoding="utf-8")
+        self.assertEqual("INCOMPLETE", evaluate(root, self.rule | {"engine": "nlew-cloud-ref-logical-path"})[0])
 
     def test_04_all_tree_sitter_java_ast_and_subbullet_rules(self):
         clean_dir = self.root / "demo/src/main/java/org/tavall"
@@ -277,9 +412,10 @@ class TavallLintTest(unittest.TestCase):
         (self.root / "pr-metadata.json").write_text("{}\n", encoding="utf-8")
         (self.root / "support-policy.json").write_text('{"aiAnswerMarksResolved":true}\n', encoding="utf-8")
         (self.root / "a2a-contract.json").write_text("{}\n", encoding="utf-8")
-        self.git("add", "web-demo", "docs", "bad.yaml", "scripts/ci/bad_sc.sh", "leak.txt", ".tavallcd", "init.sql", "app.service", "release-manifest.json", "package.json", "api.schema.json", "bad.receipt.json", "decision-1.json", "pr-metadata.json", "support-policy.json", "a2a-contract.json")
+        (self.root / "web.service").write_text("[Service]\nEnvironment=TAVALL_WEB_OPS_CONTROL_SECRET=live-value-123\nEnvironment=TAVALL_API_TOKEN=${TOKEN}\n", encoding="utf-8")
+        self.git("add", "web.service", "web-demo", "docs", "bad.yaml", "scripts/ci/bad_sc.sh", "leak.txt", ".tavallcd", "init.sql", "app.service", "release-manifest.json", "package.json", "api.schema.json", "bad.receipt.json", "decision-1.json", "pr-metadata.json", "support-policy.json", "a2a-contract.json")
 
-        for eng in ("oxlint", "ast-grep-polyglot", "ruff-python", "shellcheck", "yamllint", "markdownlint-docs", "web-html-a11y", "web-forge-composition", "web-preview-honesty", "web-no-private-ips", "web-no-external-font-cdn", "web-css-a11y", "docs-svg-stable-ids", "deployment-db-manifests", "db-env-naming", "ops-firewall-loopback", "ops-backup-manifest", "secret-literals", "plaintext-tavall-urls", "weak-crypto", "oauth-tls-guards", "shell-injection-eval", "privacy-no-secret-logs", "release-manifest-signing", "dependency-licensing", "api-schema-contract", "ci-verification-receipts", "docs-decisions-choices", "ai-provider-account-quota", "git-pr-metadata", "support-policy-contract", "a2a-contract-auth", "ci-no-global-git-config", "security-no-creds-in-urls"):
+        for eng in ("oxlint", "ast-grep-polyglot", "ruff-python", "shellcheck", "yamllint", "markdownlint-docs", "web-html-a11y", "web-forge-composition", "web-preview-honesty", "web-no-private-ips", "web-no-external-font-cdn", "web-css-a11y", "docs-svg-stable-ids", "deployment-db-manifests", "db-env-naming", "ops-firewall-loopback", "ops-backup-manifest", "secret-literals", "secret-env-plaintext", "plaintext-tavall-urls", "weak-crypto", "oauth-tls-guards", "shell-injection-eval", "privacy-no-secret-logs", "release-manifest-signing", "dependency-licensing", "api-schema-contract", "ci-verification-receipts", "docs-decisions-choices", "ai-provider-account-quota", "git-pr-metadata", "support-policy-contract", "a2a-contract-auth", "ci-no-global-git-config", "security-no-creds-in-urls"):
             self.assertEqual("FINDINGS", evaluate(self.root, self.rule | {"engine": eng})[0], eng)
         self.assertEqual("NOT_APPLICABLE", evaluate(self.root, self.rule | {"engine": "jdeps-jars"})[0])
         with patch("tavall_lint.wrappers.base.resolve_tool_binary", return_value=None):
@@ -289,7 +425,7 @@ class TavallLintTest(unittest.TestCase):
         (self.root / "qa_task_board.py").write_text("print('no cli')\n", encoding="utf-8")
         (self.root / "cfg.json").write_text('{"account":"8190e181-0000","provider":"deepai","runtimeMode":"approval-required"}\n', encoding="utf-8")
         (self.root / "scripts/ci").mkdir(parents=True)
-        (self.root / "scripts/ci/bad.sh").write_text("#!/bin/sh\nset -eu\nmodal run app.py\nscp a.jar host:/opt/\nwhile true; do sleep 5; done\n", encoding="utf-8")
+        (self.root / "scripts/ci/bad.sh").write_text("#!/bin/sh\nset -eu\nmodal run app.py\nscp a.jar host:/opt/\nwhile true; do sleep 5; done\ntimeout 3000 ./gradlew test\n", encoding="utf-8")
         (self.root / "infra.yaml").write_text("endpoint: https://api.ovh.com/v1\n", encoding="utf-8")
         (self.root / "docs/NOTE.md").write_text("Follow the Architecture Atlas for all design.\n", encoding="utf-8")
         (self.root / ".tavallcd").mkdir()
@@ -305,7 +441,7 @@ class TavallLintTest(unittest.TestCase):
         (self.root / "landing.html").write_text("<p>Join our fake waitlist!</p>\n", encoding="utf-8")
         self.git("add", "qa_task_board.py", "cfg.json", "scripts/ci/bad.sh", "infra.yaml", "docs/NOTE.md", ".tavallcd/deploy.json", "src/test", "worker-session.json", "SKILL.md", "mcp.json", "inference-benchmarks.json", "worker-checkpoint.json", "landing.html")
 
-        for eng in ("delegated-ai-qa", "org-no-old-account", "org-no-modal-runpod-tests", "org-no-ovh-provider", "org-no-atlas-canon", "org-no-hand-copied-jars", "org-no-approval-deepai", "org-no-polling-loops", "org-no-prod-on-dev-storage", "org-worker-session-naming", "workflow-skill-manifest", "workflow-no-dup-mcp", "inference-margin-benchmarks", "qa-task-checkpoint", "product-no-dark-patterns"):
+        for eng in ("delegated-ai-qa", "org-no-old-account", "org-no-modal-runpod-tests", "org-no-ovh-provider", "org-no-atlas-canon", "org-no-hand-copied-jars", "org-no-approval-deepai", "org-no-polling-loops", "org-ci-checkin-5min", "org-no-prod-on-dev-storage", "org-worker-session-naming", "workflow-skill-manifest", "workflow-no-dup-mcp", "inference-margin-benchmarks", "qa-task-checkpoint", "product-no-dark-patterns"):
             self.assertEqual("FINDINGS", evaluate(self.root, self.rule | {"engine": eng})[0], eng)
 
     def test_07_pack2_notion_backup_and_50_subbullet_rules_positive_and_negative(self):
@@ -454,6 +590,23 @@ class TavallLintTest(unittest.TestCase):
             self.assertTrue(any(f.startswith("app/src/main/java/org/tavall/app/BadConsumer.java:") for f in consumer_findings), eng)
             self.assertFalse(any(f.startswith("app/src/main/java/org/tavall/app/GoodConsumer.java:") for f in consumer_findings), eng)
 
+    def test_module_local_ci_cannot_be_replaced_by_root_aggregation(self):
+        module = self.root / "sample-module"
+        module.mkdir()
+        (self.root / "settings.gradle.kts").write_text('include(":sample-module")\n', encoding="utf-8")
+        (module / "build.gradle.kts").write_text("plugins {}\n", encoding="utf-8")
+        (self.root / ".tavallci").mkdir()
+        (self.root / ".tavallci/ci.yaml").write_text("modules:\n  - sample-module\n", encoding="utf-8")
+        self.git("add", ".")
+        rule = self.rule | {"engine": "module-subproject-tavallci"}
+        status, findings = evaluate(self.root, rule)
+        self.assertEqual("FINDINGS", status)
+        self.assertTrue(any("sample-module/.tavallci/ci.yaml" in finding for finding in findings))
+        (module / ".tavallci").mkdir()
+        (module / ".tavallci/ci.yaml").write_text("version: 2\n", encoding="utf-8")
+        self.git("add", ".")
+        self.assertEqual(("PASS", []), evaluate(self.root, rule))
+
     def test_08_baseline_debt_ratchet_and_strict_vs_shadow_exit_contracts(self):
         finding = "sample violation"
         entries = [{
@@ -519,6 +672,37 @@ class TavallLintTest(unittest.TestCase):
         self.assertGreaterEqual(len(fix_payload["fixesApplied"]), 1)
         self.assertIn("totalDurationMs", fix_payload)
 
+    def test_document_first_advisory_and_svg_source_contracts(self):
+        java = self.root / "ManyDependencies.java"
+        java.write_text("class ManyDependencies implements DependencyAccess<A, B, C, D, E> {}\n", encoding="utf-8")
+        self.git("add", "ManyDependencies.java")
+        output = StringIO()
+        with redirect_stdout(output):
+            self.assertEqual(0, run([
+                "check", "--mode", "strict", "--target", str(self.root), "--no-baseline",
+                "--rule", "java.di-max-four-managed-dependencies",
+            ]))
+        report = json.loads(output.getvalue())
+        self.assertEqual("ADVISORY_ONLY", report["status"])
+        self.assertEqual("FINDINGS", report["results"][0]["status"])
+        self.assertEqual(0, report["summary"]["verdictByStatus"]["FINDINGS"])
+
+        graph = self.root / "docs/graph.svg"
+        graph.write_text('<svg xmlns="http://www.w3.org/2000/svg"><defs><marker id="flow"/></defs></svg>', encoding="utf-8")
+        self.git("add", "docs/graph.svg")
+        rule = self.rule | {"engine": "docs-svg-stable-ids"}
+        self.assertEqual(("PASS", []), evaluate(self.root, rule))
+        for source in (
+            '<svg><marker id="flow"/><linearGradient id="flow"/></svg>',
+            '<svg><style>@import "remote.css";</style></svg>',
+            '<svg><link href="local.css"/></svg>',
+            '<svg><marker>',
+        ):
+            graph.write_text(source, encoding="utf-8")
+            self.assertEqual("FINDINGS", evaluate(self.root, rule)[0], source)
+        graph.unlink()
+        self.assertEqual("INCOMPLETE", evaluate(self.root, rule)[0])
+
     def test_09_pack_validation_rejects_duplicate_ids_and_unapproved_blocking(self):
         path = self.doc.parent / "tavall-lint-rules.json"
         path.write_text(json.dumps({"schema": "tavall.lint.rule-pack/1", "mode": "dual", "inventory": {"categoryCount": 1, "categories": []}, "rules": [self.rule, self.rule]}), encoding="utf-8")
@@ -529,20 +713,20 @@ class TavallLintTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "approved policy"):
             load_pack(self.root)
 
-    def test_10_live_202_rule_pack_wrappers_and_baseline_reconcile_all_216_positions(self):
+    def test_10_live_202_rule_pack_wrappers_and_baseline_reconcile_all_217_positions(self):
         from tavall_lint.wrappers import wrapper_inventory
 
         live_root = repository_root()
         pack, rules, _digest = load_pack(live_root)
         _bl, bl_entries, _bl_sha = load_baseline(live_root / pack["baselinePath"])
-        self.assertEqual(3, len(bl_entries))
+        self.assertEqual(8, len(bl_entries))
         inv = pack["inventory"]
-        self.assertEqual(216, inv["categoryCount"])
+        self.assertEqual(217, inv["categoryCount"])
         cats = inv["categories"]
-        self.assertEqual(list(range(1, 217)), [c["category"] for c in cats])
+        self.assertEqual(list(range(1, 218)), [c["category"] for c in cats])
         self.assertEqual([55, 56], [c["category"] for c in cats if c["recovery"] == "unverified-gap"])
         self.assertEqual(85, sum(1 for c in cats if c["recovery"] == "grouped-recovered"))
-        self.assertEqual(129, sum(1 for c in cats if c["recovery"] in {"recovered-individual", "individual-source"}))
+        self.assertEqual(130, sum(1 for c in cats if c["recovery"] in {"recovered-individual", "individual-source"}))
         exec_rules = [r for r in rules if r["lifecycle"] in EXECUTABLE_LIFECYCLES]
         retired_ids = {r["id"] for r in rules if r["lifecycle"] == "retired"}
         self.assertEqual({
@@ -552,10 +736,11 @@ class TavallLintTest(unittest.TestCase):
             "java.behavior-testing-first",
             "inference.no-deploy-below-95-confidence",
         }, retired_ids)
-        self.assertEqual(214, len(exec_rules))
+        self.assertEqual(283, len(exec_rules))
+        self.assertIn("agent.vpc-operations-evidence", {r["id"] for r in exec_rules})
         self.assertEqual(SUPPORTED, {r["engine"] for r in exec_rules})
         wrappers = wrapper_inventory()
-        self.assertEqual(8, len(wrappers))
+        self.assertEqual(9, len(wrappers))
         self.assertTrue(all(k.startswith("tavall-") for k in wrappers))
         for rule in rules:
             self.assertIsNone(source_problem(live_root, rule), f"authority drift in {rule['id']}")
@@ -763,6 +948,33 @@ class TavallLintTest(unittest.TestCase):
             self.assertEqual("FINDINGS", status, eng)
             self.assertTrue(findings, eng)
 
+    def test_owner_invariants_linux_isolation_media_ci_and_drift(self) -> None:
+        engines = ("ops-prod-linux-user-isolation", "evidence-user-visible-media", "ci-no-regression", "deploy-version-drift")
+        for eng in engines:
+            self.assertEqual("NOT_APPLICABLE", evaluate(self.root, self.rule | {"engine": eng})[0], eng)
+        (self.root / "deploy").mkdir()
+        (self.root / "deploy/web.service").write_text("[Service]\nUser=tavall-cloud\nExecStart=/opt/web\n", encoding="utf-8")
+        (self.root / "deploy/web-dev.service").write_text("[Service]\nUser=root\nExecStart=/opt/web\n", encoding="utf-8")
+        (self.root / "docs").mkdir(exist_ok=True)
+        (self.root / "docs/WEB_PROGRESSION.md").write_text("# Web\n\n## Staff strip dropdown\n\nStatus: DEPLOYED to prod.\n", encoding="utf-8")
+        (self.root / ".tavallci").mkdir()
+        (self.root / ".tavallci/ci.yaml").write_text("steps:\n  - run: ./gradlew build --rerun-tasks\n  - run: ./gradlew test\n  - run: ./gradlew test\n", encoding="utf-8")
+        self.git("add", "deploy", "docs/WEB_PROGRESSION.md", ".tavallci")
+        self.git("commit", "-qm", "Added: fixtures")
+        base = subprocess.run(["git", "-C", str(self.root), "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
+        (self.root / ".tavallcd").mkdir(exist_ok=True)
+        (self.root / ".tavallcd/web.json").write_text(json.dumps({"serviceRuntime": {"traffic": "ACTIVE"}, "source": {"revision": "f" * 40}}), encoding="utf-8")
+        self.git("add", ".tavallcd/web.json")
+        for eng in engines:
+            self.assertEqual("FINDINGS", evaluate(self.root, self.rule | {"engine": eng})[0], eng)
+        (self.root / "deploy/web.service").write_text(
+            "[Service]\nUser=tavall-web\nNoNewPrivileges=yes\nProtectSystem=strict\nProtectHome=yes\nPrivateTmp=yes\nExecStart=/opt/web\n", encoding="utf-8")
+        (self.root / "docs/WEB_PROGRESSION.md").write_text("# Web\n\n## Staff strip dropdown\n\nStatus: DEPLOYED. Evidence: ![strip](evidence/strip.png)\n", encoding="utf-8")
+        (self.root / ".tavallci/ci.yaml").write_text("steps:\n  - run: ./gradlew build\n  - run: ./gradlew :web:test\n", encoding="utf-8")
+        (self.root / ".tavallcd/web.json").write_text(json.dumps({"serviceRuntime": {"traffic": "ACTIVE"}, "source": {"revision": base}}), encoding="utf-8")
+        for eng in engines:
+            self.assertEqual("PASS", evaluate(self.root, self.rule | {"engine": eng})[0], eng)
+
     def test_13_node_t3_cli_and_env_outside_wrapper_are_findings(self) -> None:
         app = self.root / "app/src/main/java/org/tavall/app"
         app.mkdir(parents=True)
@@ -832,6 +1044,294 @@ class TavallLintTest(unittest.TestCase):
         self.assertEqual("FINDINGS", status)
         self.assertTrue(any(f.startswith("prod-web-frontend/src/main/java/org/tavall/prod/ProcFront.java:4:") for f in findings), findings)
         self.assertTrue(any(f.startswith("prod-web-frontend/src/main/java/org/tavall/prod/ProcFront.java:5:") for f in findings), findings)
+
+
+
+    def test_wave1_skills_to_lint_engines(self) -> None:
+        engines = (
+            "agent-no-doc-section-skills",
+            "agent-registry-projections",
+            "readme-no-private-infra-leak",
+            "git-no-human-review-gate",
+        )
+        for eng in engines:
+            self.assertEqual("NOT_APPLICABLE", evaluate(self.root, self.rule | {"engine": eng})[0], eng)
+
+        bad_skill = self.root / "agents/tavall-docs-agent/skills/sample/SKILL.md"
+        bad_skill.parent.mkdir(parents=True)
+        bad_skill.write_text(
+            "---\nname: sample\ndocument: docs/quality/CI_CD.md\n"
+            "description: Apply Canonical model from docs/quality/CI_CD.md. Refresh the exact section projection when canonical authority changes.\n---\n",
+            encoding="utf-8",
+        )
+        orch_reg = self.root / "agents/tavall-orchestrator/skills/tavall-skill-orchestrator/registry.yaml"
+        orch_reg.parent.mkdir(parents=True)
+        (self.root / "registry.yaml").write_text("version: 1\n", encoding="utf-8")
+        orch_reg.write_text("version: 2\n", encoding="utf-8")
+        (self.root / "README.md").write_text("# Demo\nPath: /srv/dev-storage/workspaces/demo\n", encoding="utf-8")
+        (self.root / ".github").mkdir(exist_ok=True)
+        (self.root / ".github/settings.yml").write_text("required_approving_review_count: 1\n", encoding="utf-8")
+        self.git("add", "agents", "registry.yaml", "README.md", ".github")
+        for eng in engines:
+            status, findings = evaluate(self.root, self.rule | {"engine": eng})
+            self.assertEqual("FINDINGS", status, eng)
+            self.assertTrue(findings, eng)
+
+        bad_skill.write_text(
+            "---\nname: sample\ndescription: Run deterministic repo check CLI tool.\n---\n# Sample\n",
+            encoding="utf-8",
+        )
+        orch_reg.write_text("version: 1\n", encoding="utf-8")
+        (self.root / "README.md").write_text("# Demo\nPublic orientation overview.\n", encoding="utf-8")
+        (self.root / ".github/settings.yml").write_text("required_approving_review_count: 0\n", encoding="utf-8")
+        for eng in engines:
+            status, findings = evaluate(self.root, self.rule | {"engine": eng})
+            self.assertEqual("PASS", status, f"{eng}: {findings}")
+
+    def test_wave2_skills_to_lint_engines(self) -> None:
+        engines = (
+            "java-test-no-self-mock",
+            "ci-no-gha-cd-bypass",
+            "ops-nlew-no-conflation",
+            "ops-no-prod-to-dev-fallback",
+            "db-no-app-schema-owner-role",
+            "db-expand-contract-migrations",
+            "db-pre-mutation-backup-guard",
+            "db-redis-fenced-lease-boundary",
+            "security-mcp-account-owner-check",
+            "mc-platform-layer-isolation",
+            "mc-no-blocking-io-main-thread",
+            "agent-plugin-schema-contract",
+            "thirdparty-plugin-provenance",
+            "security-no-disabled-auth-bypass",
+            "web-no-standalone-product-jar",
+        )
+        for eng in engines:
+            self.assertEqual("NOT_APPLICABLE", evaluate(self.root, self.rule | {"engine": eng})[0], eng)
+
+        def write(rel: str, text: str) -> None:
+            p = self.root / rel
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(text, encoding="utf-8")
+
+        # Violating fixtures for every Wave 2 engine
+        write("app/src/test/java/org/tavall/OrderServiceTest.java", "class OrderServiceTest { void t() { var m = Mockito.mock(OrderService.class); } }\n")
+        write(".github/workflows/cd.yml", "name: cd\njobs:\n  d:\n    steps:\n      - run: tavall service deploy apply prod\n")
+        write(".tavallcd/nlew-env.yaml", "volume: /srv/dev-storage/data\nparentLaneId: lane-1\n")
+        write("deploy/service-router-prod.yaml", "environment: PRODUCTION\nfallbackEnvironment: DEVELOPMENT\n")
+        write("app/src/main/resources/application-prod.properties", "spring.datasource.username=tavall_web_production_owner\n")
+        write("db/migration/V12__drop_old.sql", "ALTER TABLE orders DROP COLUMN legacy_code;\n")
+        write("scripts/mutate-prod.sh", "#!/bin/sh\npsql -d tavall_web_production -c 'ALTER TABLE t ADD COLUMN x int;'\n")
+        write("tavall-filesystem/src/main/java/org/tavall/Fs.java", "import redis.clients.jedis.Jedis;\nclass Fs {}\n")
+        write("mcp/src/main/java/org/tavall/CodeHelpMcpHandler.java", 'class CodeHelpMcpHandler { void h(Req request) { var a = request.get("accountId"); Path.of("/r").resolve(sourceHint); } }\n')
+        write("tavall-mc-velocity/src/main/java/org/tavall/Proxy.java", "import org.bukkit.Bukkit;\nclass Proxy {}\n")
+        write("tavall-mc-paper/src/main/java/org/tavall/Listener.java", "import org.bukkit.event.EventHandler;\nclass Listener { @EventHandler void onJoin() { Thread.sleep(100); } }\n")
+        write("agents/tavall-demo/agent.json", json.dumps({"id": "wrong-id"}))
+        write("agents/tavall-demo/skills/bad/SKILL.md", "# Missing frontmatter\n")
+        write("agents/third-party-demo/package/skills/tavall-misplaced/SKILL.md", "---\nname: tavall-misplaced\ndescription: Misplaced\n---\n")
+        write("app/src/main/java/org/tavall/SecurityCfg.java", 'class SecurityCfg { void c(Http h) { h.requestMatchers("/api/staff/**").permitAll(); } }\n')
+        write("tavall-qa-web-frontend/build.gradle.kts", 'plugins { id("org.springframework.boot") }\n')
+        self.git("add", ".")
+
+        for eng in engines:
+            status, findings = evaluate(self.root, self.rule | {"engine": eng})
+            self.assertEqual("FINDINGS", status, f"Expected FINDINGS for {eng}, got {status}: {findings}")
+            self.assertTrue(findings, eng)
+
+        # Clean compliant fixtures for every Wave 2 engine
+        write("app/src/test/java/org/tavall/OrderServiceTest.java", "class OrderServiceTest { void t() { var s = new OrderService(); } }\n")
+        write(".github/workflows/cd.yml", "name: ci\njobs:\n  t:\n    steps:\n      - run: ./gradlew test\n")
+        write(".tavallcd/nlew-env.yaml", "volume: data-storage:/var/data/tavall\nlaneRef: lane-1\n")
+        write("deploy/service-router-prod.yaml", "environment: PRODUCTION\nfallbackEnvironment: STAGING\n")
+        write("app/src/main/resources/application-prod.properties", "spring.datasource.username=tavall_web_production\n")
+        write("db/migration/V12__drop_old.sql", "ALTER TABLE orders ADD COLUMN new_code text NULL;\n")
+        write("scripts/mutate-prod.sh", "#!/bin/sh\npg_dump -Fc tavall_web_production > /tmp/pre.dump\npsql -d tavall_web_production -c 'ALTER TABLE t ADD COLUMN x int;'\n")
+        write("tavall-filesystem/src/main/java/org/tavall/Fs.java", "class Fs {}\n")
+        write("mcp/src/main/java/org/tavall/CodeHelpMcpHandler.java", 'class CodeHelpMcpHandler { void h(Principal p, Path root, String sourceHint) { var resolved = root.resolve(sourceHint).normalize(); if (!resolved.startsWith(root)) throw new SecurityException(); } }\n')
+        write("tavall-mc-velocity/src/main/java/org/tavall/Proxy.java", "import com.velocitypowered.api.proxy.ProxyServer;\nclass Proxy {}\n")
+        write("tavall-mc-paper/src/main/java/org/tavall/Listener.java", "import org.bukkit.event.EventHandler;\nclass Listener { @EventHandler void onJoin() { scheduleAsync(); } }\n")
+        write("agents/tavall-demo/agent.json", json.dumps({"id": "tavall-demo"}))
+        write("agents/tavall-demo/skills/bad/SKILL.md", "---\nname: demo\ndescription: Clean skill\n---\n# Demo\n")
+        (self.root / "agents/third-party-demo/package/skills/tavall-misplaced/SKILL.md").unlink()
+        write("agents/third-party-demo/package/package.json", json.dumps({"name": "demo", "version": "1.0.0", "repository": "https://example.invalid/demo"}))
+        write("agents/third-party-demo/package/skills/vendor-ok/SKILL.md", "---\nname: vendor-ok\ndescription: Upstream skill\n---\n")
+        write("app/src/main/java/org/tavall/SecurityCfg.java", 'class SecurityCfg { void c(Http h) { h.requestMatchers("/api/staff/**").authenticated(); } }\n')
+        write("tavall-qa-web-frontend/build.gradle.kts", 'plugins { id("java-library") }\n')
+        self.git("add", "-A")
+
+        for eng in engines:
+            status, findings = evaluate(self.root, self.rule | {"engine": eng})
+            self.assertEqual("PASS", status, f"Expected PASS for {eng}, got {status}: {findings}")
+
+
+    def test_thirdparty_universal_cleanroom_and_license_engines(self) -> None:
+        def write(rel: str, text: str) -> None:
+            path = self.root / rel
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text, encoding="utf-8")
+
+        def ssot_entry(identifier: str, **overrides):
+            base = {
+                "id": identifier,
+                "name": identifier,
+                "ecosystem": "npm",
+                "upstream": "https://example.invalid/" + identifier,
+                "owner": "Tavall Security",
+                "pinned": {"version": "1.2.3"},
+                "license": {
+                    "spdx": "MIT",
+                    "classification": "permissive",
+                    "modificationAllowed": True,
+                    "noticeRequired": True,
+                    "noticeFiles": ["LICENSE"],
+                },
+                "security": {"telemetryExposure": "none", "knownCves": []},
+                "containment": {"track": "encapsulated-wrapper", "wrapper": "tavall-demo"},
+                "verification": {
+                    "status": "ALLOW",
+                    "cleanroom": {"verdictSha256": "a" * 64, "attestation": "verdict.json", "policyHash": "b" * 64},
+                },
+            }
+            base.update(overrides)
+            return base
+
+        # No SSOT: SSOT-backed engines are not applicable rather than breaking legacy repos.
+        for eng in ("thirdparty-cleanroom-attestation", "thirdparty-license-terms", "thirdparty-no-raw-subprocess", "thirdparty-no-vendor-imports", "thirdparty-no-non-cleanroom-artifacts"):
+            self.assertEqual("NOT_APPLICABLE", evaluate(self.root, self.rule | {"engine": eng})[0], eng)
+
+        write("thirdparty/ssot.json", json.dumps({"schema": "tavall.security.thirdparty-ssot/1", "entries": [ssot_entry("demo-tool")]}))
+        write("app/clean.py", "def run():\n    return 1\n")
+        write("app/raw.py", "import subprocess\nsubprocess.run(['ffmpeg'])\n")
+        write("app/Vendor.java", "import com.microsoft.playwright.Playwright;\nclass Vendor {}\n")
+        write("scripts/prod.sh", "python3 -m broker.submission analyze --local-test --allow-local-runner\n")
+        write("tavall-ffmpeg/wrapper.py", "import subprocess\nsubprocess.run(['ffmpeg'])\n")
+        write("tavall-playwright/Wrapper.java", "import com.microsoft.playwright.Playwright;\nclass Wrapper {}\n")
+        self.git("add", "-A")
+
+        for eng in ("thirdparty-cleanroom-attestation", "thirdparty-license-terms", "thirdparty-no-non-cleanroom-artifacts"):
+            status, findings = evaluate(self.root, self.rule | {"engine": eng})
+            if eng == "thirdparty-no-non-cleanroom-artifacts":
+                self.assertEqual("FINDINGS", status, findings)
+                self.assertTrue(any("scripts/prod.sh:1:" in f for f in findings), findings)
+            else:
+                self.assertEqual("PASS", status, findings)
+
+        status, findings = evaluate(self.root, self.rule | {"engine": "thirdparty-no-raw-subprocess"})
+        self.assertEqual("FINDINGS", status)
+        self.assertTrue(any(f.startswith("app/raw.py:2:") for f in findings), findings)
+        self.assertFalse(any("tavall-ffmpeg" in f for f in findings), findings)
+
+        status, findings = evaluate(self.root, self.rule | {"engine": "thirdparty-no-vendor-imports"})
+        self.assertEqual("FINDINGS", status)
+        self.assertTrue(any(f.startswith("app/Vendor.java:1:") for f in findings), findings)
+        self.assertFalse(any("tavall-playwright" in f for f in findings), findings)
+
+        # Pending verification and restrictive licenses fail closed.
+        write("thirdparty/ssot.json", json.dumps({"schema": "tavall.security.thirdparty-ssot/1", "entries": [
+            ssot_entry("pending-tool", verification={"status": "PENDING", "cleanroom": {}}),
+            ssot_entry("restrictive-tool", license={"spdx": "BUSL-1.1", "classification": "restrictive", "modificationAllowed": False, "noticeRequired": False}),
+        ]}))
+        self.git("add", "-A")
+        status, findings = evaluate(self.root, self.rule | {"engine": "thirdparty-cleanroom-attestation"})
+        self.assertEqual("FINDINGS", status)
+        self.assertTrue(any("pending-tool" in f for f in findings), findings)
+        status, findings = evaluate(self.root, self.rule | {"engine": "thirdparty-license-terms"})
+        self.assertEqual("FINDINGS", status)
+        self.assertTrue(any("restrictive-tool" in f for f in findings), findings)
+
+
+    def test_neel_dynamic_containers_and_isolation_tool_attachments(self) -> None:
+        def write(rel: str, text: str) -> None:
+            path = self.root / rel
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text, encoding="utf-8")
+
+        for eng in ("neel-dynamic-containers-required", "neel-isolation-tool-attachments"):
+            self.assertEqual("NOT_APPLICABLE", evaluate(self.root, self.rule | {"engine": eng})[0], eng)
+
+        write("thirdparty/sandboxes.json", json.dumps({
+            "schema": "tavall.security.sandbox-providers/1",
+            "policy": {"architecture": "Tavall NEEL Multi-Level Dynamic Containers"},
+            "providers": [
+                {"name": "bubblewrap", "kind": "bubblewrap", "thirdParty": True, "upstream": "https://example.invalid/bwrap", "attached": True, "priority": 10, "requiresKernel": False, "isolation": "user-namespaces", "supports": ["cleanroom"]},
+                {"name": "docker", "kind": "docker", "thirdParty": True, "upstream": "https://example.invalid/docker", "attached": True, "priority": 20, "requiresKernel": False, "isolation": "container", "supports": ["cleanroom"]},
+            ],
+        }))
+        write("tavall_security/neel.py", "NEEL = 'NEEL Multi-Level Dynamic Containers'\nLIFECYCLE = 'DURABLE'\noperation_id = 'x'\nLANE_COORDINATES_ENVIRONMENT = 1\n")
+        self.git("add", "-A")
+        for eng in ("neel-dynamic-containers-required", "neel-isolation-tool-attachments"):
+            self.assertEqual("PASS", evaluate(self.root, self.rule | {"engine": eng})[0], eng)
+
+        write("thirdparty/sandboxes.json", json.dumps({
+            "schema": "tavall.security.sandbox-providers/1",
+            "policy": {"architecture": "Legacy sandbox"},
+            "providers": [{"name": "only", "kind": "docker", "thirdParty": True, "upstream": "x", "attached": True, "priority": 1, "requiresKernel": True, "isolation": "container", "supports": ["cleanroom"]}],
+        }))
+        self.git("add", "-A")
+        status, findings = evaluate(self.root, self.rule | {"engine": "neel-dynamic-containers-required"})
+        self.assertEqual("FINDINGS", status)
+        self.assertTrue(any("Multi-Level Dynamic Containers" in f for f in findings), findings)
+        status, findings = evaluate(self.root, self.rule | {"engine": "neel-isolation-tool-attachments"})
+        self.assertEqual("FINDINGS", status)
+        self.assertTrue(any("two third-party" in f for f in findings), findings)
+
+
+    def test_rule_pack_and_report_schemas_and_generated_rule_types(self) -> None:
+        import jsonschema
+
+        from generate_rule_types import expected_source
+        from tavall_lint.rule_model import validate_lint_map, validate_rule_pack
+        from tavall_lint.rule_types import EXECUTABLE_RULE_IDS, RULE_IDS, RuleId
+
+        live_root = repository_root()
+        schemas = live_root / "docs/schemas"
+        pack = json.loads((live_root / "docs/quality/tavall-lint-rules.json").read_text(encoding="utf-8"))
+        jsonschema.validate(pack, json.loads((schemas / "tavall-lint-rule-pack.schema.json").read_text(encoding="utf-8")))
+        self.assertEqual(pack, validate_rule_pack(pack))
+        self.assertEqual(list(pack["rules"][0]["id"] for _ in [0])[0], RULE_IDS[0])
+        self.assertEqual(len(pack["rules"]), len(RULE_IDS))
+        self.assertEqual(set(RULE_IDS), set(RuleId.__args__))
+        self.assertEqual(len(pack["rules"]), len(RULE_IDS))
+        self.assertTrue(set(EXECUTABLE_RULE_IDS) <= set(RULE_IDS))
+        self.assertEqual(expected_source(), (live_root / "scripts/ci/tavall_lint/rule_types.py").read_text(encoding="utf-8"))
+        with self.assertRaisesRegex(ValueError, "severity"):
+            validate_rule_pack(pack | {"rules": [pack["rules"][0] | {"severity": "NOPE"}]})
+        lint_map = {"schema": "tavall.rules.lint-map/1", "rules": {"rules.md#always": {"lint": ["ci.no-regression-invariants"]}}}
+        jsonschema.validate(lint_map, json.loads((schemas / "tavall-rules-lint-map.schema.json").read_text(encoding="utf-8")))
+        self.assertEqual(lint_map, validate_lint_map(lint_map))
+        with self.assertRaisesRegex(ValueError, "`lint` must be a list"):
+            validate_lint_map({"schema": "tavall.rules.lint-map/1", "rules": {"rules.md#always": {"lint": "nope"}}})
+
+        buf = StringIO()
+        with redirect_stdout(buf):
+            self.assertEqual(0, run(["check", "--mode", "shadow", "--target", str(self.root), "--no-baseline",
+                                     "--rule", "git.typed-subject", "--subject", "Fixed: Valid"]))
+        report = json.loads(buf.getvalue())
+        self.assertEqual("tavall.lint.report/1", report["schema"])
+        jsonschema.validate(report, json.loads((schemas / "tavall-lint-report.schema.json").read_text(encoding="utf-8")))
+
+    def test_no_cloud_tavall_private_traffic(self) -> None:
+        def write(rel: str, text: str) -> None:
+            path = self.root / rel
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text, encoding="utf-8")
+
+        engine_rule = self.rule | {"engine": "security-no-cloud-tavall-private-traffic"}
+        # The checker scans its own source. A diagnostic must never look like a live setting.
+        checker = Path(__file__).parent / "tavall_lint/rules_web_db_sec_ops.py"
+        write("scripts/ci/tavall_lint/rules_web_db_sec_ops.py", checker.read_text(encoding="utf-8"))
+        write("tavall-cloud-web-frontend/CloudHomePage.java", 'String s = "cloud.tavall.org is reserved.";\n')
+        write("deploy/apache/cloud.tavall.org.conf", "<VirtualHost *:443>\n    ServerName cloud.tavall.org\n    ProxyPass / http://127.0.0.1:19091/\n</VirtualHost>\n")
+        self.git("add", "-A")
+        self.assertEqual("PASS", evaluate(self.root, engine_rule)[0])
+
+        write("ops/node-enrollment/bootstrap.sh", 'ENROLL_BASE="${TAVALL_ENROLL_BASE:-https://cloud.tavall.org/node-enrollment}"\n')
+        write("src/main/java/WorkNodeEnrollment.java", 'String cmd = "curl https://cloud.tavall.org/node-enrollment/v1/bootstrap.sh";\n')
+        write("deploy/apache/cloud.tavall.org.conf", "<VirtualHost *:443>\n    ServerName cloud.tavall.org\n    ProxyPass /node-enrollment/ http://127.0.0.1:7452/node-enrollment/\n</VirtualHost>\n")
+        self.git("add", "-A")
+        status, findings = evaluate(self.root, engine_rule)
+        self.assertEqual("FINDINGS", status)
+        self.assertEqual(3, len(findings), findings)
 
 
 if __name__ == "__main__":

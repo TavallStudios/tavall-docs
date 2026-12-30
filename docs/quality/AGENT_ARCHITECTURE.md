@@ -66,6 +66,17 @@ HANDOFF / OUTPUT
 
 The provider roles, authority order, ingestion, rebuild, and retrieval contract are defined in [Tavall AI Memory Plane](../architecture/TAVALL_AI_MEMORY_PLANE.md).
 
+## Tavall VPC operations evidence
+
+Owner direction 2026-12-10: infrastructure operations resolve the Tavall VPC and gateway route before executing. A private-looking IP, a successful provider API call, or one mounted NFS path is not proof of complete discovery or VPC use.
+
+- Every agent execution record includes `opsNetwork`: `USED` with hash-bound native inventory/operation receipts, or `NOT_APPLICABLE` with a reason when no infrastructure operations occurred. Missing evidence fails the existing execution-evidence handoff gate.
+- Resolve node identity, admission, current private addresses, gateway/interface and actual kernel route. Execute through typed Tavall CONTROL or the resolved VPC. Record target, tool/command identity, connected address, route observation, timestamp and actual exit code. Reject public transport, stale inventory, wrong interfaces, unresolved/revoked nodes and changed receipt bytes.
+- An alternate route requires an actual failed VPC attempt, explicit existing authorization, a scoped reason and expiry. Never silently treat a public SSH/provider path as equivalent VPC evidence. Provider API discovery does not prove a host operation traversed the VPC.
+- Before storage migration or capacity changes, reconcile CONTROL, local configuration, admitted VPC nodes, gateways, mounts and physical backing devices. Keep inaccessible/revoked sources explicit. Different exports/datasets on one backing do not add capacity. Production-local free space is not automatically development shared-storage capacity. Unknown or conflicting inventory closes the mutation gate.
+- Tavall AI owns the validator in `agents/tavall-orchestrator/tools/execution-evidence/ops_network.py`; Tavall Lint rule `agent.vpc-operations-evidence` invokes that owner. A missing validator is INCOMPLETE, not PASS. The handoff gate requires the disposition even when repository lint has no execution record to inspect.
+- These checks validate supplied receipt integrity and consistency. They are not cryptographic network attestation or an interception of every shell command; native command capture and provider-hook coverage must remain separately evidenced.
+
 ## 3. Canonical Agent Groups
 
 ```text
@@ -187,6 +198,16 @@ The canonical installed Memory Plane root is `/srv/dev-storage/.ai/plugins/Taval
 5. **Scope hierarchy**: Each repository has a `PROVENANCE` root; each independently testable/deployable source or build module may have a `PROVENANCE` root with a relative parent reference. Circular links are forbidden.
 6. **Pass lifecycle**: `START` binds active run, provider thread, Ledger scope, Git/Cloud/Memory authorities; `UPDATE` records meaningful transitions, not every tool call; `FINALIZE` records a handoff and clears active state.
 
+**Thread, worktree, and lease metadata.**
+
+- **Provider enum**: `antigravity-cli`, `claude-code`, `codex`, `devin`, `gemini-cli`, `human`, `ci`, `unknown`. Legacy values normalize to this enum (`Codex`, `Codex Desktop`, and `codex-desktop` become `codex`); records outside the enum are findings.
+- **Thread records**: `threads/index.json` entries carry `id`, `provider` (enum), `observedAt` (UTC ISO-8601), `ref`, optional `runIds`, and `title`; `threads/refs/<thread-id>.json` carries `threadId`, `provider`, `associatedAt`, and `runs`. Schemas: `docs/schemas/tavallai-thread-index.schema.json` and `docs/schemas/tavallai-thread-ref.schema.json`.
+- **Active run**: `runs/active.json` `activeRun` adds `heartbeatAt`, `expiresAt`, `worktree` (logical repo-relative label, never a host path), `branch`, and `files`. An `ACTIVE` run without a fresh heartbeat (30 min) or past `expiresAt` (default TTL 24 h) is stale and is finalized with status `STALE`. Schema: `docs/schemas/tavallai-run-active.schema.json`.
+- **Worktree leases**: leases live in one local folder outside repositories (`/srv/dev-storage/workspaces/.tavallai/leases/<repo>/<leaseId>.json`), never in tracked repository files, so they never dirty a worktree. A lease records `schemaVersion` (1), `leaseId`, `repo`, `branch`, `worktreePath`, `threadId`, `provider`, optional `parentThreadId`, `principal`, `files[]`, `acquiredAt`, `heartbeatAt`, `expiresAt`, `state` (`ACTIVE`, `EXPIRED`, `RELEASED`, `ORPHANED`), and optional `laneId`. Default lease TTL is 60 min; `lease reap` marks expired or orphaned leases and never deletes a worktree, branch, or file. Schema: `docs/schemas/tavallai-lease.schema.json`.
+- **Executable writer**: `agents/tavall-agent-provenance/tools/tavallai/tavallai.py` performs atomic JSON writes under a local lock, validates records against these schemas, preserves unknown keys, and never mutates a `MEMORY_PLANE` root. Harness and git hooks record thread, worktree, branch, and files without the model choosing to; they fail open.
+- **Warn-only first release**: provenance lint rules and hooks report warnings; the local `blocking` setting exists and defaults to `false`. Missing or unreadable metadata reports `INCOMPLETE` or unverified, never a pass.
+- **Retention**: thread index entries older than 30 days are stale; history and handoff records are append-only and are never deleted by the tool.
+
 The Docs entry skill documents the retrieval workflow. The local manifest derives exact sections from the canonical checkout and the reader returns bounded verified content on demand. Do not produce a per-heading skill registry; preserve the context budget by retrieving only relevant current sections and recording their hashes.
 
 ## 7. Plugin-Native Skill Surface Architecture
@@ -272,7 +293,7 @@ Before Tavall handoff, the execution evidence gate rejects an absent/unreasoned 
 
 **Accepted 2026-11-26:** Owner directive that nothing ephemeral is used by default.
 
-9. **Durable Executor Execution Only**: Every agent, console, and CI execution path uses the existing durable shared Tavall Executor. A command, job, prompt, or CI request is never authorization to create or request a sandbox, namespace, container, or per-command Executor, and no Agent may introduce sandbox architecture, sandbox-era terminology for ordinary work, or an ephemeral execution default in prompts, skills, documentation, or tooling. Bounded `TEMPORARY` Executors remain explicit overflow only, exactly as owned by [NLEW and Service Ownership](NLEW_AND_SERVICE_OWNERSHIP.md) ("Executor lifecycle: durable shared by default"). Any prompt or rule that reintroduces sandbox architecture is obsolete and must be corrected rather than followed.
+9. **Durable Executor Execution Only**: Every agent, console, and CI execution path uses the existing durable shared Tavall Executor. A command, job, prompt, or CI request is never authorization to create or request a sandbox, namespace, container, or per-command Executor, and no Agent may introduce sandbox architecture, sandbox-era terminology for ordinary work, or an ephemeral execution default in prompts, skills, documentation, or tooling. Bounded `TEMPORARY` Executors remain explicit overflow only, exactly as owned by [NEEL and Service Ownership](NEEL_AND_SERVICE_OWNERSHIP.md) ("Executor lifecycle: durable shared by default"). Any prompt or rule that reintroduces sandbox architecture is obsolete and must be corrected rather than followed.
 **Accepted 2026-11-26:** Owner process rules codified from [TavallStudios/tavall-docs#152](https://github.com/TavallStudios/tavall-docs/issues/152) and owned by [GIT_WORKFLOW.md](GIT_WORKFLOW.md) Section 4.
 
 10. **Worker Task Completion and CI Capacity Discipline**: Orchestrators and workers follow the canonical process rules owned by [GIT_WORKFLOW.md](GIT_WORKFLOW.md): hosted CI is enqueued only after the CI ledger preflight ([Section 4.11](GIT_WORKFLOW.md#411-ci-ledger-preflight-before-hosted-ci)), working and staging pull requests use the staging fast path instead of full CI ([Section 4.12](GIT_WORKFLOW.md#412-staging-fast-path)), and every worker task terminates `MERGED` or `CLOSED` with the reason recorded on its issue/QA Task Board task and no dangling worktree ([Section 4.13](GIT_WORKFLOW.md#413-worker-task-completion-and-cleanup)).
@@ -301,8 +322,44 @@ Before Tavall handoff, the execution evidence gate rejects an absent/unreasoned 
 
 ## 10. Factory Goal, Owning Issue, and Typed-Doc Read Chain
 
-- Before any substantive mutation, every agent on every provider reads in order: the owning Factory goal in the Notion Goals, Deadlines & Choices database and the docs it links; then the owning GitHub issue and the docs it links; then the exact typed doc sections (DESIGN, TECHNICAL, PROGRESSION, DEPLOYMENT).
+- Before any substantive mutation, every agent on every provider reads in order: the owning Factory goal in Tavall Account Storage (`atlas.tavall.org` / Account Files) Goals, Deadlines & Choices and the docs it links; then the owning GitHub issue and the docs it links; then the exact typed doc sections (DESIGN, TECHNICAL, PROGRESSION, DEPLOYMENT).
 - Also read Factory Choices and Graphiti/Graphify memory before the run and during it; write new or changed choices back in the same run.
-- If the goal or issue has no owning typed doc, create one per [DOCUMENTATION_STANDARDS](DOCUMENTATION_STANDARDS.md) and [DOCUMENT_TYPES](DOCUMENT_TYPES.md) in Notion first (Notion is sole authority) and record its pointer before mutating.
+- If the goal or issue has no owning typed doc, create one per [DOCUMENTATION_STANDARDS](DOCUMENTATION_STANDARDS.md) and [DOCUMENT_TYPES](DOCUMENT_TYPES.md) in Tavall Account Storage first (Account Storage is sole authority; Notion is retired history) and record its pointer before mutating.
 - Record the reads in the execution-evidence record (`factoryGoal`, `owningIssue`, `docChain`, `choices`) with read times and linked-doc pointers; `NOT_APPLICABLE` requires a reason and is only for non-Tavall work.
 - Enforced by lint rule `agent.factory-issue-docs-chain` (ERROR) and the `tavall-orchestrator` execution-evidence gate (`check.py`).
+
+## 11. Default Test Account Production Verification
+
+- Every prompt or run that changes or verifies user-facing production behaviour MUST observe the result as a public user would: signed in with the **default test account** on prod, through a real browser or an equivalent public-ingress request carrying its session. Anonymous-only checks never verify signed-in behaviour.
+- The default test account is the owner Account (`881a7e95-0d45-4dcb-96de-738c071196a0`) with its connected machines, read-only for tests. Its credential lives only at the restricted reference `/srv/dev-storage/application-data/tavall-ai/owner-test-account/credential.env` on CONTROL (mode `0600`). Never print the token or copy it into records, issues, or chat; refer to it by path. Do not create ephemeral test accounts.
+- The SYSTEM verification account (`/srv/dev-storage/application-data/tavall-ai/system-account/credential.env`) is a fallback only when the owner default test account is unavailable; record that fallback and its reason in the execution record.
+- Record the outcome in the execution-evidence record as `systemAccountVerification`: `{status: VERIFIED, accountRef, surface, observedView, evidence}` stating what was actually seen at which host/path, or `{status: NOT_APPLICABLE, reason}` only when the run touches no user-facing production surface.
+- The default test account mirrors an ordinary SSO public user. Never grant it staff or superuser authority except a temporary audited operator grant (for example a serving-slot switch) revoked in the same run; verification views are taken without staff grants unless the surface under test is itself staff-only.
+- Enforced by lint rule `agent.system-account-prod-verification` (ERROR) and the `tavall-orchestrator` execution-evidence gate (`check.py`).
+
+## 12. Tavall MCP on Every Prompt, Every Provider
+
+Every single prompt/call, including follow-ups, continuations and non-initial turns, must call Tavall MCP before acting. Call tavall_get_account_context and tavall_workflow_hook (action resolve) with only the Workflow phrases your prompt hook matched on this machine, or "-" when it matched none (https://mcp.tavall.org/mcp/tavall). By default send only those phrases. Discover tools, skills, machines, inference, memory and workflow output points through MCP. Follow every matched Workflow in order, fetch incomplete entries and apply its lint rules. Only when unreachable or unauthenticated, read each enabled Workflow local checkout (tavall-workflow.json hooks and output_points) and explicitly log that the fallback ran.
+
+
+- Every prompt on every provider (Claude Code, Codex, Gemini/agy, OpenCode, Kilo, CodeBuddy, DeepAI, Muse, Devin, T3 and hosted connectors) calls the Tavall MCP dynamic phrase hook `tavall_workflow_hook` (`action: resolve`) with only the Workflow phrases matched on its side and follows every returned Workflow in order. There is no provider-specific rule copy.
+- The resolver is the existing dynamic hook architecture (`EVERY_MESSAGE`, `INTENT` and `EVENT` hooks in each enabled Workflow's `tavall-workflow.json`). Providers do not add a second hook system.
+- Remote option: the hosted Tavall MCP (`https://mcp.tavall.org/mcp/tavall`, signed-in Account). Local option: when the MCP is unreachable or unauthenticated, read the hook entries from the enabled Workflows' local checkouts (the `resolve_hooks_sim.py` mirror resolves them the same way) and say that the fallback ran.
+- Each provider's instruction file (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `CODEBUDDY.md` or its equivalent) is a thin pointer that names the resolver and the local fallback. Provider-native prompt hooks, where the provider has them, only add host context such as environment health.
+- Platform capabilities use minimal action-dispatched MCP tools (`tavall_entry`, `tavall_tool_call`, `tavall_workflow_hook`) rather than one MCP tool per endpoint. Every dispatched action keeps the same caller authority, limits and audit evidence as the CLI and API.
+- Enforced by lint rule `agent.tavall-mcp-every-prompt` (ERROR) on provider adapter files and, on a host, `check_provider_mcp_pointer.py --host`.
+
+## 13. Lint-Backed Owner Rules
+
+- Every owner rule in a Workflow rules package (`rules.md` and `rules/*.md` of a package with `tavall-workflow.json`) maps to at least one Tavall Lint rule id in the package's `lint-map.json`. Prose alone is not enforcement.
+- A rule with no mechanical check yet is mapped as `unchecked` with a reason. It is reported on every run as open debt until a check exists; it is never described as enforced.
+- A mapping names only rule ids that exist in the Tavall Lint rule pack (a `family.*` prefix covers a family). A changed rule bullet needs its mapping refreshed in the same change.
+- Enforced by lint rule `rules.lint-backed` (ERROR).
+
+## 14. Single Source of Truth — Replace, Never Stack
+
+- Every calculator, chart, dashboard, specification, page, and runtime model MUST have **one canonical source of truth**.
+- When a better architecture, formula, UI surface, or configuration supersedes an older one, **delete and replace the inferior version in-place**. Never leave a worse version standing beside the new one, never stack "reconciled" comparison tables onto the bottom of an active calculator, and never overlay legacy unoptimized baselines onto the same production chart as the target architecture.
+- Simulations, calculators, and planning visuals MUST model the **current target architecture** (target caching, weight store, batching, GPU cluster topology, progressive loading, and billing models) — never unoptimized legacy cold-start baselines (such as 10-minute unoptimized cold boots) as default operating curves.
+- Historical receipts and dated provenance belong in archived ledgers or dated evidence records, never competing inline inside an active calculator, chart, or user-facing page.
+- Enforced by lint rule `arch.single-source-of-truth` (SHADOW → ERROR).
