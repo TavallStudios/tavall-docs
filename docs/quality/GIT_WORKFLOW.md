@@ -22,7 +22,7 @@ A pull request is not merely a final merge request. For Tavall development, an o
 
 There is no organization-wide limit on the number of open pull requests and no global rule that freezes creation of unrelated pull requests merely because reconciliation is active elsewhere. Large open-PR counts are normal for sufficiently active repositories. Coordination happens through accurate targets, stacking, dependency metadata, staging files, and reconciliation, not by serializing the entire organization behind one integration queue.
 
-Pull-request merge readiness is governed by exact-head Factory/Git pipeline validation and documented work-graph metadata: the ordinary compile-and-package gate plus every change-impact check selected for the candidate's source and affected-module graph (see [CI_CD.md](CI_CD.md) and [Autonomous Factory Merge and Production Promotion](TAVALL_AUTONOMOUS_CI_CD_POLICY.html)), combined with valid PR metadata, constitutes full standing authorization to merge. Do not require a blanket `REQUIRED_ALL` full-suite run, a test per class, an arbitrary test-count threshold, or a separate `TAVALL-VERIFIED` comment when the typed receipt already carries the result.
+Pull-request merge readiness is governed by exact-head verification of the changed module and what it directly needs, plus the change-impact checks selected for that module (see [CI_CD.md](CI_CD.md) and [Autonomous Factory Merge and Production Promotion](TAVALL_AUTONOMOUS_CI_CD_POLICY.html)), combined with valid PR metadata, constitutes full standing authorization to merge. A whole-repository compile or package is not required before a merge, and merging does not rebuild: the verified module artifact is promoted by digest. Do not require a blanket `REQUIRED_ALL` full-suite run, a test per class, an arbitrary test-count threshold, or a separate `TAVALL-VERIFIED` comment when the typed receipt already carries the result.
 
 **No PR may wait on a human review gate:**
 - Once exact-head Factory/Git checks have passed and documented metadata conforms, the PR is merged directly into its authorized target branch without pausing for independent human approval, review ceremonies, or an "awaiting review" gate.
@@ -137,7 +137,7 @@ An authorized repository owner may work directly on `main` when another branch p
 
 ### 3.2 Staging state, staging files, and staging branches
 
-Staging is persistent integration state represented by active Development Staging, Runtime, and Staging pull requests and their branches. Every active normal PR must reach this graph through its dependency ancestry. A staging file or manifest records composition and evidence; it does not substitute for an active integration PR.
+Staging is optional persistent integration state represented by active Development Staging, Runtime, or Staging pull requests and their branches, for repositories that genuinely want a batched promotion or composition tier. A focused pull request targets `main` (or its parent's working branch) directly and does not need any staging ancestry. A staging file or manifest records composition and evidence; it does not substitute for an active integration PR.
 
 - **Development Staging PRs** integrate a coherent product, domain, dependency stack, or subsystem and target the next active integration tier.
 - **Runtime PRs** integrate a deployable/runtime boundary such as Paper, Velocity, Discord, Web, Agent, or Ingress when the repository uses a runtime-specific tier.
@@ -151,7 +151,7 @@ Reuse the appropriate persistent integration PR rather than recreating it for ea
 
 Every active staging branch must have a corresponding active staging PR. Integration trees must remain coherent and independently testable. Superseded staging lines must identify their replacement, reconnect active descendants, and reconcile metadata before retirement. Do not leave closed roots with active dependents or retain competing active roots without an unambiguous scope boundary.
 
-Normal focused PRs do not promote directly to `main`. Repository/release staging promotion receives the full accountable production review defined here. The narrow explicit owner and incident exceptions in Sections 3.4, 3.5, and 11 retain their authority; they are not a default path for contributors or automation.
+Normal focused PRs promote directly to `main`; that is the default path, not an exception. Where a repository keeps a repository/release staging root, its promotion receives the same accountable review defined here. The narrow explicit owner and incident exceptions in Sections 3.4, 3.5, and 11 retain their authority; they are not a default path for contributors or automation.
 
 #### PR work-graph metadata
 
@@ -200,7 +200,7 @@ CONTROL coordination values such as `CANONICAL` and `SUPERSEDED` describe enviro
 - `Issue:` GitHub Issue URL or reference (when backed by an issue);
 - `Work Graph Node:` Specific Work Graph node identity;
 - `Parent PR:` Explicit reference to parent pull request in the stack (or `None (<target>)`);
-- `Staging PR:` Link to the persistent integration root PR for the repository;
+- `Staging PR:` Optional. Link to a persistent integration root PR when the repository keeps one;
 - `Thread:` `<provider>:<thread-id>` using the canonical provider enum from `AGENT_ARCHITECTURE.md` §6 (for example `claude-code:<uuid>`, `human:<name>`, or `ci:<run-id>`);
 - `Worktree:` `<repo>/<branch>` or `None (logical only)`;
 - `Lease:` `<leaseId>` when a local worktree lease is held.
@@ -349,46 +349,29 @@ An authorized repository owner may apply the correction directly to `main` where
 | --- | --- | --- |
 | **R1 — Every commit belongs to a pull request** | No commit lands on `main`, `staging`, a staging root, or any other shared branch except through a tracked pull request linked to its authorizing issue or task. | [Section 4.4](#44-pull-requests-are-working-branches) |
 | **R2 — Ledger check before CI runs** | Hosted Tavall CI (`tavall-ci-gate`) is enqueued only after the exact SHA is verified as the current pull-request head, owned by an open pull request, and absent from the CI ledger as already queued, running, or passed. | [Section 4.11](#411-ci-ledger-preflight-before-hosted-ci) |
-| **R3 — Staging fast path** | Working and staging pull requests are accepted on the cheap gate (`compilation` profile, or `build` where that is the repository's compilation profile, plus targeted local tests and real end-to-end evidence); full `all` CI is reserved for batched promotion, migrations/SQL, security, and artifact publication. | [Section 4.12](#412-staging-fast-path) |
+| **R3 — Changed-module fast path** | A pull request is accepted on verification of the module it changes and what that module directly needs, plus the change-impact checks its risk map selects. A whole-repository compile or package, and full `all` CI, are reserved for build/CI-CD definition changes, migrations/SQL, security, and artifact publication. | [Section 4.12](#412-changed-module-fast-path) |
 | **R4 — Workers end tasks `MERGED` or `CLOSED`** | Every delegated or autonomous workstream terminates with its pull request explicitly `MERGED` or `CLOSED`, with the reason recorded on the linked issue and QA Task Board and no dangling branch or worktree. | [Section 4.13](#413-worker-task-completion-and-cleanup) |
 
-### PR Flow: mandatory active staging ancestry
+### PR Flow: direct integration into `main`
 
-Every active normal pull request MUST always have a valid transitive path into an active Development Staging, Runtime, or Staging PR, continuing through every configured integration tier to one unambiguous active repository/release staging root. This includes feature, fix, architecture, infrastructure, agent, documentation, and dependency work, including Draft PRs and PRs that implement this policy. There is no staging-less grace period.
+A pull request targets the repository's default branch (`main`) directly, or the working branch of its
+parent in an explicit stack. There is no mandatory staging ancestry and no staging-less grace period
+to satisfy: a focused PR that is verified at its head merges into `main`.
 
-A valid path uses current open PRs, their actual base/head branches, and the repository's authoritative staging relationships. Branch naming, a body link, a historical merge, or stale manifest membership alone does not establish a valid path. A dependency child may target its parent's working branch; only the appropriate stack root needs direct staging attachment. Preserve dependency ordering and review boundaries rather than retargeting every child directly to staging.
+Persistent `staging/*` and `working/*` branches remain available as optional integration roots where a
+repository genuinely wants one — multi-runtime composition, batched promotion, migration rehearsal.
+They are a convenience, not a precondition, and a PR that targets one is promoted to `main` by the
+ordinary merge of that root. Targeting `main` directly strands nothing.
 
-For example:
+What a PR must establish:
 
-```text
-feature follow-up PR -> feature PR -> foundation PR
-                     -> domain Development Staging PR
-                     -> Runtime PR when applicable
-                     -> repository/release or Combined Runtime Staging PR -> main
-```
+1. Its target (`main`, or a parent working branch in a stack) and its authorizing issue or task.
+2. A head that is verified under Section 4.12.
+3. A merge through GitHub that preserves the PR identity and records the merge commit.
 
-The final edge to `main` identifies the authorized promotion boundary. It does not exempt intermediate Development Staging or Runtime PRs from active upward ancestry or permit ordinary focused PRs to bypass staging.
-
-#### Creation, update, and recovery
-
-PR tooling and agents own resolving and validating staging ancestry as part of the PR operation. Humans must not need a second manual attachment ritual.
-
-1. Resolve the authorized repository, existing same-scope PR, dependency parents, current exact heads, and correct active integration root before mutation. Reuse coherent existing work and reject conflicting active ownership or ambiguous staging destinations.
-2. Ensure the correct persistent Draft integration PR and its upward ancestry first when missing, following repository authority. Do not create a replacement root merely because the existing root is inconvenient.
-3. Create or update the focused PR and its staging membership as one recoverable workflow. Preserve the existing stack, record expected source and target heads, and fail closed if they change concurrently.
-4. Re-read GitHub and authoritative staging state, verify the complete resulting ancestry and exact heads, and only then report success.
-
-GitHub and staging storage are not one atomic database transaction. Tooling must persist operation identity, intended changes, completed effects, and a bounded retry or compensation plan before a multi-step mutation. Retries must resume idempotently without duplicate PRs or roots. A partial failure is incomplete and not accepted as a valid PR workflow; it must report the actual surviving PRs, branches, heads, and metadata, block integration/promotion, and repair or safely compensate immediately. Do not describe a partially created orphan as successful or leave it awaiting an unspecified future attachment pass. If recovery requires unavailable external authority, report that concrete blocker and retain durable recovery evidence.
-
-Retarget, merge, close, rotate, supersede, and rebase operations must plan and preserve the ancestry of all affected descendants. Establish replacement ancestry before retiring a parent; revalidate after every transition. Never close a parent or delete a branch while active children still rely on it without completing their reconnection. Concurrent mutations require repository-scoped coordination and current-head guards rather than overwriting newer work.
-
-#### Exact-head integration acceptance
-
-Feature, Development Staging, Runtime, and repository/release Staging validation must identify their exact current heads, composition, execution result, and evidence. A head or composition change invalidates prior acceptance for the changed integration state and affected higher tiers. Run relevant integrated build, architecture, regression, and runtime checks at every changed staging tier. Passing child tests do not replace testing the composed head, and intended membership must not be reported as integrated until the current integration tree actually contains the accepted work.
-
-GitHub is SCM, review, checks, and reporting. Tavall/local execution remains the authoritative build, test, and runtime execution surface according to repository policy; GitHub-hosted Actions are not the primary execution infrastructure. Publish truthful evidence for the exact source that ran. Distinguish source failures from provider, infrastructure, timeout, termination, stale-head, and missing-evidence failures.
-
-Topology validation must detect orphan normal PRs and stack roots, orphan Development Staging or Runtime PRs, active staging branches without active staging PRs, cycles, incompatible or ambiguous roots, closed/superseded parents with active descendants, deleted PR references, stale metadata or head mismatches, incorrectly flattened dependency stacks, false integration membership, and stale acceptance. Ordinary PR creation and maintenance are valid only when these checks pass; explicitly authorized narrow exceptions remain attributable and reviewable under Section 11.
+Exact-head acceptance still applies: a new push invalidates prior evidence for its head. Topology
+validation is limited to real defects — cycles, a deleted or closed parent with live dependents,
+ambiguous ownership — not to proving that a staging chain exists.
 
 ### 4.1 Before implementation
 
@@ -514,7 +497,7 @@ Scale is managed by making each PR legible:
 - explicit parent and child relationships for stacks;
 - current validation status;
 - linked issues and design decisions;
-- valid transitive active staging ancestry and current composition metadata;
+- its target branch and, for stacks, its parent pull request;
 - supersession or conflict metadata when another PR changes its assumptions.
 
 The goal is not a small PR list. The goal is a truthful dependency graph.
@@ -740,13 +723,13 @@ Use repository-local exact-source checks, GitHub Actions CI runs (when enabled w
 
 A preflight that cannot read the ledger is a gap, not an authorization: report the concrete gap, fail closed for the full profile, and use the local exact-source surface when a scoped guarantee is still obtainable. Whatever actually runs, record the CI request and evidence identity on the pull request so GitHub and the ledger describe the same execution.
 
-### 4.12 Staging fast path
+### 4.12 Changed-module fast path
 
-**R3 — Staging fast path.** Working-branch and staging pull requests are accepted on the cheapest gate that still gives the required guarantee, which keeps hosted full CI available for the cases that genuinely need it.
+**R3 — Changed-module fast path.** Working-branch and staging pull requests are accepted on the cheapest gate that still gives the required guarantee, which keeps hosted full CI available for the cases that genuinely need it.
 
 At its exact current head, a working, staging, or routine `main` pull request uses the Factory/Git risk-selected path:
 
-- the repository's compile-and-package gate (in `tavall-docs`, `scripts/ci/verify build` or `scripts/ci/verify all`);
+- verification of the changed module and what it directly needs (in `tavall-docs`, `scripts/ci/verify` scoped to the changed module) — never a whole-repository compile or package;
 - targeted checks selected by the Factory/Git change-impact and risk map for security/authentication, money/state, migrations/data safety, public contracts, and known regressions (no test-per-class mandate, no arbitrary test-count threshold, and no blanket full-suite requirement);
 - a runtime reload or live end-to-end check only when the changed user/runtime behavior requires that live guarantee;
 - typed durable receipts bound to the exact commit SHA (a separate `TAVALL-VERIFIED <sha7>` comment is optional when the typed receipt already carries the result);
@@ -933,7 +916,7 @@ Record rejected approaches, link implementation work, and close issues only when
 - [ ] Existing PRs were checked for same-scope or dependency relationships.
 - [ ] Existing same-scope PR was reused instead of duplicated.
 - [ ] Stack parent/child relationships are explicit when applicable.
-- [ ] Every active normal PR has valid transitive ancestry to an active repository/release staging root; any manifests match the current graph and exact heads.
+- [ ] Every active normal PR states its target (`main` or its parent's working branch) and any manifests match the current graph and exact heads.
 - [ ] PR Type, PR State, and Execution Attachment State are not conflated when graph metadata is present or reconciled.
 - [ ] Ambiguous legacy work is preserved as `NEEDS_RECONCILIATION` rather than inferred abandoned or superseded.
 - [ ] Every changed integration tier has its own exact-head validation; child acceptance is not substituted for integrated acceptance.
@@ -953,7 +936,7 @@ Record rejected approaches, link implementation work, and close issues only when
 - [ ] The pull request explains what changed and why.
 - [ ] `tjXJNOOBIE` and every materially authoring bot or automation are attributed in the pull-request body; real commit-level co-authorship is recorded when available.
 - [ ] Exact-head `REQUIRED_ALL` PASS is achieved and documented.
-- [ ] PR Type, PR State, Parent PR, Staging PR, and QA Task Board task link are recorded in the PR body; no PR waits on a human review gate before merging once checks pass.
+- [ ] PR Type, PR State, Parent PR, and the authorizing issue or QA Task Board task link are recorded in the PR body; no PR waits on a human review gate before merging once checks pass.
 - [ ] The PR body follows its `PR-Output-Type` schema; a UI PR embeds verified desktop and mobile photos inline, with `layout-geometry: overflow=0 overlap=0` and a `vision-inspection: PASS` line naming every photo (Sections 4.3.2–4.3.3).
 - [ ] Tavall PR Review Agent ROLE pass is recorded and meaningful findings are addressed or explained.
 - [ ] Local exact-source checks and current-head Tavall CI/GitHub Bot checks are recorded. List any unrun gate explicitly and continue its repair while authorized work remains.
@@ -992,7 +975,7 @@ Record rejected approaches, link implementation work, and close issues only when
 
 - Keep repository-defined staging files or manifests authoritative for intended integration composition when that mechanism is enabled.
 - Maintain a corresponding active persistent Draft integration PR for every active staging branch. Reuse the correct root and connect every Development Staging and Runtime tier upward.
-- Enforce the mandatory PR Flow invariant on creation and every topology transition; reject ambiguous roots and stale head/metadata matches.
+- Enforce the PR Flow on creation only for real defects (cycles, live dependents of a closed parent, ambiguous ownership); do not require a staging chain.
 - Allow trusted owner integration where repository-specific rules permit it.
 - Run local exact-source checks and current-head Tavall CI/GitHub Bot checks on promotion diffs. Keep Codex automatic Code Review disabled.
 - Block deletion of active shared staging branches and discourage uncoordinated history rewrites.
@@ -1000,7 +983,7 @@ Record rejected approaches, link implementation work, and close issues only when
 ### `main`
 
 - Require pull requests for ordinary contributors.
-- Require independent approval or Owner Self-Review for pull-request promotion.
+- Do not require independent approval or Owner Self-Review as a merge gate; review continues asynchronously and post-merge.
 - While there is only one qualified maintainer, set required approving reviews to zero or grant that owner an explicit ruleset bypass.
 - Do not require CODEOWNERS approval until another qualified code owner can approve owner-authored pull requests.
 - Dismiss stale review, require conversation resolution, and run configured checks.
@@ -1015,7 +998,7 @@ Record rejected approaches, link implementation work, and close issues only when
 - Use the Tavall PR Review Agent ROLE for review findings and exact-head Tavall CI/GitHub Bot Checks for automated acceptance. GitHub Actions are not used for this workflow.
 - Link this workflow, `CODE_ARCHITECTURE.md`, and relevant quality and system documents from `AGENTS.md`.
 - Keep repository-specific review priorities in `AGENTS.md`.
-- Teach implementation agents to inspect active PRs, staging state, and stack relationships before choosing a base, preserve dependency stacks, and establish or repair active staging ancestry as part of creating or updating the PR.
+- Teach implementation agents to inspect active PRs and stack relationships before choosing a base, and to preserve dependency stacks when they exist.
 - Require agents to push coherent implementation checkpoints to the remote PR branch while working.
 - Treat Codex-authored fixes as new reviewable changes.
 - Do not treat automated review as independent approval.
