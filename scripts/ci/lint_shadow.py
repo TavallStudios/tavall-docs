@@ -34,6 +34,7 @@ from tavall_lint.rules_subbullets_pack2 import SUBBULLET_PACK2_ENGINES
 from tavall_lint.rules_thirdparty import THIRDPARTY_ENGINES
 from tavall_lint.rules_neel import NEEL_ENGINES
 from tavall_lint.rules_web_db_sec_ops import WEB_DB_SEC_OPS_ENGINES
+from tavall_lint.rules_vpc_ops import VPC_OPS_ENGINES
 from tavall_lint.rule_model import REPORT_SCHEMA, Rule, RulePack, validate_rule_pack
 from tavall_lint.wrappers import RUFF, wrapper_inventory
 from verify_docs import repository_root
@@ -62,6 +63,7 @@ SNAPSHOT_ENGINES = {
     **MODULE_SIZE_ENGINES,
     **JVM_FEATURE_ENGINES,
     **FACTORY_TOOL_ENGINES,
+    **VPC_OPS_ENGINES,
     **DUPLICATION_ENGINES,
 }
 SUPPORTED = frozenset({"commit-format", "commit-range", *SNAPSHOT_ENGINES.keys()})

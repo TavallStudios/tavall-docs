@@ -5419,6 +5419,28 @@
       "evidence": "Deterministic Tavall Lint engine 'org-no-old-account'"
     },
     {
+      "id": "agent.vpc-operations-evidence",
+      "title": "Agent operations use resolved Tavall VPC routes and reconciled storage inventory",
+      "owner": "Tavall AI execution-evidence",
+      "policyStatus": "approved",
+      "lifecycle": "binding-ready",
+      "severity": "ERROR",
+      "engine": "agent-vpc-operations-evidence",
+      "scope": "Agent execution records; mandatory existing handoff gate",
+      "exceptions": "NOT_APPLICABLE requires no operations and a reason; fallback requires explicit authorization, failure receipt and expiry",
+      "categories": [],
+      "authority": {
+        "path": "docs/quality/AGENT_ARCHITECTURE.md",
+        "section": "Tavall VPC operations evidence",
+        "startLine": 69,
+        "endLine": 79,
+        "revision": "fa7d24c5f88d897cba33bd34e7daad3aa16953cf",
+        "documentSha256": "a2c21e594690e3b0c4a4992ce7ba1f87c9d1affe766cba57095ca1c61c2ebc00",
+        "sectionSha256": "ec2e6efad59c714748ad89189f28f9c4901aad6c3c8ca06803b1da2ae4abad74"
+      },
+      "evidence": "Owner direction 2026-12-10. Native inventory, route and command receipt consistency; no cryptographic transport-attestation claim."
+    },
+    {
       "id": "org.no-modal-or-runpod-paid-tests",
       "title": "Tests and CI scripts prohibit paid Modal/RunPod invocations ($0 cash owner rule)",
       "owner": "Tavall Architecture",

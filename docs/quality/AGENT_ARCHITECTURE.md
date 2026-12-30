@@ -66,6 +66,17 @@ HANDOFF / OUTPUT
 
 The provider roles, authority order, ingestion, rebuild, and retrieval contract are defined in [Tavall AI Memory Plane](../architecture/TAVALL_AI_MEMORY_PLANE.md).
 
+## Tavall VPC operations evidence
+
+Owner direction 2026-12-10: infrastructure operations resolve the Tavall VPC and gateway route before executing. A private-looking IP, a successful provider API call, or one mounted NFS path is not proof of complete discovery or VPC use.
+
+- Every agent execution record includes `opsNetwork`: `USED` with hash-bound native inventory/operation receipts, or `NOT_APPLICABLE` with a reason when no infrastructure operations occurred. Missing evidence fails the existing execution-evidence handoff gate.
+- Resolve node identity, admission, current private addresses, gateway/interface and actual kernel route. Execute through typed Tavall CONTROL or the resolved VPC. Record target, tool/command identity, connected address, route observation, timestamp and actual exit code. Reject public transport, stale inventory, wrong interfaces, unresolved/revoked nodes and changed receipt bytes.
+- An alternate route requires an actual failed VPC attempt, explicit existing authorization, a scoped reason and expiry. Never silently treat a public SSH/provider path as equivalent VPC evidence. Provider API discovery does not prove a host operation traversed the VPC.
+- Before storage migration or capacity changes, reconcile CONTROL, local configuration, admitted VPC nodes, gateways, mounts and physical backing devices. Keep inaccessible/revoked sources explicit. Different exports/datasets on one backing do not add capacity. Production-local free space is not automatically development shared-storage capacity. Unknown or conflicting inventory closes the mutation gate.
+- Tavall AI owns the validator in `agents/tavall-orchestrator/tools/execution-evidence/ops_network.py`; Tavall Lint rule `agent.vpc-operations-evidence` invokes that owner. A missing validator is INCOMPLETE, not PASS. The handoff gate requires the disposition even when repository lint has no execution record to inspect.
+- These checks validate supplied receipt integrity and consistency. They are not cryptographic network attestation or an interception of every shell command; native command capture and provider-hook coverage must remain separately evidenced.
+
 ## 3. Canonical Agent Groups
 
 ```text
