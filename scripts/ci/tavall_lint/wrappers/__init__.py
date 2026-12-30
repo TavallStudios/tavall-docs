@@ -14,6 +14,18 @@ from tavall_lint.wrappers.base import (
 )
 
 
+class TavallGitHubWrapper(TavallToolWrapper):
+    wrapper_name = "tavall-gh"
+    binary_name = "gh"
+
+    def pull_request(self, repository: str, number: str) -> dict[str, Any]:
+        result = self.invoke(["pr", "view", number, "-R", repository, "--json", "body,files,comments"],
+                             cwd=Path.cwd())
+        if result.exit_code:
+            raise OSError(result.error or result.stderr or "Unable to read pull request")
+        return json.loads(result.stdout)
+
+
 class TavallOxlintWrapper(TavallToolWrapper):
     wrapper_name = "tavall-oxlint"
     binary_name = "oxlint"
@@ -139,6 +151,7 @@ class TavallTreeSitterWrapper:
         return self._parsers[language]
 
 
+GITHUB = TavallGitHubWrapper()
 OXLINT = TavallOxlintWrapper()
 AST_GREP = TavallAstGrepWrapper()
 RUFF = TavallRuffWrapper()
@@ -149,6 +162,7 @@ MARKDOWNLINT = TavallMarkdownlintWrapper()
 TREE_SITTER = TavallTreeSitterWrapper()
 
 ALL_CLI_WRAPPERS: tuple[TavallToolWrapper, ...] = (
+    GITHUB,
     OXLINT,
     AST_GREP,
     RUFF,
@@ -180,6 +194,8 @@ __all__ = [
     "ALL_CLI_WRAPPERS",
     "AST_GREP",
     "CANONICAL_TOOL_DIRS",
+    "GITHUB",
+    "TavallGitHubWrapper",
     "JDEPS",
     "MARKDOWNLINT",
     "OXLINT",

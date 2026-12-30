@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from contextlib import redirect_stderr
+from datetime import datetime, timedelta, timezone
 from io import StringIO
 import json
 from pathlib import Path
@@ -51,7 +52,251 @@ LEGACY_PRIMARY_MODULE_TYPE = re.compile(
 DESCRIPTOR_STATUS_TOKENS = frozenset({"PROPOSED", "REVIEWED", "APPROVED", "NEEDS_OWNER_REVIEW", "STALE"})
 TODO_META_REQUIRED_KEYS = ("source:", "repository:", "managed-by:", "format-version:", "source-commit:", "synced-at:")
 ROUTINE_GRADLE_CLEAN = re.compile(r"\b(?:\./)?gradlew\s+[^\n]*\bclean\b")
-RETIRED_INFRA_RE = re.compile(r"\b(?:OVHcloud|ovh\.com|maven\.pkg\.github\.com)\b", re.IGNORECASE)
+RETIRED_MAVEN_ENV = "TAVALL_PRIVATE_MAVEN_REPOSITORY"
+MVN_COMMAND_RE = re.compile(r"(?:^|[\s;&|])(?:\./)?mvnw?(?:\.cmd)?(?:\s|$)", re.IGNORECASE)
+RETIRED_INFRA_RE = re.compile(
+    r"\b(?:OVHcloud|ovh\.com|maven\.pkg\.github\.com|TAVALL_PRIVATE_MAVEN_REPOSITORY)\b",
+    re.IGNORECASE,
+)
+PROVENANCE_PROVIDERS = frozenset({
+    "antigravity-cli", "claude-code", "codex", "devin", "gemini-cli", "human", "ci", "unknown",
+})
+THREAD_TRAILER_RE = re.compile(r"^Thread:\s*(\S+)\s*$", re.MULTILINE)
+HOST_PATH_RE = re.compile(r"^(?:/|~|[A-Za-z]:[\\/])")
+
+
+def _parse_iso_utc(value: object) -> datetime | None:
+    if not isinstance(value, str) or not value.strip():
+        return None
+    text = value.strip()
+    if text.endswith("Z"):
+        text = text[:-1] + "+00:00"
+    try:
+        parsed = datetime.fromisoformat(text)
+    except ValueError:
+        return None
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed.astimezone(timezone.utc)
+
+
+def _tavallai_roots(snap: RepoSnapshot) -> dict[Path, set[Path]]:
+    roots: dict[Path, set[Path]] = {}
+    for relative in snap.files():
+        if ".tavallai" in relative.parts:
+            index = relative.parts.index(".tavallai")
+            root = Path(*relative.parts[: index + 1])
+            roots.setdefault(root, set()).add(relative)
+    return roots
+
+
+def _provenance_manifest(snap: RepoSnapshot, root: Path) -> tuple[dict | None, str | None]:
+    manifest_rel = root / "tavallai.json"
+    manifest_pf = snap.parse(manifest_rel)
+    if not manifest_pf:
+        return None, f"{manifest_rel.as_posix()}: missing or unreadable manifest (incomplete)"
+    try:
+        manifest = json.loads(manifest_pf.text)
+    except json.JSONDecodeError:
+        return None, f"{manifest_rel.as_posix()}: invalid JSON manifest (incomplete)"
+    if not isinstance(manifest, dict):
+        return None, f"{manifest_rel.as_posix()}: manifest must be a JSON object (incomplete)"
+    return manifest, None
+
+
+def check_thread_index_fresh(snap: RepoSnapshot) -> tuple[str, list[str]]:
+    roots = _tavallai_roots(snap)
+    if not roots:
+        return "NOT_APPLICABLE", ["No tracked .tavallai files"]
+    findings: list[str] = []
+    incomplete: list[str] = []
+    now = datetime.now(timezone.utc)
+    for root in sorted(roots):
+        manifest, problem = _provenance_manifest(snap, root)
+        if problem:
+            incomplete.append(problem)
+            continue
+        if manifest.get("directoryType") == "MEMORY_PLANE":
+            continue
+        index_rel = root / "threads" / "index.json"
+        if not (snap.root / index_rel).is_file():
+            incomplete.append(f"{index_rel.as_posix()}: thread metadata missing (incomplete); run tavallai start")
+            continue
+        index_pf = snap.parse(index_rel)
+        if not index_pf:
+            incomplete.append(f"{index_rel.as_posix()}: unreadable thread index (incomplete)")
+            continue
+        try:
+            data = json.loads(index_pf.text)
+        except json.JSONDecodeError:
+            incomplete.append(f"{index_rel.as_posix()}: invalid JSON thread index (incomplete)")
+            continue
+        threads = data.get("threads") if isinstance(data, dict) else None
+        if not isinstance(threads, list):
+            incomplete.append(f"{index_rel.as_posix()}: threads list missing (incomplete)")
+            continue
+        by_id: dict[str, dict] = {}
+        seen_ids: set[str] = set()
+        for entry in threads:
+            if not isinstance(entry, dict):
+                findings.append(f"{index_rel.as_posix()}: thread entry must be an object")
+                continue
+            thread_id = entry.get("id")
+            if not isinstance(thread_id, str) or not thread_id:
+                findings.append(f"{index_rel.as_posix()}: thread entry missing id")
+                continue
+            if thread_id in seen_ids:
+                findings.append(f"{index_rel.as_posix()}: duplicate thread id {thread_id!r}")
+            seen_ids.add(thread_id)
+            by_id[thread_id] = entry
+            provider = entry.get("provider")
+            if provider not in PROVENANCE_PROVIDERS:
+                findings.append(
+                    f"{index_rel.as_posix()}: thread {thread_id!r} provider {provider!r} is not normalized to the canonical provider enum")
+            observed = _parse_iso_utc(entry.get("observedAt"))
+            if observed is None:
+                findings.append(f"{index_rel.as_posix()}: thread {thread_id!r} has invalid observedAt {entry.get('observedAt')!r}")
+            elif now - observed > timedelta(days=30):
+                findings.append(
+                    f"{index_rel.as_posix()}: thread {thread_id!r} observedAt {entry.get('observedAt')} is stale (>30 days); refresh or finalize it")
+            ref = entry.get("ref")
+            if isinstance(ref, str) and ref and not (snap.root / root / ref).is_file():
+                incomplete.append(f"{root.as_posix()}/{ref}: referenced thread record missing (incomplete)")
+        try:
+            message = subprocess.check_output(
+                ["git", "log", "-1", "--format=%B"], cwd=snap.root, stderr=subprocess.DEVNULL, text=True)
+            commit_ts = subprocess.check_output(
+                ["git", "log", "-1", "--format=%ct"], cwd=snap.root, stderr=subprocess.DEVNULL, text=True).strip()
+            commit_date = datetime.fromtimestamp(int(commit_ts), tz=timezone.utc)
+        except (OSError, ValueError, subprocess.CalledProcessError):
+            message, commit_date = "", None
+        for match in THREAD_TRAILER_RE.finditer(message):
+            value = match.group(1)
+            if ":" not in value:
+                findings.append(f"commit trailer Thread: {value!r} is malformed; expected <provider>:<thread-id>")
+                continue
+            provider, thread_id = value.split(":", 1)
+            if provider not in PROVENANCE_PROVIDERS:
+                findings.append(f"commit trailer Thread provider {provider!r} is not in the canonical provider enum")
+            entry = by_id.get(thread_id)
+            if entry is None:
+                findings.append(
+                    f"{index_rel.as_posix()}: thread {thread_id} from commit trailer is not registered; run tavallai start/update to record it")
+                continue
+            observed = _parse_iso_utc(entry.get("observedAt"))
+            if commit_date is not None and observed is not None and abs(commit_date - observed) > timedelta(days=7):
+                findings.append(
+                    f"{index_rel.as_posix()}: thread {thread_id} observedAt {entry.get('observedAt')} is older than 7 days from commit date")
+    if incomplete:
+        return "INCOMPLETE", incomplete + findings
+    return ("FINDINGS", findings) if findings else ("PASS", [])
+
+
+def check_run_active_lease(snap: RepoSnapshot) -> tuple[str, list[str]]:
+    roots = _tavallai_roots(snap)
+    if not roots:
+        return "NOT_APPLICABLE", ["No tracked .tavallai files"]
+    findings: list[str] = []
+    incomplete: list[str] = []
+    now = datetime.now(timezone.utc)
+    for root in sorted(roots):
+        manifest, problem = _provenance_manifest(snap, root)
+        if problem:
+            incomplete.append(problem)
+            continue
+        if manifest.get("directoryType") == "MEMORY_PLANE":
+            continue
+        active_rel = root / "runs" / "active.json"
+        if not (snap.root / active_rel).is_file():
+            incomplete.append(f"{active_rel.as_posix()}: active run metadata missing (incomplete)")
+            continue
+        active_pf = snap.parse(active_rel)
+        if not active_pf:
+            incomplete.append(f"{active_rel.as_posix()}: unreadable active run metadata (incomplete)")
+            continue
+        try:
+            data = json.loads(active_pf.text)
+        except json.JSONDecodeError:
+            incomplete.append(f"{active_rel.as_posix()}: invalid JSON active run metadata (incomplete)")
+            continue
+        if not isinstance(data, dict):
+            incomplete.append(f"{active_rel.as_posix()}: active run document must be an object (incomplete)")
+            continue
+        run = data.get("activeRun")
+        if run is None:
+            continue
+        if not isinstance(run, dict):
+            incomplete.append(f"{active_rel.as_posix()}: activeRun must be an object or null (incomplete)")
+            continue
+        run_id = run.get("runId", "<unknown>")
+        provider = run.get("provider")
+        if provider not in PROVENANCE_PROVIDERS:
+            findings.append(
+                f"{active_rel.as_posix()}: activeRun {run_id} provider {provider!r} is not normalized to the canonical provider enum")
+        started = _parse_iso_utc(run.get("startedAt"))
+        heartbeat = _parse_iso_utc(run.get("heartbeatAt"))
+        expires = _parse_iso_utc(run.get("expiresAt"))
+        if started is None:
+            findings.append(
+                f"{active_rel.as_posix()}: activeRun {run_id} has no valid startedAt; missing provenance metadata (incomplete)")
+            continue
+        if heartbeat is None or expires is None:
+            findings.append(
+                f"provenance.run-active-lease: {active_rel.as_posix()} activeRun {run_id} has been ACTIVE since {run.get('startedAt')} "
+                f"with no heartbeat/expiry; expire it with tavallai finalize --status STALE.")
+            continue
+        stale = (now >= expires or now - heartbeat > timedelta(minutes=30) or now - started > timedelta(hours=24))
+        if stale:
+            findings.append(
+                f"provenance.run-active-lease: {active_rel.as_posix()} activeRun {run_id} has been ACTIVE since {run.get('startedAt')} "
+                f"with no fresh heartbeat (heartbeat {run.get('heartbeatAt')}, expires {run.get('expiresAt')}); "
+                f"expire it with tavallai finalize --status STALE.")
+    if incomplete:
+        return "INCOMPLETE", incomplete + findings
+    return ("FINDINGS", findings) if findings else ("PASS", [])
+
+
+def check_cloud_ref_logical_path(snap: RepoSnapshot) -> tuple[str, list[str]]:
+    roots = _tavallai_roots(snap)
+    if not roots:
+        return "NOT_APPLICABLE", ["No tracked .tavallai files"]
+    cloud_files = [root / "refs" / "cloud.json" for root in sorted(roots)]
+    cloud_files = [rel for rel in cloud_files if (snap.root / rel).is_file()]
+    if not cloud_files:
+        return "NOT_APPLICABLE", ["No tracked .tavallai/refs/cloud.json files"]
+    findings: list[str] = []
+    incomplete: list[str] = []
+    for rel in cloud_files:
+        root = rel.parent.parent
+        manifest, problem = _provenance_manifest(snap, root)
+        if problem:
+            incomplete.append(problem)
+            continue
+        if manifest.get("directoryType") == "MEMORY_PLANE":
+            continue
+        pf = snap.parse(rel)
+        if not pf:
+            incomplete.append(f"{rel.as_posix()}: unreadable cloud ref (incomplete)")
+            continue
+        try:
+            data = json.loads(pf.text)
+        except json.JSONDecodeError:
+            incomplete.append(f"{rel.as_posix()}: invalid JSON cloud ref (incomplete)")
+            continue
+        if not isinstance(data, dict):
+            incomplete.append(f"{rel.as_posix()}: cloud ref must be an object (incomplete)")
+            continue
+        workspace = data.get("workspace")
+        if not isinstance(workspace, str) or not workspace.strip():
+            incomplete.append(f"{rel.as_posix()}: workspace field missing (incomplete)")
+            continue
+        if HOST_PATH_RE.match(workspace.strip()):
+            findings.append(
+                f"{rel.as_posix()}: 'workspace' must be a logical workspace id or repo-relative path, "
+                f"not host path '{workspace}' (ops.nlew-no-conflation-or-host-path)")
+    if incomplete:
+        return "INCOMPLETE", incomplete + findings
+    return ("FINDINGS", findings) if findings else ("PASS", [])
 
 
 def git_text(root: Path, *args: str) -> str:
@@ -254,6 +499,44 @@ def check_agents_md_policy(snap: RepoSnapshot) -> tuple[str, list[str]]:
             if len(relative.parts) >= 4 and relative.parts[:3] == ("plugins", "tavall-ai", "agents"):
                 continue
             findings.append(f"Prohibited tracked instruction file outside exempt agent definitions: {relative.as_posix()}")
+    return ("FINDINGS", findings) if findings else ("PASS", [])
+
+
+ATLAS_STORAGE_MARKERS = (
+    "atlas.tavall.org",
+    "Account Files",
+    "Tavall Atlas",
+    "43238458ddfd817bab11f0948874b6e3",
+    "42f38458ddfd81008f59dd8f5cf7c9cb",
+)
+ATLAS_CHART_ID = re.compile(r"chart-[a-z0-9][a-z0-9-]*")
+
+
+def check_atlas_storage(snap: RepoSnapshot) -> tuple[str, list[str]]:
+    durable: list[Path] = []
+    for relative in snap.files():
+        if relative.suffix.casefold() != ".md" or relative.name.casefold() == "readme.md":
+            continue
+        if len(relative.parts) < 2 or relative.parts[0] != "docs":
+            continue
+        if relative.parts[1] in {"quality", "atlas"}:
+            continue
+        durable.append(relative)
+    if not durable:
+        return "NOT_APPLICABLE", ["No durable docs/**/*.md files outside docs/quality and docs/atlas"]
+    findings: list[str] = []
+    for relative in durable:
+        try:
+            text = (snap.root / relative).read_text(encoding="utf-8")
+        except OSError:
+            findings.append(f"{relative.as_posix()}: unreadable durable documentation")
+            continue
+        if any(marker in text for marker in ATLAS_STORAGE_MARKERS) or ATLAS_CHART_ID.search(text):
+            continue
+        findings.append(
+            f"{relative.as_posix()}: durable documentation must be stored in Tavall Atlas first "
+            "and link the Atlas page or a stable chart ID (atlas.storage-first)"
+        )
     return ("FINDINGS", findings) if findings else ("PASS", [])
 
 
@@ -623,14 +906,36 @@ def check_build_authority(snap: RepoSnapshot) -> tuple[str, list[str]]:
     for relative in snap.files():
         if relative.name in MAVEN_FILES or ".mvn" in relative.parts:
             findings.append(f"{relative.as_posix()}: Maven build file is prohibited under Gradle/Tavall Artifact Store policy")
-        if relative.name in GRADLE_SCRIPT_NAMES:
-            pf = snap.parse(relative)
-            if not pf:
-                continue
+        is_gradle = relative.name in GRADLE_SCRIPT_NAMES
+        is_workflow = (
+            len(relative.parts) >= 3
+            and relative.parts[:2] == (".github", "workflows")
+            and relative.suffix.casefold() in {".yml", ".yaml"}
+        )
+        is_script = (
+            (relative.parts[:1] == ("scripts",) or ".tavallci" in relative.parts)
+            and (relative.suffix.casefold() in {".sh", ".ps1", ".bash", ".zsh", ".cmd", ".bat"} or not relative.suffix)
+        )
+        if not (is_gradle or is_workflow or is_script):
+            continue
+        pf = snap.parse(relative)
+        if not pf:
+            continue
+        if is_gradle:
             if "mavenLocal()" in pf.text:
                 findings.append(f"{pf.posix}: mavenLocal() is prohibited as dependency authority")
+            if "publishToMavenLocal" in pf.text:
+                findings.append(f"{pf.posix}: publishToMavenLocal is prohibited; Maven Local is retired")
+        if is_gradle or is_script:
             if "maven.pkg.github.com" in pf.text:
                 findings.append(f"{pf.posix}: GitHub Packages (maven.pkg.github.com) is retired as artifact authority")
+        if RETIRED_MAVEN_ENV in pf.text:
+            findings.append(f"{pf.posix}: {RETIRED_MAVEN_ENV} is retired; Gradle dependency snapshots are the only build authority")
+        if is_workflow or is_script:
+            if "publishToMavenLocal" in pf.text:
+                findings.append(f"{pf.posix}: publishToMavenLocal is prohibited; Maven Local is retired")
+            if MVN_COMMAND_RE.search(pf.text):
+                findings.append(f"{pf.posix}: Maven CLI (mvn/mvnw) is retired; Gradle is the only build tool")
     return ("FINDINGS", findings) if findings else ("PASS", [])
 
 
@@ -754,6 +1059,7 @@ DOCS_GIT_CI_ENGINES = {
     "readme-links": check_readme_routing_links,
     "readme-module-completeness": check_readme_module_completeness,
     "agents-md-policy": check_agents_md_policy,
+    "atlas-storage": check_atlas_storage,
     "docs-uppercase-filenames": check_docs_uppercase_filenames,
     "svg-diagram": check_svg_diagrams,
     "todo-projection": check_todo_projection,
@@ -768,6 +1074,9 @@ DOCS_GIT_CI_ENGINES = {
     "exact-source-entrypoint": check_exact_source_entrypoint,
     "architecture-test-suspension": check_architecture_test_suspension,
     "tavallai-format": check_tavallai_format,
+    "thread-index-fresh": check_thread_index_fresh,
+    "run-active-lease": check_run_active_lease,
+    "nlew-cloud-ref-logical-path": check_cloud_ref_logical_path,
     "build-authority": check_build_authority,
     "gradle-versioning": check_gradle_versioning,
     "simulation-atlas-registry": check_simulation_atlas_registry,

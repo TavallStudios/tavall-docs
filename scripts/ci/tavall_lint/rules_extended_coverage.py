@@ -164,6 +164,45 @@ def check_git_pr_metadata(snap: RepoSnapshot) -> tuple[str, list[str]]:
     return ("FINDINGS", findings) if findings else ("PASS", [])
 
 
+PR_THREAD_PROVIDERS = frozenset({
+    "antigravity-cli", "claude-code", "codex", "devin", "gemini-cli", "human", "ci", "unknown",
+})
+PR_THREAD_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{1,127}$")
+
+
+def check_pr_thread_field(snap: RepoSnapshot) -> tuple[str, list[str]]:
+    pr_files = [
+        p for p in snap.files()
+        if p.suffix == ".json" and "pr-metadata" in p.name.casefold() and p.parts[:1] != ("docs",)
+    ]
+    if not pr_files:
+        return "NOT_APPLICABLE", ["No tracked pr-metadata JSON files in repository"]
+    findings: list[str] = []
+    for p in pr_files:
+        try:
+            data = json.loads((snap.root / p).read_text(encoding="utf-8"))
+        except (OSError, UnicodeError, json.JSONDecodeError):
+            continue  # git.pr-metadata-and-branch-contract reports invalid JSON
+        if not isinstance(data, dict):
+            continue
+        thread = data.get("thread")
+        if not isinstance(thread, str) or ":" not in thread:
+            findings.append(
+                f"{p.as_posix()}: missing required 'thread' field 'Thread: <provider>:<thread-id>' "
+                f"(warn-only first release; see GIT_WORKFLOW.md section 3.2 PR work-graph metadata)")
+            continue
+        provider, thread_id = thread.split(":", 1)
+        if provider not in PR_THREAD_PROVIDERS:
+            findings.append(
+                f"{p.as_posix()}: thread provider {provider!r} is not in the canonical provider enum")
+        if not PR_THREAD_ID_RE.match(thread_id):
+            findings.append(f"{p.as_posix()}: thread id {thread_id!r} is malformed")
+        worktree = data.get("worktree")
+        if worktree is not None and not isinstance(worktree, str):
+            findings.append(f"{p.as_posix()}: worktree must be a string when present")
+    return ("FINDINGS", findings) if findings else ("PASS", [])
+
+
 def check_support_policy_contract(snap: RepoSnapshot) -> tuple[str, list[str]]:
     files = [
         p for p in snap.files()
@@ -310,6 +349,7 @@ EXTENDED_COVERAGE_ENGINES = {
     "java-no-retired-packages": check_java_no_retired_packages,
     "ai-provider-account-quota": check_ai_provider_account_quota,
     "git-pr-metadata": check_git_pr_metadata,
+    "pr-thread-field": check_pr_thread_field,
     "support-policy-contract": check_support_policy_contract,
     "a2a-contract-auth": check_a2a_contract_auth,
     "java-no-swallowed-exceptions": check_java_no_swallowed_exceptions,

@@ -13,6 +13,8 @@ import sys
 import time
 
 from check_commit_format import validate_subject, validate_typed_block
+from tavall_lint.rules_agent_enforcement import AGENT_ENFORCEMENT_ENGINES
+from tavall_lint.rules_data_resilience import DATA_RESILIENCE_ENGINES
 from tavall_lint.ast_helpers import RepoSnapshot
 from tavall_lint.rules_docs_git_ci import CRLF_TEXT_SUFFIXES, DOCS_GIT_CI_ENGINES, check_commit_range, git_text
 from tavall_lint.rules_duplication import DUPLICATION_ENGINES, apply_duplication_fixes
@@ -20,13 +22,20 @@ from tavall_lint.rules_extended_coverage import EXTENDED_COVERAGE_ENGINES
 from tavall_lint.rules_factory_tools import FACTORY_TOOL_ENGINES
 from tavall_lint.rules_java_ast import JAVA_AST_ENGINES
 from tavall_lint.rules_module_code_arch import MODULE_CODE_ARCH_ENGINES
+from tavall_lint.rules_jvm_features import JVM_FEATURE_ENGINES
 from tavall_lint.rules_module_size import MODULE_SIZE_ENGINES
 from tavall_lint.rules_org_ai_chat import ORG_AI_CHAT_ENGINES
 from tavall_lint.rules_org_invariants import ORG_INVARIANT_ENGINES
+from tavall_lint.rules_html_output import OUTPUT_ENGINES
+from tavall_lint.rules_pr_output import PR_OUTPUT_ENGINES
+from tavall_lint.rules_skills_wave2 import SKILLS_WAVE2_ENGINES
 from tavall_lint.rules_subbullets import SUBBULLET_ENGINES
 from tavall_lint.rules_subbullets_pack2 import SUBBULLET_PACK2_ENGINES
+from tavall_lint.rules_thirdparty import THIRDPARTY_ENGINES
+from tavall_lint.rules_neel import NEEL_ENGINES
 from tavall_lint.rules_web_db_sec_ops import WEB_DB_SEC_OPS_ENGINES
 from tavall_lint.rules_vpc_ops import VPC_OPS_ENGINES
+from tavall_lint.rule_model import REPORT_SCHEMA, Rule, RulePack, validate_rule_pack
 from tavall_lint.wrappers import RUFF, wrapper_inventory
 from verify_docs import repository_root
 
@@ -40,11 +49,19 @@ SNAPSHOT_ENGINES = {
     **WEB_DB_SEC_OPS_ENGINES,
     **ORG_AI_CHAT_ENGINES,
     **ORG_INVARIANT_ENGINES,
+    **SKILLS_WAVE2_ENGINES,
+    **AGENT_ENFORCEMENT_ENGINES,
+    **PR_OUTPUT_ENGINES,
+    **OUTPUT_ENGINES,
+    **DATA_RESILIENCE_ENGINES,
     **EXTENDED_COVERAGE_ENGINES,
     **SUBBULLET_ENGINES,
     **SUBBULLET_PACK2_ENGINES,
     **MODULE_CODE_ARCH_ENGINES,
+    **THIRDPARTY_ENGINES,
+    **NEEL_ENGINES,
     **MODULE_SIZE_ENGINES,
+    **JVM_FEATURE_ENGINES,
     **FACTORY_TOOL_ENGINES,
     **VPC_OPS_ENGINES,
     **DUPLICATION_ENGINES,
@@ -56,7 +73,7 @@ def finding_fingerprint(rule_id: str, finding: str) -> str:
     return sha256(f"{rule_id}::{finding}".encode("utf-8")).hexdigest()
 
 
-def load_pack(root: Path) -> tuple[dict, list[dict], str]:
+def load_pack(root: Path) -> tuple[RulePack, list[Rule], str]:
     data = (root / "docs/quality/tavall-lint-rules.json").read_bytes()
     pack = json.loads(data)
     if pack.get("schema") != "tavall.lint.rule-pack/1" or pack.get("mode") not in {"shadow", "strict", "dual"}:
@@ -84,6 +101,7 @@ def load_pack(root: Path) -> tuple[dict, list[dict], str]:
         if len(categories) != len(set(categories)):
             raise ValueError(f"{rule['id']}: duplicate inventory category")
     validate_inventory(inventory, {rule["id"]: rule for rule in rules})
+    pack = validate_rule_pack(pack)
     return pack, rules, sha256(data).hexdigest()
 
 
@@ -253,7 +271,7 @@ class ScopedSnapshot(RepoSnapshot):
 
 def evaluate(
     root: Path,
-    rule: dict,
+    rule: Rule,
     subject: str | None = None,
     *,
     pr_title: str | None = None,
@@ -463,6 +481,10 @@ def run(argv: list[str] | None = None) -> int:
     report: dict = {"mode": mode, "rulePackSha256": digest, "policyRevision": pack["revision"]}
     if args.command in {"inventory", "check"}:
         report["inventoryCoverage"] = inventory_coverage(pack["inventory"], known)
+        report["inventoryCoverageMeaning"] = (
+            "Mapping and lifecycle coverage only; category links do not prove every documented obligation. "
+            "Consult canonical Notion requirements and applicable semantic/runtime evidence for conformance."
+        )
 
     if args.command == "inventory":
         inv = pack["inventory"]
@@ -557,6 +579,9 @@ def run(argv: list[str] | None = None) -> int:
             base_snap = RepoSnapshot(target_root)
         snap: RepoSnapshot = ScopedSnapshot(target_root, scoped_files) if (args.module or args.changed) else base_snap
 
+        if args.changed:
+            snap.output_changes = tuple(ch)
+
         baseline_entries: list[dict] = []
         if not args.no_baseline and not args.changed and not args.module:
             baseline_path = args.baseline
@@ -601,7 +626,11 @@ def run(argv: list[str] | None = None) -> int:
             raw_results.append(item)
 
         if mode == "strict":
-            binding_ids = {key for key in selected if known[key]["lifecycle"] == "binding-ready"}
+            binding_ids = {
+                key for key in selected
+                if known[key]["lifecycle"] == "binding-ready"
+                and known[key].get("severity", "ERROR") not in {"WARNING", "INFO", "REVIEW"}
+            }
             baseline_entries = [entry for entry in baseline_entries if entry["ruleId"] in binding_ids]
         else:
             binding_ids = set(selected)
@@ -612,6 +641,7 @@ def run(argv: list[str] | None = None) -> int:
             counts[r["status"]] = counts.get(r["status"], 0) + 1
             if r["id"] in binding_ids:
                 verdict_counts[r["status"]] = verdict_counts.get(r["status"], 0) + 1
+        report["schema"] = REPORT_SCHEMA
         report["results"] = results
         report["wrappedTools"] = wrapper_inventory()
         report["baselineIssues"] = {"expired": expired_errors, "stale": stale_errors}
@@ -633,6 +663,14 @@ def run(argv: list[str] | None = None) -> int:
             exit_code = 1 if mode == "strict" else 0
         elif any(verdict_counts[status] for status in ("PASS", "DEBT", "NOT_APPLICABLE")):
             report["status"] = "PASS_WITH_DEBT" if verdict_counts["DEBT"] > 0 else "PASS"
+            exit_code = 0
+        elif mode == "strict" and selected and all(
+            known[key]["lifecycle"] == "binding-ready"
+            and known[key].get("severity", "ERROR") in {"WARNING", "INFO", "REVIEW"}
+            for key in selected
+        ):
+            # An advisory-only selection is not required verification evidence.
+            report["status"] = "ADVISORY_ONLY"
             exit_code = 0
         else:
             report["status"] = "NO_CHECKS_RUN"

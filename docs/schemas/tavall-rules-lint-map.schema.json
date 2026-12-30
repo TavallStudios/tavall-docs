@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/TavallStudios/tavall-docs/main/docs/schemas/tavall-rules-lint-map.schema.json",
+  "title": "Tavall Rules Lint Map",
+  "description": "Typed contract for a Workflow package lint-map.json (schema tavall.rules.lint-map/1): every owner rule bullet maps to Tavall Lint rule ids or an unchecked reason.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "rules"],
+  "properties": {
+    "schema": { "const": "tavall.rules.lint-map/1" },
+    "description": { "type": "string" },
+    "rules": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^(?:rules\\.md|rules/[a-z0-9-]+\\.md)#[a-z0-9-]+$"
+      },
+      "additionalProperties": { "$ref": "#/$defs/entry" }
+    }
+  },
+  "$defs": {
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "lint": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*(\\.[a-z0-9*-]+)+$"
+          },
+          "uniqueItems": true
+        },
+        "unchecked": { "type": "string", "minLength": 1 }
+      },
+      "anyOf": [
+        { "required": ["lint"] },
+        { "required": ["unchecked"] }
+      ]
+    }
+  }
+}

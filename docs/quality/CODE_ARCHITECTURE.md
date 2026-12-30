@@ -67,6 +67,15 @@ A change may require several delegated chapters. A Handler using Tavall DI, Cach
 | Effect/animation sequences and timing ownership | [Effect Sequences](code-architecture/EFFECT_SEQUENCES.md) |
 | CLI commands, arguments, options, routers, execution results | [CLI Framework](code-architecture/CLI_FRAMEWORK.md) and [CLI Architecture](CLI_ARCHITECTURE.md) |
 | Test structure and Git-facing architecture expectations | [Testing and Git](code-architecture/TESTING_AND_GIT.md) and [Git Workflow](GIT_WORKFLOW.md) |
+| Language-agnostic primitive contract and non-Java mapping | [Primitive Specifications](primitives/README.md) |
+| Rust crate/module boundaries, traits, composition, typed errors, capability guards, bounded I/O, banned Rust patterns | [Rust Code Architecture](RUST_CODE_ARCHITECTURE.md) |
+| Rust mapping of every Tavall primitive (composition/DI, reloadable lifecycle, registry, cache, storage/DB, CLI, logging, EventBus, config) | [Rust Primitives Mapping](rust/RUST_PRIMITIVES_MAPPING.md) and [Primitive Specifications](primitives/README.md) |
+| Rust/Tokio task lifecycle, cancellation, drop safety, bounded line/frame readers, child-process stderr draining, launch guards, transport backpressure, locking | [Rust Concurrency and I/O](rust/RUST_CONCURRENCY_AND_IO.md) |
+| Rust test layout, deterministic in-memory pipes/fakes, `cargo test`, `cargo clippy`, and Rust Tavall Lint rule proposals | [Rust Testing and Lint](rust/RUST_TESTING_AND_LINT.md) and [Testing and Git](code-architecture/TESTING_AND_GIT.md) |
+
+### Rust Specialization
+
+Tavall-owned Rust code follows [Rust Code Architecture](RUST_CODE_ARCHITECTURE.md) as the binding Rust specialization of this root. Java-specific mechanisms in this root (`tavall-di`, `@DelegatesTo`, `DependencyAccess`, `IDependencyMap`, JVM threads, Gradle modules, and Java lint rules) map to idiomatic Rust in [Rust Primitives Mapping](rust/RUST_PRIMITIVES_MAPPING.md) and [Rust Concurrency and I/O](rust/RUST_CONCURRENCY_AND_IO.md); the underlying ownership, lifecycle, validation, capability, and bounded-resource invariants remain binding.
 
 ### Conflict Rule
 
@@ -207,13 +216,7 @@ IDependencyMap
 DependencyMap
 ```
 
-unless they are themselves implementing:
-
-- DI infrastructure;
-- composition/bootstrap infrastructure;
-- framework integration;
-- generated dependency-access infrastructure;
-- an explicitly documented low-level boundary.
+No production class may declare an `IDependencyMap` or `DependencyMap` field or constructor parameter, and `@CompositionBoundary` is retired. Only `org.tavall.dependency.*` DI infrastructure and generated dependency-access classes may hold the map. Consumers register through `@DelegatesTo` annotation-driven discovery and resolve collaborators through typed `DependencyAccess<...>` contracts.
 
 The map is infrastructure. `DependencyAccess<...>` and typed contracts are the consumer-facing architecture.
 
@@ -241,11 +244,12 @@ These exceptions MUST NOT become a second hidden dependency graph. A class canno
 
 Direct construction of DI-managed implementations is valid ONLY in clearly identified, narrow boundaries:
 
-- Tavall DI bootstrap;
-- composition roots (e.g. marked with `@CompositionBoundary`);
+- Tavall DI bootstrap and `org.tavall.dependency.*` infrastructure;
 - factories whose explicit responsibility is construction;
 - generated DI code;
 - framework adapters where the external framework owns construction.
+
+There is no annotation that exempts a consumer class from DI participation or direct map-access checks. `@CompositionBoundary` and `@ExplicitNonDi` are retired.
 
 Detailed registration, generated access, alias identity, default-consumer, orchestration, and cleanup rules: [Dependency Injection and Orchestration](code-architecture/DEPENDENCY_INJECTION_AND_ORCHESTRATION.md).
 
@@ -351,15 +355,15 @@ Any alternative documents source of truth, idempotency, durable commit boundary,
 
 Detailed state/recovery rules: [Registries, Caches, and Persistence](code-architecture/REGISTRIES_CACHES_AND_REPOSITORIES.md#cross-storage-mutation).
 
-## Tavall NLEW Runtime Terminology
+## Tavall NEEL Runtime Terminology
 
-- **NLEW** is the official collective abbreviation for Tavall **Nodes, Lanes, Environments, and Workspaces**. Use **NLEWs** when referring to multiple NLEW resources or to the collective NLEW system.
-- NLEW is a collective architectural category, not a strict parent-child hierarchy and not a one-to-one mapping to an infrastructure-provider object.
-- Including **Workspaces** in NLEW does not make a workspace a peer authority beside Nodes, Lanes, and Environments. Source/CI workspaces are operation-scoped exact-source materializations under the shared Executor; they are not implicit children of Environments.
-- **Environments are general-purpose ownership/context boundaries.** Registered services default to Environment ownership, but an Environment with zero services is valid. A repository, branch, PR, CI job, Executor invocation, or source Workspace does not create or require an Environment. Relationships between NLEWs are explicit, typed, and individually optional. See [NLEW and Service Ownership](NLEW_AND_SERVICE_OWNERSHIP.md).
-- **Reusable NLEW contracts and domain behavior live in `tavall-nlew`.** Tavall Cloud consumes them and keeps CONTROL, placement/orchestration, adapters, providers, and runtime activation.
-- **Executors are not NLEWs.** Executors are reusable execution resources. Tavall CI selects the shared machine Executor for source/build work; Tavall Cloud resolves an Environment when a registered service runtime or an explicitly typed Environment-owned operation requires one.
-- Infrastructure and provider vocabulary must remain below Tavall NLEW and executor abstractions. Public Tavall APIs, documentation, and workflows should use Tavall domain identities rather than provider-specific identities or physical workspace paths.
+- **NEEL** (formerly NLEW) is Tavall's **Multi-Level Dynamic Containers** architecture: **Nodes, Environments, Executors, and Lanes**. Use **NEELs** when referring to multiple NEEL resources or to the collective NEEL system.
+- NEEL is a collective architectural category, not a strict parent-child hierarchy and not a one-to-one mapping to an infrastructure-provider object.
+- **Workspaces** are physical materialization locations beside worktree locations (remote 1:1) and are not a separate NEEL isolation layer. Source/CI workspaces are operation-scoped exact-source materializations under the shared Executor; they are not implicit children of Environments.
+- **Environments are general-purpose ownership/context boundaries.** Registered services default to Environment ownership, but an Environment with zero services is valid. A repository, branch, PR, CI job, Executor invocation, or source Workspace does not create or require an Environment. Relationships between NEELs are explicit, typed, and individually optional. See [NEEL and Service Ownership](NEEL_AND_SERVICE_OWNERSHIP.md).
+- **Reusable NEEL contracts and domain behavior live in `tavall-neel`.** Tavall Cloud consumes them and keeps CONTROL, placement/orchestration, adapters, providers, and runtime activation.
+- **Executors are a NEEL layer and reusable execution resources.** Tavall CI selects the shared machine Executor for source/build work; Tavall Cloud resolves an Environment when a registered service runtime or an explicitly typed Environment-owned operation requires one.
+- Infrastructure and provider vocabulary must remain below Tavall NEEL and executor abstractions. Public Tavall APIs, documentation, and workflows should use Tavall domain identities rather than provider-specific identities or physical workspace paths.
 
 ## Platform Boundaries
 
@@ -414,3 +418,4 @@ Before accepting a change, confirm:
 - [ ] Exact source files, owning module/runtime, relevant existing classes/tests, and current delegated policy sections were recorded before implementation edits.
 - [ ] For each changed production Java type, the class role, exact sections, and Tavall Java tool applicability or inapplicability are recorded before editing.
 - [ ] Regular Tavall unit/contract/integration/runtime/quality/E2E checks appropriate to the change pass; architecture-test execution remains suspended until canonical policy re-enables it.
+- [ ] Rust changes were checked against [Rust Code Architecture](RUST_CODE_ARCHITECTURE.md) and its `rust/` chapters; no new `*Repository` type, unchecked `unwrap()`/`expect()`/panic on untrusted input, silent error swallowing, unbounded queue/buffer, hardcoded artificial capacity ceiling without operator-policy justification, or god-module was introduced.

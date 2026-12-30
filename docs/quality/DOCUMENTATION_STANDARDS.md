@@ -16,9 +16,9 @@ Documentation is part of the engineering contract.
 - Code, schemas, tests, issues, and pull requests provide implementation evidence. A confident paragraph does not.
 - Extend an existing owning document before creating a parallel document for the same rules.
 - **Founder default-intake directive, 2026-11-04:** material Tavall ideas from discussion are approved to be captured in their current owner document types and queued as appropriately typed implementation/research candidates unless expressly rejected, revoked or superseded. This is no longer a fresh approval request for each *documentation/task-intake* handoff. Record design maturity, source, dependencies and authorization separately; do not claim production readiness, approved spending, licensed content, legal terms or settled revenue. Existing accepted docs and broad issue families should be updated before opening duplicate pages or tasks.
-- **Discussion-to-document intake:** when a conversation changes an accepted Tavall contract, reconcile its actual source, decision state, implementation state and owner against CURRENT documentation; update all affected **existing** GENERAL/PRODUCT/DESIGN/TECHNICAL/PROGRESSION/MARKETING/OPERATIONS types and Notion ↔ GitHub twins as applicable. A conversation is source provenance, not a replacement document or automatic feature request.
-- **No backfill dump pages:** do not create standalone Notion recap/backfill pages to compensate for unsynchronized canonical docs. If a topic has an existing owner, extend that owner in place. Proposals, rejected/superseded ideas, unapproved experiments, confirmed requirements and shipped features must have distinguishable status and dated rationale.
-- **Tasks vs documentation:** approved implementation acceptance lives in owner GitHub Issues and Tavall QA typed tasks according to [Work Graph](WORK_TRACKING.md). DESIGN specifies behavior, TECHNICAL specifies constraints, PROGRESSION cites what was actually built/tested/deployed. Notion and Linear planning do not substitute for QA state. A chat output never counts as source validation or authorization.
+- **Discussion-to-document intake:** when a conversation changes an accepted Tavall contract, reconcile its actual source, decision state, implementation state and owner against CURRENT documentation; update all affected **existing** GENERAL/PRODUCT/DESIGN/TECHNICAL/PROGRESSION/MARKETING/OPERATIONS types and Account Storage ↔ GitHub twins as applicable. A conversation is source provenance, not a replacement document or automatic feature request.
+- **No backfill dump pages:** do not create standalone Account Storage recap/backfill pages to compensate for unsynchronized canonical docs. If a topic has an existing owner, extend that owner in place. Proposals, rejected/superseded ideas, unapproved experiments, confirmed requirements and shipped features must have distinguishable status and dated rationale.
+- **Tasks vs documentation:** approved implementation acceptance lives in owner GitHub Issues and Tavall QA typed tasks according to [Work Graph](WORK_TRACKING.md). DESIGN specifies behavior, TECHNICAL specifies constraints, PROGRESSION cites what was actually built/tested/deployed. Account Storage and Linear planning do not substitute for QA state. A chat output never counts as source validation or authorization.
 - **Launch/economics:** commercial promises and monetization priorities go to existing PRODUCT/MARKETING and portfolio records, implementation gates to owner issues, observable release evidence to PROGRESSION/DEPLOYMENT, and settled financial evidence to actual financial/commerce owners. Measure public/paid outcomes separately. Do not invent revenue, paid customers, product readiness or production access.
 - **Agent responsibility:** the existing Tavall AI primary supervisor may propose reconciliation work and delegate docs upkeep, but GitHub Bot/QA/CI/Cloud retain their own authorization and receipt contracts; no parallel task ledger or new infrastructure justified merely by a conversation.
 - Split a supporting document only when the main owning document would become materially harder to read.
@@ -140,19 +140,19 @@ System documents use uppercase descriptive filenames with the system name first.
 - A progression document never becomes a final document. They answer different questions.
 - Planned behavior in a final contract must still be reported accurately in progression as `Designed`, `Partially Implemented`, or another evidence-backed status.
 
-## 3.1 Notion ↔ GitHub Surface Placement and 1:1 Synchronization
+## 3.1 Account Storage ↔ GitHub Surface Placement and 1:1 Synchronization
 
-Tavall uses Notion and GitHub as coordinated documentation surfaces, but not every document type belongs on both.
+Tavall uses Tavall Account Storage (`atlas.tavall.org` / Account Files) and GitHub as coordinated documentation surfaces, but not every document type belongs on both. Notion is retired history (owner direction 2026-12-22); its legacy placement rules remain historical provenance only.
 
 ### Default placement rules
 
-| Document type | Notion | GitHub | Default sync behavior |
+| Document type | Account Storage | GitHub | Default sync behavior |
 | --- | --- | --- | --- |
 | Design Draft / Final | Required | Required | 1:1 shared document. |
 | Technical Draft / Final | Required | Required | 1:1 shared document. |
 | Progression / Evidence | Required | Required | 1:1 shared document. |
 | Deployment | Required for deployable systems | Required for deployable systems | 1:1 shared operational deployment record. |
-| GENERAL | Required | Prohibited by default | Notion-only. Do not create or mirror GENERAL documents in GitHub unless TJ explicitly changes the rule. |
+| GENERAL | Required | Prohibited by default | Account Storage-only. Do not create or mirror GENERAL documents in GitHub unless TJ explicitly changes the rule. |
 | ARTICLE / PRODUCT / MARKETING / USER EXPERIENCE | Allowed | By request | Share only when explicitly requested or when a narrower owning rule designates the document as dual-surface. |
 | Quality / standards / operational / reference documents | Allowed | Allowed | Share by request or explicit document-specific policy. This document is explicitly dual-surface. |
 
@@ -160,26 +160,26 @@ A 1:1 shared document is one logical document with two surface representations, 
 
 When a shared document changes, update both surfaces in the same coherent documentation pass whenever practical. Do not intentionally leave one surface as a stale secondary copy. If drift is discovered, reconcile from verifiable current evidence rather than guessing which prose is newer.
 
-GENERAL remains the human-readable rendezvous point in Notion. It may link to shared Design, Technical, Progression, and Deployment documents, but it must not be committed to GitHub merely to make the surfaces symmetrical. Symmetry is useful. Pointless duplication is how humans manufacture chores for future humans.
+GENERAL remains the human-readable rendezvous point in Account Storage. It may link to shared Design, Technical, Progression, and Deployment documents, but it must not be committed to GitHub merely to make the surfaces symmetrical. Symmetry is useful. Pointless duplication is how humans manufacture chores for future humans.
 
-### HTML documents and the unified Atlas — December 7, 2026
+### HTML documents and the unified Atlas — Account Storage canon
 
-Owner direction supersedes Markdown-first and dual-authority wording for new or materially updated authored documentation:
+Owner direction (2026-12-22) supersedes Notion-first and dual-authority wording for new or materially updated authored documentation:
 
-- Author new or substantially updated documents as self-contained .html files. Attach each file to its owning Notion page and render it with Notion's supported embed attachment form. Notion remains the canonical owner, type, access and lifecycle surface; the attached HTML supplies the document body.
-- Store a GitHub backup as .html only when its visibility is permitted. Include the owning Notion URL and content hash in the backup record. Never place private Notion or private-repository content in a public repository.
+- Author new or substantially updated documents as self-contained .html files stored in Tavall Account Storage (`atlas.tavall.org` / Account Files). Account Storage is the canonical owner, type, access and lifecycle surface; the HTML supplies the document body.
+- Store a GitHub backup as .html only when its visibility is permitted. Include the owning Account Storage URL and content hash in the backup record. Never place private Account Storage or private-repository content in a public repository.
 - Keep existing documents in place and migrate them to HTML when materially updated. Do not bulk-convert pages or create parallel replacement documents.
-- Maintain one active Tavall Atlas: the Notion page Tavall Unified Atlas — Code, Products & Workflows. Its typed graph spans organizations, repositories, modules, code, products, workflows, documents, issues, builds, artifacts, environments, deployments and runtime services.
+- Maintain one active Tavall Atlas in Tavall Account Storage. Its typed graph spans organizations, repositories, modules, code, products, workflows, documents, issues, builds, artifacts, environments, deployments and runtime services.
 - Use source-linked, typed relationships and label each one verified, inferred or unknown. The Atlas routes to the owners; it does not replace code, product contracts, workflow policy or runtime evidence.
-- Existing Idea and Architecture Atlas pages remain historical provenance. Do not delete or reactivate them, and do not create another active Atlas.
+- Legacy Notion Idea and Architecture Atlas pages remain historical provenance. Do not delete or reactivate them, and do not create another active Atlas.
 
 See [HTML Documentation and Unified Atlas Policy](TAVALL_DOCUMENTATION_AND_ATLAS_POLICY.html).
 
 Other document types are shared only by request. A document-specific rule may opt a quality or operational document into 1:1 synchronization without changing the default for its whole type.
 
-### Sync enabled by default (2026-12-04 owner upgrade)
+### Sync enabled by default (2026-12-04 owner upgrade; Account Storage canon)
 
-- Tavall documents sync Notion ↔ GitHub by default.
+- Tavall documents sync Account Storage ↔ GitHub by default.
 - Personal pages never sync.
 - A document opts out only by an explicit per-document setting; record the reason in its Update History.
 - This adds to the placement rules above; it does not replace them.
@@ -192,10 +192,10 @@ Its responsibilities are to:
 
 - find duplicate, split, stale, or contradictory progression/evidence documents across Tavall repositories;
 - consolidate implementation evidence into the correct progression owner without inventing product behavior;
-- keep required Notion ↔ GitHub shared documents synchronized 1:1;
-- preserve GENERAL as Notion-only;
+- keep required Account Storage ↔ GitHub shared documents synchronized 1:1;
+- preserve GENERAL as Account Storage-only;
 - sync optional document types (including MARKETING) only when explicitly requested or already designated dual-surface;
-- backfill and maintain the Documentation Update State section from verifiable Git/Notion history;
+- backfill and maintain the Documentation Update State section from verifiable Git/Account Storage history;
 - normalize human-facing document times to the canonical 12-hour Pacific Time format while preserving machine/original timestamps as evidence when needed;
 - update links after document moves or renames;
 - use source, commits, PRs, tests, runtime evidence, and accepted Final/Design documents only as evidence for documentation state;

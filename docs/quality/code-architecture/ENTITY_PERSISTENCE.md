@@ -6,6 +6,8 @@
 
 Tavall application modules model durable state with the **entity classes and entity persistence contract defined by the checked-in `tavall-database` version**. Tavall Database owns the persistence runtime. Application code does not own an `EntityManager`, transaction callback, factory, connection, prepared statement, generic CRUD wrapper, or application `*Repository` layer.
 
+Language-agnostic contract, filesystem/database split, and non-Java reference usage: [Storage and Database Primitive Specification](../primitives/STORAGE_AND_DB.md).
+
 ## Binding Rule
 
 Shared Tavall application architecture deliberately does **not** prescribe a concrete Tavall Database accessor.
